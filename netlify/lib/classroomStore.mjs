@@ -277,3 +277,12 @@ export async function deleteAllPhotos(cls) {
   for (const k of await listKeys(`photo-${cls}-`)) { await deleteRaw(k); n++ }
   return n
 }
+
+// ── Általános titkosított JSON-dokumentum (pl. a hóráskönyv gyűjteménye) ──
+export async function loadSealedJson(key) {
+  const raw = await readRaw(key)
+  return raw ? JSON.parse(open(raw).toString('utf8')) : null
+}
+export async function saveSealedJson(key, doc) {
+  await writeRaw(key, seal(Buffer.from(JSON.stringify(doc), 'utf8')))
+}

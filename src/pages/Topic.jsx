@@ -1,7 +1,11 @@
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import '../components/Hero.css'
 import './Landing.css'
+
+// A művészetterápiás hóráskönyv külön csomagban töltődik
+const BookOfHours = lazy(() => import('../arttherapy/BookOfHours.jsx'))
 
 // Egyelőre közös vázoldal a Nyelvoktatás és a Művészetterápia területnek
 function Topic({ topic }) {
@@ -25,8 +29,11 @@ function Topic({ topic }) {
         </header>
         <section className={`landing-tile landing-tile--${topic} topic-card`}>
           <p className="topic-card__intro">{page.intro}</p>
-          <p className="landing-tile__desc">{t.topics.soon}</p>
+          {topic !== 'arttherapy' && <p className="landing-tile__desc">{t.topics.soon}</p>}
         </section>
+        {topic === 'arttherapy' && (
+          <Suspense fallback={<div aria-busy="true" />}><BookOfHours /></Suspense>
+        )}
       </div>
     </main>
   )
