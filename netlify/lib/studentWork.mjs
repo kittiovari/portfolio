@@ -5,7 +5,7 @@
 // tanár épp nyitva lévő (régebbi) példánya sem írhatja felül a diák beadását.
 import crypto from 'node:crypto'
 import { hasSession, json, clientIp } from './security.mjs'
-import { loadClass } from './classroomStore.mjs'
+import { loadClass, loadWork, STUDENT_ID } from './classroomStore.mjs'
 import { lockedFor, registerFailure, registerSuccess } from './rateLimit.mjs'
 
 const normCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)
@@ -100,3 +100,26 @@ export const publicSub = (sub) => sub && ({
   res: (sub.res || []).map((r, i) => (r == null ? (sub.marks?.[i] ?? null) : r)),
   checked: Boolean(sub.checked), flaw: Boolean(sub.flaw), subOk: sub.subOk !== false, px: sub.px, py: sub.py, first: Boolean(sub.first),
 })
+
+// A diákok munkáinak beolvasása párhuzamosan (egyszerre 8 blob), időkerettel: egy nagy osztálynál
+// az egymás utáni olvasás kifuthatott a Netlify-függvény időkorlátjából, és a tanári oldal nem töltött be.
+// budgetMs után a még be nem olvasott diákokat kihagyja (az oldal így mindig betölt).
+export async function loadAllWorkFast(cls, ids, { budgetMs = 4000, concurrency = 8 } = {}) {
+  const list = (ids || []).filter((id) => STUDENT_ID.test(id))
+  const out = {}
+  const deadline = Date.now() + budgetMs
+  let i = 0
+  let complete = true
+  const worker = async () => {
+    while (i < list.length) {
+      if (Date.now() > deadline) { complete = false; return }
+      const sid = list[i++]
+      try {
+        const w = await loadWork(cls, sid)
+        if (Object.keys(w.subs).length || w.reqs.length) out[sid] = w
+      } catch { /* egy hibás blob ne akassza meg a többit */ }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, list.length || 1) }, worker))
+  return Object.defineProperty(out, 'complete', { value: complete, enumerable: false })
+}

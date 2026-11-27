@@ -6,8 +6,8 @@
 //        (ugyanazokkal az azonosítókkal és kódokkal) és a pontszabályokkal indul.
 import zlib from 'node:zlib'
 import { hasSession, json, sameOrigin } from '../lib/security.mjs'
-import { isClass, loadClass, saveClass, loadArchive, saveArchive, listArchiveYears, loadAllWork, deleteAllWork, deleteAllPhotos } from '../lib/classroomStore.mjs'
-import { allWorkEvents, stripWorkEvents } from '../lib/studentWork.mjs'
+import { isClass, loadClass, saveClass, loadArchive, saveArchive, listArchiveYears, deleteAllWork, deleteAllPhotos } from '../lib/classroomStore.mjs'
+import { allWorkEvents, stripWorkEvents, loadAllWorkFast } from '../lib/studentWork.mjs'
 
 const gz = (req, body) => (/\bgzip\b/.test(req.headers.get('accept-encoding') || '')
   ? new Response(zlib.gzipSync(JSON.stringify(body)), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', 'Cache-Control': 'no-store' } })
@@ -34,7 +34,9 @@ export default async (req, context) => {
     if (await loadArchive(cls, y)) return json(409, { error: 'exists' })
     // a diákok beadásaiból képzett pontok bekerülnek az archívumba (megmaradnak),
     // a beadott fotók és a beadások szövege viszont törlődik (adattakarékosság)
-    const work = await loadAllWork(cls, (cur.students || []).map((s) => s.id))
+    // tanévzáráskor minden diák munkája kell (a pontok az archívumba kerülnek) – ha nem fér az időbe, nem zárunk
+    const work = await loadAllWorkFast(cls, (cur.students || []).map((s) => s.id), { budgetMs: 8000 })
+    if (!work.complete) return json(503, { error: 'busy', retry: true })
     await saveArchive(cls, y, { ...cur, events: [...stripWorkEvents(cur.events), ...allWorkEvents(cur, work).map(({ src, ...e }) => e)], archivedAt: Date.now(), schoolYear: y }) // eslint-disable-line no-unused-vars
     await deleteAllPhotos(cls)
     await deleteAllWork(cls)
