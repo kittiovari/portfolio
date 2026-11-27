@@ -72,10 +72,11 @@ export default async (req, context) => {
       const p = plansAll[key]
       const prevHw = prevHwOf(key)
       const keep = (it) => (it.role === 'attendance' || it.moved ? false
+        : it.role === 'extra' && it.xt?.due && it.xt.due < today ? false
         : it.role === 'reflection' ? true
-          : it.auto === 'hwreview' || it.role === 'hwreview' ? prevHw.length > 0
+          : it.auto === 'hwreview' || it.role === 'hwreview' ? prevHw.length > 0 || Boolean(it.forced)
             : (!it.role || hasContent(it)))
-      const resolve = (it) => (it.auto === 'hwreview' || it.role === 'hwreview' ? {
+      const resolve = (it) => ((it.auto === 'hwreview' || it.role === 'hwreview') && prevHw.length ? {
         ...it,
         aim: `Homework review: ${prevHw.map((h) => h.aim).filter(Boolean).join(' · ') || 'homework'}`,
         activity: prevHw.map((h) => h.activity).filter(Boolean).join('\n'),
@@ -110,6 +111,11 @@ export default async (req, context) => {
       directions: doc.directions || [],
       avatarTheme: doc.avatarTheme || 'monsters',
       label: (await loadRegistry()).find((c) => c.id === cls)?.label || cls.toUpperCase(),
+      // önálló szorgalmik (a tanári szekcióból) – csak a határidőn belüliek; a kulcs sosem megy ki
+      extraTasks: (doc.extras || []).filter((e) => e.xt?.due && e.xt.due >= today).map((e) => ({
+        id: e.id, role: 'extra', aim: e.aim || '', activity: e.activity || '', at: e.at || 0,
+        resources: (e.resources || []).map(cleanRes), task: taskMeta(e.xt),
+      })),
       // a kiváltság-menü (nem személyes adat): név, ár, ikon
       privileges: privilegesOf(doc),
     }, { Vary: 'Cookie' })

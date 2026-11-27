@@ -15,7 +15,7 @@ import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.js
 import { classArt } from '../components/AreaIllustrations.jsx'
 import SeasonScene from '../classroom/SeasonScene.jsx'
 import Deskmates from '../classroom/Deskmates.jsx'
-import { useStudentWork, ExtraReview, pendingCount } from '../classroom/extratask.jsx'
+import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor } from '../classroom/extratask.jsx'
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import { Art } from '../classroom/art.jsx'
 import { ATTENDANCE, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, pointsBy, sortStudents, uid } from '../classroom/model.js'
@@ -353,7 +353,8 @@ export default function Classroom() {
       <div className="cr-main">
         <ExtraTasksPanel doc={doc} cls={cls} work={studentWork.work}
           onEdit={(k) => setModal({ kind: 'tool', id: 'today', key: k })}
-          onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }} />
+          onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
+          onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })} />
       </div>
 
       {/* Évszakos tájkép a képernyő alján (évszakváltáskor magától cserélődik) */}
@@ -445,6 +446,7 @@ export default function Classroom() {
         {modal?.kind === 'extra' && studentWork.work && (
           <ExtraReview key="extra" doc={doc} cls={cls} work={studentWork.work} post={studentWork.post} initialTask={modal.task} onClose={closeModal} />
         )}
+        {modal?.kind === 'xedit' && <ExtraTaskEditor key={`xedit-${modal.task?.id || 'new'}`} cls={cls} update={update} task={modal.task} onClose={closeModal} />}
         {modal?.kind === 'privreq' && studentWork.work && (
           <PrivilegeRequests key="privreq" doc={doc} work={studentWork.work} post={studentWork.post} points={points} onClose={closeModal} />
         )}

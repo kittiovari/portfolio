@@ -35,12 +35,15 @@ export async function authStudent(req, context, cls, body) {
 }
 
 // ── Szorgalmi feladat ──
-// taskId = '<óra kulcsa>~<lépés azonosítója>'; a lépés: role 'extra', beállítás: item.xt
-export const TASK_ID = /^\d{4}-\d{2}-\d{2}(@\d{2}:\d{2})?~[A-Za-z0-9_-]{1,40}$/
+// taskId = '<óra kulcsa>~<lépés azonosítója>' (óraterv lépése, role 'extra')
+//        vagy 'x~<azonosító>' (önálló szorgalmi a tanári szekcióból: doc.extras); beállítás: item.xt
+export const TASK_ID = /^(\d{4}-\d{2}-\d{2}(@\d{2}:\d{2})?|x)~[A-Za-z0-9_-]{1,40}$/
 export function findTask(doc, taskId) {
   if (!TASK_ID.test(taskId || '')) return null
   const [key, itemId] = taskId.split('~')
-  const item = (doc?.plans?.[key]?.items || []).find((it) => it.id === itemId && it.role === 'extra')
+  const item = key === 'x'
+    ? (doc?.extras || []).find((e) => e.id === itemId)
+    : (doc?.plans?.[key]?.items || []).find((it) => it.id === itemId && it.role === 'extra')
   return item ? { key, item, xt: cleanXt(item.xt) } : null
 }
 export function cleanXt(xt) {

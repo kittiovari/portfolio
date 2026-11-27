@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { Art } from './art.jsx'
-import { Resource, Linkify } from './plan.jsx'
+import { Resource, Linkify, uploadFile } from './plan.jsx'
 import { uid, sortStudents, fullName, lessonLabel, getPlan, withSkeleton, splitKey } from './model.js'
 
 /*
@@ -21,10 +21,16 @@ const todayIso = () => { const d = new Date(); const z = (n) => String(n).padSta
 export const isPastDue = (due) => Boolean(due) && todayIso() > due
 
 // ── Tanár: a kulcs, a pontok és a határidő a lépés szerkesztőjében ──
-export function ExtraTaskSetup({ item, onChange }) {
+// defaultDue: ha még nincs határidő, ezt kapja (a szorgalmiknak mindig legyen határideje)
+export function ExtraTaskSetup({ item, onChange, defaultDue = '' }) {
   const xt = xtOf(item)
   const [bulk, setBulk] = useState(null)
-  const set = (patch) => onChange((it) => ({ xt: { ...xtOf(it), ...(typeof patch === 'function' ? patch(xtOf(it)) : patch) } }))
+  const set = (patch) => onChange((it) => {
+    const cur = xtOf(it)
+    const next = { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch) }
+    if (!next.due && defaultDue && (typeof patch === 'function' || !('due' in patch))) next.due = defaultDue
+    return { xt: next }
+  })
   const setItem = (id, patch) => set((x) => ({ items: x.items.map((q) => (q.id === id ? { ...q, ...patch } : q)) }))
   const addBulk = () => {
     const lines = bulk.split(/\r?\n/).map((l) => l.replace(/^\s*\(?\d+[.)]?\s*/, '').trim()).filter(Boolean)
@@ -70,8 +76,8 @@ export function ExtraTaskSetup({ item, onChange }) {
       <div className="cr-xtset__row">
         <label className="cr-field cr-field--num"><span>Handed in</span><span className="cr-xtset__pts">+<input type="number" min="0" max="20" value={xt.px} onChange={(e) => set({ px: Math.max(0, Math.min(20, Math.round(Number(e.target.value) || 0))) })} /></span></label>
         <label className="cr-field cr-field--num"><span>Flawless</span><span className="cr-xtset__pts">+<input type="number" min="0" max="20" value={xt.py} onChange={(e) => set({ py: Math.max(0, Math.min(20, Math.round(Number(e.target.value) || 0))) })} /></span></label>
-        <label className="cr-field"><span>Deadline (optional)</span>
-          <span className="cr-xtset__due"><input type="date" value={xt.due} onChange={(e) => set({ due: e.target.value })} />{xt.due && <button type="button" className="cr-link" onClick={() => set({ due: '' })}>Clear</button>}</span>
+        <label className={`cr-field ${xt.due ? '' : 'is-missing'}`}><span>Deadline (required – hidden from students after this day)</span>
+          <span className="cr-xtset__due"><input type="date" value={xt.due} onChange={(e) => set({ due: e.target.value })} required /></span>
         </label>
       </div>
     </div>
@@ -318,13 +324,24 @@ export function useStudentWork(cls, enabled = true) {
 // a még nem javított beadások száma (a tanári jelvényhez)
 export const pendingCount = (work) => Object.values(work || {}).reduce((n, w) => n + Object.values(w.subs || {}).filter((s) => !s.checked).length, 0)
 
+// a feladat (óraterv lépése vagy önálló szorgalmi) az azonosítója alapján
+export function itemOf(doc, id) {
+  const [key, itemId] = String(id).split('~')
+  if (key === 'x') return (doc.extras || []).find((e) => e.id === itemId)
+  return withSkeleton(getPlan(doc, key)).items.find((x) => x.id === itemId)
+}
+// felirat: óra dátuma, önállónál a kiírás napja
+export const taskWhen = (doc, key, item) => (key === 'x'
+  ? (item?.at ? new Date(item.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Extra task')
+  : lessonLabel(key, undefined, doc))
+
 // a feladatok listája a beadásokból (óra + lépés), időrendben
 function tasksOf(doc, work) {
   const ids = new Set()
   for (const w of Object.values(work || {})) for (const k of Object.keys(w.subs || {})) ids.add(k)
   return [...ids].map((id) => {
-    const [key, itemId] = id.split('~')
-    const item = withSkeleton(getPlan(doc, key)).items.find((x) => x.id === itemId)
+    const [key] = id.split('~')
+    const item = itemOf(doc, id)
     const subs = Object.entries(work).filter(([, w]) => w.subs?.[id]).map(([sid, w]) => ({ sid, sub: w.subs[id] }))
     return { id, key, item, subs, title: item?.aim || subs[0]?.sub?.sn?.replace(/^Extra task:?\s*/, '') || 'Extra task' }
   }).sort((a, b) => (a.key < b.key ? 1 : -1))
@@ -337,7 +354,7 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
   const [busy, setBusy] = useState(null)
   const [err, setErr] = useState('')
   const [zoom, setZoom] = useState(null)
-  const task = tasks.find((t) => t.id === taskId) || (initialTask ? { id: initialTask, ...(() => { const [key, itemId] = initialTask.split('~'); return { key, item: withSkeleton(getPlan(doc, key)).items.find((x) => x.id === itemId), subs: [] } })() } : null)
+  const task = tasks.find((t) => t.id === taskId) || (initialTask ? { id: initialTask, key: initialTask.split('~')[0], item: itemOf(doc, initialTask), subs: [] } : null)
   const xt = xtOf(task?.item)
   const mark = async (sid, patch) => {
     setBusy(sid); setErr('')
@@ -357,10 +374,10 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
             <label className="cr-board__pick cr-xtreview__pick">
               <span className="sr-only">Extra task</span>
               <select value={taskId || ''} onChange={(e) => setTaskId(e.target.value)}>
-                {!tasks.some((t) => t.id === taskId) && task && <option value={task.id}>{task.item?.aim || 'Extra task'} · {lessonLabel(task.key, undefined, doc)}</option>}
+                {!tasks.some((t) => t.id === taskId) && task && <option value={task.id}>{task.item?.aim || 'Extra task'} · {taskWhen(doc, task.key, task.item)}</option>}
                 {tasks.map((t) => {
                   const open = t.subs.filter((s) => !s.sub.checked).length
-                  return <option key={t.id} value={t.id}>{t.title} · {lessonLabel(t.key, undefined, doc)} · {t.subs.length} handed in{open ? ` · ${open} to check` : ''}</option>
+                  return <option key={t.id} value={t.id}>{t.title} · {taskWhen(doc, t.key, t.item)} · {t.subs.length} handed in{open ? ` · ${open} to check` : ''}</option>
                 })}
               </select>
             </label>
@@ -450,3 +467,57 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
 
 // a lecke dátuma (a diák beadás-listájához)
 export const taskLessonLabel = (taskId, doc) => lessonLabel(splitKey(taskId.split('~')[0]).date, { weekday: 'short', day: 'numeric', month: 'short' }, doc)
+
+// ── Tanár: önálló szorgalmi (nem órához kötött) – a szorgalmi szekcióból hozható létre ──
+const plusDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); const z = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` }
+export function ExtraTaskEditor({ cls, update, task = null, onClose }) {
+  const [it, setIt] = useState(() => task || { id: uid(), aim: '', activity: '', resources: [], xt: { ...XT_DEFAULT, due: plusDays(7) }, at: Date.now() })
+  const [busy, setBusy] = useState(0)
+  const [err, setErr] = useState('')
+  const fileRef = useRef(null)
+  const change = (patch) => setIt((cur) => ({ ...cur, ...(typeof patch === 'function' ? patch(cur) : patch) }))
+  const addFiles = async (files) => {
+    setErr('')
+    for (const f of files) {
+      setBusy((n) => n + 1)
+      try { const r = await uploadFile(cls, f); change((c) => ({ resources: [...(c.resources || []), r] })) } catch (e) { setErr(e.message) } finally { setBusy((n) => n - 1) }
+    }
+  }
+  const due = it.xt?.due || ''
+  const canSave = Boolean((it.aim || '').trim() && due)
+  const save = () => {
+    if (!canSave) return
+    update((d) => {
+      const list = d.extras || []
+      return { ...d, extras: list.some((e) => e.id === it.id) ? list.map((e) => (e.id === it.id ? it : e)) : [...list, it] }
+    })
+    onClose()
+  }
+  const remove = () => {
+    if (!window.confirm('Delete this extra task? Hand-ins and points stay.')) return
+    update((d) => ({ ...d, extras: (d.extras || []).filter((e) => e.id !== it.id) }))
+    onClose()
+  }
+  return (
+    <Sheet title={task ? 'Edit extra task' : 'New extra task'} onClose={onClose} wide className="cr-xteditor">
+      <div className="cr-form">
+        <label className="cr-field"><span>Title</span><input value={it.aim} onChange={(e) => change({ aim: e.target.value })} placeholder="e.g. Past simple – irregular verbs" maxLength={120} autoFocus /></label>
+        <label className="cr-field"><span>What to do</span><textarea rows={3} value={it.activity} onChange={(e) => change({ activity: e.target.value })} placeholder="Instructions, pages, links…" /></label>
+        <div className="cr-xteditor__files">
+          {(it.resources || []).map((r) => <Resource key={r.id} r={r} cls={cls} onRemove={() => change((c) => ({ resources: c.resources.filter((x) => x.id !== r.id) }))} />)}
+          <button type="button" className="cr-btn cr-btn--sm" onClick={() => fileRef.current?.click()} disabled={busy > 0}><Art name="clip" className="cr-art cr-art--xs" />{busy ? 'Uploading…' : 'Attach worksheet (PDF)'}</button>
+          <input ref={fileRef} type="file" multiple hidden accept=".pdf,image/*,audio/*,.doc,.docx" onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) addFiles(f) }} />
+        </div>
+        {err && <p className="cr-codeform__err" role="alert">{err}</p>}
+        <ExtraTaskSetup item={it} onChange={(fn) => change(typeof fn === 'function' ? fn(it) : fn)} defaultDue={plusDays(7)} />
+        <div className="cr-form__actions">
+          {task && <button type="button" className="cr-btn cr-btn--danger" onClick={remove}><Icon.trash />Delete</button>}
+          {!canSave && <span className="cr-muted">{!(it.aim || '').trim() ? 'Add a title.' : 'Set a deadline.'}</span>}
+          <span className="cr-spacer" />
+          <button type="button" className="cr-btn" onClick={onClose}>Cancel</button>
+          <button type="button" className="cr-btn cr-btn--primary" onClick={save} disabled={!canSave}>{task ? 'Save' : 'Publish'}</button>
+        </div>
+      </div>
+    </Sheet>
+  )
+}

@@ -116,26 +116,22 @@ export default function ClassBoard({ cls }) {
       setEditing(null)
     } catch { setSaveMsg('Could not save – please try again (or type your code again).') }
   }
-  // a kiválasztott órához kiírt szorgalmi feladat
-  const extra = lesson ? lesson.items.filter((it) => it.role === 'extra' && (it.aim || it.activity || it.resources?.length || it.task)) : []
+  // az összes nyitott szorgalmi (órától függetlenül): az óratervek szorgalmijai + az önállóak;
+  // a lejártakat a szerver már ki sem küldi. Legújabb elöl.
+  const openExtras = [
+    ...lessons.flatMap((l) => l.items.filter((it) => it.role === 'extra' && it.task && !isPastDue(it.task.due))
+      .map((it) => ({ item: it, taskId: taskIdOf(l.key, it.id), setOn: l.date }))),
+    ...(data.extraTasks || []).filter((e) => !isPastDue(e.task?.due))
+      .map((e) => ({ item: e, taskId: taskIdOf('x', e.id), setOn: new Date(e.at || 0).toISOString().slice(0, 10) })),
+  ].sort((a, b) => (a.setOn < b.setOn ? 1 : -1))
   // szorgalmi beadás: ha még nincs megnyitva a saját riport, előbb a saját avatar + kód
-  const openTask = (h) => {
-    const t = { item: h, taskId: taskIdOf(lesson.key, h.id) }
+  const openTask = (t) => {
     if (me) setTask(t)
     else setWho(t)
   }
   const signOut = () => { ssSet(codeKey(cls), null); setMe(null) }
-  // a legújabb, még nyitott (határidőn belüli) és be nem adott szorgalmi – az útlevél „Now exploring” kártyájához
-  const nextTask = (() => {
-    for (const l of [...lessons].reverse()) {
-      const it = l.items.find((x) => x.role === 'extra' && x.task)
-      if (!it) continue
-      const id = taskIdOf(l.key, it.id)
-      if (isPastDue(it.task.due) || me?.subs?.[id]) continue
-      return { item: it, taskId: id }
-    }
-    return null
-  })()
+  // a legújabb, még be nem adott szorgalmi – az útlevél „Now exploring” kártyájához
+  const nextTask = openExtras.find((t) => !me?.subs?.[t.taskId]) || null
 
   return (
     <AvatarThemeContext.Provider value={data.avatarTheme || 'monsters'}>
@@ -162,32 +158,27 @@ export default function ClassBoard({ cls }) {
           </div>
         </div>
       )}
-      {extra.length > 0 && (
+      {openExtras.length > 0 && (
         <div className="cr-board__info cr-board__info--hw">
           <div className="cr-board__card cr-hwcard cr-extracard">
-            <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra task <small>optional</small></h3>
-            {extra.map((h) => (
-              <div key={h.id} className="cr-hwcard__item">
-                {h.aim && <b>{h.aim}</b>}
-                {h.activity && <p><Linkify text={h.activity} /></p>}
-                {h.resources?.length > 0 && <div className="cr-tcard__res">{h.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
-                {h.task && (() => {
-                  const mine = me?.subs?.[taskIdOf(lesson.key, h.id)]
-                  const late = isPastDue(h.task.due)
-                  return (
-                    <div className="cr-extracard__go">
-                      {h.task.due && <small className={late ? 'is-late' : ''}>{late ? 'Closed' : 'Deadline'}: {new Date(`${h.task.due}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</small>}
-                      {mine && <small className="is-done"><Icon.check /> Handed in{mine.checked ? ' · checked' : ''}</small>}
-                      {(!late || mine) && (
-                        <button className="cr-btn cr-btn--primary cr-btn--sm" onClick={() => openTask(h)}>
-                          {mine ? 'Open my answers' : 'Answer & hand in'}
-                        </button>
-                      )}
-                    </div>
-                  )
-                })()}
-              </div>
-            ))}
+            <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra tasks <small>optional</small></h3>
+            {openExtras.map(({ item: h, taskId }) => {
+              const mine = me?.subs?.[taskId]
+              return (
+                <div key={taskId} className="cr-hwcard__item">
+                  {h.aim && <b>{h.aim}</b>}
+                  {h.activity && <p><Linkify text={h.activity} /></p>}
+                  {h.resources?.length > 0 && <div className="cr-tcard__res">{h.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
+                  <div className="cr-extracard__go">
+                    {h.task?.due && <small>Deadline: {new Date(`${h.task.due}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</small>}
+                    {mine && <small className="is-done"><Icon.check /> Handed in{mine.checked ? ' · checked' : ''}</small>}
+                    <button className="cr-btn cr-btn--primary cr-btn--sm" onClick={() => openTask({ item: h, taskId })}>
+                      {mine ? 'Open my answers' : 'Answer & hand in'}
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       )}

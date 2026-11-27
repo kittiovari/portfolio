@@ -41,7 +41,7 @@ export default async (req, context) => {
     const next = {
       ...cur,
       name: typeof body.name === 'string' && body.name.trim() ? body.name.trim().slice(0, 40) : cur.name,
-      events: [], attendance: {}, plans: {}, today: {}, groups: [], groupsDate: null, deskmates: [], resets: {}, units: [],
+      events: [], attendance: {}, plans: {}, today: {}, groups: [], groupsDate: null, deskmates: [], resets: {}, units: [], extras: [],
       schedule: body.keepSchedule ? cur.schedule : [],
       previousYears: [...new Set([...(cur.previousYears || []), y])].sort(),
       rev: (cur.rev ?? 0) + 1, savedAt: Date.now(),

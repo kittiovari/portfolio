@@ -18,6 +18,7 @@ export function kretaSteps(doc, key) {
     if (it.role === 'hwreview') {
       // csak megemlítjük – a feladat a korábbi E-Kréta-bejegyzésben már szerepel
       if (prev) out.push({ id: it.id, title: PREFIX.hwreview, text: '', resources: [] })
+      else if (it.forced) out.push({ id: it.id, title: `${PREFIX.hwreview}${(it.aim || '').trim() ? `: ${it.aim.trim()}` : ''}`, text: (it.activity || '').trim(), resources: it.resources || [] })
       continue
     }
     if (!has(it)) continue

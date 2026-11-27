@@ -115,7 +115,7 @@ export default async (req, context) => {
           // automatikus „hibátlan”: csak az első beadásnál, ha minden zárt kérdés jó és nincs nyitott
           const auto = closed.length > 0 && !hasOpen && closed.every(Boolean)
           sub = {
-            at: now, l: t.key, st: t.item.id, sn: `Extra task${(t.item.aim || '').trim() ? `: ${t.item.aim.trim().slice(0, 80)}` : ''}`,
+            at: now, l: t.key === 'x' ? null : t.key, st: t.item.id, sn: `Extra task${(t.item.aim || '').trim() ? `: ${t.item.aim.trim().slice(0, 80)}` : ''}`,
             px: t.xt.px, py: t.xt.py, photos: [], first: auto, ...(auto ? { flaw: true, ft: now } : {}),
           }
         }
