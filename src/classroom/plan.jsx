@@ -161,7 +161,9 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
   const total = plan.items.reduce((s, it) => s + mins(it), 0)
   const left = length - total
   // az óra menete: minden lépés egy listában, szabadon átrendezhető (a szorgalmi külön szekció)
-  const flow = plan.items.filter((it) => it.role !== 'extra' && !hwHidden(it))
+  // a Next homework a szorgalmihoz hasonlóan saját blokkban van (a lépések alatt)
+  const flow = plan.items.filter((it) => it.role !== 'extra' && it.role !== 'homework' && !hwHidden(it))
+  const homeworkItem = plan.items.find((it) => it.role === 'homework')
   const dropped = (plan.drop || []).filter((r) => ROLE_LABELS[r])
   // a szorgalmi feladat nem része az óra menetének: külön szekció az óraterv alatt
   const extraItem = plan.items.find((it) => it.role === 'extra')
@@ -241,10 +243,12 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
   }
 
   // a lépések BEFEJEZÉSÉNEK időpontja a teljes sorrend szerint (a percmező alatt látszik)
+  // a Next homework (külön blokk) mindig az óra végére számít
+  const timed = [...flow, ...(homeworkItem ? [homeworkItem] : [])]
   let acc = 0
   const endOf = {}
-  plan.items.forEach((it) => { acc += mins(it); endOf[it.id] = addMinutes(start0, acc) })
-  const stepNo = Object.fromEntries(plan.items.filter((it) => it.role !== 'extra' && !hwHidden(it)).map((it, i) => [it.id, i + 1]))
+  timed.forEach((it) => { acc += mins(it); endOf[it.id] = addMinutes(start0, acc) })
+  const stepNo = Object.fromEntries(timed.map((it, i) => [it.id, i + 1]))
 
   const row = (it, extra = {}) => (
     <PlanRow
@@ -344,6 +348,12 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
           <span>Add back:</span>
           {dropped.map((r) => <button key={r} type="button" className="cr-plan__restorebtn" onClick={() => restoreRole(r)}><Icon.plus />{ROLE_LABELS[r]}</button>)}
         </div>
+      )}
+      {homeworkItem && (
+        <section className="cr-plan__extra cr-plan__hw" aria-label="Next homework">
+          <h3><Art name="homework" className="cr-art cr-art--md" />Next homework <small>checked at the next lesson</small></h3>
+          <ol className="cr-prows">{row(homeworkItem, { onRemove: () => removeItem(homeworkItem) })}</ol>
+        </section>
       )}
       {extraItem && (
         <section className="cr-plan__extra" aria-label="Extra task">
@@ -916,7 +926,9 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const isPlanned = key && planned.includes(key)
   const prevHw = key ? previousHomework(doc, key) : null
   const filled = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
-  const items = plan.items.filter((it) => !(it.role === 'hwreview' && !prevHw && !it.forced) && it.role !== 'extra')
+  const shown = plan.items.filter((it) => !(it.role === 'hwreview' && !prevHw && !it.forced) && it.role !== 'extra')
+  // a Next homework az idővonalon is az óra végén van (a tervezőben külön blokk)
+  const items = [...shown.filter((it) => it.role !== 'homework'), ...shown.filter((it) => it.role === 'homework')]
   const nav = useTrackNav(track)
   const { time } = key ? splitKey(key) : {}
 

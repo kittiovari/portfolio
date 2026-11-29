@@ -5,11 +5,11 @@ import Avatar, { AvatarThemeContext, ClassAvatar } from '../classroom/Avatar.jsx
 import { Icon, play, isMuted, setMuted } from '../classroom/ui.jsx'
 import { TargetModal, AddStudents, GroupEditor, HomeworkWizard, AttendanceWizard, PointsWizard } from '../classroom/StudentModal.jsx'
 import {
-  Toolkit, RandomTool, GroupMakerTool, DirectionsTool, TpsTool,
+  Toolkit, RandomTool, GroupMakerTool,
 } from '../classroom/tools.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, OrgIcon, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer, MUSIC_CHANNELS } from '../classroom/session.jsx'
-import { StepsRun } from '../classroom/steps.jsx'
+import { StepsRun, DirectionsTool } from '../classroom/steps.jsx'
 import { useClassroom } from '../classroom/useClassroom.js'
 import { SkillArt } from '../classroom/art.jsx'
 import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.jsx'
@@ -152,6 +152,8 @@ export default function Classroom() {
   const openTool = (id) => setModal({ kind: 'tool', id, fromKit: true })
   const closeModal = () => setModal(null)
   const backToKit = () => setModal({ kind: 'toolkit' })
+  // a Directions vetítés háttérzenéje: a Timer & music lejátszója kompakt sávként, időzítő nélkül
+  const startMusic = (ch) => setSession({ music: ch, link: doc?.music?.[ch] || MUSIC_CHANNELS.find((c) => c.id === ch)?.link || null, seconds: 0, mode: 'compact', key: Date.now() })
 
   const header = (
     <header className="cr-top">
@@ -461,7 +463,7 @@ export default function Classroom() {
         )}
         {modal?.kind === 'steps' && (
           <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} title={modal.title} onClose={closeModal}
-            onMusic={(ch) => setSession({ music: ch, link: doc.music?.[ch] || MUSIC_CHANNELS.find((c) => c.id === ch)?.link || null, seconds: 0, mode: 'compact', key: Date.now() })} />
+            onMusic={startMusic} />
         )}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}
@@ -477,8 +479,7 @@ export default function Classroom() {
         )}
         {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}
           onClose={() => { closeModal(); if (!modal.fromBoard) setView('groups') }} onBack={modal.fromBoard ? undefined : backToKit} />}
-        {modal?.kind === 'tool' && modal.id === 'directions' && <DirectionsTool key="dir" doc={doc} update={update} onClose={closeModal} onBack={backToKit} />}
-        {modal?.kind === 'tool' && modal.id === 'tps' && <TpsTool key="tps" doc={doc} update={update} onClose={closeModal} onBack={backToKit} />}
+        {modal?.kind === 'tool' && (modal.id === 'directions' || modal.id === 'tps') && <DirectionsTool key="dir" doc={doc} update={update} onClose={closeModal} onBack={backToKit} onMusic={startMusic} />}
         {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined} onOpenSettings={() => setModal({ kind: 'settings' })} />}
         {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} />}
         {modal?.kind === 'addclass' && <AddClassSheet key="addclass" taken={classList.map((c) => c.id)} onClose={closeModal} onAdded={async (id) => { await refreshClasses(); closeModal(); navigate(`/classroom/${id}`) }} />}

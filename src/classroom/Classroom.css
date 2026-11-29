@@ -1968,7 +1968,10 @@ svg.cr-art.cr-art--toast { width: 64px; height: 64px; }
 .cr-stepsrun__text { display: inline-block; }
 .cr-stepsrun__min { margin-left: 0.6rem; opacity: 0.7; font-size: 0.7em; }
 /* a Directions vetítés alatt a zenesáv is látszódjon */
-body:has(.cr-stepsrun) .cr-session--compact { z-index: 1150; }
+body:has(.cr-stepsrun) .cr-session--compact { z-index: 1150; bottom: 16px; }
+/* a vetítés alul helyet hagy a zenesávnak, hogy ne takarja el a lépésgombokat */
+body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
+@media (max-height: 700px) { body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 210px; gap: 0.9rem; } }
 
 /* ── Órai idővonal: húzható kártyák ── */
 .cr-lcard { position: relative; }
@@ -1988,3 +1991,6 @@ body:has(.cr-stepsrun) .cr-session--compact { z-index: 1150; }
 .cr-steps__mode { display: inline-flex; gap: 0.2rem; }
 .cr-stepsrun__groups span { display: inline-flex; flex-direction: column; align-items: center; gap: 0.1rem; text-align: center; }
 .cr-stepsrun__groups b { font-size: 0.75em; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; }
+.cr-plan__hw { border-top-color: rgba(63, 110, 154, 0.45); padding-bottom: 0 !important; }
+.cr-plan__hw h3 small { background: #3F6E9A; }
+.cr-stepsrun { padding-top: 4.5rem; }
