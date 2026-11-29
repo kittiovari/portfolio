@@ -1032,7 +1032,9 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                 <BoardCard key={it.id} id={it.id} className={`cr-tcard cr-lcard ${sel ? 'is-selected' : ''} ${it.moved ? 'is-moved' : ''}`} style={{ '--tg': tags[0]?.color || '#C9B8C6' }}>
                   <button className="cr-lcard__btn" onClick={() => { if (!isHomeworkItem(it) && it.role !== 'extra') onSelect(sel ? null : { key, itemId: it.id, title, role: it.role || null }) }} aria-pressed={sel}>
                     <span className="cr-tcard__badge"><Art name={stepArt(it)} className="cr-art" /></span>
-                    <span className="cr-tcard__kind">{i + 1} · {start && Number(it.minutes) > 0 ? `${start}–${addMinutes(start, Number(it.minutes))} · ` : ''}{it.minutes} min</span>
+                    {/* nagy sorszám a kártya bal felső sarkában, félig kilógva */}
+                    <span className="cr-lcard__no" aria-hidden="true">{i + 1}</span>
+                    <span className="cr-tcard__kind"><span className="sr-only">Step {i + 1} · </span>{start && Number(it.minutes) > 0 ? `${start}–${addMinutes(start, Number(it.minutes))} · ` : ''}{it.minutes} min</span>
                     {tags.length > 0 && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
                     <b className="cr-tcard__title">{title}</b>
                     {it.from && <small className="cr-lcard__from">↪ from {lessonLabel(it.from, undefined, doc)}</small>}
