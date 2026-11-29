@@ -1897,3 +1897,12 @@ svg.cr-art.cr-art--toast { width: 64px; height: 64px; }
 .cr-plancopy__warn { margin: 0; font-size: 0.85rem; font-weight: 600; color: #9A6B12; }
 .cr-plancopy__ok { margin: 0; font-size: 0.88rem; font-weight: 600; color: #3F7D4E; }
 .cr-plancopy__note { margin: 0; font-size: 0.78rem; color: var(--muted); }
+
+/* ── Óraterv: minden lépés törölhető, a törölt fix lépések visszatehetők ── */
+.cr-prow__del { opacity: 0.4; }
+.cr-prow__line:hover .cr-prow__del, .cr-prow__del:focus-visible { opacity: 1; }
+.cr-plan__restore { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem; margin: 0.2rem 0 0.8rem; font-size: 0.85rem; color: var(--muted); }
+.cr-plan__restorebtn { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.3rem 0.7rem; border: 1px dashed rgba(36, 20, 34, 0.3); border-radius: 999px; background: transparent; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.cr-plan__restorebtn:hover { background: #fff; border-style: solid; }
+.cr-plan__restorebtn svg { width: 14px; height: 14px; }
+.cr-prow__moves { justify-content: flex-end; padding: 0 0.8rem 0.6rem; }

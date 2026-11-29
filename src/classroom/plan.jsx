@@ -9,7 +9,7 @@ import { ExtraTaskSetup, taskIdOf } from './extratask.jsx'
 import { PrivilegeEditor } from './privmenu.jsx'
 import { PlanCopy } from './plancopy.jsx'
 import {
-  ORG_FORMS, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter,
+  ORG_FORMS, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter,
 } from './model.js'
 
 /*
@@ -146,9 +146,9 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
   const hwItem = plan.items.find((it) => it.role === 'hwreview')
   const total = plan.items.reduce((s, it) => s + mins(it), 0)
   const left = length - total
-  const head = plan.items.filter((it) => (it.role === 'attendance' || it.role === 'warmer' || it.role === 'hwreview') && !hwHidden(it))
-  const middle = plan.items.filter((it) => !it.role)
-  const tail = plan.items.filter((it) => it.role === 'homework' || it.role === 'reflection')
+  // az óra menete: minden lépés egy listában, szabadon átrendezhető (a szorgalmi külön szekció)
+  const flow = plan.items.filter((it) => it.role !== 'extra' && !hwHidden(it))
+  const dropped = (plan.drop || []).filter((r) => ROLE_LABELS[r])
   // a szorgalmi feladat nem része az óra menetének: külön szekció az óraterv alatt
   const extraItem = plan.items.find((it) => it.role === 'extra')
 
@@ -180,21 +180,36 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
     const it = newItem()
     setPlan((p) => {
       const items = [...p.items]
-      items.splice(items.findIndex((x) => x.role === 'homework'), 0, it) // a Future homework elé
+      const at = ['homework', 'reflection'].map((r) => items.findIndex((x) => x.role === r)).find((x) => x >= 0)
+      items.splice(at ?? items.length, 0, it) // a Next homework (vagy a Self-reflection) elé
       return { ...p, items }
     })
     setOpen(it.id)
   }
+  // Bármelyik lépés törölhető. A fix lépés (Attendance, Warmer…) ennél az óránál kimarad
+  // (plan.drop), és a lista alján egy kattintással visszatehető.
   const removeItem = (it) => {
-    if (it.resources?.length && !window.confirm('Delete this step? (Its files stay in Class settings → Files.)')) return
-    it.resources?.forEach((r) => removeFile(cls, r))
-    setPlan((p) => ({ ...p, items: p.items.filter((x) => x.id !== it.id) }))
+    const named = it.role === 'attendance' || it.role === 'reflection' ? '' : (it.aim || '').trim()
+    const filled = Boolean(named || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
+    if (filled && !window.confirm(`Delete “${it.aim || roleLabel(it) || 'this step'}”?${it.resources?.length ? ' (Its files stay in Class settings → Files.)' : ''}`)) return
+    if (open === it.id) setOpen(null)
+    setPlan((p) => ({
+      ...p,
+      items: p.items.filter((x) => x.id !== it.id),
+      ...(it.role ? { drop: [...new Set([...(p.drop || []), it.role])] } : {}),
+    }))
   }
-  const reorderMiddle = (mid) => setPlan((p) => ({ ...p, items: [...p.items.filter((x) => x.role === 'attendance' || x.role === 'warmer' || x.role === 'hwreview'), ...mid, ...p.items.filter((x) => x.role === 'homework' || x.role === 'extra' || x.role === 'reflection')] }))
-  const moveMiddle = (i, dir) => {
-    const a = [...middle]
+  const restoreRole = (role) => setPlan((p) => ({ ...p, drop: (p.drop || []).filter((r) => r !== role) }))
+  // a sorrend szabad: az óra menetének új sorrendje; a kimaradó (szorgalmi, rejtett review) lépések a helyükön
+  const reorderFlow = (next) => setPlan((p) => {
+    const inFlow = new Set(next.map((x) => x.id))
+    let i = 0
+    return { ...p, items: p.items.map((x) => (inFlow.has(x.id) ? next[i++] : x)) }
+  })
+  const moveFlow = (i, dir) => {
+    const a = [...flow]
     ;[a[i + dir], a[i]] = [a[i], a[i + dir]]
-    reorderMiddle(a)
+    reorderFlow(a)
   }
   const addFiles = async (itemId, files) => {
     setError('')
@@ -294,27 +309,32 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
       {error && <p className="cr-hint is-neg" role="alert">{error}</p>}
       {busy > 0 && <p className="cr-hint" role="status">Uploading… ({busy})</p>}
 
-      <ol className="cr-prows">{head.map((it) => row(it, it.role === 'hwreview' && it.forced && !prevHw ? { onRemove: () => setItem(it.id, { forced: false }) } : {}))}</ol>
       {hwItem && hwHidden(hwItem) && (
         <button className="cr-link cr-plan__addhw" onClick={() => { setItem(hwItem.id, { forced: true }); setOpen(hwItem.id) }}>
           <Icon.plus />Add homework review <small>(no homework was set in the previous lesson – e.g. after a substitute lesson)</small>
         </button>
       )}
-      <Reorder.Group as="ol" axis="y" values={middle} onReorder={reorderMiddle} className="cr-prows cr-prows--middle">
-        {middle.map((it, i) => row(it, {
-          draggable: true, index: i, count: middle.length,
-          onMove: (dir) => moveMiddle(i, dir),
-          onRemove: () => removeItem(it),
+      <Reorder.Group as="ol" axis="y" values={flow} onReorder={reorderFlow} className="cr-prows cr-prows--middle">
+        {flow.map((it, i) => row(it, {
+          draggable: true, index: i, count: flow.length,
+          onMove: (dir) => moveFlow(i, dir),
+          // a kézzel hozzáadott (előző házi nélküli) Homework review törlése = visszarejtés
+          onRemove: it.role === 'hwreview' && it.forced && !prevHw ? () => setItem(it.id, { forced: false }) : () => removeItem(it),
         }))}
       </Reorder.Group>
       <div className="cr-pcards__add">
         <button className="cr-btn cr-btn--primary" onClick={addItem}><Icon.plus />Add task</button>
       </div>
-      <ol className="cr-prows">{tail.map((it) => row(it))}</ol>
+      {dropped.length > 0 && (
+        <div className="cr-plan__restore">
+          <span>Add back:</span>
+          {dropped.map((r) => <button key={r} type="button" className="cr-plan__restorebtn" onClick={() => restoreRole(r)}><Icon.plus />{ROLE_LABELS[r]}</button>)}
+        </div>
+      )}
       {extraItem && (
         <section className="cr-plan__extra" aria-label="Extra task">
           <h3><Art name="extra_hw" className="cr-art cr-art--md" />Extra task <small>optional · outside the lesson</small></h3>
-          <ol className="cr-prows">{row(extraItem)}</ol>
+          <ol className="cr-prows">{row(extraItem, { onRemove: () => removeItem(extraItem) })}</ol>
         </section>
       )}
       {(doc.plans?.[key] || doc.today?.[key]) && (
@@ -452,6 +472,11 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
         <span className="cr-prow__org" title={org?.label || ''}>{org && !compactOnly ? <><OrgIcon id={org.id} /><small>{org.label}</small></> : null}</span>
         <span className="cr-prow__end">
           {item.resources?.length > 0 && <span className="cr-prow__count" title="Resources"><Art name="clip" className="cr-art cr-art--xs" />{item.resources.length}</span>}
+          {onRemove && (
+            <button className="cr-iconbtn cr-iconbtn--sm cr-prow__del" onClick={onRemove} aria-label={`Delete ${item.aim || roleLabel(item) || 'step'}`} title="Delete step">
+              <Icon.trash />
+            </button>
+          )}
           {!compactOnly && (
             <button className="cr-iconbtn cr-iconbtn--sm cr-prow__toggle" onClick={onToggle} aria-expanded={open} aria-label={open ? 'Collapse' : 'Edit details'}>
               <Icon.next />
@@ -523,17 +548,13 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
               </div>
             </div>
           )}
-          {!draggable && onRemove && (
-            <div className="cr-prow__actions"><span className="cr-spacer" /><button className="cr-btn cr-btn--danger cr-btn--sm" onClick={onRemove}><Icon.trash />Remove homework review</button></div>
-          )}
-          {draggable && (
-            <div className="cr-prow__actions">
-              <button className="cr-iconbtn cr-iconbtn--sm" disabled={index === 0} onClick={() => onMove(-1)} aria-label="Move up">↑</button>
-              <button className="cr-iconbtn cr-iconbtn--sm" disabled={index === count - 1} onClick={() => onMove(1)} aria-label="Move down">↓</button>
-              <span className="cr-spacer" />
-              <button className="cr-btn cr-btn--danger cr-btn--sm" onClick={onRemove}><Icon.trash />Delete</button>
-            </div>
-          )}
+        </div>
+      )}
+      {/* fel / le minden nyitott lépésnél (a fogantyús húzás mellett) */}
+      {open && draggable && onMove && (
+        <div className="cr-prow__actions cr-prow__moves">
+          <button className="cr-iconbtn cr-iconbtn--sm" disabled={index === 0} onClick={() => onMove(-1)} aria-label="Move up">↑</button>
+          <button className="cr-iconbtn cr-iconbtn--sm" disabled={index === count - 1} onClick={() => onMove(1)} aria-label="Move down">↓</button>
         </div>
       )}
     </Wrap>

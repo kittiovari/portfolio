@@ -204,26 +204,45 @@ export const reflectionItem = () => fixedItem('reflection')
 export const warmerItem = () => fixedItem('warmer')
 export const hwReviewItem = () => fixedItem('hwreview')
 
-// Régi tervek fix lépéseinek felismerése + a hiányzók pótlása, rögzített sorrendben
+// Régi tervek fix lépéseinek felismerése + a hiányzók pótlása.
+// A sorrend szabad (a tanár bármit átrendezhet): a meglévő lépések a helyükön maradnak,
+// csak a hiányzó fix lépések kerülnek az alapértelmezett helyükre. A tanár által törölt
+// fix lépések (plan.drop: ['warmer', …]) nem jönnek vissza.
+const ROLE_ORDER = ['attendance', 'warmer', 'hwreview', 'homework', 'extra', 'reflection']
 export function withSkeleton(plan) {
-  const items = [...(plan.items || [])]
-  const take = (role, test) => {
+  const drop = new Set((plan.drop || []).filter((r) => FIXED[r]))
+  let items = [...(plan.items || [])]
+  const tag = (role, test) => {
     let i = items.findIndex((it) => it.role === role)
-    if (i < 0 && test) i = items.findIndex(test)
-    if (i < 0) return fixedItem(role)
-    const [it] = items.splice(i, 1)
-    return { ...it, role, id: it.id || `fixed-${role}` }
+    if (i < 0 && test) i = items.findIndex((it, j) => !it.role && test(it, j))
+    if (i >= 0) items[i] = { ...items[i], role, id: items[i].id || `fixed-${role}` }
   }
-  const attendance = take('attendance', null)
-  const warmer = take('warmer', (it, i) => i === 0 && it.tags?.length === 1 && it.tags[0] === 'warmer')
-  const hwreview = take('hwreview', (it) => it.auto === 'hwreview')
-  const reflection0 = take('reflection', (it) => it.tags?.includes('reflection') && /self-reflection/i.test(it.aim || ''))
-  // a korábbi „Self-reflection” cím frissítése
-  const reflection = reflection0.aim === 'Self-reflection' ? { ...reflection0, aim: 'Self-reflection & Overall evaluation' } : reflection0
-  const homework = take('homework', null)
-  const extra = take('extra', null)
-  return { ...plan, items: [attendance, warmer, { ...hwreview, auto: 'hwreview' }, ...items, homework, extra, reflection] }
+  tag('attendance')
+  tag('warmer', (it, j) => j === 0 && it.tags?.length === 1 && it.tags[0] === 'warmer')
+  tag('hwreview', (it) => it.auto === 'hwreview')
+  tag('reflection', (it) => it.tags?.includes('reflection') && /self-reflection/i.test(it.aim || ''))
+  tag('homework')
+  tag('extra')
+  items = items.filter((it) => !(it.role && drop.has(it.role)))
+  const idx = (r) => items.findIndex((x) => x.role === r)
+  for (const role of ROLE_ORDER) {
+    if (drop.has(role) || idx(role) >= 0) continue
+    const after = (...rs) => Math.max(-1, ...rs.map(idx)) + 1
+    const before = (...rs) => { const i = rs.map(idx).find((x) => x >= 0); return i ?? items.length }
+    const at = role === 'attendance' ? 0
+      : role === 'warmer' ? after('attendance')
+        : role === 'hwreview' ? after('attendance', 'warmer')
+          : role === 'homework' ? before('extra', 'reflection')
+            : role === 'extra' ? before('reflection')
+              : items.length
+    items.splice(at, 0, fixedItem(role))
+  }
+  items = items.map((it) => (it.role === 'hwreview' ? { ...it, auto: 'hwreview' }
+    // a korábbi „Self-reflection” cím frissítése
+    : it.role === 'reflection' && it.aim === 'Self-reflection' ? { ...it, aim: 'Self-reflection & Overall evaluation' } : it))
+  return { ...plan, items }
 }
+export const ROLE_LABELS = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Self-reflection & Overall evaluation' }
 export const isFixed = (it) => Boolean(it.role)
 
 // ── Pontkategóriák stabil kulccsal + szabályok munkaforma / lépés szerint ──
@@ -323,7 +342,7 @@ function normalizeItem(it) {
   const tags = [...(it.kind === 'warmup' ? ['warmer'] : it.kind === 'homework' ? ['homework'] : []), ...(it.skills || []).map((s) => SKILL_TAG[s]).filter(Boolean)]
   return { id: it.id, minutes: it.minutes ?? 5, aim: it.title || it.text || '', activity: it.note || '', org: '', equipment: '', tags, resources: it.resources || [], done: Boolean(it.done) }
 }
-const normalizePlan = (p) => ({ title: p?.title || '', items: (p?.items || []).map(normalizeItem) })
+const normalizePlan = (p) => ({ title: p?.title || '', items: (p?.items || []).map(normalizeItem), ...(p?.drop?.length ? { drop: p.drop } : {}) })
 
 export function getPlan(doc, key) {
   if (doc.plans?.[key]) return normalizePlan(doc.plans[key])
