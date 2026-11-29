@@ -170,6 +170,7 @@ export function StepsRun({ doc, item, title, onClose, onMusic }) {
       <div className="cr-controls">
         <button className="cr-ctrl" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous step"><Icon.back /></button>
         {secs > 0 && <button className="cr-ctrl cr-ctrl--main" onClick={c.toggle} aria-label={c.running ? 'Pause' : 'Resume'}>{c.running ? <Icon.pause /> : <Icon.play />}</button>}
+        {secs > 0 && <button className="cr-ctrl" onClick={() => c.restart(secs)} aria-label="Restart the timer" title="Restart the timer for this step"><Icon.reset /></button>}
         <button className={`cr-ctrl ${secs > 0 ? '' : 'cr-ctrl--main'}`} onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next step"><Icon.next /></button>
       </div>
     </FullScreen>
