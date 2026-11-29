@@ -13,6 +13,9 @@ export function kretaSteps(doc, key) {
   const prev = previousHomework(doc, key)
   const out = []
   const moved = []
+  // több házi esetén sorszám: „Házi feladat 2”
+  const hwList = plan.items.filter((it) => !it.moved && (it.role === 'homework' || (!it.role && it.tags?.includes('homework'))) && has(it))
+  const hwNo = hwList.length > 1 ? Object.fromEntries(hwList.map((it, i) => [it.id, i + 1])) : {}
   for (const it of plan.items) {
     if (it.moved) { moved.push((it.aim || '').trim() || 'Feladat'); continue }
     if (it.role === 'attendance' || it.role === 'reflection') continue
@@ -24,7 +27,8 @@ export function kretaSteps(doc, key) {
     }
     if (!has(it)) continue
     const t = (it.aim || '').trim()
-    const pre = PREFIX[it.role] || (!it.role && it.tags?.includes('homework') ? PREFIX.homework : '')
+    const pre0 = PREFIX[it.role] || (!it.role && it.tags?.includes('homework') ? PREFIX.homework : '')
+    const pre = hwNo[it.id] ? `${pre0} ${hwNo[it.id]}` : pre0
     out.push({ id: it.id, title: pre ? `${pre}${t ? `: ${t}` : ''}` : t || 'Feladat', text: plainText(it.activity).trim(), resources: it.resources || [] })
   }
   return { title: (plan.title || '').trim(), steps: out, moved }

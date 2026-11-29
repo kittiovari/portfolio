@@ -2053,3 +2053,4 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-steps.is-open .cr-steps__chev { transform: rotate(90deg); }
 .cr-steps.is-closed { gap: 0; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 .cr-steps.is-closed .cr-steps__toggle small { font-weight: 600; color: #2F6F73; }
+.cr-hwcard__no { margin-right: 0.35rem; color: #3F6E9A; }

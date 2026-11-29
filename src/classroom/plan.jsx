@@ -11,7 +11,7 @@ import { PlanCopy } from './plancopy.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
 import { StepsEditor, hasSteps } from './steps.jsx'
 import {
-  ORG_FORMS, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter,
+  ORG_FORMS, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter,
 } from './model.js'
 
 /*
@@ -260,9 +260,10 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
   timed.forEach((it) => { acc += mins(it); endOf[it.id] = addMinutes(start0, acc) })
   const stepNo = Object.fromEntries(timed.map((it, i) => [it.id, i + 1]))
 
+  const hwNo = homeworkNumbers(flow)
   const row = (it, extra = {}) => (
     <PlanRow
-      key={it.id} item={it} step={stepNo[it.id]} start={endOf[it.id]} cls={cls} doc={doc}
+      key={it.id} item={it} step={stepNo[it.id]} start={endOf[it.id]} cls={cls} doc={doc} hwNo={hwNo[it.id]}
       maxMinutes={Math.max(0, length - (total - mins(it)))}
       review={it.role === 'hwreview' ? prevHw : undefined}
       defaultDue={it.role === 'extra' ? (() => { const d = new Date(`${date}T12:00`); d.setDate(d.getDate() + 7); return dayKey(d) })() : ''}
@@ -434,7 +435,7 @@ const AIM_PLACEHOLDER = {
   extra: 'Extra task (optional) – e.g. write a short story',
 }
 
-function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, onToggle, onChange, onFiles, draggable, index, count, onMove, onRemove, defaultDue = '' }) {
+function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, open, onToggle, onChange, onFiles, draggable, index, count, onMove, onRemove, defaultDue = '' }) {
   const controls = useDragControls()
   const fileRef = useRef(null)
   const taRef = useRef(null)
@@ -457,7 +458,9 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
     setLinkForm(null)
   }
   const removeRes = (r) => { removeFile(cls, r); onChange((it) => ({ resources: (it.resources || []).filter((x) => x.id !== r.id) })) }
-  const shownTags = role === 'reflection' || role === 'attendance' || struck ? [] : role ? [tagOf(role === 'warmer' ? 'warmer' : role === 'hwreview' ? 'hwreview' : role === 'homework' ? 'homework' : role === 'extra' ? 'extra' : 'reflection')] : (item.tags || []).map(tagOf).filter(Boolean)
+  const shownTags0 = role === 'reflection' || role === 'attendance' || struck ? [] : role ? [tagOf(role === 'warmer' ? 'warmer' : role === 'hwreview' ? 'hwreview' : role === 'homework' ? 'homework' : role === 'extra' ? 'extra' : 'reflection')] : (item.tags || []).map(tagOf).filter(Boolean)
+  // több házi esetén sorszám: „Next homework 2”
+  const shownTags = hwNo ? shownTags0.map((t) => (t.id === 'homework' ? { ...t, label: `${t.label} ${hwNo}` } : t)) : shownTags0
 
   const Wrap = draggable ? Reorder.Item : 'li'
   const wrapProps = draggable
@@ -943,6 +946,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const prevHw = key ? previousHomework(doc, key) : null
   const filled = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
   const items = plan.items.filter((it) => !(it.role === 'hwreview' && !prevHw && !it.forced) && it.role !== 'extra')
+  const boardHwNo = homeworkNumbers(items)
   const nav = useTrackNav(track)
   const { time } = key ? splitKey(key) : {}
 
@@ -1004,8 +1008,9 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
               acc += (it.role === 'hwreview' && !prevHw && !it.forced) || it.moved ? 0 : Number(it.minutes) || 0
               const title = it.role === 'hwreview'
                 ? (prevHw ? `Homework review: ${prevHw.items.map((h) => h.aim).filter(Boolean).join(' · ') || 'homework'}` : `Homework review${(it.aim || '').trim() ? `: ${it.aim.trim()}` : ''}`)
-                : it.aim || ROLE_LABEL[it.role] || `Task ${i + 1}`
+                : it.aim || (boardHwNo[it.id] ? `Next homework ${boardHwNo[it.id]}` : ROLE_LABEL[it.role]) || `Task ${i + 1}`
               const tags = (it.role ? [tagOf(it.role === 'reflection' ? 'reflection' : it.role)] : (it.tags || []).map(tagOf)).filter(Boolean)
+                .map((t) => (t.id === 'homework' && boardHwNo[it.id] ? { ...t, label: `${t.label} ${boardHwNo[it.id]}` } : t))
               const org = ORG_FORMS.find((o) => o.id === it.org)
               const evs = doc.events.filter((e) => e.l === key && e.st === it.id)
               const sum = evs.reduce((s, e) => s + e.v, 0)

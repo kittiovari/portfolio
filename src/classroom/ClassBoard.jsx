@@ -149,9 +149,9 @@ export default function ClassBoard({ cls }) {
         <div className="cr-board__info cr-board__info--hw">
           <div className="cr-board__card cr-hwcard">
             <h3><Art name="homework" className="cr-art cr-art--lg" />Next homework{homework.due ? <small>due {lessonLabel(homework.due, { weekday: 'long', day: 'numeric', month: 'long' }, publicDoc)}</small> : null}</h3>
-            {homework.items.map((h) => (
+            {homework.items.map((h, k) => (
               <div key={h.id} className="cr-hwcard__item">
-                {h.aim && <b>{h.aim}</b>}
+                {(h.aim || homework.items.length > 1) && <b>{homework.items.length > 1 && <span className="cr-hwcard__no">{k + 1}.</span>}{h.aim}</b>}
                 {h.activity && <RichText text={h.activity} />}
                 {h.resources?.length > 0 && <div className="cr-tcard__res">{h.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
               </div>

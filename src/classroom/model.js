@@ -251,6 +251,11 @@ export const isFixed = (it) => Boolean(it.role)
 // házi feladat: a fix „Next homework” lépés vagy bármelyik további, házinak jelölt lépés
 // (egy órán több is lehet, bárhol az óra menetében – a diákoldalon egy blokkban látszanak)
 export const isHomeworkItem = (it) => it?.role === 'homework' || (!it?.role && Boolean(it?.tags?.includes('homework')))
+// a házik sorszáma az órán belül (csak ha egynél több van): { id: 1, … }
+export function homeworkNumbers(items = []) {
+  const hw = items.filter((it) => isHomeworkItem(it) && !it.moved)
+  return hw.length > 1 ? Object.fromEntries(hw.map((it, i) => [it.id, i + 1])) : {}
+}
 export const newHomeworkItem = () => ({ ...newItem(), minutes: 3, org: 'frontal', tags: ['homework'] })
 
 // ── Pontkategóriák stabil kulccsal + szabályok munkaforma / lépés szerint ──
