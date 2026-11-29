@@ -27,7 +27,7 @@ export function StepsEditor({ item, onChange }) {
   return (
     <div className="cr-steps">
       <div className="cr-steps__head">
-        <b>Directions</b>
+        <b>Instructions</b>
         <small>step by step on the board – optional timer for each step</small>
       </div>
       {steps.length > 0 && (
@@ -153,7 +153,7 @@ export function DirectionsTool({ doc, update, onClose, onBack, onMusic }) {
   })
   if (run && hasSteps(item)) return <StepsRun doc={doc} item={item} title="" onClose={() => setRun(false)} onMusic={onMusic} />
   return (
-    <Sheet title="Directions" color={COLOR} icon={<Icon.list />} onClose={onClose} onBack={onBack} className="cr-dirtool">
+    <Sheet title="Instructions" color={COLOR} icon={<Icon.list />} onClose={onClose} onBack={onBack} className="cr-dirtool">
       <StepsEditor item={item} onChange={onChange} />
       <div className="cr-form__actions">
         <span className="cr-spacer" />

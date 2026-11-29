@@ -1048,7 +1048,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                   {/* lépésenkénti utasítások (Directions / Think–Pair–Share) vetítése */}
                   {!it.moved && hasSteps(it) && (
                     <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" onClick={() => onRunSteps?.({ item: it, title })}>
-                      <Icon.play />Directions · {it.steps.filter((x) => (x.text || '').trim()).length} steps
+                      <Icon.play />Instructions · {it.steps.filter((x) => (x.text || '').trim()).length} steps
                     </button>
                   )}
                   {!it.moved && it.role !== 'attendance' && it.role !== 'reflection' && it.role !== 'extra' && (

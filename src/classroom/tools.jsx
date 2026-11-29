@@ -9,7 +9,7 @@ export const TOOLS = [
   { id: 'random', label: 'Random student', color: '#3F7D4E', icon: Icon.shuffle },
   { id: 'groups', label: 'Group maker', color: '#B4443B', icon: Icon.people },
   // Directions + Think–Pair–Share egy eszközben (steps.jsx)
-  { id: 'directions', label: 'Directions', color: '#2F6F73', icon: Icon.list },
+  { id: 'directions', label: 'Instructions', color: '#2F6F73', icon: Icon.list },
   { id: 'today', label: 'Lesson plan', color: '#E0B33A', icon: Icon.sun, dark: true },
 ]
 const tool = (id) => TOOLS.find((t) => t.id === id)
