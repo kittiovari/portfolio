@@ -163,13 +163,17 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
   if (!cur) return null
   return (
     <FullScreen color={COLOR} onClose={onClose} className="cr-stepsrun">
+      {/* zene: a felső sávban, kicsiben – az instrukcióké a hely */}
       {withMusic && (
-        <div className="cr-stepsrun__music" role="group" aria-label="Background music">
-          <Icon.music />
-          {MUSIC_CHANNELS.map((c) => (
-            <button key={c.id} type="button" className={music === c.id ? 'is-on' : ''} aria-pressed={music === c.id} onClick={() => pickMusic(c.id)}
-              title={music === c.id ? 'Stop the music' : `Play ${c.label} music`}>{c.label}</button>
-          ))}
+        <div className="cr-stepsrun__top">
+          <div className="cr-stepsrun__music" role="group" aria-label="Background music">
+            <Icon.music />
+            {MUSIC_CHANNELS.map((c) => (
+              <button key={c.id} type="button" className={music === c.id ? 'is-on' : ''} aria-pressed={music === c.id} onClick={() => pickMusic(c.id)}
+                title={music === c.id ? 'Stop the music' : `Play ${c.label} music`}>{c.label}</button>
+            ))}
+          </div>
+          {music && <InlineMusic key={music} channel={music} doc={doc} />}
         </div>
       )}
       {title && <p className="cr-stepsrun__title">{title}</p>}
@@ -206,8 +210,6 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
         {secs > 0 && <button className="cr-ctrl cr-ctrl--text cr-stepsrun__add" onClick={() => c.add(300)} title="Add 5 minutes">+5 min</button>}
         <button className={`cr-ctrl ${secs > 0 ? '' : 'cr-ctrl--main'}`} onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next step"><Icon.next /></button>
       </div>
-      {/* a zenelejátszó a vetítés része (nem külön ablak) */}
-      {withMusic && music && <InlineMusic key={music} channel={music} doc={doc} />}
     </FullScreen>
   )
 }
