@@ -6,6 +6,7 @@ import PasswordModal from '../components/PasswordModal.jsx'
 import { MONTHS, MONTH_NAMES, WEEKDAYS, CALENDAR, KINDS, TYPE_IDS, monthById, currentMonthId } from './calendarium.js'
 import { LITERATURE, PERIODS } from './kalendarium-data.js'
 import { ARCHETYPES, HAMANN } from './archetipus-data.js'
+import { DAY_IMAGES } from './kalendarium-kepek.js'
 import { MoonIcon, SEASON_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon } from './HoursIcons.jsx'
 import '../components/Hero.css'
 import '../pages/Landing.css'
@@ -54,6 +55,7 @@ const L = {
     source: 'Forrás',
     literature: 'Felhasznált irodalom',
     periods: 'Időszakok',
+    commons: 'Wikimedia Commons',
     arch: {
       title: 'Archetípus (Hamann)', message: 'Kulcsmondat', keywords: 'Kulcsszavak', period: 'Időszaka', quality: 'Minősége', ruler: 'Uralkodója',
       house: 'Háza', opposite: 'Szemközti jegy', theme: 'Témája', goal: 'Célja', learning: 'Tanulási feladata', tale: 'Meséje',
@@ -116,6 +118,7 @@ const L = {
     source: 'Source',
     literature: 'Literature',
     periods: 'Periods',
+    commons: 'Wikimedia Commons',
     arch: {
       title: 'Archetype (Hamann)', message: 'Key sentence', keywords: 'Keywords', period: 'Period', quality: 'Quality', ruler: 'Ruler',
       house: 'House', opposite: 'Opposite sign', theme: 'Theme', goal: 'Goal', learning: 'Learning task', tale: 'Fairy tale',
@@ -522,6 +525,7 @@ function MonthCalendar({ id, t, names, language }) {
                   </button>
                   {isOpen && (
                     <div className="boh-daylist__body">
+                      {DAY_IMAGES[`${id}|${d.day}|${d.name}`] && <DayImage img={DAY_IMAGES[`${id}|${d.day}|${d.name}`]} t={t} />}
                       {d.summary && <p>{d.summary}</p>}
                       {d.customs && <p><span className="boh-daylist__tag">{t.customs}</span>{d.customs}</p>}
                       {d.source && <p className="boh-daylist__src">{t.source}: {d.source}</p>}
@@ -622,6 +626,21 @@ function Archetype({ a, t }) {
       </dl>
       <p className="boh-daylist__src">{t.source}: {HAMANN}</p>
     </details>
+  )
+}
+
+
+// Jeles nap képe (Wikimedia Commons) – forrás, alkotó és licenc a képaláírásban
+function DayImage({ img, t }) {
+  return (
+    <figure className="boh-dayimg">
+      <a href={img.page} target="_blank" rel="noopener noreferrer">
+        <img src={img.src} alt={`${img.title} – ${img.artist}`} loading="lazy" referrerPolicy="no-referrer" />
+      </a>
+      <figcaption>
+        <span className="boh-dayimg__meta">{img.artist} · {img.license} · <a href={img.page} target="_blank" rel="noopener noreferrer">{t.commons}</a></span>
+      </figcaption>
+    </figure>
   )
 }
 

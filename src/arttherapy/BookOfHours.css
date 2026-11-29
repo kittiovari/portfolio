@@ -415,3 +415,11 @@ button.boh-cal__day:focus-visible { outline: 2px solid var(--boh-accent); outlin
 .boh-band--cancer .boh-band__bar { --band: var(--sign-cancer); }
 .boh-band--leo .boh-band__bar { --band: var(--sign-leo); }
 .boh-band--virgo .boh-band__bar { --band: var(--sign-virgo); }
+
+/* ── Jeles nap képe (Wikimedia Commons) ── */
+.boh-dayimg { margin: 0.2rem 0 0.2rem; display: flex; flex-direction: column; gap: 0.4rem; max-width: 360px; }
+.boh-dayimg a { display: block; line-height: 0; }
+.boh-dayimg img { width: 100%; max-height: 340px; object-fit: contain; object-position: left center; border-radius: 14px; background: rgba(255, 255, 255, 0.5); }
+.boh-dayimg figcaption { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.76rem; line-height: 1.4; color: var(--boh-ink-soft); }
+.boh-dayimg__meta { color: var(--boh-ink-faint); }
+.boh-dayimg__meta a { color: inherit; display: inline; line-height: inherit; }
