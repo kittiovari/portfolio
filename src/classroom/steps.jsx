@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FullScreen, Sheet, Icon, play } from './ui.jsx'
 import { fmtTime, isAbsent, pickName, shuffle, uid } from './model.js'
@@ -135,7 +135,15 @@ export function StepsRun({ doc, item, title, onClose, onMusic }) {
   const secs = Math.round((cur?.min || 0) * 60)
   const go = (n) => { if (n >= 0 && n < steps.length) { setI(n); play('phase') } }
   const c = useCountdown(secs, () => { if (i < steps.length - 1) go(i + 1); else play('alarm') })
-  useEffect(() => { if (secs > 0) c.restart(secs); else c.reset(0) }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  // az 1. lépés ideje nem indul magától – a lejátszás gombra vár; a további lépéseké a váltáskor indul
+  // (az előző lépés indexével: a fejlesztői kettős effektfuttatás sem indítja el)
+  const prevStep = useRef(null)
+  useEffect(() => {
+    const first = prevStep.current === null || prevStep.current === i
+    prevStep.current = i
+    if (first) { c.reset(secs); return }
+    if (secs > 0) c.restart(secs); else c.reset(0)
+  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   // háttérzene a Timer & music lejátszójával (kompakt sáv), a vetítés indításakor
   useEffect(() => { if (item.stepMusic) onMusic?.(item.stepMusic) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -169,8 +177,11 @@ export function StepsRun({ doc, item, title, onClose, onMusic }) {
       )}
       <div className="cr-controls">
         <button className="cr-ctrl" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous step"><Icon.back /></button>
-        {secs > 0 && <button className="cr-ctrl cr-ctrl--main" onClick={c.toggle} aria-label={c.running ? 'Pause' : 'Resume'}>{c.running ? <Icon.pause /> : <Icon.play />}</button>}
         {secs > 0 && <button className="cr-ctrl" onClick={() => c.restart(secs)} aria-label="Restart the timer" title="Restart the timer for this step"><Icon.reset /></button>}
+        {secs > 0 && <button className="cr-ctrl cr-ctrl--main" onClick={c.toggle} aria-label={c.running ? 'Pause' : 'Resume'}>{c.running ? <Icon.pause /> : <Icon.play />}</button>}
+        {/* időkorrigálás, mint a Timer & musicnál */}
+        {secs > 0 && <button className="cr-ctrl cr-ctrl--text cr-stepsrun__add" onClick={() => c.add(60)} title="Add 1 minute">+1 min</button>}
+        {secs > 0 && <button className="cr-ctrl cr-ctrl--text cr-stepsrun__add" onClick={() => c.add(300)} title="Add 5 minutes">+5 min</button>}
         <button className={`cr-ctrl ${secs > 0 ? '' : 'cr-ctrl--main'}`} onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next step"><Icon.next /></button>
       </div>
     </FullScreen>
