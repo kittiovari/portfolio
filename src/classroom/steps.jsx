@@ -160,6 +160,15 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
   const [music, setMusic] = useState(item.stepMusic || null)
   const pickMusic = (ch) => setMusic((m) => (m === ch ? null : ch))
   const [showPlayer, setShowPlayer] = useState(false) // a Spotify-lejátszó alapból rejtve
+  // az aktuális instrukció mindig látható: lépésváltáskor a lista odagörget (csak a listán belül)
+  const listRef = useRef(null)
+  useEffect(() => {
+    const list = listRef.current
+    const cur = list?.querySelector('.is-current')
+    if (!list || !cur) return
+    const top = cur.offsetTop - list.offsetTop - (list.clientHeight - cur.offsetHeight) / 2
+    list.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  }, [i])
   const topRef = useRef(null)
   // a lenyitott lejátszó kívülre kattintva becsukódik
   useEffect(() => {
@@ -192,7 +201,7 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
         </div>
       )}
       {title && <p className="cr-stepsrun__title">{title}</p>}
-      <ol className="cr-directions cr-stepsrun__list">
+      <ol className="cr-directions cr-stepsrun__list" ref={listRef}>
         {steps.map((s, k) => (
           <li key={s.id} className={k === i ? 'is-current' : k < i ? 'is-done' : ''} onClick={() => go(k)}>
             <span>{k < i ? '✓' : k + 1}</span>
