@@ -54,6 +54,7 @@ export const translations = {
       classes: { '9b': { title: 'NYEK9B' }, '9d': { title: 'NYEK9D' } },
       classBack: 'Nyelvoktatás',
       arttherapy: { title: 'Antalfai művészetterápia' },
+      hours: { eyebrow: 'A művészet mibenléte és története', title: 'Hóráskönyv', desc: 'Évkör hónapról hónapra: naptár, jeles napok, ihletanyag és saját alkotások.' },
     },
     bento: {
       title: 'UX portfólióm',
@@ -185,6 +186,7 @@ export const translations = {
       classes: { '9b': { title: 'NYEK9B' }, '9d': { title: 'NYEK9D' } },
       classBack: 'Language teaching',
       arttherapy: { title: 'Antalfai art therapy' },
+      hours: { eyebrow: 'The nature and history of art', title: 'Book of Hours', desc: 'The cycle of the year, month by month: calendar, notable days, inspiration and my own work.' },
     },
     bento: {
       title: 'My UX portfolio',

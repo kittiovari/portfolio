@@ -18,6 +18,8 @@ const API_ROUTES = [
   { re: /^\/api\/classes$/, fn: 'classes', keys: [] },
   { re: /^\/api\/classarchive\/([^/]+)(?:\/([^/]+))?$/, fn: 'classarchive', keys: ['cls', 'year'] },
   { re: /^\/api\/classfile\/([^/]+)(?:\/([^/]+))?$/, fn: 'classfile', keys: ['cls', 'id'] },
+  { re: /^\/api\/hours(?:\/([^/]+))?$/, fn: 'hours', keys: ['id'] },
+  { re: /^\/api\/hoursfile(?:\/([^/]+))?$/, fn: 'hoursfile', keys: ['id'] },
   { re: /^\/api\/asset\/([^/]+)\/([^/]+)$/, fn: 'asset', keys: ['area', 'name'] },
 ]
 

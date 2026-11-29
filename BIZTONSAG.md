@@ -81,3 +81,9 @@ Szabályok:
 - `/api/classview/:cls`: a diákok csak olvasható nézete – a szerver szűr: pozitív pontok, csoportok, óraterv, utasítások. Fejlesztendő bejegyzés, jelenlét, „ne kerüljenek egy csoportba” párok NEM kerülnek ki.
 - `/api/classfile/:cls[/:id]`: óraterv-fájlok (kép, hang, videó, dokumentum, max. 5,5 MB). Feltöltés/törlés csak tanárként; letöltés az adott osztály jelszavával vagy tanárként. Titkosítva a Blobs `classroom` tárolóban, engedélyezett típuslistával, sandbox CSP-vel kiszolgálva.
 - Kredit: a fájlletöltés sávszélesség (20 kredit/GB). A böngésző 7 napig gyorsítótárazza; nagy videókhoz inkább linket érdemes használni.
+
+## Hóráskönyv (/muveszetterapia)
+- `/api/hours[/:id]`: a gyűjtemény elemei (hónap, típus, cím, alkotó, idő, jegyzet, link, kép) egy titkosított dokumentumban (Blobs `classroom` tároló, kulcs: `hours-items`; helyben `.netlify/classroom-dev/`).
+- `/api/hoursfile[/:id]`: a képek titkosítva (max. 5,5 MB; a böngésző feltöltés előtt 2000 px-re kicsinyíti a nagy fotókat).
+- Olvasás: a művészetterápia jelszavával (`kp_arttherapy`) vagy tanárként. Hozzáadás, szerkesztés, törlés: **csak a tanári jelszóval** (`kp_teacher`) – a művészetterápiás jelszó megosztása így nem ad írási jogot.
+- Útvonal: `/muveszetterapia/horaskonyv/<ÉÉÉÉ-HH>` (évkör: 2026-09 … 2027-08). A hónapok naptáradatai (jeles napok, csillagjegyek) a kódban vannak: `src/arttherapy/calendarium.js` – forrásokból töltendők fel.

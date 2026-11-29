@@ -28,6 +28,8 @@ export default async (req) => {
 
     if (req.method === 'POST') {
       if (list.some((c) => c.id === id)) return json(409, { error: 'exists' })
+      // a „hours” a hóráskönyv tárolókulcsainak foglalt (file-hours-…)
+      if (id === 'hours') return json(409, { error: 'exists' })
       if (!label) return json(400, { error: 'label' })
       if (password.length < 6) return json(400, { error: 'password' })
       const next = [...list, { id, label, pw: hashPassword(password), createdAt: Date.now() }]

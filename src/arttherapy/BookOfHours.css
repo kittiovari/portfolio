@@ -1,0 +1,317 @@
+/* ════════════════════════════════════════════
+   Hóráskönyv – modern, minimalista, üveghatással
+   Lágy, természetközeli színfoltok a háttérben; fölöttük
+   áttetsző, elmosott „üveg” panelek, sok levegő, kevés keret.
+   ════════════════════════════════════════════ */
+.boh-page {
+  --boh-ink: #1F241C;
+  --boh-ink-soft: rgba(31, 36, 28, 0.58);
+  --boh-ink-faint: rgba(31, 36, 28, 0.38);
+  --boh-glass: rgba(255, 255, 255, 0.42);
+  --boh-glass-strong: rgba(255, 255, 255, 0.62);
+  --boh-glass-line: rgba(255, 255, 255, 0.72);
+  --boh-line: rgba(31, 36, 28, 0.08);
+  --boh-accent: #2F3B2A;
+  --boh-moss: #5C7A52;
+  --boh-clay: #B06A45;
+  --boh-autumn: #C98A4B;
+  --boh-winter: #7F96A6;
+  --boh-spring: #7FA06E;
+  --boh-summer: #CFA548;
+  --boh-folk: #C07A50;
+  --boh-religious: #9A80AE;
+  --boh-astro: #5F8AA0;
+  --boh-blur: blur(24px) saturate(150%);
+  position: relative;
+  isolation: isolate;
+  background: #F3F1EB;
+  color: var(--boh-ink);
+  overflow-x: clip;
+}
+/* háttér-színfoltok (zsálya, homok, égkék) */
+.boh-page::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38vw 32vw at 8% 18%, rgba(160, 189, 142, 0.55), transparent 70%),
+    radial-gradient(34vw 30vw at 92% 12%, rgba(228, 199, 154, 0.5), transparent 70%),
+    radial-gradient(40vw 34vw at 70% 92%, rgba(170, 196, 208, 0.45), transparent 70%),
+    radial-gradient(30vw 26vw at 22% 88%, rgba(214, 222, 186, 0.5), transparent 70%);
+  filter: blur(20px);
+}
+.boh-page .landing__inner { gap: 1.6rem; }
+
+/* közös üveg-felület */
+.boh-glass, .boh-nav, .boh-page section.boh-cal, .boh-card, .boh-empty {
+  background: var(--boh-glass);
+  border: 1px solid var(--boh-glass-line);
+  backdrop-filter: var(--boh-blur);
+  -webkit-backdrop-filter: var(--boh-blur);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 24px 60px -40px rgba(31, 36, 28, 0.35);
+}
+
+/* Kétoszlopos elrendezés */
+.boh { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+
+/* ── Bal sáv ── */
+.boh-nav {
+  position: sticky; top: 1rem;
+  display: flex; flex-direction: column; gap: 0.5rem;
+  padding: 0.75rem; border-radius: 24px;
+}
+.boh-search {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0 0.8rem; height: 40px; margin-bottom: 0.3rem;
+  background: rgba(255, 255, 255, 0.55); border: 1px solid transparent; border-radius: 14px; color: var(--boh-ink-faint);
+  transition: border-color 0.2s, background 0.2s;
+}
+.boh-search:focus-within { background: rgba(255, 255, 255, 0.85); border-color: rgba(31, 36, 28, 0.15); }
+.boh-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 0.92rem; color: var(--boh-ink); }
+.boh-search input::placeholder { color: var(--boh-ink-faint); }
+.boh-nav__label {
+  margin: 0.4rem 0.6rem 0.1rem; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--boh-ink-faint);
+}
+.boh-months { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.boh-month-btn {
+  --season: var(--boh-autumn);
+  position: relative; width: 100%; display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.55rem 0.65rem; border: 0; border-radius: 12px; background: transparent;
+  font: inherit; color: var(--boh-ink); text-align: left; cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.boh-month-btn--winter { --season: var(--boh-winter); }
+.boh-month-btn--spring { --season: var(--boh-spring); }
+.boh-month-btn--summer { --season: var(--boh-summer); }
+.boh-month-btn:hover { background: rgba(255, 255, 255, 0.5); }
+.boh-month-btn:focus-visible { outline: 2px solid var(--boh-accent); outline-offset: 1px; }
+.boh-month-btn__icon { flex: none; display: grid; place-items: center; color: var(--season); }
+.boh-month-btn__icon svg { width: 15px; height: 15px; }
+.boh-month-btn__name { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 0.4rem; font-size: 0.93rem; font-weight: 450; }
+.boh-month-btn__year { font-size: 0.74rem; color: var(--boh-ink-faint); }
+.boh-month-btn__count { font-size: 0.75rem; color: var(--boh-ink-faint); font-variant-numeric: tabular-nums; }
+.boh-month-btn.is-semester .boh-month-btn__name::after,
+.boh-semester-dot { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--boh-moss); align-self: center; flex: none; }
+.boh-month-btn.is-on { background: rgba(255, 255, 255, 0.88); box-shadow: 0 6px 18px -10px rgba(31, 36, 28, 0.35); }
+.boh-now {
+  font-size: 0.6rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.18rem 0.45rem; border-radius: 999px; background: var(--boh-accent); color: #fff;
+}
+.boh-nav__legend { display: flex; align-items: center; gap: 0.45rem; margin: 0.3rem 0.6rem 0.2rem; font-size: 0.74rem; color: var(--boh-ink-faint); }
+
+/* ── Tartalom ── */
+.boh-main { display: flex; flex-direction: column; gap: 1.4rem; min-width: 0; }
+
+/* Naptár */
+.boh-page section.boh-cal {
+  --season: var(--boh-autumn);
+  display: flex; flex-direction: column; gap: 1.4rem;
+  padding: 1.6rem 1.7rem; border-radius: 28px;
+}
+.boh-page section.boh-cal--winter { --season: var(--boh-winter); }
+.boh-page section.boh-cal--spring { --season: var(--boh-spring); }
+.boh-page section.boh-cal--summer { --season: var(--boh-summer); }
+.boh-cal__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.boh-cal__title { display: flex; align-items: baseline; gap: 0.5rem; font-family: var(--font-heading); font-size: 2rem; font-weight: 600; letter-spacing: -0.03em; margin: 0; }
+.boh-cal__title::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--season); align-self: center; }
+.boh-cal__title span { font-weight: 400; color: var(--boh-ink-faint); }
+.boh-kinds { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.78rem; color: var(--boh-ink-soft); }
+.boh-kinds li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.boh-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; display: inline-block; }
+.boh-dot--folk { background: var(--boh-folk); }
+.boh-dot--religious { background: var(--boh-religious); }
+.boh-dot--astro { background: var(--boh-astro); }
+
+.boh-cal__body { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 1.6rem; align-items: start; min-width: 0; }
+.boh-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 0.35rem; column-gap: 0.2rem; }
+.boh-cal__wd { text-align: center; font-size: 0.68rem; font-weight: 500; color: var(--boh-ink-faint); padding-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.boh-cal__day {
+  position: relative; height: 52px; border-radius: 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+  font-size: 0.95rem; font-variant-numeric: tabular-nums; transition: background 0.2s;
+}
+.boh-cal__day:not(.is-blank):hover { background: rgba(255, 255, 255, 0.55); }
+.boh-cal__day.is-weekend .boh-cal__num { color: var(--boh-ink-faint); }
+.boh-cal__num { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; }
+.boh-cal__day.is-today .boh-cal__num { background: var(--boh-accent); color: #fff; font-weight: 600; }
+.boh-cal__dots { position: absolute; bottom: 5px; display: flex; gap: 3px; }
+
+.boh-zodiac {
+  display: flex; flex-direction: column; gap: 0.7rem; padding: 0 0 0 1.6rem;
+  border-left: 1px solid var(--boh-line); align-self: stretch;
+}
+.boh-zodiac__label { margin: 0; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--boh-ink-faint); }
+.boh-zodiac__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.boh-zodiac__list li, .boh-zodiac__empty { display: flex; align-items: center; gap: 0.7rem; font-size: 0.9rem; }
+.boh-zodiac__list small { color: var(--boh-ink-soft); }
+.boh-zodiac__symbol {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.6); color: var(--boh-astro); font-size: 1.3rem;
+}
+.boh-zodiac__symbol--empty { background: transparent; border: 1px dashed rgba(31, 36, 28, 0.2); }
+.boh-zodiac__empty { color: var(--boh-ink-faint); }
+
+.boh-cal__days { display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid var(--boh-line); padding-top: 1.1rem; }
+.boh-daylist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem; }
+.boh-daylist li { display: grid; grid-template-columns: 2.2rem 8px 1fr; align-items: baseline; gap: 0.5rem; }
+.boh-daylist__d { text-align: right; color: var(--boh-ink-faint); font-variant-numeric: tabular-nums; }
+.boh-daylist__note { color: var(--boh-ink-soft); }
+.boh-daylist__empty { margin: 0; font-size: 0.88rem; color: var(--boh-ink-faint); }
+
+/* Holdnaptár */
+.boh-page { --moon-dark: rgba(31, 36, 28, 0.14); --moon-lit: #FFF8E1; --moon-line: rgba(31, 36, 28, 0.22); }
+.boh-cal__moon { position: absolute; top: 4px; right: 6px; line-height: 0; opacity: 0.45; }
+.boh-cal__moon.is-main { opacity: 1; }
+.boh-moon__label { margin-top: 0.8rem; }
+.boh-moon { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.boh-moon li { display: flex; align-items: center; gap: 0.65rem; font-size: 0.86rem; }
+.boh-moon li strong { font-weight: 550; }
+.boh-moon li span { display: flex; flex-direction: column; line-height: 1.3; }
+.boh-moon small { color: var(--boh-ink-soft); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.boh-moon__note { margin: 0; font-size: 0.72rem; color: var(--boh-ink-faint); }
+
+/* Keresés fejléce */
+.boh-searchhead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 0 0.2rem; }
+.boh-searchhead h2 { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+
+/* Eszköztár */
+.boh-toolbar { display: flex; align-items: center; gap: 0.8rem 1rem; flex-wrap: wrap; padding: 0 0.2rem; }
+.boh-section-title { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+.boh-types { display: flex; gap: 0.3rem; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
+.boh-types::-webkit-scrollbar { display: none; }
+.boh-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 0.35rem; height: 32px; padding: 0 0.8rem;
+  border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--boh-ink-soft);
+  font: inherit; font-size: 0.84rem; cursor: pointer; transition: background 0.2s, color 0.2s;
+}
+.boh-chip svg { opacity: 0.7; }
+.boh-chip:hover { background: rgba(255, 255, 255, 0.5); color: var(--boh-ink); }
+.boh-chip.is-on { background: rgba(255, 255, 255, 0.85); border-color: var(--boh-glass-line); color: var(--boh-ink); box-shadow: 0 4px 14px -8px rgba(31, 36, 28, 0.35); }
+.boh-toolbar__end { display: flex; align-items: center; gap: 0.8rem; margin-left: auto; }
+.boh-count { font-size: 0.8rem; color: var(--boh-ink-faint); white-space: nowrap; }
+
+/* Gombok */
+.boh-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; height: 38px; padding: 0 1rem;
+  border-radius: 999px; border: 1px solid var(--boh-glass-line); background: rgba(255, 255, 255, 0.6); color: var(--boh-ink);
+  font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+  backdrop-filter: var(--boh-blur); -webkit-backdrop-filter: var(--boh-blur); transition: background 0.2s;
+}
+.boh-btn:hover { background: rgba(255, 255, 255, 0.9); }
+.boh-btn--primary { background: var(--boh-accent); border-color: var(--boh-accent); color: #fff; }
+.boh-btn--primary:hover { background: #1F241C; }
+.boh-btn--primary:disabled { opacity: 0.6; cursor: default; }
+.boh-btn--danger { color: var(--boh-clay); }
+.boh-link { background: none; border: 0; padding: 0; font: inherit; font-size: 0.88rem; color: var(--boh-ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.boh-status { text-align: center; color: var(--boh-ink-faint); margin: 1rem 0; }
+
+/* Gyűjtemény-rács */
+.boh-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
+.boh-card {
+  width: 100%; height: 100%; display: flex; flex-direction: column; text-align: left; padding: 0.5rem; overflow: hidden;
+  border-radius: 22px; cursor: pointer; font: inherit; color: inherit;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
+}
+.boh-card:hover { transform: translateY(-3px); background: var(--boh-glass-strong); }
+.boh-card:focus-visible { outline: 2px solid var(--boh-accent); outline-offset: 2px; }
+.boh-card__img { display: block; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.5); }
+.boh-card__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.boh-card__img--none { display: grid; place-items: center; color: var(--boh-ink-faint); aspect-ratio: 16 / 9; }
+.boh-card__body { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0.5rem 0.5rem; }
+.boh-type {
+  display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.68rem; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--boh-ink-faint); margin: 0;
+}
+.boh-type__month { color: var(--boh-ink-faint); }
+.boh-card__title { font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; line-height: 1.25; }
+.boh-card__by { font-size: 0.82rem; color: var(--boh-ink-soft); margin: 0; }
+.boh-card__text {
+  font-size: 0.86rem; line-height: 1.45; color: var(--boh-ink-soft);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.boh-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; text-align: center;
+  min-height: 180px; padding: 1.4rem; border-radius: 24px; color: var(--boh-ink-faint);
+}
+.boh-empty p { margin: 0; font-size: 0.92rem; }
+
+/* Modal (üveg) */
+.boh-overlay {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem;
+  background: rgba(31, 36, 28, 0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.boh-modal {
+  --boh-ink: #1F241C; --boh-ink-soft: rgba(31, 36, 28, 0.58); --boh-ink-faint: rgba(31, 36, 28, 0.38);
+  --boh-line: rgba(31, 36, 28, 0.1); --boh-glass-line: rgba(255, 255, 255, 0.72);
+  --boh-accent: #2F3B2A; --boh-clay: #B06A45; --boh-blur: blur(24px) saturate(150%);
+  position: relative; width: min(560px, 100%); max-height: calc(100dvh - 2rem); overflow: auto;
+  background: rgba(250, 249, 245, 0.82); color: var(--boh-ink); border-radius: 28px; padding: 1.7rem;
+  border: 1px solid var(--boh-glass-line);
+  backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%);
+  box-shadow: 0 30px 80px -30px rgba(31, 36, 28, 0.45);
+}
+.boh-modal--wide { width: min(980px, 100%); }
+.boh-x {
+  position: absolute; top: 0.9rem; right: 0.9rem; z-index: 1; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; border: 1px solid var(--boh-glass-line); background: rgba(255, 255, 255, 0.7); color: var(--boh-ink); cursor: pointer;
+}
+.boh-detail { display: flex; flex-direction: column; gap: 1.3rem; }
+.boh-detail--img { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+.boh-detail__img { display: block; border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, 0.5); }
+.boh-detail__img img { width: 100%; height: auto; max-height: 75dvh; object-fit: contain; display: block; }
+.boh-detail__body { display: flex; flex-direction: column; gap: 0.45rem; padding-right: 2rem; }
+.boh-detail__title { font-family: var(--font-heading); font-weight: 600; font-size: 1.6rem; letter-spacing: -0.02em; line-height: 1.2; margin: 0; }
+.boh-detail__text { white-space: pre-wrap; font-size: 0.96rem; line-height: 1.65; margin: 0.4rem 0 0; }
+.boh-detail__link { display: inline-flex; align-items: center; gap: 0.35rem; word-break: break-all; }
+.boh-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.boh-actions--end { justify-content: flex-end; }
+
+/* Szerkesztő */
+.boh-form { display: flex; flex-direction: column; gap: 0.9rem; }
+.boh-form__title { font-family: var(--font-heading); font-weight: 600; font-size: 1.35rem; letter-spacing: -0.02em; margin: 0 0 0.2rem; }
+.boh-form label, .boh-form__label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.76rem; font-weight: 500; color: var(--boh-ink-soft); }
+.boh-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.boh-form input, .boh-form select, .boh-form textarea {
+  font: inherit; font-size: 0.96rem; font-weight: 400; color: var(--boh-ink); background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--boh-line); border-radius: 14px; padding: 0.6rem 0.8rem; min-height: 42px;
+}
+.boh-form textarea { resize: vertical; line-height: 1.5; }
+.boh-form input:focus, .boh-form select:focus, .boh-form textarea:focus { outline: 0; background: #fff; border-color: rgba(31, 36, 28, 0.25); }
+.boh-form__image { display: flex; flex-direction: column; gap: 0.4rem; }
+.boh-form__image img { max-width: 100%; max-height: 220px; object-fit: contain; align-self: flex-start; border-radius: 14px; }
+.boh-error { color: var(--boh-clay); font-size: 0.88rem; margin: 0; }
+
+/* ── Tablet ── */
+@media (max-width: 1000px) {
+  .boh-cal__body { grid-template-columns: minmax(0, 1fr); }
+  .boh-zodiac { border-left: 0; padding: 1.1rem 0 0; border-top: 1px solid var(--boh-line); }
+}
+/* ── Mobil: a hónapsáv vízszintes csík ── */
+@media (max-width: 760px) {
+  .boh { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .boh-nav { position: static; padding: 0.6rem; border-radius: 20px; min-width: 0; }
+  .boh-nav__label, .boh-nav__legend { display: none; }
+  .boh-months { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 0.25rem; }
+  .boh-months::-webkit-scrollbar { display: none; }
+  .boh-month-btn { width: auto; padding: 0.45rem 0.75rem; border-radius: 999px; }
+  .boh-month-btn__name { white-space: nowrap; font-size: 0.86rem; }
+  .boh-page section.boh-cal { padding: 1.1rem; border-radius: 22px; }
+  .boh-cal__head { flex-direction: column; gap: 0.5rem; }
+  .boh-cal__title { font-size: 1.5rem; }
+  .boh-cal__day { height: 44px; }
+  .boh-cal__num { width: 28px; height: 28px; font-size: 0.86rem; }
+  .boh-cal__moon { top: 2px; right: 2px; }
+  .boh-cal__moon svg { width: 9px; height: 9px; }
+  .boh-cal__moon.is-main svg { width: 12px; height: 12px; }
+  .boh-detail--img { grid-template-columns: 1fr; }
+  .boh-detail__body { padding-right: 0; }
+  .boh-toolbar__end { margin-left: 0; width: 100%; justify-content: space-between; }
+}
+@media (max-width: 560px) {
+  .boh-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
+  .boh-form__row { grid-template-columns: 1fr; }
+  .boh-modal { padding: 1.2rem; border-radius: 22px; }
+}
+/* Ha a böngésző nem tud háttér-elmosást: tömörebb felület */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .boh-nav, .boh-page section.boh-cal, .boh-card, .boh-empty { background: rgba(255, 255, 255, 0.85); }
+}
+@media (prefers-reduced-motion: reduce) { .boh-card, .boh-month-btn, .at-card { transition: none; } }

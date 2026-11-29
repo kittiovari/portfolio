@@ -283,11 +283,20 @@ export async function deleteAllPhotos(cls) {
 // elrejtett osztályra és névbegépeléses megerősítés után. A kulcsok kötőjellel zárulnak,
 // így pl. a „9b” törlése a „9bx” osztályt nem érinti.
 export async function deleteClassData(cls) {
-  if (!CLASS_ID.test(cls || '')) throw new Error('class id')
+  if (!CLASS_ID.test(cls || '') || cls === 'hours') throw new Error('class id') // a „hours” a hóráskönyvé
   let n = 0
   for (const key of [`class-${cls}`, `avatars-${cls}`, `fileindex-${cls}`]) { await deleteRaw(key).catch(() => {}); n++ }
   for (const prefix of [`file-${cls}-`, `archive-${cls}-`, `work-${cls}-`, `photo-${cls}-`]) {
     for (const key of await listKeys(prefix)) { await deleteRaw(key); n++ }
   }
   return n
+}
+
+// ── Általános titkosított JSON-dokumentum (pl. a hóráskönyv gyűjteménye) ──
+export async function loadSealedJson(key) {
+  const raw = await readRaw(key)
+  return raw ? JSON.parse(open(raw).toString('utf8')) : null
+}
+export async function saveSealedJson(key, doc) {
+  await writeRaw(key, seal(Buffer.from(JSON.stringify(doc), 'utf8')))
 }
