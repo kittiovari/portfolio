@@ -243,6 +243,15 @@ export const ART = {
   doc: page(C.blue),
   slides: page('#E0915A'),
   sheet: page(C.green),
+  // szókártyák (Quizlet-felelős): két egymásra tett kártya, az elsőn egy szó és a fordítása
+  quizlet: (
+    <>
+      <rect x="11" y="7" width="22" height="16" rx="3" fill={C.sky} transform="rotate(8 22 15)" />
+      <rect x="7" y="13" width="24" height="18" rx="3" fill={C.paper} />
+      <path d="M12 20h9M12 25h13" strokeWidth="1.6" />
+      <path d="M27 19.5l1.6 1.6 3-3.4" stroke={C.green} strokeWidth="1.8" />
+    </>
+  ),
   // két egymásra tett lap – óraterv másolása
   copy: (
     <>
@@ -338,7 +347,7 @@ export const ART = {
 }
 
 // Ikonválasztóhoz: a választható saját illusztrációk ('art:<név>' formában tárolva)
-export const ART_CHOICES = ['active', 'question', 'perfect_task', 'team1', 'team2', 'team3', 'creative', 'fastest', 'hw_done', 'perfect_hw', 'extra_hw', 'star', 'trophy', 'directions', 'headphones', 'relax', 'energy', 'disruptive', 'passivity', 'missing_eq', 'late', 'no_hw', 'warning', 'bag']
+export const ART_CHOICES = ['active', 'question', 'perfect_task', 'team1', 'team2', 'team3', 'creative', 'fastest', 'hw_done', 'perfect_hw', 'extra_hw', 'quizlet', 'star', 'trophy', 'directions', 'headphones', 'relax', 'energy', 'disruptive', 'passivity', 'missing_eq', 'late', 'no_hw', 'warning', 'bag']
 
 export function Art({ name, className = 'cr-art', title }) {
   const g = ART[name]

@@ -10,6 +10,8 @@ import { PrivilegeEditor } from './privmenu.jsx'
 import { PlanCopy } from './plancopy.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
 import { StepsEditor, hasSteps } from './steps.jsx'
+import { QuizletSettings, TestsSettings } from './quizletui.jsx'
+import { helpersOn, quizletOn, testsOnLesson } from './quizlet.js'
 import {
   ORG_FORMS, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter,
 } from './model.js'
@@ -675,10 +677,10 @@ function OrgPicker({ item, onChange }) {
 const SCHOOL_DAYS = WEEKDAYS.filter((w) => w.id <= 5)
 const SETTINGS_TABS = [
   { id: 'timetable', label: 'Timetable' }, { id: 'calendar', label: 'Calendar' }, { id: 'units', label: 'Units' },
-  { id: 'avatars', label: 'Avatars' }, { id: 'privileges', label: 'Privileges' }, { id: 'access', label: 'Access' }, { id: 'data', label: 'Data' },
+  { id: 'avatars', label: 'Avatars' }, { id: 'quizlet', label: 'Quizlet & tests' }, { id: 'privileges', label: 'Privileges' }, { id: 'access', label: 'Access' }, { id: 'data', label: 'Data' },
 ]
-export function ClassSettings({ doc, update, onClose, className = '', cls, onReload, meta, onClassesChanged }) {
-  const [tab, setTab] = useState('timetable')
+export function ClassSettings({ doc, update, onClose, className = '', cls, onReload, meta, onClassesChanged, initialTab = 'timetable' }) {
+  const [tab, setTab] = useState(initialTab)
   const sched = doc.schedule || []
   const has = (day, p) => sched.some((s) => s.day === day && (s.period === p || (!Number.isInteger(s.period) && s.time === BELLS.normal[p][0])))
   const toggle = (day, p) => update((d) => {
@@ -798,6 +800,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
 
       </>)}
       {tab === 'privileges' && <PrivilegeEditor doc={doc} update={update} />}
+      {tab === 'quizlet' && (<><QuizletSettings doc={doc} update={update} /><TestsSettings doc={doc} update={update} /></>)}
       {tab === 'access' && (<>
       <AccessPanel cls={cls} meta={meta} onChanged={onClassesChanged} />
       </>)}
@@ -927,7 +930,7 @@ function BoardCard({ id, className, style, children }) {
   )
 }
 
-export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps }) {
+export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet }) {
   const today = dayKey()
   const nowKey = nextLessonKey(doc)
   const planned = plannedKeys(doc)
@@ -989,6 +992,15 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
         }}><Icon.plus />New plan</button>
         {isPlanned && <button className="cr-btn cr-btn--sm" onClick={() => setKreta(true)} title="Copy for E-Kréta, download files"><Icon.download />E-Kréta</button>}
       </div>
+      {/* dolgozat / szódolgozat ezen az órán */}
+      {key && (() => {
+        const tl = testsOnLesson(doc, key, lessonTimeline(doc))
+        return tl.length > 0 && (
+          <div className="cr-lboard__tests" role="note">
+            {tl.map((t, i) => <span key={i} className={`is-${t.kind}`}><Art name={t.kind === 'vocab' ? 'vocabulary' : 'perfect_task'} className="cr-art cr-art--xs" />{t.rule ? t.title : `${t.kind === 'vocab' ? 'Vocabulary quiz' : t.kind === 'other' ? 'Note' : 'Test'}${t.title ? `: ${t.title}` : ''}`}</span>)}
+          </div>
+        )
+      })()}
       {kreta && key && <KretaSheet doc={doc} cls={cls} lessonKey={key} onClose={() => setKreta(false)} />}
       {undo && (
         <div className="cr-undo" role="status">
@@ -1095,6 +1107,21 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                       ✓ {it.role === 'attendance' ? 'Take attendance' : 'Check homework'}
                     </button>
                   )}
+                  {/* Quizlet-felelős: pont az új szókészletért (egyben a szókészlet dátuma a diákoldalon) */}
+                  {it.role === 'attendance' && quizletOn(doc) && (() => {
+                    const helpers = helpersOn(doc, splitKey(key).date)
+                    const qs = [...(doc.skills?.positive || [])].find((k) => k.key === 'quizlet')
+                    if (!helpers.length) return <button className="cr-link cr-lcard__qpick" onClick={() => onOpenQuizlet?.()}><Art name="quizlet" className="cr-art cr-art--xs" />Pick the Quizlet helper</button>
+                    const given = qs && doc.events.some((e) => e.l === key && e.k === qs.id)
+                    const names = helpers.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
+                    return (
+                      <button className={`cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light cr-lcard__quizlet ${given ? 'is-given' : ''}`} disabled={!qs}
+                        title={given ? 'Already given for this lesson – click to give again' : 'New word set uploaded – give the Quizlet helper point'}
+                        onClick={() => onQuizlet?.({ ids: helpers, skill: qs, step: { key, itemId: it.id, title } })}>
+                        <Art name="quizlet" className="cr-art cr-art--xs" />{given ? '✓ ' : ''}Quizlet · {names}
+                      </button>
+                    )
+                  })()}
                 </BoardCard>
               )
             })}

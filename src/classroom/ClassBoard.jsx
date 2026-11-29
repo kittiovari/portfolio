@@ -5,6 +5,7 @@ import { AvatarEditor } from './StudentModal.jsx'
 import { sortStudents, fullName, lessonLabel, nameOf } from './model.js'
 import { PlanTimeline, Resource } from './plan.jsx'
 import { RichText } from './richtext.jsx'
+import { StudentQuizletCard, StudentTestsCard } from './quizletui.jsx'
 import { Art } from './art.jsx'
 import { ReportPanel } from './report.jsx'
 import SeasonScene from './SeasonScene.jsx'
@@ -157,6 +158,13 @@ export default function ClassBoard({ cls }) {
               </div>
             ))}
           </div>
+        </div>
+      )}
+      {/* fontos dátumok (dolgozatok) és a Quizlet – a felelős neve, a legújabb szókészlet */}
+      {(data.quizlet || data.tests?.length > 0 || data.vocabQuiz) && (
+        <div className="cr-board__info cr-board__info--hw cr-board__info--qt">
+          <StudentTestsCard data={data} />
+          <StudentQuizletCard data={data} />
         </div>
       )}
       {openExtras.length > 0 && (

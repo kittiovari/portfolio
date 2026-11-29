@@ -1,0 +1,83 @@
+// Quizlet-felelősök és dolgozatok – közös, tiszta logika (a kliens és a szerver is használja)
+//   doc.quizlet = { url, every: 1|2 (hét), per: 1–3 (fő/forduló), start: 'YYYY-MM-DD' (hétfő, a kétheti
+//                   ritmus kezdete), turns: { '<forduló hétfője>': [diák-id-k] }, lastSet: { at, by: [id] } }
+//   doc.tests    = [{ id, date: 'YYYY-MM-DD', kind: 'test' | 'vocab' | 'other', title }]
+//   doc.vocabQuiz = { mode: 'off' | 'every' | 'weekly', weekday: 1–5 }  – szódolgozat-rend
+
+const z2 = (n) => String(n).padStart(2, '0')
+const keyOf = (d) => `${d.getFullYear()}-${z2(d.getMonth() + 1)}-${z2(d.getDate())}`
+const dateOf = (k) => { const [y, m, d] = String(k).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d, 12) }
+const addDays = (k, n) => { const d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d) }
+
+// a hét hétfője (Europe/Budapest szerinti mai naphoz a hívó adja a dátumot)
+export const mondayOf = (k) => { const d = dateOf(k); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return keyOf(d) }
+
+// a forduló kezdő hétfője az adott napon: hetente az adott hét hétfője; kéthetente a kezdőhétfőtől számolva
+// hétvégén (szombat, vasárnap) már a következő hét számít aktuálisnak – ilyenkor jelöljük ki a felelőst
+export function turnStart(q, day) {
+  const wd = (dateOf(day).getDay() + 6) % 7
+  const mon = wd >= 5 ? addDays(mondayOf(day), 7) : mondayOf(day)
+  if ((q?.every || 1) !== 2) return mon
+  const anchor = mondayOf(q?.start || mon)
+  const weeks = Math.round((dateOf(mon) - dateOf(anchor)) / (7 * 864e5))
+  const off = ((weeks % 2) + 2) % 2
+  return addDays(mon, -7 * off)
+}
+export const turnEnd = (q, start) => addDays(start, 7 * (q?.every === 2 ? 2 : 1) - 3) // péntek
+export const nextTurnStart = (q, start) => addDays(start, 7 * (q?.every === 2 ? 2 : 1))
+export const quizletOn = (doc) => Boolean(doc?.quizlet && (doc.quizlet.url || Object.keys(doc.quizlet.turns || {}).length))
+export const helpersOn = (doc, day) => {
+  const q = doc?.quizlet
+  if (!q) return []
+  const ids = new Set((doc.students || []).map((s) => s.id))
+  return (q.turns?.[turnStart(q, day)] || []).filter((id) => ids.has(id))
+}
+
+// igazságos javaslat: akinek eddig a legkevesebb fordulója volt (holtversenyben véletlenszerűen),
+// a kizártak (pl. az előző forduló felelősei) nélkül
+export function suggestHelpers(doc, n, exclude = []) {
+  const count = {}
+  for (const ids of Object.values(doc?.quizlet?.turns || {})) for (const id of ids) count[id] = (count[id] || 0) + 1
+  const skip = new Set(exclude)
+  const pool = (doc?.students || []).filter((s) => !skip.has(s.id)).map((s) => ({ id: s.id, c: count[s.id] || 0, r: Math.random() }))
+  pool.sort((a, b) => a.c - b.c || a.r - b.r)
+  return pool.slice(0, n).map((x) => x.id)
+}
+export const turnCounts = (doc) => {
+  const count = {}
+  for (const ids of Object.values(doc?.quizlet?.turns || {})) for (const id of ids) count[id] = (count[id] || 0) + 1
+  return count
+}
+
+// ── Dolgozatok ──
+export const TEST_KINDS = [
+  { id: 'test', label: 'Test' },
+  { id: 'vocab', label: 'Vocabulary quiz' },
+  { id: 'other', label: 'Other' },
+]
+export const WEEKDAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+export const upcomingTests = (doc, today, limit = 8) => (doc?.tests || [])
+  .filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.date || '') && t.date >= today)
+  .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+  .slice(0, limit)
+
+// a következő szódolgozat a rend szerint – lessonKeys: az órák kulcsai (YYYY-MM-DD[@HH:MM]) időrendben
+export function nextVocabQuiz(rule, lessonKeys, today) {
+  if (!rule || rule.mode === 'off' || !rule.mode) return null
+  const keys = (lessonKeys || []).filter((k) => k.slice(0, 10) >= today)
+  if (rule.mode === 'every') return keys[0] || null
+  const wd = Number(rule.weekday) || 1
+  return keys.find((k) => ((dateOf(k).getDay() + 6) % 7) + 1 === wd) || null
+}
+// az adott óra dolgozatai (az idővonal jelzéséhez)
+export function testsOnLesson(doc, key, lessonKeys) {
+  const day = key.slice(0, 10)
+  const out = (doc?.tests || []).filter((t) => t.date === day).map((t) => ({ kind: t.kind, title: t.title }))
+  const r = doc?.vocabQuiz
+  if (r?.mode === 'every') out.push({ kind: 'vocab', title: 'Vocabulary quiz at the start of the lesson', rule: true })
+  else if (r?.mode === 'weekly') {
+    const first = (lessonKeys || []).find((k) => k.slice(0, 10) >= mondayOf(day) && ((dateOf(k).getDay() + 6) % 7) + 1 === Number(r.weekday))
+    if (first === key) out.push({ kind: 'vocab', title: 'Weekly vocabulary quiz', rule: true })
+  }
+  return out
+}

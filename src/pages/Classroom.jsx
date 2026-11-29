@@ -97,9 +97,10 @@ export default function Classroom() {
   const classTotal = doc ? doc.events.reduce((s, e) => s + e.v, 0) : 0
 
   // ── Pont adása (egy vagy több diáknak) ──
-  const award = (ids, skill, label) => {
+  const award = (ids, skill, label, forStep = null) => {
     const now = Date.now()
-    const step = activeStep ? { l: activeStep.key, st: activeStep.itemId, sn: activeStep.title } : {}
+    const at = forStep || activeStep
+    const step = at ? { l: at.key, st: at.itemId, sn: at.title } : {}
     const evs = ids.map((s) => ({ id: uid(), s, k: skill.id, n: skill.name, i: skill.icon, v: skill.value, t: now, ...step }))
     update((d) => ({ ...d, events: [...d.events, ...evs] }))
     play(skill.value > 0 ? 'positive' : 'negative')
@@ -271,6 +272,13 @@ export default function Classroom() {
             onGivePoints={(step) => givePoints([], step)}
             work={studentWork.work} onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
             onRunSteps={(x) => setModal({ kind: 'steps', ...x })}
+            onOpenQuizlet={() => setModal({ kind: 'settings', tab: 'quizlet' })}
+            onQuizlet={({ ids, skill, step }) => {
+              const names = ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
+              award(ids, skill, names, step)
+              // az új szókészlet dátuma (a diákoldalon látszik)
+              update((d) => ({ ...d, quizlet: { ...(d.quizlet || {}), lastSet: { at: Date.now(), by: ids } } }))
+            }}
             onEdit={(k) => setModal({ kind: 'tool', id: 'today', key: k })} />
         )}
       </div>
@@ -482,7 +490,7 @@ export default function Classroom() {
           onClose={() => { closeModal(); if (!modal.fromBoard) setView('groups') }} onBack={modal.fromBoard ? undefined : backToKit} />}
         {modal?.kind === 'tool' && (modal.id === 'directions' || modal.id === 'tps') && <DirectionsTool key="dir" doc={doc} update={update} onClose={closeModal} onBack={backToKit} onMusic={startMusic} />}
         {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined} onOpenSettings={() => setModal({ kind: 'settings' })} />}
-        {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} />}
+        {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} initialTab={modal.tab || 'timetable'} />}
         {modal?.kind === 'addclass' && <AddClassSheet key="addclass" taken={classList.map((c) => c.id)} onClose={closeModal} onAdded={async (id) => { await refreshClasses(); closeModal(); navigate(`/classroom/${id}`) }} />}
       </AnimatePresence>
 

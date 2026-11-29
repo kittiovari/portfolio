@@ -277,6 +277,8 @@ export const SKILL_DEFS = [
   { key: 'missing_eq', name: 'Missing equipment', icon: '🧩', value: -1, re: /missing equipment|hiányos felszerel/i },
   { key: 'late', name: 'Late', icon: '⏰', value: -1, re: /^late$|^késés$/i },
   { key: 'no_hw', name: 'No homework', icon: '🗑️', value: -2, re: /no homework|nincs házi/i },
+  // a heti / kétheti Quizlet-felelős munkája (új szókészlet feltöltése) – az Attendance kártyáról adható
+  { key: 'quizlet', name: 'Quizlet helper', icon: 'art:quizlet', value: 2, re: /quizlet/i },
 ]
 // Melyik lépésnél / munkaformánál mi adható
 export const POINT_RULES = {
@@ -286,7 +288,7 @@ export const POINT_RULES = {
   groups: ['team1', 'team2', 'team3', 'active', 'creative', 'fastest'],
   reflection: ['active', 'disruptive', 'passivity', 'missing_eq'],
   hwreview: ['hw_done', 'no_hw', 'perfect_hw', 'extra_hw'],
-  attendance: ['late'],
+  attendance: ['late', 'quizlet'],
 }
 // A tanár által szerkesztett szabályok: doc.pointRules[ctx] = [skill id-k]; ha nincs, az alapértelmezés.
 // A Homework review és az Attendance kötött folyamat (kész / nincs házi, késés) – ott csak név, pont, ikon módosítható.
