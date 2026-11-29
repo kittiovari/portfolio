@@ -248,6 +248,10 @@ export function withSkeleton(plan) {
 }
 export const ROLE_LABELS = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Self-reflection & Overall evaluation' }
 export const isFixed = (it) => Boolean(it.role)
+// házi feladat: a fix „Next homework” lépés vagy bármelyik további, házinak jelölt lépés
+// (egy órán több is lehet, bárhol az óra menetében – a diákoldalon egy blokkban látszanak)
+export const isHomeworkItem = (it) => it?.role === 'homework' || (!it?.role && Boolean(it?.tags?.includes('homework')))
+export const newHomeworkItem = () => ({ ...newItem(), minutes: 3, org: 'frontal', tags: ['homework'] })
 
 // ── Pontkategóriák stabil kulccsal + szabályok munkaforma / lépés szerint ──
 // A kulcs (key) a szabályokhoz kell; a név és a pontérték a Class panelen szabadon módosítható.
@@ -331,7 +335,7 @@ export const skillByKey = (doc, key) => [...(doc.skills?.positive || []), ...(do
 
 // Az adott lépésnél adható pontok (a munkaforma szerint; Future homeworknél nincs)
 export function stepSkills(doc, item) {
-  if (!item || item.role === 'homework' || item.role === 'extra' || item.role === 'attendance' || item.role === 'hwreview') return []
+  if (!item || isHomeworkItem(item) || item.role === 'extra' || item.role === 'attendance' || item.role === 'hwreview') return []
   const rule = item.role === 'reflection' ? 'reflection' : item.org
   return ruleSkills(doc, rule)
 }

@@ -1991,6 +1991,4 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-steps__mode { display: inline-flex; gap: 0.2rem; }
 .cr-stepsrun__groups span { display: inline-flex; flex-direction: column; align-items: center; gap: 0.1rem; text-align: center; }
 .cr-stepsrun__groups b { font-size: 0.75em; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; }
-.cr-plan__hw { border-top-color: rgba(63, 110, 154, 0.45); padding-bottom: 0 !important; }
-.cr-plan__hw h3 small { background: #3F6E9A; }
 .cr-stepsrun { padding-top: 4.5rem; }

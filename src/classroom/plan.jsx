@@ -11,7 +11,7 @@ import { PlanCopy } from './plancopy.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
 import { StepsEditor, hasSteps } from './steps.jsx'
 import {
-  ORG_FORMS, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter,
+  ORG_FORMS, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter,
 } from './model.js'
 
 /*
@@ -161,9 +161,9 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
   const total = plan.items.reduce((s, it) => s + mins(it), 0)
   const left = length - total
   // az óra menete: minden lépés egy listában, szabadon átrendezhető (a szorgalmi külön szekció)
-  // a Next homework a szorgalmihoz hasonlóan saját blokkban van (a lépések alatt)
-  const flow = plan.items.filter((it) => it.role !== 'extra' && it.role !== 'homework' && !hwHidden(it))
-  const homeworkItem = plan.items.find((it) => it.role === 'homework')
+  // az óra menete: minden lépés (a házik is) egy listában, szabadon átrendezhető;
+  // a szorgalmi külön szekció
+  const flow = plan.items.filter((it) => it.role !== 'extra' && !hwHidden(it))
   const dropped = (plan.drop || []).filter((r) => ROLE_LABELS[r])
   // a szorgalmi feladat nem része az óra menetének: külön szekció az óraterv alatt
   const extraItem = plan.items.find((it) => it.role === 'extra')
@@ -204,6 +204,17 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
   }
   // Bármelyik lépés törölhető. A fix lépés (Attendance, Warmer…) ennél az óránál kimarad
   // (plan.drop), és a lista alján egy kattintással visszatehető.
+  const addHomework = () => {
+    const it = newHomeworkItem()
+    setPlan((p) => {
+      const items = [...p.items]
+      const after = open ? items.findIndex((x) => x.id === open) : -1
+      const refl = items.findIndex((x) => x.role === 'reflection')
+      items.splice(after >= 0 ? after + 1 : refl >= 0 ? refl : items.length, 0, it)
+      return { ...p, items }
+    })
+    setOpen(it.id)
+  }
   const removeItem = (it) => {
     const named = it.role === 'attendance' || it.role === 'reflection' ? '' : (it.aim || '').trim()
     const filled = Boolean(named || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
@@ -243,8 +254,7 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
   }
 
   // a lépések BEFEJEZÉSÉNEK időpontja a teljes sorrend szerint (a percmező alatt látszik)
-  // a Next homework (külön blokk) mindig az óra végére számít
-  const timed = [...flow, ...(homeworkItem ? [homeworkItem] : [])]
+  const timed = flow
   let acc = 0
   const endOf = {}
   timed.forEach((it) => { acc += mins(it); endOf[it.id] = addMinutes(start0, acc) })
@@ -342,18 +352,13 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
       </Reorder.Group>
       <div className="cr-pcards__add">
         <button className="cr-btn cr-btn--primary" onClick={addItem}><Icon.plus />Add task</button>
+        <button className="cr-btn" onClick={addHomework} title="Add homework – it goes after the open task (drag it anywhere); students see all homework of the lesson together"><Art name="homework" className="cr-art cr-art--sm" />Add homework</button>
       </div>
       {dropped.length > 0 && (
         <div className="cr-plan__restore">
           <span>Add back:</span>
           {dropped.map((r) => <button key={r} type="button" className="cr-plan__restorebtn" onClick={() => restoreRole(r)}><Icon.plus />{ROLE_LABELS[r]}</button>)}
         </div>
-      )}
-      {homeworkItem && (
-        <section className="cr-plan__extra cr-plan__hw" aria-label="Next homework">
-          <h3><Art name="homework" className="cr-art cr-art--md" />Next homework <small>checked at the next lesson</small></h3>
-          <ol className="cr-prows">{row(homeworkItem, { onRemove: () => removeItem(homeworkItem) })}</ol>
-        </section>
       )}
       {extraItem && (
         <section className="cr-plan__extra" aria-label="Extra task">
@@ -540,8 +545,8 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
           </FormatBar>
           <div className={`cr-compose ${over ? 'is-over' : ''}`}>
             <textarea rows={3} value={item.activity || ''} ref={taRef} spellCheck lang="en-GB" onKeyDown={(e) => fmtKeys(e, barRef)}
-              placeholder={role === 'homework' || role === 'extra' ? (role === 'extra' ? 'Extra task: what, where, until when…' : 'Homework: exercises, pages, deadline…') : 'Activity: what happens, instructions, pages…'}
-              onChange={(e) => onChange({ activity: e.target.value })} aria-label={role === 'homework' ? 'Homework details' : 'Activity'} />
+              placeholder={isHomeworkItem(item) || role === 'extra' ? (role === 'extra' ? 'Extra task: what, where, until when…' : 'Homework: exercises, pages, deadline…') : 'Activity: what happens, instructions, pages…'}
+              onChange={(e) => onChange({ activity: e.target.value })} aria-label={isHomeworkItem(item) ? 'Homework details' : 'Activity'} />
             {item.resources?.length > 0 && (
               <div className="cr-compose__res">{item.resources.map((r) => <Resource key={r.id} r={r} cls={cls} onRemove={() => removeRes(r)} />)}</div>
             )}
@@ -563,13 +568,13 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
             )}
           </div>
           {role === 'extra' && <ExtraTaskSetup item={item} onChange={onChange} defaultDue={defaultDue} />}
-          {role !== 'extra' && role !== 'homework' && <StepsEditor item={item} onChange={onChange} />}
-          {role !== 'homework' && role !== 'extra' && (
+          {role !== 'extra' && !isHomeworkItem(item) && <StepsEditor item={item} onChange={onChange} />}
+          {!isHomeworkItem(item) && role !== 'extra' && (
             <label className="cr-pfield">
               <input value={item.equipment || ''} placeholder="Equipment: coursebook, worksheet, speakers…" onChange={(e) => onChange({ equipment: e.target.value })} aria-label="Equipment" />
             </label>
           )}
-          {!role && (
+          {!role && !isHomeworkItem(item) && (
             <div className="cr-pfield">
               <div className="cr-pcard__skills">
                 {TASK_TAGS.map((t) => (
@@ -926,9 +931,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const isPlanned = key && planned.includes(key)
   const prevHw = key ? previousHomework(doc, key) : null
   const filled = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
-  const shown = plan.items.filter((it) => !(it.role === 'hwreview' && !prevHw && !it.forced) && it.role !== 'extra')
-  // a Next homework az idővonalon is az óra végén van (a tervezőben külön blokk)
-  const items = [...shown.filter((it) => it.role !== 'homework'), ...shown.filter((it) => it.role === 'homework')]
+  const items = plan.items.filter((it) => !(it.role === 'hwreview' && !prevHw && !it.forced) && it.role !== 'extra')
   const nav = useTrackNav(track)
   const { time } = key ? splitKey(key) : {}
 
@@ -999,13 +1002,13 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
               const sel = active?.key === key && active?.itemId === it.id
               return (
                 <BoardCard key={it.id} id={it.id} className={`cr-tcard cr-lcard ${sel ? 'is-selected' : ''} ${it.moved ? 'is-moved' : ''}`} style={{ '--tg': tags[0]?.color || '#C9B8C6' }}>
-                  <button className="cr-lcard__btn" onClick={() => { if (it.role !== 'homework' && it.role !== 'extra') onSelect(sel ? null : { key, itemId: it.id, title, role: it.role || null }) }} aria-pressed={sel}>
+                  <button className="cr-lcard__btn" onClick={() => { if (!isHomeworkItem(it) && it.role !== 'extra') onSelect(sel ? null : { key, itemId: it.id, title, role: it.role || null }) }} aria-pressed={sel}>
                     <span className="cr-tcard__badge"><Art name={stepArt(it)} className="cr-art" /></span>
                     <span className="cr-tcard__kind">{i + 1} · {start && Number(it.minutes) > 0 ? `${start}–${addMinutes(start, Number(it.minutes))} · ` : ''}{it.minutes} min</span>
                     {tags.length > 0 && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
                     <b className="cr-tcard__title">{title}</b>
                     {it.from && <small className="cr-lcard__from">↪ from {lessonLabel(it.from, undefined, doc)}</small>}
-                    {it.role !== 'homework' && it.role !== 'extra' && <span className={`cr-lcard__pts ${evs.length ? 'has' : ''}`}>
+                    {!isHomeworkItem(it) && it.role !== 'extra' && <span className={`cr-lcard__pts ${evs.length ? 'has' : ''}`}>
                       {it.role === 'attendance' ? attSummary(doc, splitKey(key).date)
                         : evs.length ? `${sum > 0 ? '+' : ''}${sum} pts · ${kids} student${kids === 1 ? '' : 's'}` : sel ? 'Give points above ↑' : 'No points yet'}
                     </span>}

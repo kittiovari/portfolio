@@ -24,7 +24,8 @@ export function kretaSteps(doc, key) {
     }
     if (!has(it)) continue
     const t = (it.aim || '').trim()
-    out.push({ id: it.id, title: PREFIX[it.role] ? `${PREFIX[it.role]}${t ? `: ${t}` : ''}` : t || 'Feladat', text: plainText(it.activity).trim(), resources: it.resources || [] })
+    const pre = PREFIX[it.role] || (!it.role && it.tags?.includes('homework') ? PREFIX.homework : '')
+    out.push({ id: it.id, title: pre ? `${pre}${t ? `: ${t}` : ''}` : t || 'Feladat', text: plainText(it.activity).trim(), resources: it.resources || [] })
   }
   return { title: (plan.title || '').trim(), steps: out, moved }
 }
