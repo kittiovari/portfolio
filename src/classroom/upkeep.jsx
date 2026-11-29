@@ -226,3 +226,45 @@ export function AccessPanel({ cls, meta, onChanged }) {
     </>
   )
 }
+
+// ── Osztály végleges törlése (Data fül) ──
+// Csak elrejtett osztálynál, és csak ha a tanár pontosan begépeli az osztály nevét. Visszavonhatatlan.
+export function DeleteClassPanel({ cls, meta, onDeleted }) {
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const label = meta?.label || cls
+  const ok = typed.trim() === label
+  const del = async () => {
+    if (!ok || busy) return
+    setBusy(true); setMsg('')
+    try {
+      const res = await fetch('/api/classes', { method: 'DELETE', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cls, confirm: typed.trim() }) })
+      const b = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(b.error || res.status)
+      onDeleted?.()
+    } catch (e) {
+      setMsg(e.message === 'not-hidden' ? 'Hide the class first (Access tab).' : e.message === 'confirm' ? 'The name doesn’t match.' : 'Could not delete – try again.')
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <h3 className="cr-settings__h cr-delclass__h">Delete this class permanently</h3>
+      <div className="cr-upkeep cr-delclass">
+        {!meta?.archived ? (
+          <p className="cr-muted">To delete {label}, first hide it on the <b>Access</b> tab (“Hide class”). This protects your active classes from being deleted by mistake.</p>
+        ) : (
+          <>
+            <p className="cr-muted">This deletes <b>everything</b> in {label}: students, points, lessons, avatars, extra-task hand-ins and photos, uploaded files and archived school years. <b>It can’t be undone.</b> Download a backup above first if you might need anything.</p>
+            <div className="cr-upkeep__row">
+              <input className="cr-upkeep__input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`Type “${label}” to confirm`} autoComplete="off" spellCheck="false" aria-label="Type the class name to confirm" />
+              <button className="cr-btn cr-btn--sm cr-btn--danger" disabled={!ok || busy} onClick={del}><Icon.trash />{busy ? 'Deleting…' : 'Delete class permanently'}</button>
+            </div>
+          </>
+        )}
+        {msg && <p className="cr-codeform__err" role="alert">{msg}</p>}
+      </div>
+    </>
+  )
+}
