@@ -160,13 +160,21 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
   const [music, setMusic] = useState(item.stepMusic || null)
   const pickMusic = (ch) => setMusic((m) => (m === ch ? null : ch))
   const [showPlayer, setShowPlayer] = useState(false) // a Spotify-lejátszó alapból rejtve
+  const topRef = useRef(null)
+  // a lenyitott lejátszó kívülre kattintva becsukódik
+  useEffect(() => {
+    if (!showPlayer) return undefined
+    const close = (e) => { if (!topRef.current?.contains(e.target)) setShowPlayer(false) }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [showPlayer])
 
   if (!cur) return null
   return (
     <FullScreen color={COLOR} onClose={onClose} className="cr-stepsrun">
       {/* zene: a felső sávban, kicsiben – az instrukcióké a hely */}
       {withMusic && (
-        <div className="cr-stepsrun__top">
+        <div className="cr-stepsrun__top" ref={topRef}>
           <div className="cr-stepsrun__music" role="group" aria-label="Background music">
             <Icon.music />
             {MUSIC_CHANNELS.map((c) => (

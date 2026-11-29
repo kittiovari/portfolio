@@ -2140,3 +2140,7 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-lcard__no { position: absolute; top: -14px; left: -10px; z-index: 3; display: grid; place-items: center; min-width: 38px; height: 38px; padding: 0 0.35rem; border-radius: 50%; background: var(--tg, #B9A9B6); color: #fff; font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; line-height: 1; border: 3px solid #fff; box-shadow: 0 6px 14px -6px rgba(36, 20, 34, 0.55); pointer-events: none; }
 .cr-lcard .cr-lcard__btn { padding-top: 1.05rem; }
 .cr-lcard .cr-tcard__kind { padding-left: 1rem; }
+/* a lenyitott lejátszó teljes szélességben (a jobb oldali gombok se vágódjanak le) */
+.cr-stepsrun__top .cr-inmusic:not(.is-hidden) { width: 400px; max-width: calc(100vw - 2rem); height: auto; overflow: visible; border-radius: 12px; box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.55); }
+.cr-stepsrun__top .cr-inmusic iframe { width: 100% !important; }
+@media (max-width: 700px) { .cr-stepsrun__top .cr-inmusic:not(.is-hidden) { width: calc(100vw - 2rem); max-width: none; } }
