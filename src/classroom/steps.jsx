@@ -16,11 +16,6 @@ import { RichText } from './richtext.jsx'
 */
 
 const COLOR = '#2F6F73'
-export const TPS_STEPS = () => [
-  { id: uid(), text: 'Think it over – alone, in silence', min: 1, mode: '' },
-  { id: uid(), text: 'Discuss with your partner', min: 2, mode: 'pairs' },
-  { id: uid(), text: 'Share with the class', min: 2, mode: '' },
-]
 const modeOf = (s) => s.mode || (s.pairs ? 'pairs' : '')
 export const hasSteps = (it) => (it?.steps || []).some((s) => (s.text || '').trim())
 
@@ -64,7 +59,6 @@ export function StepsEditor({ item, onChange }) {
       )}
       <div className="cr-steps__bar">
         <button type="button" className="cr-btn cr-btn--sm" onClick={() => set((l) => [...l, { id: uid(), text: '', min: 0, mode: '' }])} disabled={steps.length >= 30}><Icon.plus />Add step</button>
-        <button type="button" className="cr-btn cr-btn--sm" onClick={() => set((l) => [...l, ...TPS_STEPS()])} disabled={steps.length >= 27} title="Adds Think – Pair – Share as three timed steps (switch step 2 to Groups for group work)"><Icon.bubbles />Think – Pair – Share</button>
         {steps.length > 0 && (
           <label className="cr-steps__music">
             <Icon.music />
@@ -159,7 +153,7 @@ export function DirectionsTool({ doc, update, onClose, onBack, onMusic }) {
   })
   if (run && hasSteps(item)) return <StepsRun doc={doc} item={item} title="" onClose={() => setRun(false)} onMusic={onMusic} />
   return (
-    <Sheet title="Directions · Think – Pair – Share" color={COLOR} icon={<Icon.list />} onClose={onClose} onBack={onBack} className="cr-dirtool">
+    <Sheet title="Directions" color={COLOR} icon={<Icon.list />} onClose={onClose} onBack={onBack} className="cr-dirtool">
       <StepsEditor item={item} onChange={onChange} />
       <div className="cr-form__actions">
         <span className="cr-spacer" />
