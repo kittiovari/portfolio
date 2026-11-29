@@ -277,3 +277,17 @@ export async function deleteAllPhotos(cls) {
   for (const k of await listKeys(`photo-${cls}-`)) { await deleteRaw(k); n++ }
   return n
 }
+
+// ── Egy osztály VÉGLEGES törlése: minden adata (dokumentum, avatarok, fájlok és fájl-index,
+// archivált tanévek, diákmunkák, fotók). Visszavonhatatlan – csak a classes végpont hívja,
+// elrejtett osztályra és névbegépeléses megerősítés után. A kulcsok kötőjellel zárulnak,
+// így pl. a „9b” törlése a „9bx” osztályt nem érinti.
+export async function deleteClassData(cls) {
+  if (!CLASS_ID.test(cls || '')) throw new Error('class id')
+  let n = 0
+  for (const key of [`class-${cls}`, `avatars-${cls}`, `fileindex-${cls}`]) { await deleteRaw(key).catch(() => {}); n++ }
+  for (const prefix of [`file-${cls}-`, `archive-${cls}-`, `work-${cls}-`, `photo-${cls}-`]) {
+    for (const key of await listKeys(prefix)) { await deleteRaw(key); n++ }
+  }
+  return n
+}

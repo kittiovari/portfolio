@@ -1867,3 +1867,5 @@ svg.cr-art.cr-art--toast { width: 64px; height: 64px; }
 .cr-plan__addhw { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0.2rem 0 0.6rem 0.6rem; font-weight: 600; }
 .cr-plan__addhw svg { width: 14px; height: 14px; }
 .cr-plan__addhw small { font-weight: 500; color: #6B5A69; }
+.cr-delclass__h { margin-top: 1.6rem; color: #B4443B; }
+.cr-delclass { padding: 0.8rem 0.9rem; border: 1.5px solid rgba(180, 68, 59, 0.35); border-radius: 14px; background: rgba(180, 68, 59, 0.04); }

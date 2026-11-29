@@ -85,6 +85,9 @@ export default function Classroom() {
   }, [toast])
 
   const points = useMemo(() => (doc ? pointsBy(doc.events) : {}), [doc])
+  // minden hook a korai visszatérés előtt (különben egy törölt/eltűnt osztálynál összeomlik az oldal)
+  const [notice, setNotice] = useState(null)
+  useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 2600); return () => clearTimeout(id) }, [notice])
   if (!meta) return <Navigate to="/classroom" replace />
 
   const today = dayKey()
@@ -113,8 +116,6 @@ export default function Classroom() {
   const groupsToday = doc?.groups || []
 
   // ── Pontadás: mindig egy kijelölt lépéshez (feladathoz) kötve ──
-  const [notice, setNotice] = useState(null)
-  useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 2600); return () => clearTimeout(id) }, [notice])
   const stepItem = (step) => step && doc ? withSkeleton(getPlan(doc, step.key)).items.find((x) => x.id === step.itemId) : null
   const givePoints = (ids = [], step = activeStep) => {
     if (!step) { setNotice('Select a task in the lesson timeline to give points'); return }

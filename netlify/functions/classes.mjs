@@ -1,9 +1,11 @@
 // GET   /api/classes → [{ id, label }] (nyilvános: a belépőképernyő csoportválasztójához)
 // POST  /api/classes { id, label, password } → új osztály (csak tanár)
 // PATCH /api/classes { id, label?, password?, archived? } → módosítás (csak tanár)
+// DELETE /api/classes { id, confirm } → az osztály VÉGLEGES törlése minden adatával (csak tanár;
+//   csak elrejtett osztályra, és ha a confirm pontosan az osztály neve)
 // A diákjelszó scrypt-hashként kerül a (titkosított) nyilvántartásba.
 import { hasSession, json, sameOrigin, hashPassword } from '../lib/security.mjs'
-import { loadRegistry, saveRegistry, CLASS_ID } from '../lib/classroomStore.mjs'
+import { loadRegistry, saveRegistry, CLASS_ID, deleteClassData } from '../lib/classroomStore.mjs'
 
 const clean = (s, n) => String(s || '').trim().slice(0, n)
 
@@ -45,7 +47,16 @@ export default async (req) => {
       await saveRegistry(next)
       return json(200, { ok: true })
     }
-    return json(405, { error: 'method' }, { Allow: 'GET, POST, PATCH' })
+    if (req.method === 'DELETE') {
+      const c = list.find((x) => x.id === id)
+      if (!c) return json(404, { error: 'class' })
+      if (!c.archived) return json(409, { error: 'not-hidden' })
+      if (String(body.confirm || '').trim() !== c.label) return json(400, { error: 'confirm' })
+      const removed = await deleteClassData(id)
+      await saveRegistry(list.filter((x) => x.id !== id))
+      return json(200, { ok: true, removed })
+    }
+    return json(405, { error: 'method' }, { Allow: 'GET, POST, PATCH, DELETE' })
   } catch (err) {
     console.error('classes failed', err?.message)
     return json(500, { error: 'store' })

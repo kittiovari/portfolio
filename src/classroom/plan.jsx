@@ -4,7 +4,7 @@ import { Sheet, Icon } from './ui.jsx'
 import { Art, SkillArt, fileArt, stepArt } from './art.jsx'
 import { KretaSheet } from './kreta.jsx'
 import { AvatarThemePicker } from './Avatar.jsx'
-import { YearPanel, FilesPanel, AccessPanel } from './upkeep.jsx'
+import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.jsx'
 import { ExtraTaskSetup, taskIdOf } from './extratask.jsx'
 import { PrivilegeEditor } from './privmenu.jsx'
 import {
@@ -724,6 +724,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
       {tab === 'data' && (<>
       <YearPanel doc={doc} cls={cls} onReload={() => { onClose(); onReload?.() }} />
       <FilesPanel doc={doc} cls={cls} />
+      <DeleteClassPanel cls={cls} meta={meta} onDeleted={async () => { onClose(); await onClassesChanged?.() }} />
       </>)}
     </Sheet>
   )
