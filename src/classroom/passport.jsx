@@ -5,6 +5,7 @@ import { LevelBadge, BADGE } from './progress.jsx'
 import { sightsOf } from './cities.js'
 import { CityMap } from './citymap.jsx'
 import { LEVELS } from './levels.js'
+import { nameOf } from './model.js'
 
 /*
   English passport – minden beadott szorgalmi feladat és minden elért szint egy bélyeg.
@@ -485,7 +486,7 @@ export function ClassPassports({ doc, classLabel = '' }) {
           return (
             <li key={s.id} className={open === s.id ? 'is-open' : ''}>
               <button className="cr-classpass__row" onClick={() => setOpen(open === s.id ? null : s.id)} aria-expanded={open === s.id}>
-                <span className="cr-classpass__who"><b>{s.first}</b><small>{s.last}</small></span>
+                <span className="cr-classpass__who"><b>{nameOf(s)}</b><small>{s.last}</small></span>
                 <span className="cr-classpass__xp"><b>{lv.pts}</b><small>XP</small></span>
                 <span className="cr-classpass__lv">
                   <LevelBadge id={lv.level?.id || 'start'} className="cr-art cr-art--sm" />

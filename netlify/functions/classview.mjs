@@ -46,7 +46,7 @@ export default async (req, context) => {
     const doc = mergeAvatars(await withSchool(await loadClass(cls)), await loadAvatars(cls))
     if (!doc) return json(200, { students: [], events: [], groups: [], deskmates: [], lessons: [], plan: { title: '', items: [] }, directions: [] }, { Vary: 'Cookie' })
 
-    const students = (doc.students || []).map((s) => ({ id: s.id, first: s.first, last: s.last, avatar: s.avatar }))
+    const students = (doc.students || []).map((s) => ({ id: s.id, first: s.first, last: s.last, ...(s.nick?.trim() ? { nick: s.nick.trim() } : {}), avatar: s.avatar }))
     const ids = new Set(students.map((s) => s.id))
     // a közös jelszóval semmilyen pontadat nem megy ki (osztályösszesítő sem):
     // mindenki csak a saját eredményét látja, a személyes kódjával (/api/studentview)

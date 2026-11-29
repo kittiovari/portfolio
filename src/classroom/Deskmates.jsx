@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { Icon } from './ui.jsx'
-import { sortStudents, pickName } from './model.js'
+import { sortStudents, pickName, nameOf } from './model.js'
 
 /*
   Padtársak (Pairs nézet): tartós párok – a csoportokkal ellentétben nem törlődnek órák között.
@@ -44,7 +44,7 @@ export default function Deskmates({ doc, update, points, onGive }) {
         onDragStart={(e) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move' }}
         onClick={(e) => { e.stopPropagation(); setPicked(picked === id ? null : id) }} title="Drag to a desk">
         <Avatar a={s.avatar} />
-        <span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{s.first}</b></span>
+        <span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
       </div>
     )
   }

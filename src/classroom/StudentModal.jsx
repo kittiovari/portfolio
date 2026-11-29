@@ -7,7 +7,7 @@ import { LevelCard, LockMark, RewardMark } from './progress.jsx'
 import { Passport, ClassPassports } from './passport.jsx'
 import { LEVELS, lockLevel, levelIndex, positiveTotal } from './levels.js'
 import {
-  AVATAR, sortStudents, pickName, POINT_RULES, RULE_LABELS, RULE_FIXED, ruleSkills, newCode, ensureCodes, fullName, uid, parseName, randomAvatar, dayKey,
+  AVATAR, sortStudents, pickName, nameOf, POINT_RULES, RULE_LABELS, RULE_FIXED, ruleSkills, newCode, ensureCodes, fullName, uid, parseName, randomAvatar, dayKey,
 } from './model.js'
 
 /*
@@ -214,12 +214,13 @@ function GivePoints({ doc, update, onGive, editable = false, rulesOnly = false }
 function Customize({ student, update, onClose, level = 0 }) {
   const [first, setFirst] = useState(student.first)
   const [last, setLast] = useState(student.last)
+  const [nick, setNick] = useState(student.nick || '')
   const [avatar, setAvatar] = useState(student.avatar)
 
   const save = (e) => {
     e.preventDefault()
     if (!first.trim()) return
-    update((d) => ({ ...d, students: d.students.map((s) => (s.id === student.id ? { ...s, first: first.trim(), last: last.trim(), avatar } : s)) }))
+    update((d) => ({ ...d, students: d.students.map((s) => (s.id === student.id ? { ...s, first: first.trim(), last: last.trim(), nick: nick.trim(), avatar } : s)) }))
     onClose()
   }
   const remove = () => {
@@ -237,10 +238,11 @@ function Customize({ student, update, onClose, level = 0 }) {
   return (
     <form className="cr-form" onSubmit={save}>
       <AvatarEditor value={avatar} onChange={setAvatar} teacherLevel={level} />
-      <p className="cr-muted">Gold star: a reward {student.first} has unlocked. Lock: above {student.first}’s level ({LEVELS[level - 1]?.name || 'no level yet'}) – the student can’t pick it yet, but you can still give it.</p>
+      <p className="cr-muted">Gold star: a reward {nameOf(student)} has unlocked. Lock: above {nameOf(student)}’s level ({LEVELS[level - 1]?.name || 'no level yet'}) – the student can’t pick it yet, but you can still give it.</p>
       <div className="cr-form__row">
         <label className="cr-field"><span>Surname</span><input value={last} onChange={(e) => setLast(e.target.value)} maxLength={40} /></label>
         <label className="cr-field"><span>First name</span><input value={first} onChange={(e) => setFirst(e.target.value)} maxLength={40} required /></label>
+        <label className="cr-field"><span>Nickname <small>(optional)</small></span><input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={30} placeholder="Shown in class" /></label>
       </div>
       <div className="cr-form__actions">
         <button type="button" className="cr-btn cr-btn--danger" onClick={remove}><Icon.trash />Remove from class</button>
@@ -403,7 +405,7 @@ export function GroupEditor({ doc, group, update, onClose }) {
             return (
               <button type="button" key={s.id} className={`cr-pick ${ids.has(s.id) ? 'is-active' : ''}`} onClick={() => toggle(s.id)} aria-pressed={ids.has(s.id)}
                 title={other ? `Now in ${other.name}${ids.has(s.id) ? ' \u2013 will move here' : ''}` : undefined}>
-                <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{s.first}</b></span>
+                <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
                 {other && <span className={`cr-pick__in ${ids.has(s.id) ? 'is-moving' : ''}`}>{ids.has(s.id) ? `from ${other.name}` : other.name}</span>}
               </button>
             )
@@ -427,7 +429,7 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
   const absentees = sortStudents(doc.students.filter((s) => !presentIds.includes(s.id)))
   const AbsentCards = () => absentees.map((s) => (
     <span key={s.id} className="cr-pick is-absentee" aria-label={`${pickName(s, doc.students)} – absent`}>
-      <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{s.first}</b></span><i className="cr-pick__mark is-abs">absent</i>
+      <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span><i className="cr-pick__mark is-abs">absent</i>
     </span>
   ))
   const [step, setStep] = useState(1)
@@ -485,7 +487,7 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
           <div className="cr-pickgrid">
             {present.map((s) => (
               <button type="button" key={s.id} className={`cr-pick ${done.has(s.id) ? 'is-active is-yes' : ''}`} onClick={() => toggle(done, setDone, s.id)} aria-pressed={done.has(s.id)}>
-                <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{s.first}</b></span>
+                <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
                 {done.has(s.id) && <i className="cr-pick__mark is-yes">✓</i>}
               </button>
             ))}
@@ -505,7 +507,7 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
               const ex = excused.has(s.id)
               return (
                 <button type="button" key={s.id} className={`cr-pick ${ex ? 'is-excused' : 'is-active is-no'}`} onClick={() => toggle(excused, setExcused, s.id)} aria-pressed={!ex}>
-                  <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{s.first}</b></span>
+                  <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
                   <i className={`cr-pick__mark ${ex ? 'is-ex' : 'is-no'}`}>{ex ? 'excused' : '✗'}</i>
                 </button>
               )
@@ -570,7 +572,7 @@ export function AttendanceWizard({ doc, date, preselect = null, onSave, onClose 
           <div className="cr-pickgrid">
             {all.map((s) => (
               <button type="button" key={s.id} className={`cr-pick ${here.has(s.id) ? 'is-active is-yes' : ''}`} onClick={() => toggle(setHere, s.id)} aria-pressed={here.has(s.id)}>
-                <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{s.first}</b></span>
+                <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
                 {here.has(s.id) && <i className="cr-pick__mark is-yes">✓</i>}
               </button>
             ))}
@@ -677,12 +679,12 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
           <div className={`cr-pickgrid ${units?.length ? 'cr-pickgrid--sub' : ''}`}>
             {present.map((s) => (
               <button type="button" key={s.id} className={`cr-pick ${who.has(s.id) ? `is-active ${skill.value < 0 ? 'is-no' : 'is-yes'}` : ''}`} onClick={() => toggle(s.id)} aria-pressed={who.has(s.id)}>
-                <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{s.first}</b></span>
+                <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
                 {who.has(s.id) && <i className={`cr-pick__mark ${skill.value < 0 ? 'is-no' : 'is-yes'}`}>{skill.value > 0 ? `+${skill.value}` : skill.value}</i>}
               </button>
             ))}
             {absentees.map((s) => (
-              <span key={s.id} className="cr-pick is-absentee"><Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{s.first}</b></span><i className="cr-pick__mark is-abs">absent</i></span>
+              <span key={s.id} className="cr-pick is-absentee"><Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span><i className="cr-pick__mark is-abs">absent</i></span>
             ))}
           </div>
           <div className="cr-form__actions">
@@ -846,6 +848,7 @@ export function ClassMembers({ doc, update }) {
             <Avatar a={s.avatar} />
             <input value={s.last} placeholder="Surname" onChange={(e) => setStudent(s.id, { last: e.target.value })} aria-label="Surname" />
             <input value={s.first} placeholder="First name" onChange={(e) => setStudent(s.id, { first: e.target.value })} aria-label="First name" />
+            <input className="cr-members__nick" value={s.nick || ''} placeholder="Nickname" maxLength={30} onChange={(e) => setStudent(s.id, { nick: e.target.value })} aria-label={`Nickname of ${fullName(s)}`} title="Nickname (optional) – shown in class instead of the first name" />
             <code className="cr-members__code" title="Personal code">{s.code || '—'}</code>
             <button className="cr-iconbtn cr-iconbtn--sm" title="New code" aria-label={`New code for ${fullName(s)}`}
               onClick={() => window.confirm(`New code for ${fullName(s)}? The old one stops working.`) && setStudent(s.id, { code: newCode(new Set(doc.students.map((x) => x.code))) })}><Icon.reset /></button>

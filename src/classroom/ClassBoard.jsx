@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Avatar, { ClassAvatar, AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { AvatarEditor } from './StudentModal.jsx'
-import { sortStudents, fullName, lessonLabel } from './model.js'
+import { sortStudents, fullName, lessonLabel, nameOf } from './model.js'
 import { PlanTimeline, Resource, Linkify } from './plan.jsx'
 import { Art } from './art.jsx'
 import { ReportPanel } from './report.jsx'
@@ -195,7 +195,7 @@ export default function ClassBoard({ cls }) {
 
       {meStudent && (
         <div className="cr-subbar">
-          <span className="cr-mebar"><span className="cr-muted">Signed in as <b>{meStudent.first}</b></span><button className="cr-link" onClick={signOut}>Sign out</button></span>
+          <span className="cr-mebar"><span className="cr-muted">Signed in as <b>{nameOf(meStudent)}</b></span><button className="cr-link" onClick={signOut}>Sign out</button></span>
         </div>
       )}
 
@@ -205,10 +205,10 @@ export default function ClassBoard({ cls }) {
         ) : (
           <div className="cr-grid">
             {students.map((s) => (
-              <button key={s.id} className={`cr-tile ${me?.id === s.id ? 'is-me' : ''}`} onClick={() => openStudent(s)} aria-label={`${s.first} – open with personal code`}>
+              <button key={s.id} className={`cr-tile ${me?.id === s.id ? 'is-me' : ''}`} onClick={() => openStudent(s)} aria-label={`${nameOf(s)} – open with personal code`}>
                 <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
                 <span className="cr-tile__last">{s.last || ' '}</span>
-                <span className="cr-tile__first">{s.first}</span>
+                <span className="cr-tile__first">{nameOf(s)}</span>
               </button>
             ))}
           </div>
@@ -275,7 +275,7 @@ export default function ClassBoard({ cls }) {
               {students.map((s) => (
                 <button key={s.id} className="cr-tile" onClick={() => setAsking(s)}>
                   <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
-                  <span className="cr-tile__first">{s.first}</span>
+                  <span className="cr-tile__first">{nameOf(s)}</span>
                 </button>
               ))}
             </div>
@@ -310,7 +310,7 @@ function CodeSheet({ cls, student, onClose, onOk }) {
     } finally { setBusy(false) }
   }
   return (
-    <Sheet title={student.first} onClose={onClose}>
+    <Sheet title={nameOf(student)} onClose={onClose}>
       <form className="cr-form cr-codeform" onSubmit={submit}>
         <div className="cr-codeform__who"><Avatar a={student.avatar} /></div>
         <p className="cr-muted">Is this you? Type your personal code from your teacher to see your own report. Nobody else can see it.</p>

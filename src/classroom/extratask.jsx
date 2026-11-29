@@ -3,7 +3,7 @@ import Avatar from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { Art } from './art.jsx'
 import { Resource, Linkify, uploadFile } from './plan.jsx'
-import { uid, sortStudents, fullName, lessonLabel, getPlan, withSkeleton, splitKey } from './model.js'
+import { uid, sortStudents, fullName, lessonLabel, getPlan, withSkeleton, splitKey, nameOf } from './model.js'
 
 /*
   Szorgalmi feladat (Extra task): tanári kulcs + diák beadás + tanári javítás.
@@ -453,7 +453,7 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
               )
             })}
           </div>
-          {task && missing.length > 0 && <p className="cr-muted cr-xtreview__missing">Not handed in: {missing.map((s) => s.first).join(', ')}</p>}
+          {task && missing.length > 0 && <p className="cr-muted cr-xtreview__missing">Not handed in: {missing.map((s) => nameOf(s)).join(', ')}</p>}
         </>
       )}
       {zoom && (

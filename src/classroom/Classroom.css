@@ -1906,3 +1906,4 @@ svg.cr-art.cr-art--toast { width: 64px; height: 64px; }
 .cr-plan__restorebtn:hover { background: #fff; border-style: solid; }
 .cr-plan__restorebtn svg { width: 14px; height: 14px; }
 .cr-prow__moves { justify-content: flex-end; padding: 0 0.8rem 0.6rem; }
+.cr-sheet .cr-members__list input.cr-members__nick { flex: 0.7; font-style: italic; }

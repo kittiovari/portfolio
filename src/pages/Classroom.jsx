@@ -18,7 +18,7 @@ import Deskmates from '../classroom/Deskmates.jsx'
 import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor } from '../classroom/extratask.jsx'
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import { Art } from '../classroom/art.jsx'
-import { ATTENDANCE, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, pointsBy, sortStudents, uid } from '../classroom/model.js'
+import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, pointsBy, sortStudents, uid } from '../classroom/model.js'
 import '../components/PasswordModal.css'
 import '../classroom/Classroom.css'
 
@@ -224,7 +224,7 @@ export default function Classroom() {
         className={`cr-tile ${a === 'absent' ? 'is-absent' : ''} ${sel ? 'is-selected' : ''} ${toast?.student?.id === s.id ? 'is-awarded' : ''}`}
         onClick={() => onStudent(s)}
         aria-pressed={mode === 'select' ? sel : undefined}
-        aria-label={`${s.first} ${s.last}, ${p} point${Math.abs(p) === 1 ? '' : 's'}${a && a !== 'present' ? `, ${ATTENDANCE[a].label}` : ''}`}
+        aria-label={`${nameOf(s)} ${s.last}, ${p} point${Math.abs(p) === 1 ? '' : 's'}${a && a !== 'present' ? `, ${ATTENDANCE[a].label}` : ''}`}
       >
         <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
         {mode === 'attendance' ? (
@@ -236,7 +236,7 @@ export default function Classroom() {
         )}
         {mode === 'normal' && a && a !== 'present' && <span className={`cr-att cr-att--mini cr-att--${a}`} title={ATTENDANCE[a].label}><AttIcon /></span>}
         <span className="cr-tile__last">{s.last || ' '}</span>
-        <span className="cr-tile__first">{s.first}</span>
+        <span className="cr-tile__first">{nameOf(s)}</span>
         <AnimatePresence>
           {floats.filter((f) => f.s === s.id).map((f) => (
             <motion.span key={f.key} className={`cr-float ${f.v < 0 ? 'is-neg' : ''}`}

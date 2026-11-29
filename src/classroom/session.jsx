@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { Sheet, Icon, play, lockBody, unlockBody } from './ui.jsx'
 import { useCountdown } from './tools.jsx'
-import { fmtTime, dayKey } from './model.js'
+import { fmtTime, dayKey, nameOf } from './model.js'
 import { api, connect, disconnect, finishLogin, getToken, isConfigured, isConnected, loadSdk } from './spotify.js'
 
 /*
@@ -69,7 +69,7 @@ export function ChannelArt({ id, className = 'cr-chart' }) {
 export function SessionSetup({ doc, onStart, onClose, onBack }) {
   // DJ-kiváltság: ha ma valaki beváltotta, az ő választása az alapértelmezett zene
   const dj = [...(doc.events || [])].filter((e) => e.redeem && e.dj && dayKey(new Date(e.t)) === dayKey()).sort((a, b) => b.t - a.t)[0]
-  const djName = dj ? doc.students?.find((s) => s.id === dj.s)?.first : null
+  const djName = dj ? nameOf(doc.students?.find((s) => s.id === dj.s)) || null : null
   const [timerOn, setTimerOn] = useState(true)
   const [secs, setSecs] = useState(300)
   const [customOpen, setCustomOpen] = useState(false)

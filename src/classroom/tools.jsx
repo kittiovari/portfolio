@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { Sheet, FullScreen, Icon, play } from './ui.jsx'
-import { dayKey, fmtTime, isAbsent, makeGroups, shortName, shuffle, sortStudents, uid, pickName } from './model.js'
+import { dayKey, fmtTime, isAbsent, makeGroups, shortName, shuffle, sortStudents, uid, pickName, nameOf } from './model.js'
 
 export const TOOLS = [
   { id: 'session', label: 'Timer & music', color: '#6A4BC4', icon: Icon.timer },
@@ -222,7 +222,7 @@ function AvoidPairs({ doc, update, color, onBack, onClose }) {
       <div className="cr-pickgrid">
         {sortStudents(doc.students).map((s) => (
           <button type="button" key={s.id} className={`cr-pick ${sel.includes(s.id) ? 'is-active' : ''}`} onClick={() => choose(s.id)}>
-            <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{s.first}</b></span>
+            <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
           </button>
         ))}
       </div>
