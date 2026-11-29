@@ -330,6 +330,25 @@ function MusicBar({ m }) {
   )
 }
 
+// ── Beágyazható zenelejátszó: ugyanaz a Spotify-lejátszó, mint a Timer & musicban, de egy másik
+// eszköz (pl. az Instructions vetítés) saját felületén belül ──
+export function InlineMusic({ channel, doc }) {
+  const id = playlistId(linkOf(doc, channel))
+  const host = useRef(null)
+  const [useSdk] = useState(() => isConfigured() && isConnected())
+  const uri = id ? `spotify:playlist:${id}` : null
+  const sdk = useSdkPlayer(useSdk ? uri : null, id)
+  const embed = useSpotify(host, useSdk ? null : uri)
+  if (!id) return null
+  return (
+    <div className="cr-inmusic">
+      {useSdk ? <MusicBar m={sdk} />
+        : embed.error ? <p className="cr-hint">The Spotify player didn't load. Check your internet connection.</p>
+          : <div ref={host} className="cr-session__embed" />}
+    </div>
+  )
+}
+
 // ── Futó nézet: egyetlen elem, ami teljes képernyő és kompakt között vált ──
 // (így a zene váltáskor sem szakad meg)
 export function SessionPlayer({ session, onMode, onClose }) {

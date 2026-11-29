@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { FullScreen, Sheet, Icon, play } from './ui.jsx'
 import { fmtTime, isAbsent, pickName, shuffle, uid } from './model.js'
 import { useCountdown } from './tools.jsx'
-import { MUSIC_CHANNELS } from './session.jsx'
+import { MUSIC_CHANNELS, InlineMusic } from './session.jsx'
 import { RichText } from './richtext.jsx'
 import { OrgIcon } from './plan.jsx'
 
@@ -53,7 +53,7 @@ export function StepsEditor({ item, onChange, doc = null, defaultOpen }) {
             aria-label="Preview the instructions" title={hasSteps(item) ? 'Preview – how it looks on the board' : 'Write an instruction to preview it'}><Icon.eye /></button>
         )}
       </div>
-      {preview && doc && <StepsRun doc={doc} item={{ ...item, stepMusic: null }} title="Preview" onClose={() => setPreview(false)} />}
+      {preview && doc && <StepsRun doc={doc} item={{ ...item, stepMusic: null }} title="Preview" onClose={() => setPreview(false)} withMusic={false} />}
       {open && shown.length > 0 && (
         <ol className="cr-steps__list">
           {shown.map((s, i) => (
@@ -112,7 +112,7 @@ export function StepsEditor({ item, onChange, doc = null, defaultOpen }) {
 }
 
 // ── Vetítés: teljes képernyő, aktuális lépés kiemelve, időzítő, párok ──
-export function StepsRun({ doc, item, title, onClose, onMusic }) {
+export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
   const steps = (item.steps || []).filter((s) => (s.text || '').trim())
   const [i, setI] = useState(0)
   const cur = steps[i]
@@ -156,15 +156,14 @@ export function StepsRun({ doc, item, title, onClose, onMusic }) {
     if (secs > 0) c.restart(secs); else c.reset(0)
   }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   // háttérzene a Timer & music lejátszójával (kompakt sáv), a vetítés indításakor
+  // zene a vetítésen belül: az előre beállított, vagy menet közben Relax / Active (újrakattintásra leáll)
   const [music, setMusic] = useState(item.stepMusic || null)
-  useEffect(() => { if (item.stepMusic) onMusic?.(item.stepMusic) }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  // zene menet közben is: Relax / Active indítása, újrakattintásra leállítás (a Timer & music lejátszója)
-  const pickMusic = (ch) => { const next = music === ch ? null : ch; setMusic(next); onMusic?.(next) }
+  const pickMusic = (ch) => setMusic((m) => (m === ch ? null : ch))
 
   if (!cur) return null
   return (
     <FullScreen color={COLOR} onClose={onClose} className="cr-stepsrun">
-      {onMusic && (
+      {withMusic && (
         <div className="cr-stepsrun__music" role="group" aria-label="Background music">
           <Icon.music />
           {MUSIC_CHANNELS.map((c) => (
@@ -207,6 +206,8 @@ export function StepsRun({ doc, item, title, onClose, onMusic }) {
         {secs > 0 && <button className="cr-ctrl cr-ctrl--text cr-stepsrun__add" onClick={() => c.add(300)} title="Add 5 minutes">+5 min</button>}
         <button className={`cr-ctrl ${secs > 0 ? '' : 'cr-ctrl--main'}`} onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next step"><Icon.next /></button>
       </div>
+      {/* a zenelejátszó a vetítés része (nem külön ablak) */}
+      {withMusic && music && <InlineMusic key={music} channel={music} doc={doc} />}
     </FullScreen>
   )
 }
@@ -214,7 +215,7 @@ export function StepsRun({ doc, item, title, onClose, onMusic }) {
 // ── Toolkit: a kombinált Directions (+ Think–Pair–Share / Think–Group–Share) eszköz ──
 // Óratervtől független, az osztályhoz mentett lépéssor (doc.toolSteps). Első megnyitáskor a régi
 // Directions-lista (doc.directions) lépései kerülnek bele.
-export function DirectionsTool({ doc, update, onClose, onBack, onMusic }) {
+export function DirectionsTool({ doc, update, onClose, onBack }) {
   const [run, setRun] = useState(false)
   const SAMPLE = ['Take out your notebook', 'Open your book at page 50', 'Work in pairs for 10 minutes']
   const old = (doc.directions || []).filter((t) => !SAMPLE.includes(t))
@@ -223,7 +224,7 @@ export function DirectionsTool({ doc, update, onClose, onBack, onMusic }) {
     const cur = d.toolSteps || item
     return { ...d, toolSteps: { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch) } }
   })
-  if (run && hasSteps(item)) return <StepsRun doc={doc} item={item} title="" onClose={() => setRun(false)} onMusic={onMusic} />
+  if (run && hasSteps(item)) return <StepsRun doc={doc} item={item} title="" onClose={() => setRun(false)} />
   return (
     <Sheet title="Instructions" color={COLOR} icon={<Icon.list />} onClose={onClose} onBack={onBack} className="cr-dirtool">
       <StepsEditor item={item} onChange={onChange} doc={doc} defaultOpen />

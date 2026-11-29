@@ -2114,3 +2114,6 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-stepsrun__music button { padding: 0.35rem 0.8rem; border: 0; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
 .cr-stepsrun__music button:hover { background: rgba(255, 255, 255, 0.16); }
 .cr-stepsrun__music button.is-on { background: #fff; color: #2F6F73; }
+/* a vetítés saját zenelejátszója (a gombsor alatt) */
+.cr-inmusic { width: min(560px, 100%); }
+.cr-inmusic .cr-mbar { background: rgba(0, 0, 0, 0.2); }
