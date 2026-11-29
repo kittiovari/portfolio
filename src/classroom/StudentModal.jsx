@@ -7,7 +7,7 @@ import { LevelCard, LockMark, RewardMark } from './progress.jsx'
 import { Passport, ClassPassports } from './passport.jsx'
 import { LEVELS, lockLevel, levelIndex, positiveTotal } from './levels.js'
 import {
-  AVATAR, sortStudents, pickName, POINT_RULES, RULE_LABELS, newCode, ensureCodes, fullName, uid, parseName, randomAvatar, dayKey,
+  AVATAR, sortStudents, pickName, POINT_RULES, RULE_LABELS, RULE_FIXED, ruleSkills, newCode, ensureCodes, fullName, uid, parseName, randomAvatar, dayKey,
 } from './model.js'
 
 /*
@@ -696,10 +696,14 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
   )
 }
 
-// ── Class panel: pontszabályok – minden szempont listázva, a pontérték helyben módosítható ──
+// ── Class panel: pontszabályok – munkaformánként / lépésenként: név, pont és ikon helyben módosítható,
+// tétel levehető, új vagy meglévő tétel hozzáadható. A Homework review és az Attendance kötött folyamat,
+// ott csak a meglévő tételek módosíthatók. Ugyanaz a tétel több helyen is szerepelhet (pl. Pair és Group work).
 export function PointRules({ doc, update }) {
   const all = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])]
-  const byKey = (k) => all.find((x) => x.key === k)
+  const [icon, setIcon] = useState(null) // `${ctx}:${skillId}` vagy `${ctx}:new`
+  const [adding, setAdding] = useState(null) // ctx
+  const [form, setForm] = useState(null) // { pick, name, sign, value, icon }
   const setSkill = (id, patch) => update((d) => ({
     ...d,
     skills: {
@@ -707,21 +711,104 @@ export function PointRules({ doc, update }) {
       negative: d.skills.negative.map((k) => (k.id === id ? { ...k, ...patch } : k)),
     },
   }))
+  const idsOf = (d, ctx) => ruleSkills(d, ctx).map((k) => k.id)
+  const remove = (ctx, k) => {
+    if (!window.confirm(`Remove “${k.name}” from ${RULE_LABELS[ctx]}? Points already given stay.`)) return
+    update((d) => {
+      const pointRules = { ...(d.pointRules || {}), [ctx]: idsOf(d, ctx).filter((id) => id !== k.id) }
+      // egy saját (nem alap) tétel, amely sehol máshol nem szerepel, a listából is törlődik
+      const used = Object.keys(POINT_RULES).some((c) => idsOf({ ...d, pointRules }, c).includes(k.id))
+      const skills = !k.key && !used
+        ? { positive: d.skills.positive.filter((x) => x.id !== k.id), negative: d.skills.negative.filter((x) => x.id !== k.id) }
+        : d.skills
+      return { ...d, skills, pointRules }
+    })
+  }
+  const closeAdd = () => { setAdding(null); setForm(null); setIcon(null) }
+  const openAdd = (ctx) => { setAdding(ctx); setIcon(null); setForm({ pick: 'new', name: '', sign: 1, value: 1, icon: 'art:star' }) }
+  const saveAdd = (e) => {
+    e.preventDefault()
+    const ctx = adding
+    if (form.pick === 'new') {
+      const name = form.name.trim()
+      if (!name) return
+      const value = form.sign * Math.max(1, Math.min(10, Math.round(Number(form.value) || 1)))
+      const item = { id: uid(), name: name.slice(0, 60), icon: form.icon, value }
+      update((d) => ({
+        ...d,
+        skills: value > 0 ? { ...d.skills, positive: [...d.skills.positive, item] } : { ...d.skills, negative: [...d.skills.negative, item] },
+        pointRules: { ...(d.pointRules || {}), [ctx]: [...idsOf(d, ctx), item.id] },
+      }))
+    } else {
+      update((d) => ({ ...d, pointRules: { ...(d.pointRules || {}), [ctx]: [...idsOf(d, ctx).filter((id) => id !== form.pick), form.pick] } }))
+    }
+    closeAdd()
+  }
+  const flipSign = (sign) => {
+    // az alapikon igazodik az előjelhez (csillag / figyelmeztetés), a kézzel választott marad
+    const auto = form.icon === 'art:star' || form.icon === 'art:warning'
+    setForm({ ...form, sign, icon: auto ? (sign > 0 ? 'art:star' : 'art:warning') : form.icon })
+  }
   return (
     <div className="cr-rules">
-      {Object.entries(POINT_RULES).map(([ctx, keys]) => (
-        <section key={ctx} className="cr-rules__ctx">
-          <h3>{RULE_LABELS[ctx]}</h3>
-          {keys.map(byKey).filter(Boolean).map((k) => (
-            <div key={k.id} className="cr-rules__row">
-              <span className="cr-rules__icon"><SkillArt skill={k} className="cr-art cr-art--sm" /></span>
-              <input className="cr-rules__name" value={k.name} onChange={(e) => setSkill(k.id, { name: e.target.value })} aria-label="Name" />
-              <input className={`cr-rules__val ${k.value < 0 ? 'is-neg' : ''}`} type="number" min={k.value < 0 ? -10 : 1} max={k.value < 0 ? -1 : 10} value={k.value}
-                onChange={(e) => { const v = Math.round(Number(e.target.value) || 0); if (v) setSkill(k.id, { value: k.value < 0 ? -Math.abs(v) : Math.abs(v) }) }} aria-label="Points" />
-            </div>
-          ))}
-        </section>
-      ))}
+      {Object.keys(POINT_RULES).map((ctx) => {
+        const list = ruleSkills(doc, ctx)
+        const fixed = RULE_FIXED.includes(ctx)
+        const others = all.filter((k) => !list.some((x) => x.id === k.id))
+        return (
+          <section key={ctx} className="cr-rules__ctx">
+            <h3>{RULE_LABELS[ctx]}</h3>
+            {list.map((k) => (
+              <div key={k.id} className="cr-rules__item">
+                <div className="cr-rules__row">
+                  <button type="button" className="cr-rules__icon" onClick={() => setIcon((o) => (o === `${ctx}:${k.id}` ? null : `${ctx}:${k.id}`))} aria-expanded={icon === `${ctx}:${k.id}`} aria-label={`Change icon of ${k.name}`} title="Change icon">
+                    <SkillArt skill={k} className="cr-art cr-art--sm" />
+                  </button>
+                  <input className="cr-rules__name" value={k.name} maxLength={60} onChange={(e) => setSkill(k.id, { name: e.target.value })} aria-label="Name" />
+                  <input className={`cr-rules__val ${k.value < 0 ? 'is-neg' : ''}`} type="number" min={k.value < 0 ? -10 : 1} max={k.value < 0 ? -1 : 10} value={k.value}
+                    onChange={(e) => { const v = Math.min(10, Math.abs(Math.round(Number(e.target.value) || 0))); if (v) setSkill(k.id, { value: k.value < 0 ? -v : v }) }} aria-label="Points" />
+                  {!fixed && <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-rules__del" onClick={() => remove(ctx, k)} aria-label={`Remove ${k.name}`} title="Remove"><Icon.trash /></button>}
+                </div>
+                {icon === `${ctx}:${k.id}` && <IconGrid value={k.icon} onPick={(ic) => { setSkill(k.id, { icon: ic }); setIcon(null) }} />}
+              </div>
+            ))}
+            {fixed && <p className="cr-rules__note">Fixed step – you can rename these and change their points and icons.</p>}
+            {!fixed && adding !== ctx && (
+              <button type="button" className="cr-rules__addbtn" onClick={() => openAdd(ctx)}><Icon.plus />Add point</button>
+            )}
+            {!fixed && adding === ctx && form && (
+              <form className="cr-rules__add" onSubmit={saveAdd}>
+                <select value={form.pick} onChange={(e) => setForm({ ...form, pick: e.target.value })} aria-label="Point to add">
+                  <option value="new">New point…</option>
+                  {others.length > 0 && (
+                    <optgroup label="Existing points">
+                      {others.map((k) => <option key={k.id} value={k.id}>{k.name} ({k.value > 0 ? `+${k.value}` : k.value})</option>)}
+                    </optgroup>
+                  )}
+                </select>
+                {form.pick === 'new' && (
+                  <div className="cr-rules__row">
+                    <button type="button" className="cr-rules__icon" onClick={() => setIcon((o) => (o === `${ctx}:new` ? null : `${ctx}:new`))} aria-expanded={icon === `${ctx}:new`} aria-label="Choose icon" title="Choose icon">
+                      <SkillArt skill={{ icon: form.icon, value: form.sign }} className="cr-art cr-art--sm" />
+                    </button>
+                    <input className="cr-rules__name is-new" value={form.name} maxLength={60} autoFocus placeholder="Name" onChange={(e) => setForm({ ...form, name: e.target.value })} aria-label="Name" />
+                    <select className="cr-rules__sign" value={form.sign} onChange={(e) => flipSign(Number(e.target.value))} aria-label="Praise or needs work">
+                      <option value={1}>+</option>
+                      <option value={-1}>−</option>
+                    </select>
+                    <input className={`cr-rules__val ${form.sign < 0 ? 'is-neg' : ''}`} type="number" min={1} max={10} value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} aria-label="Points" />
+                  </div>
+                )}
+                {form.pick === 'new' && icon === `${ctx}:new` && <IconGrid value={form.icon} onPick={(ic) => { setForm({ ...form, icon: ic }); setIcon(null) }} />}
+                <div className="cr-rules__addbar">
+                  <button type="button" className="cr-btn cr-btn--sm" onClick={closeAdd}>Cancel</button>
+                  <button type="submit" className="cr-btn cr-btn--sm cr-btn--primary" disabled={form.pick === 'new' && !form.name.trim()}>Add</button>
+                </div>
+              </form>
+            )}
+          </section>
+        )
+      })}
     </div>
   )
 }

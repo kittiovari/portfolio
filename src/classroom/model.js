@@ -256,6 +256,17 @@ export const POINT_RULES = {
   hwreview: ['hw_done', 'no_hw', 'perfect_hw', 'extra_hw'],
   attendance: ['late'],
 }
+// A tanár által szerkesztett szabályok: doc.pointRules[ctx] = [skill id-k]; ha nincs, az alapértelmezés.
+// A Homework review és az Attendance kötött folyamat (kész / nincs házi, késés) – ott csak név, pont, ikon módosítható.
+export const RULE_FIXED = ['hwreview', 'attendance']
+export function ruleSkills(doc, ctx) {
+  const ids = RULE_FIXED.includes(ctx) ? null : doc?.pointRules?.[ctx]
+  if (Array.isArray(ids)) {
+    const all = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])]
+    return ids.map((id) => all.find((k) => k.id === id)).filter(Boolean)
+  }
+  return (POINT_RULES[ctx] || []).map((k) => skillByKey(doc, k)).filter(Boolean)
+}
 export const RULE_LABELS = {
   frontal: 'Frontal work', individual: 'Individual work', pairs: 'Pair work', groups: 'Group work',
   reflection: 'Self-reflection & Overall evaluation', hwreview: 'Homework review', attendance: 'Attendance',
@@ -299,7 +310,7 @@ export const skillByKey = (doc, key) => [...(doc.skills?.positive || []), ...(do
 export function stepSkills(doc, item) {
   if (!item || item.role === 'homework' || item.role === 'extra' || item.role === 'attendance' || item.role === 'hwreview') return []
   const rule = item.role === 'reflection' ? 'reflection' : item.org
-  return (POINT_RULES[rule] || []).map((k) => skillByKey(doc, k)).filter(Boolean)
+  return ruleSkills(doc, rule)
 }
 const hasContent = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length)
 

@@ -345,8 +345,9 @@ export function Art({ name, className = 'cr-art', title }) {
 // régi emoji → a hozzá legközelebbi rajz (vagy csillag/figyelmeztetés)
 const LEGACY = { '💡': 'active', '❓': 'question', '🎯': 'perfect_task', '🥇': 'team1', '🥈': 'team2', '🥉': 'team3', '🎨': 'creative', '⚡': 'fastest', '👍': 'hw_done', '📁': 'perfect_hw', '🌟': 'extra_hw', '⭐': 'star', '🛸': 'disruptive', '😶': 'passivity', '🧩': 'missing_eq', '⏰': 'late', '🗑️': 'no_hw', '🗑': 'no_hw', '🏆': 'trophy', '⚠️': 'warning', '👑': 'trophy' }
 export function artName({ key, icon, value } = {}) {
-  if (key && ART[key]) return key
+  // a kézzel választott ikon az erősebb (a Point rules panelen bármelyik kategóriáé cserélhető)
   if (typeof icon === 'string' && icon.startsWith('art:') && ART[icon.slice(4)]) return icon.slice(4)
+  if (key && ART[key]) return key
   if (icon && LEGACY[icon]) return LEGACY[icon]
   return value < 0 ? 'warning' : 'star'
 }
