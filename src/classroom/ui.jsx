@@ -4,12 +4,24 @@ import { motion } from 'framer-motion'
 
 const ease = [0.22, 1, 0.36, 1]
 
+// Esc: mindig csak a legfelső (utoljára megnyílt) lap / teljes képernyő záródik be
+// (korábban az egymásra nyílt lapok egyszerre csukódtak be)
+const escStack = []
+let escBound = false
 function useEscape(onClose) {
+  const ref = useRef(onClose)
+  ref.current = onClose
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose?.() } }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+    if (!escBound) {
+      escBound = true
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && escStack.length) { e.stopPropagation(); escStack[escStack.length - 1]() }
+      })
+    }
+    const entry = () => ref.current?.()
+    escStack.push(entry)
+    return () => { const i = escStack.lastIndexOf(entry); if (i >= 0) escStack.splice(i, 1) }
+  }, [])
 }
 
 // Számlálós görgetészár: több egymásra nyíló lapnál is csak az utolsó bezárása
@@ -131,6 +143,7 @@ export const Icon = {
   mute: svg('M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5'),
   next: svg('M9 6l6 6-6 6'),
   expand: svg('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'),
+  eye: svg(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></>),
   compact: svg('M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'),
   prev: svg('M7 6v12M18 6.5v11L9.5 12z'),
   skip: svg('M17 6v12M6 6.5v11l8.5-5.5z'),

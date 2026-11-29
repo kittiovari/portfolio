@@ -248,6 +248,15 @@ export function withSkeleton(plan) {
 }
 export const ROLE_LABELS = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Self-reflection & Overall evaluation' }
 export const isFixed = (it) => Boolean(it.role)
+// házi feladat: a fix „Next homework” lépés vagy bármelyik további, házinak jelölt lépés
+// (egy órán több is lehet, bárhol az óra menetében – a diákoldalon egy blokkban látszanak)
+export const isHomeworkItem = (it) => it?.role === 'homework' || (!it?.role && Boolean(it?.tags?.includes('homework')))
+// a házik sorszáma az órán belül (csak ha egynél több van): { id: 1, … }
+export function homeworkNumbers(items = []) {
+  const hw = items.filter((it) => isHomeworkItem(it) && !it.moved)
+  return hw.length > 1 ? Object.fromEntries(hw.map((it, i) => [it.id, i + 1])) : {}
+}
+export const newHomeworkItem = () => ({ ...newItem(), minutes: 3, org: 'frontal', tags: ['homework'] })
 
 // ── Pontkategóriák stabil kulccsal + szabályok munkaforma / lépés szerint ──
 // A kulcs (key) a szabályokhoz kell; a név és a pontérték a Class panelen szabadon módosítható.
@@ -268,6 +277,8 @@ export const SKILL_DEFS = [
   { key: 'missing_eq', name: 'Missing equipment', icon: '🧩', value: -1, re: /missing equipment|hiányos felszerel/i },
   { key: 'late', name: 'Late', icon: '⏰', value: -1, re: /^late$|^késés$/i },
   { key: 'no_hw', name: 'No homework', icon: '🗑️', value: -2, re: /no homework|nincs házi/i },
+  // a heti / kétheti Quizlet-felelős munkája (új szókészlet feltöltése) – az Attendance kártyáról adható
+  { key: 'quizlet', name: 'Quizlet helper', icon: 'art:quizlet', value: 2, re: /quizlet/i },
 ]
 // Melyik lépésnél / munkaformánál mi adható
 export const POINT_RULES = {
@@ -277,7 +288,7 @@ export const POINT_RULES = {
   groups: ['team1', 'team2', 'team3', 'active', 'creative', 'fastest'],
   reflection: ['active', 'disruptive', 'passivity', 'missing_eq'],
   hwreview: ['hw_done', 'no_hw', 'perfect_hw', 'extra_hw'],
-  attendance: ['late'],
+  attendance: ['late', 'quizlet'],
 }
 // A tanár által szerkesztett szabályok: doc.pointRules[ctx] = [skill id-k]; ha nincs, az alapértelmezés.
 // A Homework review és az Attendance kötött folyamat (kész / nincs házi, késés) – ott csak név, pont, ikon módosítható.
@@ -331,7 +342,7 @@ export const skillByKey = (doc, key) => [...(doc.skills?.positive || []), ...(do
 
 // Az adott lépésnél adható pontok (a munkaforma szerint; Future homeworknél nincs)
 export function stepSkills(doc, item) {
-  if (!item || item.role === 'homework' || item.role === 'extra' || item.role === 'attendance' || item.role === 'hwreview') return []
+  if (!item || isHomeworkItem(item) || item.role === 'extra' || item.role === 'attendance' || item.role === 'hwreview') return []
   const rule = item.role === 'reflection' ? 'reflection' : item.org
   return ruleSkills(doc, rule)
 }

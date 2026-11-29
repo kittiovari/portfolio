@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Sheet, Icon } from './ui.jsx'
 import { getPlan, withSkeleton, previousHomework, splitKey, lessonStart, periodOfKey } from './model.js'
+import { plainText } from './richtext.jsx'
 
 export const fileUrl = (cls, id) => `/api/classfile/${cls}/${id}`
 const has = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length)
@@ -12,18 +13,23 @@ export function kretaSteps(doc, key) {
   const prev = previousHomework(doc, key)
   const out = []
   const moved = []
+  // több házi esetén sorszám: „Házi feladat 2”
+  const hwList = plan.items.filter((it) => !it.moved && (it.role === 'homework' || (!it.role && it.tags?.includes('homework'))) && has(it))
+  const hwNo = hwList.length > 1 ? Object.fromEntries(hwList.map((it, i) => [it.id, i + 1])) : {}
   for (const it of plan.items) {
     if (it.moved) { moved.push((it.aim || '').trim() || 'Feladat'); continue }
     if (it.role === 'attendance' || it.role === 'reflection') continue
     if (it.role === 'hwreview') {
       // csak megemlítjük – a feladat a korábbi E-Kréta-bejegyzésben már szerepel
       if (prev) out.push({ id: it.id, title: PREFIX.hwreview, text: '', resources: [] })
-      else if (it.forced) out.push({ id: it.id, title: `${PREFIX.hwreview}${(it.aim || '').trim() ? `: ${it.aim.trim()}` : ''}`, text: (it.activity || '').trim(), resources: it.resources || [] })
+      else if (it.forced) out.push({ id: it.id, title: `${PREFIX.hwreview}${(it.aim || '').trim() ? `: ${it.aim.trim()}` : ''}`, text: plainText(it.activity).trim(), resources: it.resources || [] })
       continue
     }
     if (!has(it)) continue
     const t = (it.aim || '').trim()
-    out.push({ id: it.id, title: PREFIX[it.role] ? `${PREFIX[it.role]}${t ? `: ${t}` : ''}` : t || 'Feladat', text: (it.activity || '').trim(), resources: it.resources || [] })
+    const pre0 = PREFIX[it.role] || (!it.role && it.tags?.includes('homework') ? PREFIX.homework : '')
+    const pre = hwNo[it.id] ? `${pre0} ${hwNo[it.id]}` : pre0
+    out.push({ id: it.id, title: pre ? `${pre}${t ? `: ${t}` : ''}` : t || 'Feladat', text: plainText(it.activity).trim(), resources: it.resources || [] })
   }
   return { title: (plan.title || '').trim(), steps: out, moved }
 }

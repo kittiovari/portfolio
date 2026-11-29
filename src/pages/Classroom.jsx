@@ -5,10 +5,11 @@ import Avatar, { AvatarThemeContext, ClassAvatar } from '../classroom/Avatar.jsx
 import { Icon, play, isMuted, setMuted } from '../classroom/ui.jsx'
 import { TargetModal, AddStudents, GroupEditor, HomeworkWizard, AttendanceWizard, PointsWizard } from '../classroom/StudentModal.jsx'
 import {
-  Toolkit, RandomTool, GroupMakerTool, DirectionsTool, TpsTool,
+  Toolkit, RandomTool, GroupMakerTool,
 } from '../classroom/tools.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, OrgIcon, ExtraTasksPanel } from '../classroom/plan.jsx'
-import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
+import { SessionSetup, SessionPlayer, MUSIC_CHANNELS } from '../classroom/session.jsx'
+import { StepsRun, DirectionsTool } from '../classroom/steps.jsx'
 import { useClassroom } from '../classroom/useClassroom.js'
 import { SkillArt } from '../classroom/art.jsx'
 import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.jsx'
@@ -96,9 +97,10 @@ export default function Classroom() {
   const classTotal = doc ? doc.events.reduce((s, e) => s + e.v, 0) : 0
 
   // ── Pont adása (egy vagy több diáknak) ──
-  const award = (ids, skill, label) => {
+  const award = (ids, skill, label, forStep = null) => {
     const now = Date.now()
-    const step = activeStep ? { l: activeStep.key, st: activeStep.itemId, sn: activeStep.title } : {}
+    const at = forStep || activeStep
+    const step = at ? { l: at.key, st: at.itemId, sn: at.title } : {}
     const evs = ids.map((s) => ({ id: uid(), s, k: skill.id, n: skill.name, i: skill.icon, v: skill.value, t: now, ...step }))
     update((d) => ({ ...d, events: [...d.events, ...evs] }))
     play(skill.value > 0 ? 'positive' : 'negative')
@@ -151,6 +153,8 @@ export default function Classroom() {
   const openTool = (id) => setModal({ kind: 'tool', id, fromKit: true })
   const closeModal = () => setModal(null)
   const backToKit = () => setModal({ kind: 'toolkit' })
+  // a Directions vetítés háttérzenéje: a Timer & music lejátszója kompakt sávként, időzítő nélkül
+  const startMusic = (ch) => setSession({ music: ch, link: doc?.music?.[ch] || MUSIC_CHANNELS.find((c) => c.id === ch)?.link || null, seconds: 0, mode: 'compact', key: Date.now() })
 
   const header = (
     <header className="cr-top">
@@ -165,6 +169,7 @@ export default function Classroom() {
                 onClick={() => navigate(`/classroom/${c.id}`)}>
                 <span className={`cr-class__badge pw-profile__circle--${c.area}`}>{Art && <Art />}</span>
                 {c.label}
+                {c.id === cls && doc && <small className="cr-class__count" title={`${doc.students.length} students in ${c.label}`} aria-label={`${doc.students.length} students`}><Icon.people />{doc.students.length}</small>}
               </button>
             )
           })}
@@ -183,6 +188,11 @@ export default function Classroom() {
             <Art name="ticket" className="cr-art cr-art--sm" />
             {pendingRequests(studentWork.work) > 0 && <i className="cr-inboxbtn__n">{pendingRequests(studentWork.work)}</i>}
           </button>
+        )}
+        {doc && (
+          <a className="cr-iconbtn" href={`/nyelvoktatas/${cls}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
+            <Icon.eye />
+          </a>
         )}
         <span className={`cr-status is-${status}`} role="status">
           {status === 'error' ? <button className="cr-link" onClick={retry}>{STATUS.error}</button> : STATUS[status]}
@@ -261,6 +271,14 @@ export default function Classroom() {
             onTakeAttendance={(date, key, itemId) => setModal({ kind: 'attendance', date, key, itemId })}
             onGivePoints={(step) => givePoints([], step)}
             work={studentWork.work} onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
+            onRunSteps={(x) => setModal({ kind: 'steps', ...x })}
+            onOpenQuizlet={() => setModal({ kind: 'settings', tab: 'quizlet' })}
+            onQuizlet={({ ids, skill, step }) => {
+              const names = ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
+              award(ids, skill, names, step)
+              // az új szókészlet dátuma (a diákoldalon látszik)
+              update((d) => ({ ...d, quizlet: { ...(d.quizlet || {}), lastSet: { at: Date.now(), by: ids } } }))
+            }}
             onEdit={(k) => setModal({ kind: 'tool', id: 'today', key: k })} />
         )}
       </div>
@@ -355,7 +373,8 @@ export default function Classroom() {
         <ExtraTasksPanel doc={doc} cls={cls} work={studentWork.work}
           onEdit={(k) => setModal({ kind: 'tool', id: 'today', key: k })}
           onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
-          onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })} />
+          onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })}
+          onRunSteps={(x) => setModal({ kind: 'steps', ...x })} />
       </div>
 
       {/* Évszakos tájkép a képernyő alján (évszakváltáskor magától cserélődik) */}
@@ -451,6 +470,10 @@ export default function Classroom() {
         {modal?.kind === 'privreq' && studentWork.work && (
           <PrivilegeRequests key="privreq" doc={doc} work={studentWork.work} post={studentWork.post} points={points} onClose={closeModal} />
         )}
+        {modal?.kind === 'steps' && (
+          <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} title={modal.title} onClose={closeModal}
+            onMusic={startMusic} />
+        )}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}
         {modal?.kind === 'group' && <GroupEditor key={`group-${modal.group?.id || 'new'}`} doc={doc} group={modal.group} update={update} onClose={closeModal} />}
@@ -465,10 +488,9 @@ export default function Classroom() {
         )}
         {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}
           onClose={() => { closeModal(); if (!modal.fromBoard) setView('groups') }} onBack={modal.fromBoard ? undefined : backToKit} />}
-        {modal?.kind === 'tool' && modal.id === 'directions' && <DirectionsTool key="dir" doc={doc} update={update} onClose={closeModal} onBack={backToKit} />}
-        {modal?.kind === 'tool' && modal.id === 'tps' && <TpsTool key="tps" doc={doc} update={update} onClose={closeModal} onBack={backToKit} />}
+        {modal?.kind === 'tool' && (modal.id === 'directions' || modal.id === 'tps') && <DirectionsTool key="dir" doc={doc} update={update} onClose={closeModal} onBack={backToKit} onMusic={startMusic} />}
         {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined} onOpenSettings={() => setModal({ kind: 'settings' })} />}
-        {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} />}
+        {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} initialTab={modal.tab || 'timetable'} />}
         {modal?.kind === 'addclass' && <AddClassSheet key="addclass" taken={classList.map((c) => c.id)} onClose={closeModal} onAdded={async (id) => { await refreshClasses(); closeModal(); navigate(`/classroom/${id}`) }} />}
       </AnimatePresence>
 

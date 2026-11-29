@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { Art } from './art.jsx'
-import { Resource, Linkify, uploadFile } from './plan.jsx'
+import { Resource, uploadFile } from './plan.jsx'
+import { RichText } from './richtext.jsx'
 import { uid, sortStudents, fullName, lessonLabel, getPlan, withSkeleton, splitKey, nameOf } from './model.js'
 
 /*
@@ -221,7 +222,7 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
           {t.py > 0 && <span className="cr-chip"><b>+{t.py}</b> if flawless</span>}
           {t.due && <span className={`cr-chip ${isPastDue(t.due) ? 'cr-chip--neg' : 'cr-chip--muted'}`}>Deadline: {fmtDue(t.due)}</span>}
         </div>
-        {item.activity && <p className="cr-xtsheet__text"><Linkify text={item.activity} /></p>}
+        {item.activity && <RichText text={item.activity} className="cr-xtsheet__text" />}
         {item.resources?.length > 0 && <div className="cr-tcard__res">{item.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
 
         {sub && (

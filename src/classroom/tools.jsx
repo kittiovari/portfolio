@@ -8,8 +8,8 @@ export const TOOLS = [
   { id: 'session', label: 'Timer & music', color: '#6A4BC4', icon: Icon.timer },
   { id: 'random', label: 'Random student', color: '#3F7D4E', icon: Icon.shuffle },
   { id: 'groups', label: 'Group maker', color: '#B4443B', icon: Icon.people },
-  { id: 'directions', label: 'Directions', color: '#2F6F73', icon: Icon.list },
-  { id: 'tps', label: 'Think – Pair – Share', color: '#8A4FA0', icon: Icon.bubbles },
+  // Directions + Think–Pair–Share egy eszközben (steps.jsx)
+  { id: 'directions', label: 'Instructions', color: '#2F6F73', icon: Icon.list },
   { id: 'today', label: 'Lesson plan', color: '#E0B33A', icon: Icon.sun, dark: true },
 ]
 const tool = (id) => TOOLS.find((t) => t.id === id)

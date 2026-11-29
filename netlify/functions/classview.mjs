@@ -8,6 +8,7 @@ import { hasSession, json } from '../lib/security.mjs'
 import { isClass, loadClass, withSchool, loadAvatars, mergeAvatars, loadRegistry } from '../lib/classroomStore.mjs'
 import { cleanXt } from '../lib/studentWork.mjs'
 import { privilegesOf } from '../lib/privileges.mjs'
+import { quizletOn, turnStart, turnEnd, helpersOn, upcomingTests } from '../../src/classroom/quizlet.js'
 
 const dayKey = (d = new Date()) => {
   const z = (n) => String(n).padStart(2, '0')
@@ -118,6 +119,14 @@ export default async (req, context) => {
       })),
       // a kiváltság-menü (nem személyes adat): név, ár, ikon
       privileges: privilegesOf(doc),
+      // Quizlet: link, az aktuális felelős(ök) és a legújabb szókészlet dátuma; dolgozatok és szódolgozat-rend
+      ...(quizletOn(doc) ? (() => {
+        const q = doc.quizlet
+        const from = turnStart(q, today)
+        return { quizlet: { url: /^https:\/\//.test(q.url || '') ? q.url : '', helpers: helpersOn(doc, today), from, to: turnEnd(q, from), lastSet: q.lastSet?.at || null } }
+      })() : {}),
+      tests: upcomingTests(doc, today, 12).map((t) => ({ id: t.id, date: t.date, kind: t.kind || 'test', title: String(t.title || '').slice(0, 80) })),
+      vocabQuiz: doc.vocabQuiz?.mode && doc.vocabQuiz.mode !== 'off' ? { mode: doc.vocabQuiz.mode, weekday: Number(doc.vocabQuiz.weekday) || 1 } : null,
     }, { Vary: 'Cookie' })
   } catch (err) {
     console.error('classview failed', cls, err?.message)
