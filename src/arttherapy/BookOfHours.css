@@ -397,3 +397,21 @@ button.boh-cal__day:focus-visible { outline: 2px solid var(--boh-accent); outlin
   .boh-bands__axis .boh-bands__label { display: none; }
   .boh-band { margin-bottom: 0.3rem; }
 }
+
+/* ── Archetípus (Hamann) ── */
+.boh-page { --sign-aquarius: #6FA3B8; --sign-pisces: #7FA7A0; --sign-aries: #C0674A; --sign-taurus: #9A8A5A; --sign-gemini: #C7B35A; --sign-cancer: #9AAFC0; --sign-leo: #D19A3F; --sign-virgo: #8C9A6A; }
+.boh-arch { font-size: 0.8rem; }
+.boh-arch summary { cursor: pointer; color: var(--boh-accent); font-weight: 500; padding: 0.2rem 0; }
+.boh-arch__list { margin: 0.5rem 0 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.boh-arch__list dt { color: var(--boh-ink-faint); font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.boh-arch__list dd { margin: 0.1rem 0 0; line-height: 1.45; }
+.boh-arch__sub { margin: 0.8rem 0 0; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--boh-ink-faint); }
+.boh-arch .boh-daylist__src { margin: 0.7rem 0 0; }
+.boh-band--aquarius .boh-band__bar { --band: var(--sign-aquarius); }
+.boh-band--pisces .boh-band__bar { --band: var(--sign-pisces); }
+.boh-band--aries .boh-band__bar { --band: var(--sign-aries); }
+.boh-band--taurus .boh-band__bar { --band: var(--sign-taurus); }
+.boh-band--gemini .boh-band__bar { --band: var(--sign-gemini); }
+.boh-band--cancer .boh-band__bar { --band: var(--sign-cancer); }
+.boh-band--leo .boh-band__bar { --band: var(--sign-leo); }
+.boh-band--virgo .boh-band__bar { --band: var(--sign-virgo); }

@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext.jsx'
 import PasswordModal from '../components/PasswordModal.jsx'
 import { MONTHS, MONTH_NAMES, WEEKDAYS, CALENDAR, KINDS, TYPE_IDS, monthById, currentMonthId } from './calendarium.js'
 import { LITERATURE, PERIODS } from './kalendarium-data.js'
+import { ARCHETYPES, HAMANN } from './archetipus-data.js'
 import { MoonIcon, SEASON_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon } from './HoursIcons.jsx'
 import '../components/Hero.css'
 import '../pages/Landing.css'
@@ -53,6 +54,12 @@ const L = {
     source: 'Forrás',
     literature: 'Felhasznált irodalom',
     periods: 'Időszakok',
+    arch: {
+      title: 'Archetípus (Hamann)', message: 'Kulcsmondat', keywords: 'Kulcsszavak', period: 'Időszaka', quality: 'Minősége', ruler: 'Uralkodója',
+      house: 'Háza', opposite: 'Szemközti jegy', theme: 'Témája', goal: 'Célja', learning: 'Tanulási feladata', tale: 'Meséje',
+      corr: 'Megfelelések', colors: 'Színei', scents: 'Illatai', trees: 'Fái, bokrai', flowers: 'Virágai', spices: 'Fűszerei',
+      herbs: 'Gyógynövényei', minerals: 'Ásványai', day: 'Napja',
+    },
     collection: 'Gyűjtemény',
     emptyMonth: 'Ebben a hónapban még nincs elem.',
     noResults: 'Nincs találat.',
@@ -109,6 +116,12 @@ const L = {
     source: 'Source',
     literature: 'Literature',
     periods: 'Periods',
+    arch: {
+      title: 'Archetype (Hamann)', message: 'Key sentence', keywords: 'Keywords', period: 'Period', quality: 'Quality', ruler: 'Ruler',
+      house: 'House', opposite: 'Opposite sign', theme: 'Theme', goal: 'Goal', learning: 'Learning task', tale: 'Fairy tale',
+      corr: 'Correspondences', colors: 'Colours', scents: 'Scents', trees: 'Trees, shrubs', flowers: 'Flowers', spices: 'Spices',
+      herbs: 'Herbs', minerals: 'Minerals', day: 'Day',
+    },
     collection: 'Collection',
     emptyMonth: 'Nothing here yet for this month.',
     noResults: 'No results.',
@@ -471,6 +484,7 @@ function MonthCalendar({ id, t, names, language }) {
                 {z.decans?.length > 0 && <><dt>{t.decans}</dt><dd>{z.decans.join(', ')}</dd></>}
               </dl>
               {z.note && <p className="boh-sign__note">{z.note}</p>}
+              {ARCHETYPES[z.glyph] && <Archetype a={ARCHETYPES[z.glyph]} t={t} />}
             </div>
           )) : (
             <div className="boh-zodiac__empty">
@@ -584,6 +598,33 @@ function PeriodBands({ x, total, t, language, today }) {
   )
 }
 
+
+// Archetípus-adatlap (Hamann) – lenyíló
+function Archetype({ a, t }) {
+  const rows = [
+    [t.arch.message, a.message], [t.arch.keywords, a.keywords], [t.arch.period, a.period],
+    [t.arch.quality, `${a.quality} · ${a.element} · ${a.modality}`], [t.arch.ruler, a.ruler], [t.arch.house, a.house], [t.arch.opposite, a.opposite],
+    [t.arch.theme, a.theme], [t.arch.goal, a.goal], [t.arch.learning, a.learning], [t.arch.tale, a.tale],
+  ]
+  const corr = [
+    [t.arch.colors, a.colors], [t.arch.scents, a.scents], [t.arch.trees, a.trees], [t.arch.flowers, a.flowers],
+    [t.arch.spices, a.spices], [t.arch.herbs, a.herbs], [t.arch.minerals, a.minerals], [t.arch.day, a.day],
+  ]
+  return (
+    <details className="boh-arch">
+      <summary>{t.arch.title}</summary>
+      <dl className="boh-arch__list">
+        {rows.map(([k, v]) => v && <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <p className="boh-arch__sub">{t.arch.corr}</p>
+      <dl className="boh-arch__list boh-arch__list--corr">
+        {corr.map(([k, v]) => v && v !== '—' && <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <p className="boh-daylist__src">{t.source}: {HAMANN}</p>
+    </details>
+  )
+}
+
 const Chevron = ({ className }) => (
   <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 )
@@ -594,6 +635,14 @@ const GLYPHS = {
   scorpio: <><path d="M3 8v9M3 10c0-1.8 1-3 2.5-3S8 8.2 8 10v7M8 10c0-1.8 1-3 2.5-3S13 8.2 13 10v6c0 2 1.2 3.5 3.5 3.5H20" /><path d="m18 17.5 2 2-2 2" /></>,
   sagittarius: <><path d="M5 19 19 5" /><path d="M12 5h7v7" /><path d="m7.5 11.5 5 5" /></>,
   capricorn: <><path d="M4 6c1.6 0 2.6 1.2 3 3l2.2 9 3-11.2c.5-1.9 3-1.9 3.4.2L17 14" /><circle cx="18" cy="16.5" r="2.5" /></>,
+  aries: <path d="M12 20V9M12 9c0-3-1.8-5-4.2-5S4 5.6 4 8M12 9c0-3 1.8-5 4.2-5S20 5.6 20 8" />,
+  taurus: <><circle cx="12" cy="15" r="5" /><path d="M5 4c0 3 3 5.5 7 5.5S19 7 19 4" /></>,
+  gemini: <path d="M5 4c4 1.5 10 1.5 14 0M5 20c4-1.5 10-1.5 14 0M9 5.2v13.6M15 5.2v13.6" />,
+  cancer: <><circle cx="7" cy="9" r="2.6" /><circle cx="17" cy="15" r="2.6" /><path d="M7 6.4C10 4 16 4 20 7M17 17.6C14 20 8 20 4 17" /></>,
+  leo: <><circle cx="7.5" cy="14" r="3" /><path d="M10.5 14C10.5 8 12 4.5 15.5 4.5S20 7 19 10.5c-1 3.5-3.5 5-3.5 7.5s2 2.8 3.5 1.5" /></>,
+  virgo: <><path d="M3 8v10M3 10c0-2 1-3 2.3-3S7.6 8 7.6 10v8M7.6 10c0-2 1-3 2.3-3s2.3 1 2.3 3v6c0 2.5 1.5 3.5 3.5 2.5" /><path d="M12.2 13c1.8-2.5 6.3-2.6 6.8 0 .4 2.4-2.5 4.4-6.8 5" /></>,
+  aquarius: <path d="M3 10l3-2.5 3 2.5 3-2.5 3 2.5 3-2.5 3 2.5M3 16l3-2.5 3 2.5 3-2.5 3 2.5 3-2.5 3 2.5" />,
+  pisces: <path d="M5 4c3.5 4 3.5 12 0 16M19 4c-3.5 4-3.5 12 0 16M6.5 12h11" />,
 }
 function ZodiacGlyph({ sign }) {
   if (!GLYPHS[sign]) return null

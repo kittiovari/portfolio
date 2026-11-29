@@ -8,6 +8,8 @@
 //   zodiac:  [{ name, glyph, from, to, element, east, rulers: { exalted, domicile, exile }, decans, note, source }]
 //   days:    [{ day, kinds: ['religious' | 'folk' | 'astro'], name, summary, customs, source }]
 
+import { hamannSign, HAMANN } from './archetipus-data.js'
+
 const MVJ = 'Molnár V. József: Kalendárium'
 
 // Molnár V. József kalendáriumának általános irodalma
@@ -69,7 +71,7 @@ export const KALENDARIUM = {
   '2026-09': {
     oldName: 'Szent Mihály hava',
     intro: 'Őszi jeles napok: a Mérleg időszaka a megmérettetésé – az emberé és a földbe vetett magé is, amelynek át kell vészelnie a telet. Ekkor kezdődik a kisfarsang is, amely az adventi böjt előtti testi-lelki tisztulás előfeltétele volt.',
-    zodiac: [{ ...LIBRA, from: 21 }],
+    zodiac: [hamannSign('virgo', null, 20), { ...LIBRA, from: 21 }],
     days: [
       {
         day: 21, kinds: ['astro'], name: 'A Mérleg időszakának kezdete',
@@ -508,7 +510,7 @@ export const KALENDARIUM = {
   '2027-01': {
     oldName: 'Boldogasszony hava',
     intro: 'Az év kezdete: újév, Jézus nevenapja, vízkereszt – a karácsonyi ünnepkör zárása és a farsang kezdete. A Bak ideje.',
-    zodiac: [{ ...CAPRICORN }],
+    zodiac: [{ ...CAPRICORN, to: 19 }, hamannSign('aquarius', 20)],
     days: [
       {
         day: 1, kinds: ['folk'], name: 'Újév',
@@ -599,10 +601,20 @@ export const KALENDARIUM = {
 // A 2026/27-es naptárból számolt határok: advent 1. vasárnapja nov. 29.,
 // húsvét 2027. márc. 28. → hamvazószerda febr. 10., a farsang febr. 9-ig tart.
 export const PERIODS = [
+  { id: 'virgo-2026', kind: 'astro', sign: 'virgo', name: 'Szűz', from: '2026-08-23', to: '2026-09-20', note: 'Hamann szerint szept. 22-ig; a népi kalendárium szerint 21-én már a Mérleg kezdődik.', source: HAMANN },
   { id: 'libra', kind: 'astro', sign: 'libra', name: 'Mérleg', from: '2026-09-21', to: '2026-10-21', note: 'A népi hit szerint Orsolya napjáig: a megmérettetés ideje.', source: MVJ },
   { id: 'scorpio', kind: 'astro', sign: 'scorpio', name: 'Skorpió', from: '2026-10-22', to: '2026-11-20', source: MVJ },
   { id: 'sagittarius', kind: 'astro', sign: 'sagittarius', name: 'Nyilas', from: '2026-11-21', to: '2026-12-24', source: MVJ },
-  { id: 'capricorn', kind: 'astro', sign: 'capricorn', name: 'Bak', from: '2026-12-25', to: '2027-01-31', open: true, note: 'A forrás a végét még nem adja meg.', source: MVJ },
+  { id: 'capricorn', kind: 'astro', sign: 'capricorn', name: 'Bak', from: '2026-12-25', to: '2027-01-19', note: 'Kezdete a népi kalendárium szerint karácsony, vége Hamann szerint jan. 19.', source: `${MVJ}; ${HAMANN}` },
+  // Februártól Hamann időszakai szerint
+  { id: 'aquarius', kind: 'astro', sign: 'aquarius', name: 'Vízöntő', from: '2027-01-20', to: '2027-02-18', source: HAMANN },
+  { id: 'pisces', kind: 'astro', sign: 'pisces', name: 'Halak', from: '2027-02-19', to: '2027-03-20', source: HAMANN },
+  { id: 'aries', kind: 'astro', sign: 'aries', name: 'Kos', from: '2027-03-21', to: '2027-04-20', source: HAMANN },
+  { id: 'taurus', kind: 'astro', sign: 'taurus', name: 'Bika', from: '2027-04-21', to: '2027-05-21', source: HAMANN },
+  { id: 'gemini', kind: 'astro', sign: 'gemini', name: 'Ikrek', from: '2027-05-22', to: '2027-06-21', source: HAMANN },
+  { id: 'cancer', kind: 'astro', sign: 'cancer', name: 'Rák', from: '2027-06-22', to: '2027-07-22', source: HAMANN },
+  { id: 'leo', kind: 'astro', sign: 'leo', name: 'Oroszlán', from: '2027-07-23', to: '2027-08-22', source: HAMANN },
+  { id: 'virgo', kind: 'astro', sign: 'virgo', name: 'Szűz', from: '2027-08-23', to: '2027-09-22', source: HAMANN },
   { id: 'wheat', kind: 'folk', name: 'Búzavetés hetei', from: '2026-09-21', to: '2026-10-22', note: 'Máté, Mihály, Ferenc és Gál hete – a vetésre legalkalmasabb hetek.', source: MVJ },
   { id: 'kisfarsang', kind: 'folk', name: 'Kisfarsang', from: '2026-09-29', to: '2026-11-25', note: 'Szent Mihálytól Katalin napjáig: a lakodalmak ideje, az újborral kezdődik.', source: MVJ },
   { id: 'halottak-hete', kind: 'folk', name: 'Halottak hete', from: '2026-11-01', to: '2026-11-07', note: 'Néhol az egész héten tilos volt a földmunka, a varrás, a mosás.', source: MVJ },
@@ -612,3 +624,15 @@ export const PERIODS = [
   { id: 'karacsony', kind: 'religious', name: 'Karácsonyi ünnepkör', from: '2026-12-24', to: '2027-01-06', note: 'Szentestétől vízkeresztig, a téli napforduló ünnepköre.', source: MVJ },
   { id: 'farsang', kind: 'folk', name: 'Farsang', from: '2027-01-07', to: '2027-02-09', note: 'Vízkereszttől húshagyókeddig (2027-ben febr. 9.).', source: MVJ },
 ]
+
+// Februártól augusztusig: csillagjegyek Hamann időszakai szerint (a népi kalendárium adatai később jönnek)
+const LATER = {
+  '2027-02': [hamannSign('aquarius', null, 18), hamannSign('pisces', 19)],
+  '2027-03': [hamannSign('pisces', null, 20), hamannSign('aries', 21)],
+  '2027-04': [hamannSign('aries', null, 20), hamannSign('taurus', 21)],
+  '2027-05': [hamannSign('taurus', null, 21), hamannSign('gemini', 22)],
+  '2027-06': [hamannSign('gemini', null, 21), hamannSign('cancer', 22)],
+  '2027-07': [hamannSign('cancer', null, 22), hamannSign('leo', 23)],
+  '2027-08': [hamannSign('leo', null, 22), hamannSign('virgo', 23)],
+}
+for (const [id, zodiac] of Object.entries(LATER)) KALENDARIUM[id] = { ...(KALENDARIUM[id] || {}), zodiac }
