@@ -488,6 +488,9 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
           </span>
           {start && <small className="cr-prow__clock" title={`Ends at ${start}`}>→{start}</small>}
         </span>}
+        {/* a lépés ikonja – ugyanaz, mint az órai idővonal kártyáján */}
+        <span className="cr-prow__aimwrap">
+        <span className="cr-prow__icon" aria-hidden="true"><Art name={stepArt(item)} className="cr-art" /></span>
         <span className="cr-prow__aim">
           {shownTags.length > 0 && (
             <span className="cr-prow__tags">
@@ -503,6 +506,7 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
           ) : (
             <input value={item.aim} placeholder="Title" onChange={(e) => onChange({ aim: e.target.value })} aria-label="Title" />
           )}
+        </span>
         </span>
         <span className="cr-prow__org" title={org?.label || ''}>{org && !compactOnly ? <><OrgIcon id={org.id} /><small>{org.label}</small></> : null}</span>
         <span className="cr-prow__end">
