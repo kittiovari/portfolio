@@ -1,6 +1,7 @@
 // Óraterv-források (képek, hangfájlok, dokumentumok)
 //   POST   /api/classfile/:cls        – feltöltés (csak tanár); törzs: a nyers fájl,
 //                                       fejléc: Content-Type, X-File-Name (URL-kódolt)
+//   POST   /api/classfile/:cls        – JSON { copyFrom, ids[] }: fájlok másolása másik osztályból (csak tanár)
 //   GET    /api/classfile/:cls/:id    – letöltés (az osztály jelszavával vagy tanárként)
 //   DELETE /api/classfile/:cls/:id    – törlés (csak tanár)
 // A fájlok titkosítva (AES-256-GCM) kerülnek a Netlify Blobs tárolóba.
@@ -58,6 +59,27 @@ export default async (req, context) => {
       await deleteFile(cls, id)
       await indexRemove(cls, id)
       return json(200, { ok: true })
+    }
+
+    // POST /api/classfile/:cls  { copyFrom, ids[] } (JSON) → fájlok átmásolása egy másik osztályból
+    // (óraterv másolásakor). Az azonosító tartalom szerinti, így a másolat ugyanazt kapja.
+    if (req.method === 'POST' && !id && /^application\/json/i.test(req.headers.get('content-type') || '')) {
+      let body
+      try { body = JSON.parse(Buffer.from(await req.arrayBuffer()).toString('utf8')) } catch { return json(400, { error: 'body' }) }
+      const from = String(body?.copyFrom || '')
+      if (from === cls || !(await isClass(from))) return json(404, { error: 'class' })
+      const ids = [...new Set(Array.isArray(body.ids) ? body.ids : [])].filter((x) => FILE_ID.test(String(x))).slice(0, 60)
+      const copied = [], missing = []
+      for (const fid of ids) {
+        if (await fileExists(cls, fid)) { copied.push(fid); continue }
+        const file = await loadFile(from, fid)
+        if (!file) { missing.push(fid); continue }
+        const meta = { ...file.meta, at: Date.now() }
+        await saveFile(cls, fid, file.data, meta)
+        await indexAdd(cls, { id: fid, name: meta.name, type: meta.type, size: file.data.length, at: meta.at })
+        copied.push(fid)
+      }
+      return json(200, { copied, missing })
     }
 
     if (req.method === 'POST' && !id) {

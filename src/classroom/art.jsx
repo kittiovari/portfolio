@@ -243,6 +243,15 @@ export const ART = {
   doc: page(C.blue),
   slides: page('#E0915A'),
   sheet: page(C.green),
+  // két egymásra tett lap – óraterv másolása
+  copy: (
+    <>
+      <rect x="8" y="12" width="17" height="21" rx="3" fill={C.paper} />
+      <rect x="15" y="6" width="17" height="21" rx="3" fill={C.butter} />
+      <path d="M19 13h9M19 17h9M19 21h6" strokeWidth="1.5" />
+      <path d="M12 27h6" strokeWidth="1.5" opacity=".5" />
+    </>
+  ),
   link: (
     <>
       <path d="M17 23l6-6" />

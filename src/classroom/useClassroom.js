@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { emptyClass, migrateToEnglish, ensureSkills, ensureCodes } from './model.js'
 
 // Tömörített küldés (gzip), ha a böngésző tudja – így évekig elfér az adat
-async function packBody(text) {
+export async function packBody(text) {
   if (typeof CompressionStream === 'undefined' || text.length < 4096) return { headers: { 'Content-Type': 'application/json' }, body: text }
   const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))
   const body = await new Response(stream).arrayBuffer()

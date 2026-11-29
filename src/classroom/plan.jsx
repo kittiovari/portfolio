@@ -7,6 +7,7 @@ import { AvatarThemePicker } from './Avatar.jsx'
 import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.jsx'
 import { ExtraTaskSetup, taskIdOf } from './extratask.jsx'
 import { PrivilegeEditor } from './privmenu.jsx'
+import { PlanCopy } from './plancopy.jsx'
 import {
   ORG_FORMS, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter,
 } from './model.js'
@@ -130,6 +131,7 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
   const [open, setOpen] = useState(null)
   const [busy, setBusy] = useState(0)
   const [error, setError] = useState('')
+  const [copying, setCopying] = useState(false)
   const plan = withSkeleton(getPlan(doc, key))
   const { date, time } = splitKey(key)
   const prevHw = previousHomework(doc, key)
@@ -264,6 +266,14 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
         <p className="cr-hint cr-hint--center">
           Tip: add your weekly timetable in <button className="cr-link" onClick={onOpenSettings}>Class settings</button> to step from lesson to lesson.
         </p>
+      )}
+
+      {copying ? (
+        <PlanCopy key={key} cls={cls} plan={plan} fromKey={key} onClose={() => setCopying(false)} />
+      ) : (
+        <div className="cr-plan__copybar">
+          <button type="button" className="cr-btn cr-btn--sm" onClick={() => setCopying(true)}><Art name="copy" className="cr-art cr-art--xs" />Copy to another class</button>
+        </div>
       )}
 
       <input className="cr-plan__title" value={plan.title || ''} placeholder="Lesson title, e.g. Unit 5 – Past simple"
