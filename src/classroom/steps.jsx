@@ -21,11 +21,11 @@ const BLANK = '__blank'
 const modeOf = (s) => s.mode || (s.pairs ? 'pairs' : '')
 export const hasSteps = (it) => (it?.steps || []).some((s) => (s.text || '').trim())
 
-export function StepsEditor({ item, onChange, doc = null, defaultOpen }) {
+export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = false }) {
   const steps = item.steps || []
   const [preview, setPreview] = useState(false)
   // összecsukható: ha már vannak lépések, alapból csukva (rövid összegzéssel), üresen nyitva
-  const [open, setOpen] = useState(() => defaultOpen ?? !hasSteps(item))
+  const [open, setOpen] = useState(() => bare || (defaultOpen ?? !hasSteps(item)))
   const filled = steps.filter((x) => (x.text || '').trim())
   const totalMin = filled.reduce((a, x) => a + (Number(x.min) || 0), 0)
   const modes = [...new Set(filled.map(modeOf).filter(Boolean))]
@@ -40,8 +40,9 @@ export function StepsEditor({ item, onChange, doc = null, defaultOpen }) {
     : l.map((s) => (s.id === id ? { ...s, ...patch } : s))))
   const move = (i, dir) => set((l) => { const a = [...l]; [a[i + dir], a[i]] = [a[i], a[i + dir]]; return a })
   return (
-    <div className={`cr-steps ${open ? 'is-open' : 'is-closed'}`}>
-      <div className="cr-steps__head">
+    // bare: a Toolkit saját eszközében – nincs külön doboz, cím és összecsukás (az ablak címe már Instructions)
+    <div className={`cr-steps ${bare ? 'cr-steps--bare' : open ? 'is-open' : 'is-closed'}`}>
+      {!bare && <div className="cr-steps__head">
         <button type="button" className="cr-steps__toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           <svg className="cr-steps__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           <b>Instructions</b>
@@ -52,7 +53,7 @@ export function StepsEditor({ item, onChange, doc = null, defaultOpen }) {
           <button type="button" className="cr-step__ic cr-steps__preview" onClick={() => setPreview(true)} disabled={!hasSteps(item)}
             aria-label="Preview the instructions" title={hasSteps(item) ? 'Preview – how it looks on the board' : 'Write an instruction to preview it'}><Icon.eye /></button>
         )}
-      </div>
+      </div>}
       {preview && doc && <StepsRun doc={doc} item={{ ...item, stepMusic: null }} title="Preview" onClose={() => setPreview(false)} withMusic={false} />}
       {open && shown.length > 0 && (
         <ol className="cr-steps__list">
@@ -253,7 +254,8 @@ export function DirectionsTool({ doc, update, onClose, onBack }) {
   if (run && hasSteps(item)) return <StepsRun doc={doc} item={item} title="" onClose={() => setRun(false)} />
   return (
     <Sheet title="Instructions" color={COLOR} icon={<Icon.list />} onClose={onClose} onBack={onBack} className="cr-dirtool">
-      <StepsEditor item={item} onChange={onChange} doc={doc} defaultOpen />
+      <p className="cr-muted cr-dirtool__hint">Steps for any moment of the lesson – independent of the lesson plan. Optional timer and pairs / groups for each step.</p>
+      <StepsEditor item={item} onChange={onChange} doc={doc} bare />
       <div className="cr-form__actions">
         <span className="cr-spacer" />
         <button className="cr-btn cr-btn--primary" disabled={!hasSteps(item)} onClick={() => setRun(true)}><Icon.play />Present</button>

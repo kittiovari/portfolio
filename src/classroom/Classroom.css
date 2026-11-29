@@ -2144,3 +2144,6 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-stepsrun__top .cr-inmusic:not(.is-hidden) { width: 400px; max-width: calc(100vw - 2rem); height: auto; overflow: visible; border-radius: 12px; box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.55); }
 .cr-stepsrun__top .cr-inmusic iframe { width: 100% !important; }
 @media (max-width: 700px) { .cr-stepsrun__top .cr-inmusic:not(.is-hidden) { width: calc(100vw - 2rem); max-width: none; } }
+/* Toolkit → Instructions: a lépéslista doboz és ismételt cím nélkül */
+.cr-steps--bare { margin: 0; padding: 0; background: transparent; border: 0; }
+.cr-dirtool__hint { margin: 0 0 0.6rem; font-size: 0.88rem; }
