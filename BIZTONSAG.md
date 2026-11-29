@@ -86,4 +86,4 @@ Szabályok:
 - `/api/hours[/:id]`: a gyűjtemény elemei (hónap, típus, cím, alkotó, idő, jegyzet, link, kép) egy titkosított dokumentumban (Blobs `classroom` tároló, kulcs: `hours-items`; helyben `.netlify/classroom-dev/`).
 - `/api/hoursfile[/:id]`: a képek titkosítva (max. 5,5 MB; a böngésző feltöltés előtt 2000 px-re kicsinyíti a nagy fotókat).
 - Olvasás: a művészetterápia jelszavával (`kp_arttherapy`) vagy tanárként. Hozzáadás, szerkesztés, törlés: **csak a tanári jelszóval** (`kp_teacher`) – a művészetterápiás jelszó megosztása így nem ad írási jogot.
-- A kalendárium (hónapnevek, ünnepek, a hónap munkája) nyilvános tudás, a kódban van: `src/arttherapy/calendarium.js`.
+- Útvonal: `/muveszetterapia/horaskonyv/<ÉÉÉÉ-HH>` (évkör: 2026-09 … 2027-08). A hónapok naptáradatai (jeles napok, csillagjegyek) a kódban vannak: `src/arttherapy/calendarium.js` – forrásokból töltendők fel.

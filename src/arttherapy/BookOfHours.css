@@ -1,180 +1,231 @@
 /* ════════════════════════════════════════════
-   Hóráskönyv – letisztult elrendezés, kódex-elemekkel
-   (talpas címek, iniciálé, piros betűs ünnepek)
+   Hóráskönyv – természetközeli, modern
+   (moha, zsálya, homok, agyag; évszakonként színjel)
    ════════════════════════════════════════════ */
-.boh {
-  --boh-ink: #2A1E2C;
-  --boh-ink-soft: #6E6070;
-  --boh-paper: #FCFAF6;
-  --boh-paper-2: #F6F1E8;
-  --boh-line: rgba(42, 30, 44, 0.1);
-  --boh-lapis: #34407A;
-  --boh-gold: #B48A3C;
-  --boh-red: #A8392B;
-  --boh-lilac: #EDE8F4;
-  --boh-serif: 'EB Garamond', 'Cormorant Garamond', Georgia, serif;
+.boh-page {
+  --boh-ink: #23281F;
+  --boh-ink-soft: #646B5B;
+  --boh-bg: #F5F2EA;
+  --boh-surface: #FBFAF5;
+  --boh-sand: #ECE5D6;
+  --boh-line: rgba(35, 40, 31, 0.1);
+  --boh-moss: #4E6A47;
+  --boh-moss-deep: #34472F;
+  --boh-sage: #DCE5D2;
+  --boh-clay: #B5683F;
+  --boh-autumn: #C98A4B;
+  --boh-winter: #7F96A6;
+  --boh-spring: #7FA06E;
+  --boh-summer: #CFA548;
+  --boh-folk: #B5683F;
+  --boh-religious: #8C6FA0;
+  --boh-astro: #4F7C93;
+  background:
+    radial-gradient(60% 40% at 0% 0%, rgba(220, 229, 210, 0.7), transparent 70%),
+    radial-gradient(50% 40% at 100% 10%, rgba(236, 222, 200, 0.6), transparent 70%),
+    var(--boh-bg);
   color: var(--boh-ink);
-  display: flex;
-  flex-direction: column;
-  gap: 1.4rem;
-  margin-top: 1.6rem;
 }
-.landing section.boh { padding: 0; }
+.boh-page .landing__inner { gap: 1.8rem; }
 
-/* Fejléc */
-.boh-head { text-align: center; padding: 1.4rem 1rem 0.4rem; }
-.boh-eyebrow {
-  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--boh-ink-soft); margin: 0 0 0.5rem;
-}
-.boh-title {
-  font-family: var(--boh-serif); font-weight: 500; font-size: clamp(2.6rem, 6vw, 3.8rem);
-  line-height: 1; margin: 0; letter-spacing: 0.01em;
-}
-.boh-initial {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 1.12em; height: 1.12em; margin-right: 0.06em; vertical-align: -0.16em;
-  background: var(--boh-lapis); color: #F6E7C1; border: 2px solid var(--boh-gold);
-  border-radius: 6px; font-size: 0.92em; box-shadow: inset 0 0 0 3px var(--boh-lapis), inset 0 0 0 4px rgba(244, 216, 150, 0.55);
-}
-.boh-vine { display: block; width: 180px; margin: 0.9rem auto 0.6rem; color: var(--boh-gold); }
-.boh-meta { font-family: var(--boh-serif); font-style: italic; font-size: 1.15rem; margin: 0; color: var(--boh-ink-soft); }
-.boh-intro { max-width: 36rem; margin: 0.7rem auto 0; font-size: 1rem; line-height: 1.55; }
+/* Kétoszlopos elrendezés: évkör-sáv + tartalom */
+.boh { display: grid; grid-template-columns: 284px minmax(0, 1fr); gap: 1.6rem; align-items: start; }
 
-/* Eszköztár */
-.boh-tools {
-  position: sticky; top: 0.6rem; z-index: 5;
+/* ── Bal sáv ── */
+.boh-nav {
+  position: sticky; top: 1rem;
   display: flex; flex-direction: column; gap: 0.7rem;
-  padding: 0.9rem; border-radius: 18px;
-  background: rgba(252, 250, 246, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--boh-line); box-shadow: 0 6px 24px rgba(42, 30, 44, 0.06);
+  padding: 0.9rem; border-radius: 22px;
+  background: rgba(251, 250, 245, 0.8); border: 1px solid var(--boh-line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .boh-search {
-  display: flex; align-items: center; gap: 0.55rem; padding: 0 0.9rem; height: 44px;
+  display: flex; align-items: center; gap: 0.5rem; padding: 0 0.75rem; height: 42px;
   background: #fff; border: 1px solid var(--boh-line); border-radius: 12px; color: var(--boh-ink-soft);
 }
-.boh-search:focus-within { border-color: var(--boh-lapis); box-shadow: 0 0 0 3px rgba(52, 64, 122, 0.12); }
-.boh-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1rem; color: var(--boh-ink); }
-.boh-chips { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; margin: 0 -0.2rem; padding: 0 0.2rem; }
-.boh-chips::-webkit-scrollbar { display: none; }
+.boh-search:focus-within { border-color: var(--boh-moss); box-shadow: 0 0 0 3px rgba(78, 106, 71, 0.14); }
+.boh-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 0.95rem; color: var(--boh-ink); }
+.boh-nav__label {
+  margin: 0.3rem 0.4rem 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--boh-ink-soft);
+}
+.boh-months { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.boh-month-btn {
+  --season: var(--boh-autumn);
+  position: relative; width: 100%; display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.5rem 0.6rem; border: 0; border-radius: 12px; background: transparent;
+  font: inherit; color: var(--boh-ink); text-align: left; cursor: pointer;
+  transition: background 0.18s;
+}
+.boh-month-btn--winter { --season: var(--boh-winter); }
+.boh-month-btn--spring { --season: var(--boh-spring); }
+.boh-month-btn--summer { --season: var(--boh-summer); }
+.boh-month-btn:hover { background: rgba(220, 229, 210, 0.55); }
+.boh-month-btn:focus-visible { outline: 2px solid var(--boh-moss); outline-offset: 1px; }
+.boh-month-btn__icon {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--season); background: color-mix(in srgb, var(--season) 14%, transparent);
+}
+.boh-month-btn__name { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 0.35rem; font-size: 0.95rem; font-weight: 500; }
+.boh-month-btn__year { font-size: 0.75rem; color: var(--boh-ink-soft); font-weight: 400; }
+.boh-month-btn__count {
+  min-width: 22px; height: 22px; padding: 0 0.4rem; border-radius: 999px; display: grid; place-items: center;
+  font-size: 0.72rem; font-weight: 600; background: var(--boh-sand); color: var(--boh-ink-soft);
+}
+.boh-month-btn.is-semester::before {
+  content: ''; position: absolute; left: -0.2rem; top: 50%; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--boh-moss); transform: translateY(-50%);
+}
+.boh-month-btn.is-on { background: var(--boh-moss-deep); color: #fff; }
+.boh-month-btn.is-on .boh-month-btn__year { color: rgba(255, 255, 255, 0.7); }
+.boh-month-btn.is-on .boh-month-btn__icon { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.boh-month-btn.is-on .boh-month-btn__count { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.boh-now {
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.15rem 0.45rem; border-radius: 999px; background: var(--boh-clay); color: #fff;
+}
+.boh-nav__legend { display: flex; align-items: center; gap: 0.45rem; margin: 0.2rem 0.4rem 0; font-size: 0.78rem; color: var(--boh-ink-soft); }
+.boh-semester-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--boh-moss); }
+
+/* ── Tartalom ── */
+.boh-main { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+
+/* Naptár */
+.boh-cal {
+  --season: var(--boh-autumn);
+  display: flex; flex-direction: column; gap: 1.1rem;
+  border-radius: 24px; background: var(--boh-surface);
+  border: 1px solid var(--boh-line); box-shadow: 0 16px 36px -28px rgba(35, 40, 31, 0.35);
+  position: relative; overflow: hidden;
+}
+.boh-cal::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 5px;
+  background: linear-gradient(90deg, var(--season), color-mix(in srgb, var(--season) 35%, transparent));
+}
+/* .landing section { padding: 0 } felülírása */
+.boh-page section.boh-cal { padding: 1.4rem 1.5rem; }
+.boh-cal--winter { --season: var(--boh-winter); }
+.boh-cal--spring { --season: var(--boh-spring); }
+.boh-cal--summer { --season: var(--boh-summer); }
+.boh-cal__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.boh-cal__title { font-family: var(--font-heading); font-size: 1.9rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+.boh-cal__title span { font-weight: 500; color: var(--boh-ink-soft); }
+.boh-kinds { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.9rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--boh-ink-soft); }
+.boh-kinds li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.boh-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+.boh-dot--folk { background: var(--boh-folk); }
+.boh-dot--religious { background: var(--boh-religious); }
+.boh-dot--astro { background: var(--boh-astro); }
+
+.boh-cal__body { display: grid; grid-template-columns: minmax(0, 1fr) 210px; min-width: 0; gap: 1.2rem; align-items: start; }
+.boh-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.3rem; }
+.boh-cal__wd { text-align: center; font-size: 0.72rem; font-weight: 600; color: var(--boh-ink-soft); padding-bottom: 0.2rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.boh-cal__day {
+  position: relative; aspect-ratio: 1 / 0.72; border-radius: 10px; background: #fff;
+  border: 1px solid var(--boh-line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
+  font-size: 0.92rem;
+}
+.boh-cal__day.is-blank { background: transparent; border-color: transparent; }
+.boh-cal__day.is-weekend .boh-cal__num { color: var(--boh-clay); }
+.boh-cal__day.is-today { border-color: var(--boh-moss); box-shadow: inset 0 0 0 1px var(--boh-moss); }
+.boh-cal__day.is-marked { background: color-mix(in srgb, var(--season) 9%, #fff); }
+.boh-cal__dots { display: flex; gap: 3px; }
+
+.boh-zodiac { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; border-radius: 16px; background: var(--boh-sand); align-self: stretch; }
+.boh-zodiac__label { margin: 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--boh-ink-soft); }
+.boh-zodiac__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.boh-zodiac__list li, .boh-zodiac__empty { display: flex; align-items: center; gap: 0.7rem; font-size: 0.92rem; }
+.boh-zodiac__list small { color: var(--boh-ink-soft); }
+.boh-zodiac__symbol {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--boh-surface); color: var(--boh-astro); font-size: 1.5rem;
+}
+.boh-zodiac__symbol--empty { background: transparent; border: 1.5px dashed rgba(35, 40, 31, 0.25); }
+.boh-zodiac__empty { color: var(--boh-ink-soft); font-style: italic; }
+
+.boh-cal__days { display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid var(--boh-line); padding-top: 1rem; }
+.boh-daylist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.92rem; }
+.boh-daylist li { display: grid; grid-template-columns: 2.2rem 10px 1fr; align-items: baseline; gap: 0.5rem; }
+.boh-daylist__d { text-align: right; color: var(--boh-ink-soft); font-variant-numeric: tabular-nums; }
+.boh-daylist__note { color: var(--boh-ink-soft); }
+.boh-daylist__empty { margin: 0; font-size: 0.9rem; color: var(--boh-ink-soft); font-style: italic; }
+
+/* Keresés fejléce */
+.boh-searchhead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.boh-searchhead h2 { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700; margin: 0; }
+
+/* Eszköztár a gyűjtemény fölött */
+.boh-toolbar { display: flex; align-items: center; gap: 0.8rem 1rem; flex-wrap: wrap; }
+.boh-section-title { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; margin: 0; }
+.boh-types { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
+.boh-types::-webkit-scrollbar { display: none; }
 .boh-chip {
-  flex: none; height: 34px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--boh-line);
-  background: #fff; color: var(--boh-ink); font: inherit; font-size: 0.9rem; cursor: pointer;
+  flex: none; display: inline-flex; align-items: center; gap: 0.35rem; height: 34px; padding: 0 0.8rem;
+  border-radius: 999px; border: 1px solid var(--boh-line); background: var(--boh-surface); color: var(--boh-ink);
+  font: inherit; font-size: 0.86rem; cursor: pointer;
 }
-.boh-chip:hover { border-color: rgba(52, 64, 122, 0.4); }
-.boh-chip.is-on { background: var(--boh-lapis); border-color: var(--boh-lapis); color: #fff; }
-.boh-tools__row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-.boh-select {
-  height: 38px; padding: 0 0.7rem; border-radius: 10px; border: 1px solid var(--boh-line);
-  background: #fff; font: inherit; font-size: 0.92rem; color: var(--boh-ink);
-}
-.boh-count { font-size: 0.88rem; color: var(--boh-ink-soft); }
-.boh-tools__row .boh-btn--primary { margin-left: auto; }
+.boh-chip:hover { border-color: rgba(78, 106, 71, 0.45); }
+.boh-chip.is-on { background: var(--boh-sage); border-color: var(--boh-moss); color: var(--boh-moss-deep); font-weight: 600; }
+.boh-toolbar__end { display: flex; align-items: center; gap: 0.7rem; margin-left: auto; }
+.boh-count { font-size: 0.85rem; color: var(--boh-ink-soft); white-space: nowrap; }
 
 /* Gombok */
 .boh-btn {
   display: inline-flex; align-items: center; gap: 0.4rem; height: 38px; padding: 0 0.95rem;
-  border-radius: 10px; border: 1px solid var(--boh-line); background: #fff; color: var(--boh-ink);
-  font: inherit; font-size: 0.92rem; font-weight: 500; cursor: pointer;
+  border-radius: 999px; border: 1px solid var(--boh-line); background: #fff; color: var(--boh-ink);
+  font: inherit; font-size: 0.9rem; font-weight: 500; cursor: pointer; white-space: nowrap;
 }
-.boh-btn:hover { border-color: rgba(42, 30, 44, 0.3); }
-.boh-btn--primary { background: var(--boh-ink); border-color: var(--boh-ink); color: #fff; }
-.boh-btn--primary:hover { background: #3C2C40; }
+.boh-btn:hover { border-color: rgba(35, 40, 31, 0.3); }
+.boh-btn--primary { background: var(--boh-moss-deep); border-color: var(--boh-moss-deep); color: #fff; }
+.boh-btn--primary:hover { background: var(--boh-moss); }
 .boh-btn--primary:disabled { opacity: 0.6; cursor: default; }
-.boh-btn--danger { color: var(--boh-red); }
-.boh-link { background: none; border: 0; padding: 0; font: inherit; color: var(--boh-lapis); text-decoration: underline; cursor: pointer; }
+.boh-btn--danger { color: var(--boh-clay); }
+.boh-link { background: none; border: 0; padding: 0; font: inherit; color: var(--boh-moss); text-decoration: underline; cursor: pointer; }
 .boh-status { text-align: center; color: var(--boh-ink-soft); margin: 1rem 0; }
 
-/* Hónap */
-.boh-month {
-  display: grid; grid-template-columns: minmax(260px, 330px) 1fr; gap: 1.2rem; align-items: start;
-  scroll-margin-top: 11rem;
-}
-.boh-month--flat { grid-template-columns: 1fr; }
-.boh-month__flatname { font-family: var(--boh-serif); font-weight: 500; font-size: 1.5rem; margin: 0.4rem 0 0.7rem; }
-.boh-month__flatname span { color: var(--boh-ink-soft); font-size: 1.1rem; }
-
-/* Kalendárium-lap */
-.boh-cal {
-  background: var(--boh-paper); border: 1px solid var(--boh-line); border-radius: 18px;
-  padding: 1.3rem 1.3rem 1.2rem; position: relative;
-  box-shadow: inset 0 0 0 5px var(--boh-paper), inset 0 0 0 6px rgba(180, 138, 60, 0.35);
-}
-.boh-cal__top { display: flex; gap: 0.85rem; align-items: center; margin-bottom: 1rem; }
-.boh-cal__initial {
-  flex: none; width: 58px; height: 58px; display: grid; place-items: center;
-  font-family: var(--boh-serif); font-size: 2.4rem; line-height: 1; color: #F6E7C1;
-  background: var(--boh-lapis); border: 2px solid var(--boh-gold); border-radius: 8px;
-  box-shadow: inset 0 0 0 3px var(--boh-lapis), inset 0 0 0 4px rgba(244, 216, 150, 0.55);
-}
-.boh-cal__name { font-family: var(--boh-serif); font-weight: 500; font-size: 1.6rem; margin: 0; line-height: 1.1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.4rem; }
-.boh-cal__year { font-size: 1.05rem; color: var(--boh-ink-soft); }
-.boh-now {
-  align-self: center; font-family: Inter, sans-serif; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  background: var(--boh-red); color: #fff; padding: 0.2rem 0.5rem; border-radius: 999px;
-}
-.boh-cal__old { font-family: var(--boh-serif); font-style: italic; font-size: 1.08rem; margin: 0.15rem 0 0; }
-.boh-cal__zodiac { font-size: 0.82rem; color: var(--boh-ink-soft); margin: 0.2rem 0 0; }
-.boh-cal__labor { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.85rem 0; border-top: 1px solid var(--boh-line); border-bottom: 1px solid var(--boh-line); margin-bottom: 0.9rem; }
-.boh-cal__roundel {
-  flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
-  color: var(--boh-lapis); background: var(--boh-lilac); border: 1.5px solid var(--boh-gold);
-}
-.boh-cal__label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--boh-ink-soft); margin: 0 0 0.3rem; }
-.boh-cal__laborname { font-family: var(--boh-serif); font-size: 1.2rem; margin: 0; }
-.boh-cal__note { font-size: 0.84rem; line-height: 1.45; color: var(--boh-ink-soft); margin: 0.15rem 0 0; }
-.boh-feasts { list-style: none; margin: 0 0 0.9rem; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-.boh-feasts li { display: grid; grid-template-columns: 3.1rem 1fr; gap: 0.4rem; font-size: 0.88rem; line-height: 1.4; }
-.boh-feasts strong { font-weight: 600; }
-.boh-feasts__d { font-family: var(--boh-serif); font-size: 1.05rem; color: var(--boh-ink-soft); text-align: right; padding-right: 0.3rem; }
-.boh-feasts__note { color: var(--boh-ink-soft); }
-.boh-feasts li.is-red strong, .boh-feasts li.is-red .boh-feasts__d { color: var(--boh-red); }
-.boh-cal__myth { font-family: var(--boh-serif); font-style: italic; font-size: 1.05rem; line-height: 1.4; margin: 0; }
-
-/* Elemek */
-.boh-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+/* Gyűjtemény-rács */
+.boh-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
 .boh-card {
   width: 100%; height: 100%; display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden;
-  background: #fff; border: 1px solid var(--boh-line); border-radius: 16px; cursor: pointer; font: inherit; color: inherit;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  background: var(--boh-surface); border: 1px solid var(--boh-line); border-radius: 18px; cursor: pointer; font: inherit; color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.boh-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(42, 30, 44, 0.09); }
-.boh-card:focus-visible { outline: 2px solid var(--boh-lapis); outline-offset: 2px; }
-.boh-card__img { display: block; aspect-ratio: 4 / 3; background: var(--boh-paper-2); overflow: hidden; }
+.boh-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(35, 40, 31, 0.4); }
+.boh-card:focus-visible { outline: 2px solid var(--boh-moss); outline-offset: 2px; }
+.boh-card__img { display: block; aspect-ratio: 4 / 3; background: var(--boh-sand); overflow: hidden; }
 .boh-card__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.boh-card__img--none { display: grid; place-items: center; color: rgba(52, 64, 122, 0.45); aspect-ratio: 16 / 7; }
+.boh-card__img--none { display: grid; place-items: center; color: rgba(78, 106, 71, 0.45); aspect-ratio: 16 / 8; background: var(--boh-sage); }
 .boh-card__body { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.8rem 0.9rem 0.95rem; }
 .boh-type {
   display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.7rem; font-weight: 600;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--boh-lapis); margin: 0;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--boh-moss); margin: 0;
 }
-.boh-card__title { font-family: var(--boh-serif); font-size: 1.2rem; line-height: 1.2; }
+.boh-type__month { color: var(--boh-ink-soft); }
+.boh-card__title { font-family: var(--font-heading); font-weight: 600; font-size: 1.08rem; line-height: 1.25; }
 .boh-card__by { font-size: 0.84rem; color: var(--boh-ink-soft); margin: 0; }
 .boh-card__text {
-  font-size: 0.88rem; line-height: 1.45; color: var(--boh-ink);
+  font-size: 0.88rem; line-height: 1.45;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
-.boh-card--own .boh-type, .boh-card--reflection .boh-type { color: var(--boh-red); }
+.boh-card--own .boh-type, .boh-card--reflection .boh-type { color: var(--boh-clay); }
 
 .boh-empty {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; text-align: center;
-  min-height: 160px; padding: 1.4rem; border: 1.5px dashed rgba(42, 30, 44, 0.16); border-radius: 18px;
-  color: var(--boh-ink-soft); background: rgba(255, 255, 255, 0.4);
+  min-height: 170px; padding: 1.4rem; border: 1.5px dashed rgba(35, 40, 31, 0.16); border-radius: 20px;
+  color: var(--boh-ink-soft); background: rgba(251, 250, 245, 0.5);
 }
-.boh-empty p { margin: 0; font-family: var(--boh-serif); font-style: italic; font-size: 1.1rem; }
+.boh-empty p { margin: 0; }
 
 /* Modal */
 .boh-overlay {
   position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem;
-  background: rgba(30, 22, 32, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: rgba(28, 32, 25, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .boh-modal {
-  --boh-ink: #2A1E2C; --boh-ink-soft: #6E6070; --boh-line: rgba(42, 30, 44, 0.12);
-  --boh-lapis: #34407A; --boh-red: #A8392B; --boh-paper: #FCFAF6; --boh-paper-2: #F6F1E8;
-  --boh-serif: 'EB Garamond', 'Cormorant Garamond', Georgia, serif;
+  --boh-ink: #23281F; --boh-ink-soft: #646B5B; --boh-line: rgba(35, 40, 31, 0.12);
+  --boh-moss: #4E6A47; --boh-moss-deep: #34472F; --boh-clay: #B5683F; --boh-surface: #FBFAF5; --boh-sand: #ECE5D6;
   position: relative; width: min(560px, 100%); max-height: calc(100dvh - 2rem); overflow: auto;
-  background: var(--boh-paper); color: var(--boh-ink); border-radius: 20px; padding: 1.6rem;
-  box-shadow: 0 24px 60px rgba(20, 12, 22, 0.25);
+  background: var(--boh-surface); color: var(--boh-ink); border-radius: 22px; padding: 1.6rem;
+  box-shadow: 0 24px 60px rgba(20, 24, 18, 0.25);
 }
 .boh-modal--wide { width: min(980px, 100%); }
 .boh-x {
@@ -183,10 +234,10 @@
 }
 .boh-detail { display: flex; flex-direction: column; gap: 1.2rem; }
 .boh-detail--img { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
-.boh-detail__img { display: block; border-radius: 12px; overflow: hidden; background: var(--boh-paper-2); }
+.boh-detail__img { display: block; border-radius: 14px; overflow: hidden; background: var(--boh-sand); }
 .boh-detail__img img { width: 100%; height: auto; max-height: 75dvh; object-fit: contain; display: block; }
 .boh-detail__body { display: flex; flex-direction: column; gap: 0.45rem; padding-right: 2rem; }
-.boh-detail__title { font-family: var(--boh-serif); font-weight: 500; font-size: 1.8rem; line-height: 1.15; margin: 0; }
+.boh-detail__title { font-family: var(--font-heading); font-weight: 700; font-size: 1.6rem; line-height: 1.2; margin: 0; }
 .boh-detail__text { white-space: pre-wrap; font-size: 0.98rem; line-height: 1.6; margin: 0.4rem 0 0; }
 .boh-detail__link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; word-break: break-all; }
 .boh-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; }
@@ -194,31 +245,61 @@
 
 /* Szerkesztő */
 .boh-form { display: flex; flex-direction: column; gap: 0.85rem; }
-.boh-form__title { font-family: var(--boh-serif); font-weight: 500; font-size: 1.6rem; margin: 0 0 0.2rem; }
+.boh-form__title { font-family: var(--font-heading); font-weight: 700; font-size: 1.4rem; margin: 0 0 0.2rem; }
 .boh-form label, .boh-form__label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8rem; font-weight: 600; color: var(--boh-ink-soft); }
 .boh-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
 .boh-form input, .boh-form select, .boh-form textarea {
   font: inherit; font-size: 0.98rem; font-weight: 400; color: var(--boh-ink); background: #fff;
-  border: 1px solid var(--boh-line); border-radius: 10px; padding: 0.6rem 0.7rem; min-height: 42px;
+  border: 1px solid var(--boh-line); border-radius: 12px; padding: 0.6rem 0.7rem; min-height: 42px;
 }
 .boh-form textarea { resize: vertical; line-height: 1.5; }
-.boh-form input:focus, .boh-form select:focus, .boh-form textarea:focus { outline: 0; border-color: var(--boh-lapis); box-shadow: 0 0 0 3px rgba(52, 64, 122, 0.12); }
+.boh-form input:focus, .boh-form select:focus, .boh-form textarea:focus { outline: 0; border-color: var(--boh-moss); box-shadow: 0 0 0 3px rgba(78, 106, 71, 0.14); }
 .boh-form__image { display: flex; flex-direction: column; gap: 0.4rem; }
-.boh-form__image img { max-width: 100%; max-height: 220px; object-fit: contain; align-self: flex-start; border-radius: 10px; border: 1px solid var(--boh-line); }
-.boh-error { color: var(--boh-red); font-size: 0.9rem; margin: 0; }
+.boh-form__image img { max-width: 100%; max-height: 220px; object-fit: contain; align-self: flex-start; border-radius: 12px; border: 1px solid var(--boh-line); }
+.boh-error { color: var(--boh-clay); font-size: 0.9rem; margin: 0; }
 
-/* Tablet / mobil */
-@media (max-width: 860px) {
-  .boh-month { grid-template-columns: 1fr; }
+/* ── Tablet: a naptár egy oszlopban ── */
+@media (max-width: 1000px) {
+  .boh-cal__body { grid-template-columns: 1fr; }
+}
+/* ── Mobil: a hónapsáv vízszintes, görgethető csíkká válik ── */
+@media (max-width: 760px) {
+  .boh { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .boh-nav { position: static; padding: 0.7rem; border-radius: 18px; min-width: 0; }
+  .boh-nav__label, .boh-nav__legend { display: none; }
+  .boh-months { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 0.3rem; margin: 0 -0.2rem; padding: 0 0.2rem; }
+  .boh-months::-webkit-scrollbar { display: none; }
+  .boh-month-btn { width: auto; padding: 0.4rem 0.7rem 0.4rem 0.4rem; border-radius: 999px; background: #fff; border: 1px solid var(--boh-line); }
+  .boh-month-btn.is-on { border-color: var(--boh-moss-deep); }
+  .boh-month-btn__name { white-space: nowrap; font-size: 0.88rem; }
+  .boh-month-btn.is-semester::before { display: none; }
+  .boh-page section.boh-cal { padding: 1.1rem; border-radius: 20px; }
+  .boh-cal__title { font-size: 1.5rem; }
+  .boh-cal__day { border-radius: 8px; font-size: 0.85rem; }
   .boh-detail--img { grid-template-columns: 1fr; }
   .boh-detail__body { padding-right: 0; }
+  .boh-toolbar__end { margin-left: 0; width: 100%; justify-content: space-between; }
+  .boh-cal__body { grid-template-columns: minmax(0, 1fr); }
+  .boh-cal__head { flex-direction: column; gap: 0.5rem; }
 }
 @media (max-width: 560px) {
-  .boh-tools { top: 0.4rem; padding: 0.7rem; border-radius: 14px; }
   .boh-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
-  .boh-card__title { font-size: 1.05rem; }
   .boh-form__row { grid-template-columns: 1fr; }
-  .boh-modal { padding: 1.2rem; border-radius: 16px; }
-  .boh-cal { padding: 1.1rem; }
+  .boh-modal { padding: 1.2rem; border-radius: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .boh-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .boh-card, .boh-month-btn { transition: none; } }
+
+/* Holdnaptár */
+.boh-cal__moon { position: absolute; top: 5px; right: 5px; line-height: 0; opacity: 0.55; }
+.boh-cal__moon.is-main { opacity: 1; top: 4px; right: 4px; }
+.boh-moon__label { margin-top: 0.6rem; }
+.boh-moon { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+.boh-moon li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; }
+.boh-moon li span { display: flex; flex-direction: column; line-height: 1.25; }
+.boh-moon small { color: var(--boh-ink-soft); font-size: 0.8rem; }
+.boh-moon__note { margin: 0; font-size: 0.74rem; color: var(--boh-ink-soft); }
+@media (max-width: 560px) {
+  .boh-cal__moon { top: 3px; right: 3px; }
+  .boh-cal__moon svg { width: 9px; height: 9px; }
+  .boh-cal__moon.is-main svg { width: 12px; height: 12px; }
+}

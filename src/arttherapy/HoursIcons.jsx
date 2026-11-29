@@ -5,48 +5,33 @@ const S = ({ children, size = 20, ...p }) => (
   </svg>
 )
 
-// ── A hónap munkája ──
-export const Grapes = (p) => (
+// ── Évszakok (a hónapsáv jelei) ──
+export const Leaf = (p) => (
   <S {...p}>
-    <path d="M12 3c0 2-1 3-2.5 3.5M12 3c1.5 0 3.5.5 4.5 2-1.5.5-3 .3-4.5-2" />
-    <circle cx="9" cy="9.5" r="2" /><circle cx="13" cy="9.5" r="2" /><circle cx="17" cy="9.5" r="2" />
-    <circle cx="11" cy="13.3" r="2" /><circle cx="15" cy="13.3" r="2" />
-    <circle cx="13" cy="17.1" r="2" />
+    <path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" />
+    <path d="M5 19 13 11" />
   </S>
 )
-export const Sowing = (p) => (
+export const Frost = (p) => (
   <S {...p}>
-    <path d="M4 20c4-1.2 11-1.2 16 0" />
-    <path d="M6 9.5c1.5-1 3-1 4.2.2l2.3 2.4c.6.6.3 1.6-.5 1.8L7 15" />
-    <path d="M6 9.5 4.5 12.8" />
-    <circle cx="15" cy="8" r=".6" fill="currentColor" /><circle cx="17.5" cy="11" r=".6" fill="currentColor" />
-    <circle cx="16" cy="14.5" r=".6" fill="currentColor" /><circle cx="19" cy="15.5" r=".6" fill="currentColor" />
+    <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
+    <path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2" />
   </S>
 )
-export const Acorn = (p) => (
+export const Sprout = (p) => (
   <S {...p}>
-    <path d="M12 3.5v2" />
-    <path d="M5.5 10c0-2.6 2.9-4.5 6.5-4.5s6.5 1.9 6.5 4.5H5.5z" />
-    <path d="M7 10v1.5c0 4 2.3 7.5 5 9 2.7-1.5 5-5 5-9V10" />
-    <path d="M8 7.5l1.2 2.5M12 6.5v3.5M16 7.5 14.8 10" />
+    <path d="M12 21v-9" />
+    <path d="M12 12c0-4-2.5-6.5-7-6.5 0 4 2.5 6.5 7 6.5z" />
+    <path d="M12 14c0-3.5 2.2-6 6.5-6 0 3.5-2.2 6-6.5 6z" />
   </S>
 )
-export const Horn = (p) => (
+export const Sun = (p) => (
   <S {...p}>
-    <path d="M3.5 9.5c5 0 10 2.5 14.5 7.5" />
-    <path d="M3.5 12.5c4.5.3 8.5 2.4 11.5 6" />
-    <path d="M3.5 9.5v3M15 18.5l3-1.5 1.5 3.5-3.5-.4z" />
-    <path d="M6 10c.5-2.5 3-4.5 6-4.5s5.5 2 6 4.5" />
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
   </S>
 )
-export const Goblet = (p) => (
-  <S {...p}>
-    <path d="M7 4h10c0 5-2.2 8-5 8s-5-3-5-8z" />
-    <path d="M12 12v6M8.5 20.5h7M9.5 18h5" />
-    <path d="M7.4 7.5h9.2" />
-  </S>
-)
-export const LABOR_ICON = { sep: Grapes, oct: Sowing, nov: Acorn, dec: Horn, jan: Goblet }
+export const SEASON_ICON = { autumn: Leaf, winter: Frost, spring: Sprout, summer: Sun }
 
 // ── Elemtípusok ──
 export const Frame = (p) => (
@@ -105,11 +90,46 @@ export const Trash = (p) => (<S {...p}><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 
 export const ImageIcon = (p) => (<S {...p}><rect x="3.5" y="5" width="17" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m4 17.5 5-4.5 4 3.5 2.5-2 4.5 3.5" /></S>)
 export const LinkIcon = (p) => (<S {...p}><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></S>)
 
-// Díszítő indafonat a fejléc alá
-export const Vine = ({ className }) => (
-  <svg className={className} viewBox="0 0 240 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" aria-hidden="true">
-    <path d="M4 8c20-8 36 8 58 0s38-8 58 0 38 8 58 0 30-6 58 0" />
-    <path d="M62 8c-2-5 1-8 5-7-1 4-3 6-5 7zM120 8c2 5-1 8-5 7 1-4 3-6 5-7zM178 8c-2-5 1-8 5-7-1 4-3 6-5 7z" fill="currentColor" stroke="none" />
-    <circle cx="120" cy="8" r="2.2" fill="currentColor" stroke="none" />
-  </svg>
-)
+// Évkör – a hóráskönyv kártyájának illusztrációja (12 hónap, évszakonként színezve)
+export const YearWheel = ({ className }) => {
+  const seasons = ['#C98A4B', '#C98A4B', '#C98A4B', '#8FA3B0', '#8FA3B0', '#8FA3B0', '#8DAE7E', '#8DAE7E', '#8DAE7E', '#D9B45A', '#D9B45A', '#D9B45A']
+  const r = 70
+  const seg = (i) => {
+    const a0 = ((i * 30 - 90 + 2) * Math.PI) / 180
+    const a1 = (((i + 1) * 30 - 90 - 2) * Math.PI) / 180
+    return `M ${100 + r * Math.cos(a0)} ${100 + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${100 + r * Math.cos(a1)} ${100 + r * Math.sin(a1)}`
+  }
+  return (
+    <svg className={className} viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      {seasons.map((c, i) => <path key={i} d={seg(i)} stroke={c} strokeWidth={i < 5 ? 14 : 9} strokeLinecap="round" opacity={i < 5 ? 1 : 0.55} />)}
+      <circle cx="100" cy="100" r="44" fill="#FBF8F1" stroke="#D8D0BE" />
+      <path d="M86 116c0-18 10-30 30-32-2 20-12 32-30 32z" fill="#7E9A6E" />
+      <path d="M86 116 104 98" stroke="#FBF8F1" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="100" cy="30" r="5" fill="#3E4A36" />
+    </svg>
+  )
+}
+
+// Holdfázis-ikon: phase 0 = újhold, 0.25 első negyed, 0.5 telihold, 0.75 utolsó negyed
+// (északi félteke: növekvő holdnál a jobb oldal világos)
+export const MoonIcon = ({ phase, size = 14, className }) => {
+  const r = 10, c = 12
+  const p = ((phase % 1) + 1) % 1
+  const rx = Math.abs(Math.cos(2 * Math.PI * p)) * r
+  let d = ''
+  if (p > 0.015 && p < 0.985) {
+    const waxing = p < 0.5
+    const crescent = p < 0.25 || p > 0.75
+    // külső félkör a világos oldalon, majd a terminátor (ellipszisív) vissza a tetejére
+    const outerSweep = waxing ? 1 : 0
+    const termSweep = waxing ? (crescent ? 0 : 1) : (crescent ? 1 : 0)
+    d = `M ${c} ${c - r} A ${r} ${r} 0 0 ${outerSweep} ${c} ${c + r} A ${rx} ${r} 0 0 ${termSweep} ${c} ${c - r} Z`
+  }
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx={c} cy={c} r={r} fill="var(--moon-dark, #C9C2B2)" />
+      {p >= 0.485 && p <= 0.515 ? <circle cx={c} cy={c} r={r} fill="var(--moon-lit, #FFF4CF)" /> : d && <path d={d} fill="var(--moon-lit, #FFF4CF)" />}
+      <circle cx={c} cy={c} r={r} fill="none" stroke="var(--moon-line, #A79C80)" strokeWidth="1" />
+    </svg>
+  )
+}

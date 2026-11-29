@@ -1,42 +1,53 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import PasswordModal from '../components/PasswordModal.jsx'
-import { CALENDARIUM, MONTH_IDS, MONTH_YEAR, TYPE_IDS, currentMonth } from './calendarium.js'
-import { LABOR_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon, Vine } from './HoursIcons.jsx'
+import { MONTHS, MONTH_NAMES, WEEKDAYS, CALENDAR, KINDS, TYPE_IDS, monthById, currentMonthId } from './calendarium.js'
+import { MoonIcon, SEASON_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon } from './HoursIcons.jsx'
+import '../components/Hero.css'
+import '../pages/Landing.css'
+import { monthPhases, dayPhase, formatPhaseTime } from './moon.js'
 import './BookOfHours.css'
 
 /*
-  Hóráskönyv – kereshető, bővíthető gyűjtemény (AFMMT, 2026/27. I. félév).
-  - Olvasás: a művészetterápia jelszavával (a terület sütije).
+  Hóráskönyv – /muveszetterapia/horaskonyv/:month
+  Bal oldalon az évkör 12 hónapja (2026. szept. – 2027. aug.), jobbra a kiválasztott
+  hónap naptára (jeles napok, csillagjegy) és a hónap gyűjteménye rácsban.
+  - Olvasás: a művészetterápia jelszavával.
   - Hozzáadás/szerkesztés: csak a tanári (saját) jelszóval – a szerver ellenőrzi.
-  Hónaponként: kalendárium (hagyományos anyag) + a gyűjtemény elemei.
 */
 
 const L = {
   hu: {
-    eyebrow: 'A művészet mibenléte és története',
+    back: 'Antalfai művészetterápia',
     title: 'Hóráskönyv',
-    period: '2026. szeptember – 2027. január',
-    author: 'Horváthné Óvári Kitti',
-    intro: 'Hónapról hónapra gyűjtött ihletanyag: műalkotások, hagyományok, mítoszok, ünnepek, saját alkotások és reflexiók.',
-    search: 'Keresés címben, alkotóban, jegyzetben…',
-    all: 'Mind',
-    allTypes: 'Minden típus',
+    months: 'Évkör',
+    semester: 'Félév',
+    now: 'Most',
+    search: 'Keresés a gyűjteményben…',
+    allTypes: 'Mind',
     add: 'Új elem',
     edit: 'Szerkesztés',
     editHint: 'Szerkesztéshez a saját (tanári) jelszavad kell.',
     ownerTitle: 'Hóráskönyv szerkesztése',
-    now: 'Most',
-    calendar: 'Kalendárium',
-    labor: 'A hónap munkája',
-    myth: 'Mitológiai szál',
-    feasts: 'Ünnepek, jeles napok',
+    kinds: { folk: 'Népi', religious: 'Vallási', astro: 'Asztrológiai' },
+    zodiac: 'Csillagjegy',
+    zodiacEmpty: 'Még nincs megadva',
+    daysTitle: 'Jeles napok',
+    moon: 'Holdfázisok',
+    moonNote: 'Budapesti idő szerint',
+    phases: { new: 'Újhold', first: 'Első negyed', full: 'Telihold', last: 'Utolsó negyed' },
+    lit: (n) => `${n}% megvilágítva`,
+    daysEmpty: 'A jeles napokat forrásokból töltjük fel.',
+    from: (d) => `${d}-tól/től`,
+    collection: 'Gyűjtemény',
     emptyMonth: 'Ebben a hónapban még nincs elem.',
-    addHere: 'Hozzáadás ehhez a hónaphoz',
     noResults: 'Nincs találat.',
     results: (n) => `${n} találat`,
     count: (n) => `${n} elem`,
+    searchAll: (q) => `Találatok az egész évkörben: „${q}”`,
+    clear: 'Keresés törlése',
     loading: 'Betöltés…',
     loadError: 'A gyűjteményt most nem sikerült betölteni.',
     retry: 'Újra',
@@ -47,35 +58,41 @@ const L = {
       text: 'Jegyzet, leírás, reflexió', link: 'Link (nem kötelező)', image: 'Kép',
       addImage: 'Kép kiválasztása', changeImage: 'Másik kép', removeImage: 'Kép eltávolítása',
       save: 'Mentés', saving: 'Mentés…', cancel: 'Mégse',
-      titlePh: 'pl. Szeptember – szüret', creatorPh: 'pl. Limbourg fivérek', whenPh: 'pl. 1412–1416 k.',
+      titlePh: 'pl. Szüret', creatorPh: 'pl. Limbourg fivérek', whenPh: 'pl. 1412–1416 k.',
       required: 'A cím kötelező.', saveError: 'A mentés nem sikerült.', imageError: 'A képet nem sikerült feltölteni (max. 5 MB, JPG/PNG/WebP/GIF).',
     },
     del: 'Törlés', confirmDel: 'Biztosan törlöd ezt az elemet? A hozzá tartozó kép is törlődik, és ez nem vonható vissza.',
     close: 'Bezárás', open: 'Megnyitás',
   },
   en: {
-    eyebrow: 'The nature and history of art',
+    back: 'Antalfai art therapy',
     title: 'Book of Hours',
-    period: 'September 2026 – January 2027',
-    author: 'Kitti H. Óvári',
-    intro: 'Inspiration gathered month by month: artworks, traditions, myths, feasts, my own pieces and reflections.',
-    search: 'Search titles, creators, notes…',
-    all: 'All',
-    allTypes: 'All types',
+    months: 'The year',
+    semester: 'Semester',
+    now: 'Now',
+    search: 'Search the collection…',
+    allTypes: 'All',
     add: 'New item',
     edit: 'Edit',
     editHint: 'Editing needs your own (teacher) password.',
     ownerTitle: 'Edit the Book of Hours',
-    now: 'Now',
-    calendar: 'Calendar',
-    labor: 'Labour of the month',
-    myth: 'Mythological thread',
-    feasts: 'Feasts and notable days',
+    kinds: { folk: 'Folk', religious: 'Religious', astro: 'Astrological' },
+    zodiac: 'Zodiac sign',
+    zodiacEmpty: 'Not set yet',
+    daysTitle: 'Notable days',
+    moon: 'Moon phases',
+    moonNote: 'Budapest time',
+    phases: { new: 'New moon', first: 'First quarter', full: 'Full moon', last: 'Last quarter' },
+    lit: (n) => `${n}% illuminated`,
+    daysEmpty: 'Notable days will be added from sources.',
+    from: (d) => `from the ${d}th`,
+    collection: 'Collection',
     emptyMonth: 'Nothing here yet for this month.',
-    addHere: 'Add to this month',
     noResults: 'No results.',
     results: (n) => `${n} result${n === 1 ? '' : 's'}`,
     count: (n) => `${n} item${n === 1 ? '' : 's'}`,
+    searchAll: (q) => `Results across the whole year: “${q}”`,
+    clear: 'Clear search',
     loading: 'Loading…',
     loadError: 'The collection could not be loaded right now.',
     retry: 'Retry',
@@ -86,7 +103,7 @@ const L = {
       text: 'Notes, description, reflection', link: 'Link (optional)', image: 'Image',
       addImage: 'Choose image', changeImage: 'Replace image', removeImage: 'Remove image',
       save: 'Save', saving: 'Saving…', cancel: 'Cancel',
-      titlePh: 'e.g. September – grape harvest', creatorPh: 'e.g. Limbourg brothers', whenPh: 'e.g. c. 1412–1416',
+      titlePh: 'e.g. Grape harvest', creatorPh: 'e.g. Limbourg brothers', whenPh: 'e.g. c. 1412–1416',
       required: 'Title is required.', saveError: 'Saving failed.', imageError: 'Image upload failed (max 5 MB, JPG/PNG/WebP/GIF).',
     },
     del: 'Delete', confirmDel: 'Delete this item? Its image is deleted too, and this cannot be undone.',
@@ -142,20 +159,23 @@ async function prepareImage(file) {
 const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 function BookOfHours() {
-  const { language } = useLanguage()
+  const { language, setLanguage } = useLanguage()
   const t = L[language] || L.hu
-  const cal = CALENDARIUM[language] || CALENDARIUM.hu
-  const nowMonth = currentMonth()
+  const names = MONTH_NAMES[language] || MONTH_NAMES.hu
+  const monthLabel = (id) => { const x = monthById(id); return x ? `${names[x.m]} ${x.y}` : '' }
+  const nowId = currentMonthId()
+  const navigate = useNavigate()
+  const params = useParams()
+  const active = monthById(params.month) ? params.month : (nowId || MONTHS[0].id)
 
   const [items, setItems] = useState([])
   const [canEdit, setCanEdit] = useState(false)
   const [status, setStatus] = useState('loading')
   const [q, setQ] = useState('')
-  const [month, setMonth] = useState('all')
   const [type, setType] = useState('all')
   const [detail, setDetail] = useState(null)
   const [draft, setDraft] = useState(null)
-  const [askOwner, setAskOwner] = useState(null) // az a draft, amit belépés után nyitunk
+  const [askOwner, setAskOwner] = useState(null)
 
   const load = useCallback(async () => {
     try {
@@ -171,24 +191,39 @@ function BookOfHours() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const startAdd = (m = nowMonth || 'sep') => {
-    const d = { month: m, type: 'artwork', title: '', creator: '', when: '', text: '', link: '', image: '' }
+  // Mobilon (vízszintes hónapcsík) a kiválasztott hónap látszódjon
+  useEffect(() => {
+    if (!window.matchMedia?.('(max-width: 760px)').matches) return
+    const el = document.querySelector('.boh-month-btn.is-on')
+    el?.parentElement?.parentElement?.scrollTo?.({ left: el.offsetLeft - 16, behavior: 'smooth' })
+  }, [active])
+
+  const pickMonth = (id) => {
+    setQ('')
+    navigate(`/muveszetterapia/horaskonyv/${id}`)
+  }
+
+  const startAdd = () => {
+    const d = { month: active, type: 'artwork', title: '', creator: '', when: '', text: '', link: '', image: '' }
     if (canEdit) setDraft(d)
     else setAskOwner(d)
   }
 
-  const filtered = useMemo(() => {
+  const searching = q.trim() !== ''
+  const counts = useMemo(() => {
+    const c = {}
+    for (const it of items) c[it.month] = (c[it.month] || 0) + 1
+    return c
+  }, [items])
+  const shown = useMemo(() => {
     const needle = fold(q.trim())
-    return items.filter((it) =>
-      (month === 'all' || it.month === month) &&
-      (type === 'all' || it.type === type) &&
-      (!needle || fold([it.title, it.creator, it.when, it.text, t.types[it.type]].join(' ')).includes(needle))
-    )
-  }, [items, q, month, type, t])
-
-  const filtering = q.trim() !== '' || type !== 'all'
-  const months = month === 'all' ? MONTH_IDS : [month]
-  const byMonth = (m) => filtered.filter((it) => it.month === m).sort((a, b) => TYPE_IDS.indexOf(a.type) - TYPE_IDS.indexOf(b.type) || a.createdAt - b.createdAt)
+    return items
+      .filter((it) =>
+        (searching ? true : it.month === active) &&
+        (type === 'all' || it.type === type) &&
+        (!needle || fold([it.title, it.creator, it.when, it.text, t.types[it.type]].join(' ')).includes(needle)))
+      .sort((a, b) => a.month.localeCompare(b.month) || a.createdAt - b.createdAt)
+  }, [items, q, searching, active, type, t])
 
   const onSaved = (item) => {
     setItems((prev) => (prev.some((x) => x.id === item.id) ? prev.map((x) => (x.id === item.id ? item : x)) : [...prev, item]))
@@ -207,82 +242,108 @@ function BookOfHours() {
   }
 
   return (
-    <section className="boh" aria-labelledby="boh-title">
-      <header className="boh-head">
-        <p className="boh-eyebrow">{t.eyebrow}</p>
-        <h2 id="boh-title" className="boh-title"><span className="boh-initial" aria-hidden="true">{t.title[0]}</span>{t.title.slice(1)}</h2>
-        <Vine className="boh-vine" />
-        <p className="boh-meta">{t.period} · {t.author}</p>
-        <p className="boh-intro">{t.intro}</p>
-      </header>
+    <main className="landing boh-page">
+      <div className="container landing__inner">
+        <header className="bento-header">
+          <div className="bento-header__titles">
+            <Link to="/muveszetterapia" className="bento-back">← {t.back}</Link>
+            <h1 className="bento-portfolio-title">{t.title}</h1>
+          </div>
+          <div className="hero-controls">
+            <button className={`hc-lang ${language === 'hu' ? 'hc-lang--active' : ''}`} onClick={() => setLanguage('hu')}>HU</button>
+            <span className="hc-divider" />
+            <button className={`hc-lang ${language === 'en' ? 'hc-lang--active' : ''}`} onClick={() => setLanguage('en')}>EN</button>
+          </div>
+        </header>
 
-      <div className="boh-tools">
-        <label className="boh-search">
-          <Search size={18} />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
-        </label>
-        <div className="boh-chips" role="group" aria-label={t.form.month}>
-          <button type="button" className={`boh-chip ${month === 'all' ? 'is-on' : ''}`} aria-pressed={month === 'all'} onClick={() => setMonth('all')}>{t.all}</button>
-          {MONTH_IDS.map((m) => (
-            <button key={m} type="button" className={`boh-chip ${month === m ? 'is-on' : ''}`} aria-pressed={month === m} onClick={() => setMonth(m)}>
-              {cal[m].name}
-            </button>
-          ))}
-        </div>
-        <div className="boh-tools__row">
-          <select className="boh-select" value={type} onChange={(e) => setType(e.target.value)} aria-label={t.form.type}>
-            <option value="all">{t.allTypes}</option>
-            {TYPE_IDS.map((ty) => <option key={ty} value={ty}>{t.types[ty]}</option>)}
-          </select>
-          {status === 'ready' && (
-            <span className="boh-count">{filtering || month !== 'all' ? t.results(filtered.length) : t.count(items.length)}</span>
-          )}
-          <button type="button" className="boh-btn boh-btn--primary" onClick={() => startAdd(month !== 'all' ? month : undefined)} title={canEdit ? undefined : t.editHint}>
-            {canEdit ? <Plus size={18} /> : <Lock size={16} />}
-            <span>{canEdit ? t.add : t.edit}</span>
-          </button>
+        <div className="boh">
+          <nav className="boh-nav" aria-label={t.months}>
+            <label className="boh-search">
+              <Search size={18} />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
+            </label>
+            <p className="boh-nav__label">{t.months}</p>
+            <ul className="boh-months">
+              {MONTHS.map((x) => {
+                const Icon = SEASON_ICON[x.season]
+                const on = !searching && x.id === active
+                return (
+                  <li key={x.id}>
+                    <button type="button" className={`boh-month-btn boh-month-btn--${x.season} ${on ? 'is-on' : ''} ${x.semester ? 'is-semester' : ''}`}
+                      aria-current={on ? 'page' : undefined} onClick={() => pickMonth(x.id)}>
+                      <span className="boh-month-btn__icon"><Icon size={16} /></span>
+                      <span className="boh-month-btn__name">{names[x.m]}<span className="boh-month-btn__year">{x.y}</span></span>
+                      {x.id === nowId && <span className="boh-now">{t.now}</span>}
+                      {counts[x.id] > 0 && <span className="boh-month-btn__count">{counts[x.id]}</span>}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="boh-nav__legend"><span className="boh-semester-dot" />{t.semester}</p>
+          </nav>
+
+          <div className="boh-main">
+            {searching ? (
+              <div className="boh-searchhead">
+                <h2>{t.searchAll(q.trim())}</h2>
+                <button type="button" className="boh-link" onClick={() => setQ('')}>{t.clear}</button>
+              </div>
+            ) : (
+              <MonthCalendar id={active} t={t} names={names} language={language} />
+            )}
+
+            <div className="boh-toolbar">
+              {!searching && <h2 className="boh-section-title">{t.collection}</h2>}
+              <div className="boh-types" role="group" aria-label={t.form.type}>
+                <button type="button" className={`boh-chip ${type === 'all' ? 'is-on' : ''}`} aria-pressed={type === 'all'} onClick={() => setType('all')}>{t.allTypes}</button>
+                {TYPE_IDS.map((ty) => {
+                  const Icon = TYPE_ICON[ty]
+                  return (
+                    <button key={ty} type="button" className={`boh-chip ${type === ty ? 'is-on' : ''}`} aria-pressed={type === ty} onClick={() => setType(ty)}>
+                      <Icon size={15} />{t.types[ty]}
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="boh-toolbar__end">
+                {status === 'ready' && <span className="boh-count">{searching || type !== 'all' ? t.results(shown.length) : t.count(shown.length)}</span>}
+                <button type="button" className="boh-btn boh-btn--primary" onClick={startAdd} title={canEdit ? undefined : t.editHint}>
+                  {canEdit ? <Plus size={18} /> : <Lock size={16} />}
+                  <span>{canEdit ? t.add : t.edit}</span>
+                </button>
+              </div>
+            </div>
+
+            {status === 'loading' && <p className="boh-status">{t.loading}</p>}
+            {status === 'error' && (
+              <p className="boh-status">{t.loadError} <button type="button" className="boh-link" onClick={() => { setStatus('loading'); load() }}>{t.retry}</button></p>
+            )}
+            {status === 'ready' && (shown.length > 0 ? (
+              <ul className="boh-grid">
+                {shown.map((it) => (
+                  <li key={it.id}><Card item={it} t={t} monthName={searching ? monthLabel(it.month) : ''} onOpen={() => setDetail(it)} /></li>
+                ))}
+              </ul>
+            ) : (
+              <div className="boh-empty">
+                <p>{searching || type !== 'all' ? t.noResults : t.emptyMonth}</p>
+                {canEdit && !searching && (
+                  <button type="button" className="boh-btn" onClick={startAdd}><Plus size={16} /><span>{t.add}</span></button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {status === 'loading' && <p className="boh-status">{t.loading}</p>}
-      {status === 'error' && (
-        <p className="boh-status">{t.loadError} <button type="button" className="boh-link" onClick={() => { setStatus('loading'); load() }}>{t.retry}</button></p>
-      )}
-
-      {status === 'ready' && filtering && filtered.length === 0 && <p className="boh-status">{t.noResults}</p>}
-
-      {status === 'ready' && months.map((m) => {
-        const list = byMonth(m)
-        if (filtering && list.length === 0) return null
-        return (
-          <article key={m} id={`honap-${m}`} className={`boh-month ${filtering ? 'boh-month--flat' : ''}`}>
-            {!filtering && <Calendarium m={m} c={cal[m]} t={t} isNow={m === nowMonth} />}
-            <div className="boh-month__items">
-              {filtering && <h3 className="boh-month__flatname">{cal[m].name} <span>{MONTH_YEAR[m]}</span></h3>}
-              {list.length > 0 ? (
-                <ul className="boh-grid">
-                  {list.map((it) => <li key={it.id}><Card item={it} t={t} onOpen={() => setDetail(it)} /></li>)}
-                </ul>
-              ) : (
-                <div className="boh-empty">
-                  <p>{t.emptyMonth}</p>
-                  {canEdit && (
-                    <button type="button" className="boh-btn" onClick={() => startAdd(m)}><Plus size={16} /><span>{t.addHere}</span></button>
-                  )}
-                </div>
-              )}
-            </div>
-          </article>
-        )
-      })}
-
       {detail && (
-        <Detail item={detail} t={t} monthName={cal[detail.month].name} canEdit={canEdit}
+        <Detail item={detail} t={t} monthName={monthLabel(detail.month)} canEdit={canEdit}
           onClose={() => setDetail(null)}
           onEdit={() => { setDraft({ ...detail }); setDetail(null) }}
           onDelete={() => onDelete(detail)} />
       )}
-      {draft && <Editor draft={draft} t={t} cal={cal} onClose={() => setDraft(null)} onSaved={onSaved} />}
+      {draft && <Editor draft={draft} t={t} monthLabel={monthLabel} onClose={() => setDraft(null)} onSaved={onSaved} />}
       {askOwner && (
         <PasswordModal area="teacher" title={t.ownerTitle}
           onClose={() => setAskOwner(null)}
@@ -293,48 +354,111 @@ function BookOfHours() {
             if (data?.canEdit) setDraft(d)
           }} />
       )}
+    </main>
+  )
+}
+
+// A hónap naptára: napok rácsban (hétfővel kezdve), a jeles napok jelölve,
+// mellette a csillagjegy(ek). Az adatok a calendarium.js-ből jönnek (még üresek).
+function MonthCalendar({ id, t, names, language }) {
+  const x = monthById(id)
+  const data = CALENDAR[id] || { zodiac: [], days: [] }
+  const first = new Date(x.y, x.m, 1)
+  const lead = (first.getDay() + 6) % 7
+  const total = new Date(x.y, x.m + 1, 0).getDate()
+  const now = new Date()
+  const isThisMonth = now.getFullYear() === x.y && now.getMonth() === x.m
+  const byDay = {}
+  for (const d of data.days) (byDay[d.day] ||= []).push(d)
+  const phases = monthPhases(x.y, x.m)
+  const phaseByDay = Object.fromEntries(phases.map((p) => [p.day, p]))
+  const cells = [...Array(lead).fill(null), ...Array.from({ length: total }, (_, i) => i + 1)]
+  while (cells.length % 7) cells.push(null)
+
+  return (
+    <section className={`boh-cal boh-cal--${x.season}`} aria-label={`${names[x.m]} ${x.y}`}>
+      <div className="boh-cal__head">
+        <h2 className="boh-cal__title">{names[x.m]} <span>{x.y}</span></h2>
+        <ul className="boh-kinds">
+          {KINDS.map((k) => <li key={k}><span className={`boh-dot boh-dot--${k}`} />{t.kinds[k]}</li>)}
+        </ul>
+      </div>
+      <div className="boh-cal__body">
+        <div className="boh-cal__grid" role="grid">
+          {WEEKDAYS[language === 'en' ? 'en' : 'hu'].map((w) => <span key={w} className="boh-cal__wd" role="columnheader">{w}</span>)}
+          {cells.map((d, i) => {
+            const marks = d ? byDay[d] || [] : []
+            const kinds = [...new Set(marks.map((m) => m.kind))]
+            return (
+              <span key={i} role="gridcell"
+                className={`boh-cal__day ${!d ? 'is-blank' : ''} ${i % 7 >= 5 ? 'is-weekend' : ''} ${isThisMonth && d === now.getDate() ? 'is-today' : ''} ${marks.length ? 'is-marked' : ''}`}
+                title={marks.map((m) => m.name).join(', ') || undefined}>
+                {d && <span className="boh-cal__num">{d}</span>}
+                {d && (() => {
+                  const main = phaseByDay[d]
+                  const { phase, illumination } = main ? { phase: { new: 0, first: 0.25, full: 0.5, last: 0.75 }[main.type], illumination: null } : dayPhase(x.y, x.m, d)
+                  return (
+                    <span className={`boh-cal__moon ${main ? 'is-main' : ''}`}
+                      title={main ? `${t.phases[main.type]} · ${formatPhaseTime(main.date, language)}` : t.lit(Math.round(illumination * 100))}>
+                      <MoonIcon phase={phase} size={main ? 16 : 11} />
+                    </span>
+                  )
+                })()}
+                {kinds.length > 0 && <span className="boh-cal__dots">{kinds.map((k) => <span key={k} className={`boh-dot boh-dot--${k}`} />)}</span>}
+              </span>
+            )
+          })}
+        </div>
+        <aside className="boh-zodiac">
+          <p className="boh-zodiac__label">{t.zodiac}</p>
+          {data.zodiac.length ? (
+            <ul className="boh-zodiac__list">
+              {data.zodiac.map((z) => (
+                <li key={z.name}>
+                  <span className="boh-zodiac__symbol" aria-hidden="true">{z.glyph || ''}</span>
+                  <span><strong>{z.name}</strong>{z.from ? <small> · {t.from(z.from)}</small> : null}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="boh-zodiac__empty">
+              <span className="boh-zodiac__symbol boh-zodiac__symbol--empty" aria-hidden="true" />
+              <span>{t.zodiacEmpty}</span>
+            </div>
+          )}
+          <p className="boh-zodiac__label boh-moon__label">{t.moon}</p>
+          <ul className="boh-moon">
+            {phases.map((p) => (
+              <li key={p.type + p.day}>
+                <MoonIcon phase={{ new: 0, first: 0.25, full: 0.5, last: 0.75 }[p.type]} size={22} />
+                <span><strong>{t.phases[p.type]}</strong><small>{formatPhaseTime(p.date, language)}</small></span>
+              </li>
+            ))}
+          </ul>
+          <p className="boh-moon__note">{t.moonNote}</p>
+        </aside>
+      </div>
+      <div className="boh-cal__days">
+        <p className="boh-zodiac__label">{t.daysTitle}</p>
+        {data.days.length ? (
+          <ul className="boh-daylist">
+            {[...data.days].sort((a, b) => a.day - b.day).map((d) => (
+              <li key={`${d.day}-${d.name}`}>
+                <span className="boh-daylist__d">{d.day}.</span>
+                <span className={`boh-dot boh-dot--${d.kind}`} />
+                <span><strong>{d.name}</strong>{d.note && <span className="boh-daylist__note"> – {d.note}</span>}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="boh-daylist__empty">{t.daysEmpty}</p>
+        )}
+      </div>
     </section>
   )
 }
 
-function Calendarium({ m, c, t, isNow }) {
-  const Labor = LABOR_ICON[m]
-  return (
-    <aside className="boh-cal" aria-label={`${t.calendar}: ${c.name}`}>
-      <div className="boh-cal__top">
-        <span className="boh-cal__initial" aria-hidden="true">{c.name[0]}</span>
-        <div>
-          <h3 className="boh-cal__name">{c.name} <span className="boh-cal__year">{MONTH_YEAR[m]}</span>
-            {isNow && <span className="boh-now">{t.now}</span>}
-          </h3>
-          <p className="boh-cal__old">{c.oldName}</p>
-          <p className="boh-cal__zodiac">{c.zodiac}</p>
-        </div>
-      </div>
-      <div className="boh-cal__labor">
-        <span className="boh-cal__roundel"><Labor size={30} /></span>
-        <div>
-          <p className="boh-cal__label">{t.labor}</p>
-          <p className="boh-cal__laborname">{c.labor}</p>
-          <p className="boh-cal__note">{c.laborNote}</p>
-        </div>
-      </div>
-      <p className="boh-cal__label">{t.feasts}</p>
-      <ul className="boh-feasts">
-        {c.feasts.map((f) => (
-          <li key={f.d + f.n} className={f.red ? 'is-red' : ''}>
-            <span className="boh-feasts__d">{f.d}</span>
-            <span><strong>{f.n}</strong>{f.note && <span className="boh-feasts__note"> – {f.note}</span>}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="boh-cal__label">{t.myth}</p>
-      <p className="boh-cal__myth">{c.myth}</p>
-    </aside>
-  )
-}
-
-function Card({ item, t, onOpen }) {
+function Card({ item, t, monthName, onOpen }) {
   const Icon = TYPE_ICON[item.type]
   return (
     <button type="button" className={`boh-card boh-card--${item.type}`} onClick={onOpen}>
@@ -344,7 +468,7 @@ function Card({ item, t, onOpen }) {
         <span className="boh-card__img boh-card__img--none"><Icon size={34} /></span>
       )}
       <span className="boh-card__body">
-        <span className="boh-type"><Icon size={14} />{t.types[item.type]}</span>
+        <span className="boh-type"><Icon size={14} />{t.types[item.type]}{monthName && <span className="boh-type__month"> · {monthName}</span>}</span>
         <span className="boh-card__title">{item.title}</span>
         {(item.creator || item.when) && <span className="boh-card__by">{[item.creator, item.when].filter(Boolean).join(' · ')}</span>}
         {item.text && <span className="boh-card__text">{item.text}</span>}
@@ -413,7 +537,7 @@ function Detail({ item, t, monthName, canEdit, onClose, onEdit, onDelete }) {
   )
 }
 
-function Editor({ draft, t, cal, onClose, onSaved }) {
+function Editor({ draft, t, monthLabel, onClose, onSaved }) {
   const f = t.form
   const [v, setV] = useState(draft)
   const [busy, setBusy] = useState(false)
@@ -465,7 +589,7 @@ function Editor({ draft, t, cal, onClose, onSaved }) {
         <div className="boh-form__row">
           <label>{f.month}
             <select value={v.month} onChange={set('month')}>
-              {MONTH_IDS.map((m) => <option key={m} value={m}>{cal[m].name} {MONTH_YEAR[m]}</option>)}
+              {MONTHS.map((x) => <option key={x.id} value={x.id}>{monthLabel(x.id)}</option>)}
             </select>
           </label>
           <label>{f.type}

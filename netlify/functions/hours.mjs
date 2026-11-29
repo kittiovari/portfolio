@@ -8,7 +8,8 @@ import { loadSealedJson, saveSealedJson, deleteFile, FILE_ID } from '../lib/clas
 
 const KEY = 'hours-items'
 const ITEM_ID = /^i[A-Za-z0-9_-]{8,24}$/
-const MONTHS = ['sep', 'oct', 'nov', 'dec', 'jan']
+// az évkör hónapjai: 2026-09 … 2027-08 (lásd src/arttherapy/calendarium.js)
+const MONTHS = ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06', '2027-07', '2027-08']
 const TYPES = ['artwork', 'tradition', 'myth', 'feast', 'own', 'reflection']
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
