@@ -182,7 +182,7 @@ const THEME_BODIES = {
     },
     {
       key: 'prince', ...BEAN,
-      front: () => <><path d="M27 51L73 93" stroke={GOLD} strokeWidth="11" strokeLinecap="butt" /><path d="M27 51L73 93" stroke="#D9675F" strokeWidth="7" strokeLinecap="butt" /><circle cx="61" cy="82" r="6" fill={GOLD} strokeWidth="1.8" /><path d="M61 78.6l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#fff" strokeWidth="0.8" /><path d="M24 76H76" opacity=".35" /><path d="M24 36q-6 4 -4 10M76 36q6 4 4 10" stroke={GOLD} strokeWidth="3" /></>,
+      front: () => <><path d="M23 70L77 94" stroke={GOLD} strokeWidth="10" strokeLinecap="butt" /><path d="M23 70L77 94" stroke="#D9675F" strokeWidth="6.4" strokeLinecap="butt" /><circle cx="62" cy="87.3" r="5.6" fill={GOLD} strokeWidth="1.8" /><path d="M62 84l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="#fff" strokeWidth="0.8" /><path d="M24 76H76" opacity=".35" /><path d="M24 36q-6 4 -4 10M76 36q6 4 4 10" stroke={GOLD} strokeWidth="3" /></>,
     },
     {
       key: 'wizard', d: 'M30 100C27 70 30 44 50 34C70 44 73 70 70 100Z', top: 6, eyeY: 54, w: [30, 70],
