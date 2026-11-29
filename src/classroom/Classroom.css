@@ -2037,3 +2037,8 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-steps__head { align-items: center; }
 .cr-steps__preview { margin-left: auto; width: 30px; height: 30px; opacity: 0.85; color: #2F6F73; }
 .cr-steps__preview svg { width: 18px; height: 18px; }
+.cr-step__seg { height: 30px; }
+.cr-step__seg button { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0 0.45rem; }
+.cr-step__seg .cr-orgicon { width: 28px; height: 21px; }
+.cr-step__seg button.is-on .cr-orgicon { --bean: #F7D569; }
+.cr-step__seg button.is-on:not(:first-child) { background: #fff; color: #2F6F73; }

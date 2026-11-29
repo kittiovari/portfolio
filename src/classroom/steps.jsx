@@ -5,6 +5,7 @@ import { fmtTime, isAbsent, pickName, shuffle, uid } from './model.js'
 import { useCountdown } from './tools.jsx'
 import { MUSIC_CHANNELS } from './session.jsx'
 import { RichText } from './richtext.jsx'
+import { OrgIcon } from './plan.jsx'
 
 /*
   Lépésenkénti utasítások egy óraterv-feladathoz (a Directions és a Think–Pair–Share eszköz egyesítve):
@@ -59,9 +60,10 @@ export function StepsEditor({ item, onChange, doc = null }) {
                     <span>min</span>
                   </label>
                   <span className="cr-step__seg" role="radiogroup" aria-label={`Work form for step ${i + 1}`}>
-                    {[['', 'Solo', 'Everyone on their own / whole class'], ['pairs', 'Pairs', 'Show pairs on this step'], ['groups', 'Groups', 'Show groups on this step']].map(([m, label, tip]) => (
-                      <button key={m || 'solo'} type="button" role="radio" aria-checked={modeOf(s) === m} className={modeOf(s) === m ? 'is-on' : ''} title={tip}
-                        onClick={() => setStep(s.id, { mode: m, pairs: undefined })}>{label}</button>
+                    {/* ugyanazok az ikonok, mint a munkaforma-választóban */}
+                    {[['', 'individual', 'Individual', 'Everyone on their own'], ['pairs', 'pairs', 'In pairs', 'Show pairs on this step'], ['groups', 'groups', 'In groups', 'Show groups on this step']].map(([m, icon, label, tip]) => (
+                      <button key={m || 'solo'} type="button" role="radio" aria-checked={modeOf(s) === m} aria-label={label} className={modeOf(s) === m ? 'is-on' : ''} title={tip}
+                        onClick={() => setStep(s.id, { mode: m, pairs: undefined })}><OrgIcon id={icon} />{modeOf(s) === m && <span>{label}</span>}</button>
                     ))}
                   </span>
                   <span className="cr-spacer" />
