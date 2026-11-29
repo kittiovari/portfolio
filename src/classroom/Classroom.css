@@ -2008,3 +2008,32 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-steps__list li { row-gap: 0.25rem; padding-bottom: 0.35rem; border-bottom: 1px dashed rgba(47, 111, 115, 0.18); }
 .cr-steps__list li:last-child { border-bottom: 0; padding-bottom: 0; }
 .cr-steps__min { margin-left: auto; }
+
+/* ── Instrukció-sor: egy kártya (szöveg + vékony beállítássor) ── */
+.cr-steps__list li.cr-step { display: flex; align-items: flex-start; flex-wrap: nowrap; gap: 0.5rem; padding: 0; border: 0; }
+.cr-step .cr-steps__no { margin-top: 0.55rem; }
+.cr-step__card { flex: 1; min-width: 0; display: grid; gap: 0.15rem; padding: 0.35rem 0.5rem 0.35rem 0.6rem; border-radius: 12px; background: #fff; border: 1px solid rgba(47, 111, 115, 0.22); transition: border-color 0.15s, box-shadow 0.15s; }
+.cr-step__card:focus-within { border-color: #2F6F73; box-shadow: 0 0 0 3px rgba(47, 111, 115, 0.12); }
+.cr-sheet .cr-step__card input.cr-step__text { width: 100%; min-width: 0; padding: 0.2rem 0; border: 0; background: transparent; box-shadow: none; font-size: 0.95rem; font-weight: 500; }
+.cr-sheet .cr-step__card input.cr-step__text:focus { outline: none; box-shadow: none; }
+.cr-step__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--muted); }
+.cr-step__timer { display: inline-flex; align-items: center; gap: 0.2rem; height: 26px; padding: 0 0.5rem 0 0.4rem; border-radius: 999px; background: #F1F4F4; cursor: text; }
+.cr-step__timer svg { width: 14px; height: 14px; }
+.cr-step__timer.is-on { background: rgba(47, 111, 115, 0.14); color: #2F6F73; font-weight: 600; }
+.cr-sheet .cr-step__timer input { width: 2.4em; padding: 0; border: 0; background: transparent; box-shadow: none; text-align: right; font: inherit; color: inherit; -moz-appearance: textfield; }
+.cr-step__timer input::-webkit-outer-spin-button, .cr-step__timer input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cr-sheet .cr-step__timer input:focus { outline: none; box-shadow: none; }
+.cr-step__seg { display: inline-flex; height: 26px; padding: 2px; border-radius: 999px; background: #F1F4F4; }
+.cr-step__seg button { padding: 0 0.6rem; border: 0; border-radius: 999px; background: transparent; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+.cr-step__seg button:hover { color: var(--ink); }
+.cr-step__seg button.is-on { background: #fff; color: #2F6F73; box-shadow: 0 1px 3px rgba(36, 20, 34, 0.18); }
+.cr-step__seg button.is-on:not(:first-child) { background: #8A4FA0; color: #fff; }
+.cr-step__ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-weight: 700; color: var(--muted); cursor: pointer; opacity: 0.6; }
+.cr-step__ic svg { width: 14px; height: 14px; }
+.cr-step__ic:hover:not(:disabled) { background: #F1F4F4; color: var(--ink); opacity: 1; }
+.cr-step__ic:disabled { opacity: 0.2; cursor: default; }
+.cr-sheet .cr-step__timer input:not([type='checkbox']) { width: 1.9em; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: right; font: inherit; color: inherit; }
+.cr-sheet .cr-step__card input.cr-step__text:not([type='checkbox']) { height: auto; padding: 0.2rem 0; border: 0; background: transparent; box-shadow: none; }
+.cr-steps__head { align-items: center; }
+.cr-steps__preview { margin-left: auto; width: 30px; height: 30px; opacity: 0.85; color: #2F6F73; }
+.cr-steps__preview svg { width: 18px; height: 18px; }

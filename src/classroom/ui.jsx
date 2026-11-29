@@ -4,12 +4,24 @@ import { motion } from 'framer-motion'
 
 const ease = [0.22, 1, 0.36, 1]
 
+// Esc: mindig csak a legfelső (utoljára megnyílt) lap / teljes képernyő záródik be
+// (korábban az egymásra nyílt lapok egyszerre csukódtak be)
+const escStack = []
+let escBound = false
 function useEscape(onClose) {
+  const ref = useRef(onClose)
+  ref.current = onClose
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose?.() } }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+    if (!escBound) {
+      escBound = true
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && escStack.length) { e.stopPropagation(); escStack[escStack.length - 1]() }
+      })
+    }
+    const entry = () => ref.current?.()
+    escStack.push(entry)
+    return () => { const i = escStack.lastIndexOf(entry); if (i >= 0) escStack.splice(i, 1) }
+  }, [])
 }
 
 // Számlálós görgetészár: több egymásra nyíló lapnál is csak az utolsó bezárása

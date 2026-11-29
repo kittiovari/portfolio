@@ -536,13 +536,13 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
             </div>
           ))}
           <OrgPicker item={item} onChange={onChange} />
-          <StepsEditor item={item} onChange={onChange} />
+          <StepsEditor item={item} onChange={onChange} doc={doc} />
         </div>
       )}
 
       {open && role === 'reflection' && (
         <div className="cr-prow__details">
-          <StepsEditor item={item} onChange={onChange} />
+          <StepsEditor item={item} onChange={onChange} doc={doc} />
         </div>
       )}
 
@@ -579,7 +579,7 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
           </div>
           {role === 'extra' && <ExtraTaskSetup item={item} onChange={onChange} defaultDue={defaultDue} />}
           {/* lépésenkénti instrukciók – minden feladattípusnál (a jelenlét kivételével) */}
-          <StepsEditor item={item} onChange={onChange} />
+          <StepsEditor item={item} onChange={onChange} doc={doc} />
           {!isHomeworkItem(item) && role !== 'extra' && (
             <label className="cr-pfield">
               <input value={item.equipment || ''} placeholder="Equipment: coursebook, worksheet, speakers…" onChange={(e) => onChange({ equipment: e.target.value })} aria-label="Equipment" />

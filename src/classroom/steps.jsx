@@ -20,8 +20,9 @@ const BLANK = '__blank'
 const modeOf = (s) => s.mode || (s.pairs ? 'pairs' : '')
 export const hasSteps = (it) => (it?.steps || []).some((s) => (s.text || '').trim())
 
-export function StepsEditor({ item, onChange }) {
+export function StepsEditor({ item, onChange, doc = null }) {
   const steps = item.steps || []
+  const [preview, setPreview] = useState(false)
   const set = (fn) => onChange((it) => ({ steps: fn(it.steps || []) }))
   // alapból egy üres instrukció látszik: amint beleírnak, valódi lépés lesz belőle
   const shown = steps.length ? steps : [{ id: BLANK, text: '', min: 0, mode: '' }]
@@ -34,30 +35,45 @@ export function StepsEditor({ item, onChange }) {
       <div className="cr-steps__head">
         <b>Instructions</b>
         <small>step by step on the board – optional timer for each step</small>
+        {/* azonnali előnézet: ugyanaz a teljes képernyős vetítés, zene nélkül */}
+        {doc && (
+          <button type="button" className="cr-step__ic cr-steps__preview" onClick={() => setPreview(true)} disabled={!hasSteps(item)}
+            aria-label="Preview the instructions" title={hasSteps(item) ? 'Preview – how it looks on the board' : 'Write an instruction to preview it'}><Icon.eye /></button>
+        )}
       </div>
+      {preview && doc && <StepsRun doc={doc} item={{ ...item, stepMusic: null }} title="Preview" onClose={() => setPreview(false)} />}
       {shown.length > 0 && (
         <ol className="cr-steps__list">
           {shown.map((s, i) => (
-            <li key={s.id}>
+            <li key={s.id} className="cr-step">
               <span className="cr-steps__no">{i + 1}</span>
-              <input className="cr-steps__text" value={s.text} placeholder="What do students do?" maxLength={200}
-                onChange={(e) => setStep(s.id, { text: e.target.value })} aria-label={`Step ${i + 1}`} />
-              <label className="cr-steps__min" title="Timer for this step (0 = no timer)">
-                <input type="number" min="0" max="60" step="0.5" value={s.min || 0}
-                  onChange={(e) => setStep(s.id, { min: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} aria-label={`Minutes for step ${i + 1}`} />
-                <small>min</small>
-              </label>
-              <span className="cr-steps__mode" role="group" aria-label={`Work form for step ${i + 1}`}>
-                {[['pairs', 'Pairs', 'Show pairs on this step'], ['groups', 'Groups', 'Show groups on this step']].map(([m, label, tip]) => (
-                  <button key={m} type="button" className={`cr-steps__pairs ${modeOf(s) === m ? 'is-on' : ''}`} aria-pressed={modeOf(s) === m} title={tip}
-                    onClick={() => setStep(s.id, { mode: modeOf(s) === m ? '' : m, pairs: undefined })}>{label}</button>
-                ))}
-              </span>
-              {shown.length > 1 && <span className="cr-steps__moves">
-                <button type="button" className="cr-iconbtn cr-iconbtn--sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move step up">↑</button>
-                <button type="button" className="cr-iconbtn cr-iconbtn--sm" disabled={i === shown.length - 1} onClick={() => move(i, 1)} aria-label="Move step down">↓</button>
-              </span>}
-              {s.id !== BLANK && <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => set((l) => l.filter((x) => x.id !== s.id))} aria-label={`Delete step ${i + 1}`}><Icon.close /></button>}
+              {/* egy kártya: felül a szöveg, alatta egy vékony sorban az időzítő, a munkaforma és a mozgatás */}
+              <div className="cr-step__card">
+                <input className="cr-step__text" value={s.text} placeholder="What do students do?" maxLength={200}
+                  onChange={(e) => setStep(s.id, { text: e.target.value })} aria-label={`Step ${i + 1}`} />
+                <div className="cr-step__meta">
+                  <label className={`cr-step__timer ${s.min > 0 ? 'is-on' : ''}`} title="Timer for this step (0 = no timer)">
+                    <Icon.clock />
+                    <input type="number" min="0" max="60" step="0.5" value={s.min || 0}
+                      onChange={(e) => setStep(s.id, { min: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} aria-label={`Minutes for step ${i + 1}`} />
+                    <span>min</span>
+                  </label>
+                  <span className="cr-step__seg" role="radiogroup" aria-label={`Work form for step ${i + 1}`}>
+                    {[['', 'Solo', 'Everyone on their own / whole class'], ['pairs', 'Pairs', 'Show pairs on this step'], ['groups', 'Groups', 'Show groups on this step']].map(([m, label, tip]) => (
+                      <button key={m || 'solo'} type="button" role="radio" aria-checked={modeOf(s) === m} className={modeOf(s) === m ? 'is-on' : ''} title={tip}
+                        onClick={() => setStep(s.id, { mode: m, pairs: undefined })}>{label}</button>
+                    ))}
+                  </span>
+                  <span className="cr-spacer" />
+                  {shown.length > 1 && (
+                    <>
+                      <button type="button" className="cr-step__ic" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move step up" title="Move up">↑</button>
+                      <button type="button" className="cr-step__ic" disabled={i === shown.length - 1} onClick={() => move(i, 1)} aria-label="Move step down" title="Move down">↓</button>
+                    </>
+                  )}
+                  {s.id !== BLANK && <button type="button" className="cr-step__ic" onClick={() => set((l) => l.filter((x) => x.id !== s.id))} aria-label={`Delete step ${i + 1}`} title="Delete step"><Icon.close /></button>}
+                </div>
+              </div>
             </li>
           ))}
         </ol>
@@ -161,7 +177,7 @@ export function DirectionsTool({ doc, update, onClose, onBack, onMusic }) {
   if (run && hasSteps(item)) return <StepsRun doc={doc} item={item} title="" onClose={() => setRun(false)} onMusic={onMusic} />
   return (
     <Sheet title="Instructions" color={COLOR} icon={<Icon.list />} onClose={onClose} onBack={onBack} className="cr-dirtool">
-      <StepsEditor item={item} onChange={onChange} />
+      <StepsEditor item={item} onChange={onChange} doc={doc} />
       <div className="cr-form__actions">
         <span className="cr-spacer" />
         <button className="cr-btn cr-btn--primary" disabled={!hasSteps(item)} onClick={() => setRun(true)}><Icon.play />Present</button>
