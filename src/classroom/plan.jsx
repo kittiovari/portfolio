@@ -324,8 +324,8 @@ export function PlanEditor({ doc, update, cls, onClose, onBack, onOpenSettings, 
 
       <div className={`cr-timebar ${left < 0 ? 'is-over' : left === 0 ? 'is-full' : ''}`}>
         <div className="cr-timebar__track" aria-hidden="true">
-          {plan.items.filter((it) => it.role !== 'extra').map((it) => (
-            <span key={it.id} style={{ flexGrow: mins(it), background: tagOf(it.tags?.[0])?.color || '#C9B8C6' }} title={`${it.aim || roleLabel(it) || 'Step'} – ${it.minutes} min`} />
+          {flow.map((it) => (
+            <span key={it.id} style={{ flexGrow: mins(it), background: typeColor(it) }} title={`${it.aim || roleLabel(it) || 'Step'} – ${it.minutes} min`} />
           ))}
           {left > 0 && <span className="cr-timebar__free" style={{ flexGrow: left }} />}
         </div>
@@ -425,6 +425,9 @@ export function LessonPicker({ value, options, nextKey, planned, onChange, doc =
 
 const ROLE_LABEL = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Self-reflection & Overall evaluation' }
 const roleLabel = (it) => ROLE_LABEL[it.role] || ''
+// A lépés típusának színe (sor háttere, bal csík, idősáv): fix lépésnél a szerepé, házinál a házié,
+// saját feladatnál az első készség-címkéé (Reading, Speaking…), címke nélkül semleges
+export const typeColor = (it) => tagOf(it.role || (isHomeworkItem(it) ? 'homework' : it.tags?.[0]))?.color || '#B9A9B6'
 const AIM_PLACEHOLDER = {
   warmer: 'Warmer – e.g. Quizlet game, picture talk',
   homework: 'Next homework – e.g. WB p3/5–6',
@@ -464,6 +467,7 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
   return (
     <Wrap
       {...wrapProps}
+      style={{ '--tg': typeColor(item) }}
       className={`cr-prow ${open ? 'is-open' : ''} ${role ? `is-fixed is-${role}` : ''} ${struck ? 'is-struck' : ''} ${over ? 'is-over' : ''}`}
       onPaste={(e) => { const files = [...(e.clipboardData?.files || [])]; if (files.length && canFiles) { e.preventDefault(); onFiles(files) } }}
       onDragOver={(e) => { if (canFiles && e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); setOver(true) } }}
