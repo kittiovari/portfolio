@@ -21,9 +21,17 @@ const BLANK = '__blank'
 const modeOf = (s) => s.mode || (s.pairs ? 'pairs' : '')
 export const hasSteps = (it) => (it?.steps || []).some((s) => (s.text || '').trim())
 
-export function StepsEditor({ item, onChange, doc = null }) {
+export function StepsEditor({ item, onChange, doc = null, defaultOpen }) {
   const steps = item.steps || []
   const [preview, setPreview] = useState(false)
+  // összecsukható: ha már vannak lépések, alapból csukva (rövid összegzéssel), üresen nyitva
+  const [open, setOpen] = useState(() => defaultOpen ?? !hasSteps(item))
+  const filled = steps.filter((x) => (x.text || '').trim())
+  const totalMin = filled.reduce((a, x) => a + (Number(x.min) || 0), 0)
+  const modes = [...new Set(filled.map(modeOf).filter(Boolean))]
+  const summary = filled.length
+    ? [`${filled.length} step${filled.length === 1 ? '' : 's'}`, totalMin > 0 ? `${totalMin} min` : null, ...modes.map((m) => (m === 'pairs' ? 'pairs' : 'groups')), item.stepMusic ? `${MUSIC_CHANNELS.find((c) => c.id === item.stepMusic)?.label || ''} music` : null].filter(Boolean).join(' · ')
+    : 'none yet'
   const set = (fn) => onChange((it) => ({ steps: fn(it.steps || []) }))
   // alapból egy üres instrukció látszik: amint beleírnak, valódi lépés lesz belőle
   const shown = steps.length ? steps : [{ id: BLANK, text: '', min: 0, mode: '' }]
@@ -32,10 +40,13 @@ export function StepsEditor({ item, onChange, doc = null }) {
     : l.map((s) => (s.id === id ? { ...s, ...patch } : s))))
   const move = (i, dir) => set((l) => { const a = [...l]; [a[i + dir], a[i]] = [a[i], a[i + dir]]; return a })
   return (
-    <div className="cr-steps">
+    <div className={`cr-steps ${open ? 'is-open' : 'is-closed'}`}>
       <div className="cr-steps__head">
-        <b>Instructions</b>
-        <small>step by step on the board – optional timer for each step</small>
+        <button type="button" className="cr-steps__toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          <svg className="cr-steps__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          <b>Instructions</b>
+          <small>{open ? 'step by step on the board – optional timer for each step' : summary}</small>
+        </button>
         {/* azonnali előnézet: ugyanaz a teljes képernyős vetítés, zene nélkül */}
         {doc && (
           <button type="button" className="cr-step__ic cr-steps__preview" onClick={() => setPreview(true)} disabled={!hasSteps(item)}
@@ -43,7 +54,7 @@ export function StepsEditor({ item, onChange, doc = null }) {
         )}
       </div>
       {preview && doc && <StepsRun doc={doc} item={{ ...item, stepMusic: null }} title="Preview" onClose={() => setPreview(false)} />}
-      {shown.length > 0 && (
+      {open && shown.length > 0 && (
         <ol className="cr-steps__list">
           {shown.map((s, i) => (
             <li key={s.id} className="cr-step">
@@ -84,7 +95,7 @@ export function StepsEditor({ item, onChange, doc = null }) {
           ))}
         </ol>
       )}
-      <div className="cr-steps__bar">
+      {open && <div className="cr-steps__bar">
         <button type="button" className="cr-btn cr-btn--sm" onClick={() => set((l) => [...(l.length ? l : [{ id: uid(), text: '', min: 0, mode: '' }]), { id: uid(), text: '', min: 0, mode: '' }])} disabled={steps.length >= 30}><Icon.plus />Add step</button>
         {steps.length > 0 && (
           <label className="cr-steps__music">
@@ -95,7 +106,7 @@ export function StepsEditor({ item, onChange, doc = null }) {
             </select>
           </label>
         )}
-      </div>
+      </div>}
     </div>
   )
 }
@@ -203,7 +214,7 @@ export function DirectionsTool({ doc, update, onClose, onBack, onMusic }) {
   if (run && hasSteps(item)) return <StepsRun doc={doc} item={item} title="" onClose={() => setRun(false)} onMusic={onMusic} />
   return (
     <Sheet title="Instructions" color={COLOR} icon={<Icon.list />} onClose={onClose} onBack={onBack} className="cr-dirtool">
-      <StepsEditor item={item} onChange={onChange} doc={doc} />
+      <StepsEditor item={item} onChange={onChange} doc={doc} defaultOpen />
       <div className="cr-form__actions">
         <span className="cr-spacer" />
         <button className="cr-btn cr-btn--primary" disabled={!hasSteps(item)} onClick={() => setRun(true)}><Icon.play />Present</button>

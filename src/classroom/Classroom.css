@@ -2044,3 +2044,12 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-step__seg button.is-on:not(:first-child) { background: #fff; color: #2F6F73; }
 .cr-step__warn { margin: 0.1rem 0 0; padding: 0.3rem 0.5rem; border-radius: 8px; background: #FFF4DC; color: #8A5A12; font-size: 0.76rem; line-height: 1.35; }
 .cr-stepsrun__add { width: auto; padding: 0 1.1rem; border-radius: 999px; }
+
+/* Instructions: összecsukható fejléc */
+.cr-steps__toggle { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.5rem; padding: 0; border: 0; background: transparent; font: inherit; text-align: left; color: inherit; cursor: pointer; }
+.cr-steps__toggle b { color: #2F6F73; }
+.cr-steps__toggle small { color: var(--muted); }
+.cr-steps__chev { flex: none; align-self: center; width: 16px; height: 16px; fill: none; stroke: #2F6F73; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
+.cr-steps.is-open .cr-steps__chev { transform: rotate(90deg); }
+.cr-steps.is-closed { gap: 0; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.cr-steps.is-closed .cr-steps__toggle small { font-weight: 600; color: #2F6F73; }
