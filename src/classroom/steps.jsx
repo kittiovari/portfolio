@@ -16,13 +16,18 @@ import { RichText } from './richtext.jsx'
 */
 
 const COLOR = '#2F6F73'
+const BLANK = '__blank'
 const modeOf = (s) => s.mode || (s.pairs ? 'pairs' : '')
 export const hasSteps = (it) => (it?.steps || []).some((s) => (s.text || '').trim())
 
 export function StepsEditor({ item, onChange }) {
   const steps = item.steps || []
   const set = (fn) => onChange((it) => ({ steps: fn(it.steps || []) }))
-  const setStep = (id, patch) => set((l) => l.map((s) => (s.id === id ? { ...s, ...patch } : s)))
+  // alapból egy üres instrukció látszik: amint beleírnak, valódi lépés lesz belőle
+  const shown = steps.length ? steps : [{ id: BLANK, text: '', min: 0, mode: '' }]
+  const setStep = (id, patch) => set((l) => (id === BLANK && !l.length
+    ? [{ id: uid(), text: '', min: 0, mode: '', ...patch }]
+    : l.map((s) => (s.id === id ? { ...s, ...patch } : s))))
   const move = (i, dir) => set((l) => { const a = [...l]; [a[i + dir], a[i]] = [a[i], a[i + dir]]; return a })
   return (
     <div className="cr-steps">
@@ -30,9 +35,9 @@ export function StepsEditor({ item, onChange }) {
         <b>Instructions</b>
         <small>step by step on the board – optional timer for each step</small>
       </div>
-      {steps.length > 0 && (
+      {shown.length > 0 && (
         <ol className="cr-steps__list">
-          {steps.map((s, i) => (
+          {shown.map((s, i) => (
             <li key={s.id}>
               <span className="cr-steps__no">{i + 1}</span>
               <input className="cr-steps__text" value={s.text} placeholder="What do students do?" maxLength={200}
@@ -48,17 +53,17 @@ export function StepsEditor({ item, onChange }) {
                     onClick={() => setStep(s.id, { mode: modeOf(s) === m ? '' : m, pairs: undefined })}>{label}</button>
                 ))}
               </span>
-              <span className="cr-steps__moves">
+              {shown.length > 1 && <span className="cr-steps__moves">
                 <button type="button" className="cr-iconbtn cr-iconbtn--sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move step up">↑</button>
-                <button type="button" className="cr-iconbtn cr-iconbtn--sm" disabled={i === steps.length - 1} onClick={() => move(i, 1)} aria-label="Move step down">↓</button>
-              </span>
-              <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => set((l) => l.filter((x) => x.id !== s.id))} aria-label={`Delete step ${i + 1}`}><Icon.close /></button>
+                <button type="button" className="cr-iconbtn cr-iconbtn--sm" disabled={i === shown.length - 1} onClick={() => move(i, 1)} aria-label="Move step down">↓</button>
+              </span>}
+              {s.id !== BLANK && <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => set((l) => l.filter((x) => x.id !== s.id))} aria-label={`Delete step ${i + 1}`}><Icon.close /></button>}
             </li>
           ))}
         </ol>
       )}
       <div className="cr-steps__bar">
-        <button type="button" className="cr-btn cr-btn--sm" onClick={() => set((l) => [...l, { id: uid(), text: '', min: 0, mode: '' }])} disabled={steps.length >= 30}><Icon.plus />Add step</button>
+        <button type="button" className="cr-btn cr-btn--sm" onClick={() => set((l) => [...(l.length ? l : [{ id: uid(), text: '', min: 0, mode: '' }]), { id: uid(), text: '', min: 0, mode: '' }])} disabled={steps.length >= 30}><Icon.plus />Add step</button>
         {steps.length > 0 && (
           <label className="cr-steps__music">
             <Icon.music />
@@ -146,7 +151,9 @@ export function StepsRun({ doc, item, title, onClose, onMusic }) {
 // Directions-lista (doc.directions) lépései kerülnek bele.
 export function DirectionsTool({ doc, update, onClose, onBack, onMusic }) {
   const [run, setRun] = useState(false)
-  const item = doc.toolSteps || { steps: (doc.directions || []).map((text) => ({ id: uid(), text, min: 0, mode: '' })), stepMusic: null }
+  const SAMPLE = ['Take out your notebook', 'Open your book at page 50', 'Work in pairs for 10 minutes']
+  const old = (doc.directions || []).filter((t) => !SAMPLE.includes(t))
+  const item = doc.toolSteps || { steps: old.map((text) => ({ id: uid(), text, min: 0, mode: '' })), stepMusic: null }
   const onChange = (patch) => update((d) => {
     const cur = d.toolSteps || item
     return { ...d, toolSteps: { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch) } }

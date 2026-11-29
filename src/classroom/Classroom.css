@@ -1949,7 +1949,7 @@ svg.cr-art.cr-art--toast { width: 64px; height: 64px; }
 .cr-steps__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
 .cr-steps__list li { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
 .cr-steps__no { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #2F6F73; color: #fff; font-size: 0.78rem; font-weight: 700; }
-.cr-sheet input.cr-steps__text { flex: 1 1 200px; min-width: 0; padding: 0.35rem 0.55rem; font-size: 0.9rem; }
+.cr-sheet input.cr-steps__text { flex: 1 1 calc(100% - 40px); min-width: 0; padding: 0.35rem 0.55rem; font-size: 0.9rem; }
 .cr-steps__min { display: inline-flex; align-items: center; gap: 0.2rem; }
 .cr-sheet .cr-steps__min input { width: 54px; padding: 0.3rem; text-align: center; }
 .cr-steps__min small { color: var(--muted); }
@@ -2003,3 +2003,8 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-prow__icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #fff; box-shadow: 0 4px 10px -6px rgba(36, 20, 34, 0.35); }
 .cr-prow__icon .cr-art { width: 28px; height: 28px; }
 @media (max-width: 560px) { .cr-prow__icon { width: 30px; height: 30px; border-radius: 9px; } .cr-prow__icon .cr-art { width: 22px; height: 22px; } }
+
+/* instrukció-sor: a szöveg teljes szélességben, a beállítások alatta, jobbra */
+.cr-steps__list li { row-gap: 0.25rem; padding-bottom: 0.35rem; border-bottom: 1px dashed rgba(47, 111, 115, 0.18); }
+.cr-steps__list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cr-steps__min { margin-left: auto; }

@@ -536,11 +536,13 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
             </div>
           ))}
           <OrgPicker item={item} onChange={onChange} />
+          <StepsEditor item={item} onChange={onChange} />
         </div>
       )}
 
       {open && role === 'reflection' && (
         <div className="cr-prow__details">
+          <StepsEditor item={item} onChange={onChange} />
         </div>
       )}
 
@@ -576,7 +578,8 @@ function PlanRow({ item, step, start, cls, doc, review, maxMinutes = 45, open, o
             )}
           </div>
           {role === 'extra' && <ExtraTaskSetup item={item} onChange={onChange} defaultDue={defaultDue} />}
-          {role !== 'extra' && !isHomeworkItem(item) && <StepsEditor item={item} onChange={onChange} />}
+          {/* lépésenkénti instrukciók – minden feladattípusnál (a jelenlét kivételével) */}
+          <StepsEditor item={item} onChange={onChange} />
           {!isHomeworkItem(item) && role !== 'extra' && (
             <label className="cr-pfield">
               <input value={item.equipment || ''} placeholder="Equipment: coursebook, worksheet, speakers…" onChange={(e) => onChange({ equipment: e.target.value })} aria-label="Equipment" />
@@ -1103,7 +1106,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
 // ── Szorgalmi feladatok: dedikált hely a tanári nézetben, a diákok (avatarok) alatt ──
 // Az összes kiírt szorgalmi feladat: a még nyitottak elöl, a lezártak (határidő után) összecsukva.
 const todayIso = () => dayKey()
-export function ExtraTasksPanel({ doc, cls, work = null, onEdit, onReviewExtra, onNewExtra, onEditExtra }) {
+export function ExtraTasksPanel({ doc, cls, work = null, onEdit, onReviewExtra, onNewExtra, onEditExtra, onRunSteps }) {
   const [showOld, setShowOld] = useState(false)
   const has = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
   // az óratervek szorgalmijai + az önálló (szekcióból kiírt) szorgalmik; a legújabb elöl
@@ -1130,6 +1133,7 @@ export function ExtraTasksPanel({ doc, cls, work = null, onEdit, onReviewExtra, 
         <div className="cr-xtpanel__actions">
           <small>{t.it.xt?.items?.length ? `${t.it.xt.items.length} answers in the key` : 'No answer key yet'}</small>
           <span className="cr-spacer" />
+          {hasSteps(t.it) && <button className="cr-btn cr-btn--sm" onClick={() => onRunSteps?.({ item: t.it, title: t.it.aim || 'Extra task' })}><Icon.play />Instructions</button>}
           <button className="cr-btn cr-btn--sm" onClick={() => (t.key === 'x' ? onEditExtra?.(t.it) : onEdit(t.key))}><Icon.pencil />Edit</button>
           <button className={`cr-btn cr-btn--sm ${open ? 'cr-btn--primary' : ''}`} onClick={() => onReviewExtra?.(t.id)}>
             Handed in: {subs.length}{open ? ` · ${open} to check` : ''}

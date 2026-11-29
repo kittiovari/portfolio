@@ -365,7 +365,8 @@ export default function Classroom() {
         <ExtraTasksPanel doc={doc} cls={cls} work={studentWork.work}
           onEdit={(k) => setModal({ kind: 'tool', id: 'today', key: k })}
           onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
-          onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })} />
+          onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })}
+          onRunSteps={(x) => setModal({ kind: 'steps', ...x })} />
       </div>
 
       {/* Évszakos tájkép a képernyő alján (évszakváltáskor magától cserélődik) */}
