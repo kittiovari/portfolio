@@ -332,7 +332,7 @@ function MusicBar({ m }) {
 
 // ── Beágyazható zenelejátszó: ugyanaz a Spotify-lejátszó, mint a Timer & musicban, de egy másik
 // eszköz (pl. az Instructions vetítés) saját felületén belül ──
-export function InlineMusic({ channel, doc }) {
+export function InlineMusic({ channel, doc, hidden = false }) {
   const id = playlistId(linkOf(doc, channel))
   const host = useRef(null)
   const [useSdk] = useState(() => isConfigured() && isConnected())
@@ -341,7 +341,8 @@ export function InlineMusic({ channel, doc }) {
   const embed = useSpotify(host, useSdk ? null : uri)
   if (!id) return null
   return (
-    <div className="cr-inmusic">
+    // rejtve is szól: a lejátszó a helyén marad, csak nem látszik (kinyitva léptethető)
+    <div className={`cr-inmusic ${hidden ? 'is-hidden' : ''}`} aria-hidden={hidden || undefined}>
       {useSdk ? <MusicBar m={sdk} />
         : embed.error ? <p className="cr-hint">The Spotify player didn't load. Check your internet connection.</p>
           : <div ref={host} className="cr-session__embed" />}

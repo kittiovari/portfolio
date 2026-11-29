@@ -159,6 +159,7 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
   // zene a vetítésen belül: az előre beállított, vagy menet közben Relax / Active (újrakattintásra leáll)
   const [music, setMusic] = useState(item.stepMusic || null)
   const pickMusic = (ch) => setMusic((m) => (m === ch ? null : ch))
+  const [showPlayer, setShowPlayer] = useState(false) // a Spotify-lejátszó alapból rejtve
 
   if (!cur) return null
   return (
@@ -172,8 +173,14 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
               <button key={c.id} type="button" className={music === c.id ? 'is-on' : ''} aria-pressed={music === c.id} onClick={() => pickMusic(c.id)}
                 title={music === c.id ? 'Stop the music' : `Play ${c.label} music`}>{c.label}</button>
             ))}
+            {music && (
+              <button type="button" className={`cr-stepsrun__more ${showPlayer ? 'is-open' : ''}`} aria-expanded={showPlayer} onClick={() => setShowPlayer((x) => !x)}
+                title={showPlayer ? 'Hide the player' : 'Show the player (skip tracks, volume)'} aria-label={showPlayer ? 'Hide the player' : 'Show the player'}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+              </button>
+            )}
           </div>
-          {music && <InlineMusic key={music} channel={music} doc={doc} />}
+          {music && <InlineMusic key={music} channel={music} doc={doc} hidden={!showPlayer} />}
         </div>
       )}
       {title && <p className="cr-stepsrun__title">{title}</p>}

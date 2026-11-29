@@ -2126,3 +2126,11 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-stepsrun.cr-full { padding-top: 6.5rem; }
 .cr-stepsrun__list { max-height: 58vh; }
 @media (max-width: 700px) { .cr-stepsrun__top .cr-inmusic { width: 150px; max-width: 40vw; } }
+/* lejátszó alapból rejtve (szól, de nem foglal helyet); a nyíllal lenyitható a kapcsoló alá */
+.cr-stepsrun__top { align-items: flex-start; flex-direction: column; gap: 0.4rem; }
+.cr-stepsrun__top .cr-inmusic.is-hidden { position: absolute; top: 0; left: 0; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+.cr-stepsrun__more { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0 !important; }
+.cr-stepsrun__more svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
+.cr-stepsrun__more.is-open svg { transform: rotate(180deg); }
+.cr-stepsrun.cr-full { padding-top: 5rem; }
+.cr-stepsrun__top { z-index: 3; }
