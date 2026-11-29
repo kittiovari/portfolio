@@ -75,6 +75,10 @@ export function StepsEditor({ item, onChange, doc = null }) {
                   )}
                   {s.id !== BLANK && <button type="button" className="cr-step__ic" onClick={() => set((l) => l.filter((x) => x.id !== s.id))} aria-label={`Delete step ${i + 1}`} title="Delete step"><Icon.close /></button>}
                 </div>
+                {/* a feladat munkaformája és a lépés nem egyezik (párok ↔ csoportok): csak jelzés, nem írjuk át */}
+                {((modeOf(s) === 'pairs' && item.org === 'groups') || (modeOf(s) === 'groups' && item.org === 'pairs')) && (
+                  <p className="cr-step__warn">This task is set to <b>{item.org === 'groups' ? 'In groups' : 'In pairs'}</b> (points are given per {item.org === 'groups' ? 'group' : 'pair'}) – this step shows <b>{modeOf(s) === 'pairs' ? 'pairs' : 'groups'}</b>.</p>
+                )}
               </div>
             </li>
           ))}
@@ -102,12 +106,20 @@ export function StepsRun({ doc, item, title, onClose, onMusic }) {
   const [i, setI] = useState(0)
   const cur = steps[i]
   const present = useMemo(() => shuffle(doc.students.filter((s) => !isAbsent(doc, s.id))), [doc])
+  // párok: a „Make pairs”-szel készített padtárs-párok (a hiányzók nélkül); ha nincsenek, véletlen párok
   const pairs = useMemo(() => {
-    const out = []
-    for (let k = 0; k < present.length; k += 2) out.push(present.slice(k, k + 2))
-    if (out.length > 1 && out[out.length - 1].length === 1) out[out.length - 2].push(out.pop()[0])
+    const here = new Set(present.map((s) => s.id))
+    const byId = Object.fromEntries(present.map((s) => [s.id, s]))
+    // a teljes (legalább kétfős) elmentett párok maradnak; aki egyedül maradt vagy nincs párban, véletlen párt kap
+    const kept = (doc.deskmates || []).map((ids) => ids.filter((id) => here.has(id)).map((id) => byId[id])).filter((p) => p.length >= 2)
+    const placed = new Set(kept.flat().map((s) => s.id))
+    const rest = present.filter((s) => !placed.has(s.id))
+    const out = [...kept]
+    for (let k = 0; k < rest.length; k += 2) out.push(rest.slice(k, k + 2))
+    // egyetlen kimaradó diák az utolsó párhoz csatlakozik (hármas)
+    if (out.length > 1 && out[out.length - 1].length === 1) out[out.length - 2] = [...out[out.length - 2], out.pop()[0]]
     return out
-  }, [present])
+  }, [present, doc.deskmates])
   // csoportok: az osztály aktuális csoportjai (Group maker), a hiányzók nélkül; ha nincsenek, véletlen 4 fős csoportok
   const groups = useMemo(() => {
     const here = new Set(present.map((s) => s.id))

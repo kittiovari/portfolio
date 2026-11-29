@@ -2042,3 +2042,4 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-step__seg .cr-orgicon { width: 28px; height: 21px; }
 .cr-step__seg button.is-on .cr-orgicon { --bean: #F7D569; }
 .cr-step__seg button.is-on:not(:first-child) { background: #fff; color: #2F6F73; }
+.cr-step__warn { margin: 0.1rem 0 0; padding: 0.3rem 0.5rem; border-radius: 8px; background: #FFF4DC; color: #8A5A12; font-size: 0.76rem; line-height: 1.35; }
