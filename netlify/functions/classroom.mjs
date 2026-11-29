@@ -4,13 +4,13 @@
 // Csak a tanári (teacher) munkamenet-sütivel érhető el.
 import zlib from 'node:zlib'
 import { hasSession, json, sameOrigin } from '../lib/security.mjs'
-import { isClass, loadClass, saveClass, loadAvatars, saveAvatars, mergeAvatars, sameAvatar, loadAllWork } from '../lib/classroomStore.mjs'
-import { allWorkEvents, stripWorkEvents } from '../lib/studentWork.mjs'
+import { isClass, loadClass, saveClass, loadAvatars, saveAvatars, mergeAvatars, sameAvatar } from '../lib/classroomStore.mjs'
+import { allWorkEvents, stripWorkEvents, loadAllWorkFast } from '../lib/studentWork.mjs'
 
 // a diákok beadásaiból képzett pont-események ráfésülése (a tárolt dokumentumban nincsenek benne)
 async function withWork(cls, doc) {
   if (!doc) return doc
-  const work = await loadAllWork(cls, (doc.students || []).map((s) => s.id)).catch(() => ({}))
+  const work = await loadAllWorkFast(cls, (doc.students || []).map((s) => s.id), { budgetMs: 3500 }).catch(() => ({}))
   const extra = allWorkEvents(doc, work)
   return extra.length ? { ...doc, events: [...stripWorkEvents(doc.events), ...extra] } : doc
 }

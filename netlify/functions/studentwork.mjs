@@ -12,10 +12,10 @@
 // MI-alapú javítás nincs: a zárt kérdéseket egyszerű szövegegyezés ellenőrzi.
 import crypto from 'node:crypto'
 import { hasSession, json, sameOrigin } from '../lib/security.mjs'
-import { isClass, loadClass, loadWork, saveWork, loadAllWork, savePhoto, loadPhoto, deletePhoto, PHOTO_ID, STUDENT_ID } from '../lib/classroomStore.mjs'
+import { isClass, loadClass, loadWork, saveWork, savePhoto, loadPhoto, deletePhoto, PHOTO_ID, STUDENT_ID } from '../lib/classroomStore.mjs'
 import { allowHit } from '../lib/rateLimit.mjs'
 import { privilegesOf, balanceOf } from '../lib/privileges.mjs'
-import { authStudent, findTask, checkAnswers, pastDue, allWorkEvents, workEvents, publicSub, TASK_ID } from '../lib/studentWork.mjs'
+import { authStudent, findTask, checkAnswers, pastDue, allWorkEvents, workEvents, publicSub, TASK_ID, loadAllWorkFast } from '../lib/studentWork.mjs'
 
 const MAX_BODY = 2.6 * 1024 * 1024 // egy fotó base64-ben + tartalék
 const MAX_PHOTO = 1.8 * 1024 * 1024
@@ -41,7 +41,7 @@ export default async (req, context) => {
         return new Response(data, { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" } })
       }
       const doc = await loadClass(cls)
-      const work = await loadAllWork(cls, (doc?.students || []).map((s) => s.id))
+      const work = await loadAllWorkFast(cls, (doc?.students || []).map((s) => s.id), { budgetMs: 6000 })
       return json(200, { work, events: allWorkEvents(doc, work) }, { 'Cache-Control': 'no-store' })
     }
     if (req.method !== 'POST') return json(405, { error: 'method' }, { Allow: 'GET, POST' })
