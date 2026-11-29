@@ -1,32 +1,41 @@
-/* Antalfai művészetterápia – témakártyák (egyelőre: Hóráskönyv) */
+/* Antalfai művészetterápia – témakártyák (üveghatás, minimalista) */
 .at-cards {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 1.2rem;
+}
+/* lágy, természetközeli színfoltok a kártyák mögött – ettől „üveg” az üveg */
+.at-cards::before {
+  content: ''; position: absolute; inset: -40px -20px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(240px 200px at 12% 30%, rgba(167, 192, 150, 0.45), transparent 70%),
+    radial-gradient(220px 180px at 38% 85%, rgba(226, 196, 150, 0.4), transparent 70%);
+  filter: blur(10px);
 }
 .at-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
+  display: flex; flex-direction: column; gap: 1.4rem;
   padding: 1.6rem;
   border-radius: 28px;
-  color: #23281F;
+  color: #1F241C;
   text-decoration: none;
-  background:
-    radial-gradient(90% 70% at 85% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
-    linear-gradient(160deg, #F3EEE2 0%, #E4EADB 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 18px 40px -26px rgba(35, 40, 31, 0.35);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 20px 50px -30px rgba(31, 36, 28, 0.35);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
 }
-.at-card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 28px 56px -28px rgba(35, 40, 31, 0.4); }
-.at-card:focus-visible { outline: 2px solid #3E4A36; outline-offset: 4px; }
-.at-card__art { width: 132px; height: 132px; }
-.at-card__body { display: flex; flex-direction: column; gap: 0.35rem; }
-.at-card__eyebrow { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7360; }
-.at-card__title { font-family: var(--font-heading); font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
-.at-card__desc { font-size: 0.98rem; line-height: 1.5; color: #4A5143; max-width: 30rem; }
+.at-card:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.55); }
+.at-card:focus-visible { outline: 2px solid #1F241C; outline-offset: 4px; }
+.at-card__art { width: 96px; height: 96px; }
+.at-card__body { display: flex; flex-direction: column; gap: 0.3rem; }
+.at-card__eyebrow { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(31, 36, 28, 0.5); }
+.at-card__title { font-family: var(--font-heading); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.at-card__desc { font-size: 0.95rem; line-height: 1.5; color: rgba(31, 36, 28, 0.65); max-width: 30rem; }
 .at-card__go {
-  position: absolute; top: 1.4rem; right: 1.4rem; width: 40px; height: 40px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 1.1rem; background: rgba(255, 255, 255, 0.75); color: #3E4A36;
+  position: absolute; top: 1.3rem; right: 1.3rem; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 1rem; color: #1F241C;
+  background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.8);
 }
