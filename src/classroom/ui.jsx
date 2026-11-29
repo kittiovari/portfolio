@@ -131,6 +131,7 @@ export const Icon = {
   mute: svg('M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5'),
   next: svg('M9 6l6 6-6 6'),
   expand: svg('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'),
+  eye: svg(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></>),
   compact: svg('M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'),
   prev: svg('M7 6v12M18 6.5v11L9.5 12z'),
   skip: svg('M17 6v12M6 6.5v11l8.5-5.5z'),

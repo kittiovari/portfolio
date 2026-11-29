@@ -8,7 +8,8 @@ import {
   Toolkit, RandomTool, GroupMakerTool, DirectionsTool, TpsTool,
 } from '../classroom/tools.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, OrgIcon, ExtraTasksPanel } from '../classroom/plan.jsx'
-import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
+import { SessionSetup, SessionPlayer, MUSIC_CHANNELS } from '../classroom/session.jsx'
+import { StepsRun } from '../classroom/steps.jsx'
 import { useClassroom } from '../classroom/useClassroom.js'
 import { SkillArt } from '../classroom/art.jsx'
 import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.jsx'
@@ -165,6 +166,7 @@ export default function Classroom() {
                 onClick={() => navigate(`/classroom/${c.id}`)}>
                 <span className={`cr-class__badge pw-profile__circle--${c.area}`}>{Art && <Art />}</span>
                 {c.label}
+                {c.id === cls && doc && <small className="cr-class__count" title={`${doc.students.length} students in ${c.label}`} aria-label={`${doc.students.length} students`}><Icon.people />{doc.students.length}</small>}
               </button>
             )
           })}
@@ -183,6 +185,11 @@ export default function Classroom() {
             <Art name="ticket" className="cr-art cr-art--sm" />
             {pendingRequests(studentWork.work) > 0 && <i className="cr-inboxbtn__n">{pendingRequests(studentWork.work)}</i>}
           </button>
+        )}
+        {doc && (
+          <a className="cr-iconbtn" href={`/nyelvoktatas/${cls}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
+            <Icon.eye />
+          </a>
         )}
         <span className={`cr-status is-${status}`} role="status">
           {status === 'error' ? <button className="cr-link" onClick={retry}>{STATUS.error}</button> : STATUS[status]}
@@ -261,6 +268,7 @@ export default function Classroom() {
             onTakeAttendance={(date, key, itemId) => setModal({ kind: 'attendance', date, key, itemId })}
             onGivePoints={(step) => givePoints([], step)}
             work={studentWork.work} onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
+            onRunSteps={(x) => setModal({ kind: 'steps', ...x })}
             onEdit={(k) => setModal({ kind: 'tool', id: 'today', key: k })} />
         )}
       </div>
@@ -450,6 +458,10 @@ export default function Classroom() {
         {modal?.kind === 'xedit' && <ExtraTaskEditor key={`xedit-${modal.task?.id || 'new'}`} cls={cls} update={update} task={modal.task} onClose={closeModal} />}
         {modal?.kind === 'privreq' && studentWork.work && (
           <PrivilegeRequests key="privreq" doc={doc} work={studentWork.work} post={studentWork.post} points={points} onClose={closeModal} />
+        )}
+        {modal?.kind === 'steps' && (
+          <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} title={modal.title} onClose={closeModal}
+            onMusic={(ch) => setSession({ music: ch, link: doc.music?.[ch] || MUSIC_CHANNELS.find((c) => c.id === ch)?.link || null, seconds: 0, mode: 'compact', key: Date.now() })} />
         )}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}

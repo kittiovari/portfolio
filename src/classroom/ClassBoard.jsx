@@ -3,7 +3,8 @@ import Avatar, { ClassAvatar, AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { AvatarEditor } from './StudentModal.jsx'
 import { sortStudents, fullName, lessonLabel, nameOf } from './model.js'
-import { PlanTimeline, Resource, Linkify } from './plan.jsx'
+import { PlanTimeline, Resource } from './plan.jsx'
+import { RichText } from './richtext.jsx'
 import { Art } from './art.jsx'
 import { ReportPanel } from './report.jsx'
 import SeasonScene from './SeasonScene.jsx'
@@ -151,7 +152,7 @@ export default function ClassBoard({ cls }) {
             {homework.items.map((h) => (
               <div key={h.id} className="cr-hwcard__item">
                 {h.aim && <b>{h.aim}</b>}
-                {h.activity && <p><Linkify text={h.activity} /></p>}
+                {h.activity && <RichText text={h.activity} />}
                 {h.resources?.length > 0 && <div className="cr-tcard__res">{h.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
               </div>
             ))}
@@ -167,7 +168,7 @@ export default function ClassBoard({ cls }) {
               return (
                 <div key={taskId} className="cr-hwcard__item">
                   {h.aim && <b>{h.aim}</b>}
-                  {h.activity && <p><Linkify text={h.activity} /></p>}
+                  {h.activity && <RichText text={h.activity} />}
                   {h.resources?.length > 0 && <div className="cr-tcard__res">{h.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
                   <div className="cr-extracard__go">
                     {h.task?.due && <small>Deadline: {new Date(`${h.task.due}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</small>}

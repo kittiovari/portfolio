@@ -818,6 +818,7 @@ export function PointRules({ doc, update }) {
 // ── Class panel: tagok – szerkesztés, törlés, felvétel ──
 export function ClassMembers({ doc, update }) {
   const [text, setText] = useState('')
+  const [avatarOf, setAvatarOf] = useState(null) // annak a diáknak az id-ja, akinek az avatar-szerkesztője nyitva van
   const [copied, setCopied] = useState(false)
   const copyCodes = async () => {
     const t = sortStudents(doc.students).map((s) => `${fullName(s)}\t${s.code || ''}`).join('\n')
@@ -844,8 +845,10 @@ export function ClassMembers({ doc, update }) {
       </div>
       <ul className="cr-members__list">
         {sortStudents(doc.students).map((s) => (
-          <li key={s.id}>
-            <Avatar a={s.avatar} />
+          <li key={s.id} className={avatarOf === s.id ? 'is-open' : ''}>
+            <button type="button" className="cr-members__av" onClick={() => setAvatarOf((x) => (x === s.id ? null : s.id))} aria-expanded={avatarOf === s.id} aria-label={`Change ${fullName(s)}’s avatar`} title="Change avatar">
+              <Avatar a={s.avatar} />
+            </button>
             <input value={s.last} placeholder="Surname" onChange={(e) => setStudent(s.id, { last: e.target.value })} aria-label="Surname" />
             <input value={s.first} placeholder="First name" onChange={(e) => setStudent(s.id, { first: e.target.value })} aria-label="First name" />
             <input className="cr-members__nick" value={s.nick || ''} placeholder="Nickname" maxLength={30} onChange={(e) => setStudent(s.id, { nick: e.target.value })} aria-label={`Nickname of ${fullName(s)}`} title="Nickname (optional) – shown in class instead of the first name" />
@@ -853,6 +856,12 @@ export function ClassMembers({ doc, update }) {
             <button className="cr-iconbtn cr-iconbtn--sm" title="New code" aria-label={`New code for ${fullName(s)}`}
               onClick={() => window.confirm(`New code for ${fullName(s)}? The old one stops working.`) && setStudent(s.id, { code: newCode(new Set(doc.students.map((x) => x.code))) })}><Icon.reset /></button>
             <button className="cr-iconbtn cr-iconbtn--sm" onClick={() => remove(s)} aria-label={`Remove ${fullName(s)}`}><Icon.trash /></button>
+            {avatarOf === s.id && (
+              <div className="cr-members__avedit">
+                <AvatarEditor value={s.avatar} onChange={(a) => setStudent(s.id, { avatar: a })} teacherLevel={levelIndex(positiveTotal(doc.events.filter((e) => e.s === s.id)))} />
+                <div className="cr-form__actions"><span className="cr-spacer" /><button type="button" className="cr-btn cr-btn--sm cr-btn--primary" onClick={() => setAvatarOf(null)}>Done</button></div>
+              </div>
+            )}
           </li>
         ))}
       </ul>

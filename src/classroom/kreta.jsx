@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Sheet, Icon } from './ui.jsx'
 import { getPlan, withSkeleton, previousHomework, splitKey, lessonStart, periodOfKey } from './model.js'
+import { plainText } from './richtext.jsx'
 
 export const fileUrl = (cls, id) => `/api/classfile/${cls}/${id}`
 const has = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length)
@@ -18,12 +19,12 @@ export function kretaSteps(doc, key) {
     if (it.role === 'hwreview') {
       // csak megemlítjük – a feladat a korábbi E-Kréta-bejegyzésben már szerepel
       if (prev) out.push({ id: it.id, title: PREFIX.hwreview, text: '', resources: [] })
-      else if (it.forced) out.push({ id: it.id, title: `${PREFIX.hwreview}${(it.aim || '').trim() ? `: ${it.aim.trim()}` : ''}`, text: (it.activity || '').trim(), resources: it.resources || [] })
+      else if (it.forced) out.push({ id: it.id, title: `${PREFIX.hwreview}${(it.aim || '').trim() ? `: ${it.aim.trim()}` : ''}`, text: plainText(it.activity).trim(), resources: it.resources || [] })
       continue
     }
     if (!has(it)) continue
     const t = (it.aim || '').trim()
-    out.push({ id: it.id, title: PREFIX[it.role] ? `${PREFIX[it.role]}${t ? `: ${t}` : ''}` : t || 'Feladat', text: (it.activity || '').trim(), resources: it.resources || [] })
+    out.push({ id: it.id, title: PREFIX[it.role] ? `${PREFIX[it.role]}${t ? `: ${t}` : ''}` : t || 'Feladat', text: plainText(it.activity).trim(), resources: it.resources || [] })
   }
   return { title: (plan.title || '').trim(), steps: out, moved }
 }
