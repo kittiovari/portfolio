@@ -315,3 +315,85 @@
   .boh-nav, .boh-page section.boh-cal, .boh-card, .boh-empty { background: rgba(255, 255, 255, 0.85); }
 }
 @media (prefers-reduced-motion: reduce) { .boh-card, .boh-month-btn, .at-card { transition: none; } }
+
+/* ── Kalendárium (forrásból): hónapnév, bevezető, kattintható napok, jegy-adatlap ── */
+.boh-cal__old { margin: 0.25rem 0 0; font-size: 0.9rem; color: var(--boh-ink-soft); font-style: italic; }
+.boh-cal__intro { margin: -0.4rem 0 0; max-width: 46rem; font-size: 0.92rem; line-height: 1.6; color: var(--boh-ink-soft); }
+button.boh-cal__day { border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; padding: 0; width: 100%; }
+button.boh-cal__day:focus-visible { outline: 2px solid var(--boh-accent); outline-offset: -2px; }
+.boh-cal__day.is-marked .boh-cal__num { font-weight: 600; }
+
+.boh-sign { display: flex; flex-direction: column; gap: 0.6rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--boh-line); }
+.boh-sign + .boh-sign { padding-top: 0.2rem; }
+.boh-sign__head { display: flex; align-items: center; gap: 0.7rem; }
+.boh-sign__name { display: flex; flex-direction: column; line-height: 1.25; }
+.boh-sign__name strong { font-weight: 600; font-size: 1rem; }
+.boh-sign__name small { color: var(--boh-ink-soft); font-size: 0.78rem; }
+.boh-sign__facts { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.7rem; margin: 0; font-size: 0.82rem; }
+.boh-sign__facts dt { color: var(--boh-ink-faint); }
+.boh-sign__facts dd { margin: 0; }
+.boh-sign__note { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--boh-ink-soft); }
+
+.boh-daylist { gap: 0; }
+.boh-daylist li { display: block; border-bottom: 1px solid var(--boh-line); }
+.boh-daylist li:last-child { border-bottom: 0; }
+.boh-daylist__head {
+  width: 100%; display: grid; grid-template-columns: 2.4rem auto 1fr auto; align-items: center; gap: 0.6rem;
+  padding: 0.65rem 0.2rem; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.boh-daylist__head:hover .boh-daylist__name { text-decoration: underline; text-underline-offset: 3px; }
+.boh-daylist__head:focus-visible { outline: 2px solid var(--boh-accent); outline-offset: 2px; border-radius: 8px; }
+.boh-daylist__dots { display: inline-flex; gap: 3px; min-width: 6px; }
+.boh-daylist__name { font-weight: 500; }
+.boh-daylist__chev { color: var(--boh-ink-faint); transition: transform 0.2s; }
+.boh-daylist li.is-open .boh-daylist__chev { transform: rotate(180deg); }
+.boh-daylist__body { padding: 0 0.2rem 0.9rem calc(2.4rem + 0.6rem + 0.2rem); display: flex; flex-direction: column; gap: 0.55rem; }
+.boh-daylist__body p { margin: 0; font-size: 0.9rem; line-height: 1.6; }
+.boh-daylist__tag {
+  display: inline-block; margin-right: 0.45rem; padding: 0.05rem 0.45rem; border-radius: 999px;
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  background: color-mix(in srgb, var(--boh-folk) 14%, transparent); color: var(--boh-folk);
+}
+.boh-daylist__src { font-size: 0.76rem !important; color: var(--boh-ink-faint); }
+.boh-lit { margin-top: 0.6rem; font-size: 0.8rem; color: var(--boh-ink-soft); }
+.boh-lit summary { cursor: pointer; color: var(--boh-ink-faint); }
+.boh-lit ul { margin: 0.5rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+@media (max-width: 560px) {
+  .boh-daylist__body { padding-left: 0.2rem; }
+}
+
+/* ── Időszak-sávok ── */
+.boh-page { --sign-libra: #8FA9C4; --sign-scorpio: #7F6F9E; --sign-sagittarius: #C98A4B; --sign-capricorn: #6E8A6A; }
+.boh-bands { display: flex; flex-direction: column; gap: 0.35rem; border-top: 1px solid var(--boh-line); padding-top: 1.1rem; }
+.boh-bands > .boh-zodiac__label { margin-bottom: 0.2rem; }
+.boh-bands__axis, .boh-band { display: grid; grid-template-columns: 11rem minmax(0, 1fr); align-items: center; gap: 0.8rem; }
+.boh-bands__label { display: flex; align-items: center; gap: 0.45rem; min-width: 0; font-size: 0.84rem; }
+.boh-band__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.boh-bands__track { position: relative; height: 26px; }
+.boh-bands__axis .boh-bands__track { height: 16px; }
+.boh-bands__tick { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.66rem; color: var(--boh-ink-faint); font-variant-numeric: tabular-nums; }
+.boh-band .boh-bands__track { border-radius: 999px; background: rgba(31, 36, 28, 0.04); }
+.boh-bands__today { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--boh-accent); border-radius: 2px; z-index: 2; }
+.boh-band__bar {
+  --band: var(--boh-folk);
+  position: absolute; top: 0; bottom: 0; display: flex; align-items: center; gap: 0.3rem; padding: 0 0.6rem;
+  border-radius: 999px; background: color-mix(in srgb, var(--band) 26%, rgba(255, 255, 255, 0.5));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--band) 45%, transparent);
+  color: color-mix(in srgb, var(--band) 70%, #1F241C); font-size: 0.72rem; white-space: nowrap; overflow: hidden;
+}
+.boh-band__bar.is-before { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.boh-band__bar.is-after { border-top-right-radius: 4px; border-bottom-right-radius: 4px; justify-content: flex-end; }
+.boh-band__bar.is-before.is-after { justify-content: space-between; }
+.boh-band__range { overflow: hidden; text-overflow: ellipsis; }
+.boh-band__arrow { font-size: 0.9rem; line-height: 1; opacity: 0.7; }
+.boh-band--religious .boh-band__bar { --band: var(--boh-religious); }
+.boh-band--astro .boh-band__bar { --band: var(--boh-astro); }
+.boh-band--libra .boh-band__bar { --band: var(--sign-libra); }
+.boh-band--scorpio .boh-band__bar { --band: var(--sign-scorpio); }
+.boh-band--sagittarius .boh-band__bar { --band: var(--sign-sagittarius); }
+.boh-band--capricorn .boh-band__bar { --band: var(--sign-capricorn); }
+@media (max-width: 760px) {
+  .boh-bands__axis, .boh-band { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .boh-bands__axis .boh-bands__label { display: none; }
+  .boh-band { margin-bottom: 0.3rem; }
+}

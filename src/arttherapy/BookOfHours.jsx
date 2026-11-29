@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import PasswordModal from '../components/PasswordModal.jsx'
 import { MONTHS, MONTH_NAMES, WEEKDAYS, CALENDAR, KINDS, TYPE_IDS, monthById, currentMonthId } from './calendarium.js'
+import { LITERATURE, PERIODS } from './kalendarium-data.js'
 import { MoonIcon, SEASON_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon } from './HoursIcons.jsx'
 import '../components/Hero.css'
 import '../pages/Landing.css'
@@ -39,8 +40,19 @@ const L = {
     moonNote: 'Budapesti idő szerint',
     phases: { new: 'Újhold', first: 'Első negyed', full: 'Telihold', last: 'Utolsó negyed' },
     lit: (n) => `${n}% megvilágítva`,
-    daysEmpty: 'A jeles napokat forrásokból töltjük fel.',
-    from: (d) => `${d}-tól/től`,
+    daysEmpty: 'Ehhez a hónaphoz még nincs forrásból feltöltött jeles nap.',
+    from: (d) => `${d}. naptól`,
+    to: (d) => `${d}. napig`,
+    element: 'Elem',
+    east: 'Keleten',
+    exalted: 'Erőben',
+    domicile: 'Otthon',
+    exile: 'Száműzetésben',
+    decans: 'Dekanátusai',
+    customs: 'Népszokás',
+    source: 'Forrás',
+    literature: 'Felhasznált irodalom',
+    periods: 'Időszakok',
     collection: 'Gyűjtemény',
     emptyMonth: 'Ebben a hónapban még nincs elem.',
     noResults: 'Nincs találat.',
@@ -84,8 +96,19 @@ const L = {
     moonNote: 'Budapest time',
     phases: { new: 'New moon', first: 'First quarter', full: 'Full moon', last: 'Last quarter' },
     lit: (n) => `${n}% illuminated`,
-    daysEmpty: 'Notable days will be added from sources.',
-    from: (d) => `from the ${d}th`,
+    daysEmpty: 'No notable days from sources for this month yet.',
+    from: (d) => `from day ${d}`,
+    to: (d) => `until day ${d}`,
+    element: 'Element',
+    east: 'In the East',
+    exalted: 'Exalted',
+    domicile: 'Domicile',
+    exile: 'Fall',
+    decans: 'Decans',
+    customs: 'Folk custom',
+    source: 'Source',
+    literature: 'Literature',
+    periods: 'Periods',
     collection: 'Collection',
     emptyMonth: 'Nothing here yet for this month.',
     noResults: 'No results.',
@@ -290,7 +313,7 @@ function BookOfHours() {
                 <button type="button" className="boh-link" onClick={() => setQ('')}>{t.clear}</button>
               </div>
             ) : (
-              <MonthCalendar id={active} t={t} names={names} language={language} />
+              <MonthCalendar key={active} id={active} t={t} names={names} language={language} />
             )}
 
             <div className="boh-toolbar">
@@ -360,9 +383,13 @@ function BookOfHours() {
 
 // A hónap naptára: napok rácsban (hétfővel kezdve), a jeles napok jelölve,
 // mellette a csillagjegy(ek). Az adatok a calendarium.js-ből jönnek (még üresek).
+const PHASE_POS = { new: 0, first: 0.25, full: 0.5, last: 0.75 }
+
 function MonthCalendar({ id, t, names, language }) {
   const x = monthById(id)
-  const data = CALENDAR[id] || { zodiac: [], days: [] }
+  const data = CALENDAR[id] || { oldName: '', intro: '', zodiac: [], days: [] }
+  const [open, setOpen] = useState(() => new Set())
+  const listRef = useRef(null)
   const first = new Date(x.y, x.m, 1)
   const lead = (first.getDay() + 6) % 7
   const total = new Date(x.y, x.m + 1, 0).getDate()
@@ -370,57 +397,82 @@ function MonthCalendar({ id, t, names, language }) {
   const isThisMonth = now.getFullYear() === x.y && now.getMonth() === x.m
   const byDay = {}
   for (const d of data.days) (byDay[d.day] ||= []).push(d)
+  const days = [...data.days].sort((a, b) => a.day - b.day)
   const phases = monthPhases(x.y, x.m)
   const phaseByDay = Object.fromEntries(phases.map((p) => [p.day, p]))
   const cells = [...Array(lead).fill(null), ...Array.from({ length: total }, (_, i) => i + 1)]
   while (cells.length % 7) cells.push(null)
+  const keyOf = (d) => `${d.day}-${d.name}`
+
+  const toggle = (k) => setOpen((prev) => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n })
+  // naptárcellára kattintva a nap bejegyzései kinyílnak, és odagörgetünk
+  const openDay = (day) => {
+    const keys = (byDay[day] || []).map(keyOf)
+    setOpen((prev) => new Set([...prev, ...keys]))
+    setTimeout(() => listRef.current?.querySelector(`[data-day="${day}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30)
+  }
 
   return (
     <section className={`boh-cal boh-cal--${x.season}`} aria-label={`${names[x.m]} ${x.y}`}>
       <div className="boh-cal__head">
-        <h2 className="boh-cal__title">{names[x.m]} <span>{x.y}</span></h2>
+        <div>
+          <h2 className="boh-cal__title">{names[x.m]} <span>{x.y}</span></h2>
+          {data.oldName && <p className="boh-cal__old">{data.oldName}</p>}
+        </div>
         <ul className="boh-kinds">
           {KINDS.map((k) => <li key={k}><span className={`boh-dot boh-dot--${k}`} />{t.kinds[k]}</li>)}
         </ul>
       </div>
+      {data.intro && <p className="boh-cal__intro">{data.intro}</p>}
       <div className="boh-cal__body">
         <div className="boh-cal__grid" role="grid">
           {WEEKDAYS[language === 'en' ? 'en' : 'hu'].map((w) => <span key={w} className="boh-cal__wd" role="columnheader">{w}</span>)}
           {cells.map((d, i) => {
             const marks = d ? byDay[d] || [] : []
-            const kinds = [...new Set(marks.map((m) => m.kind))]
-            return (
-              <span key={i} role="gridcell"
-                className={`boh-cal__day ${!d ? 'is-blank' : ''} ${i % 7 >= 5 ? 'is-weekend' : ''} ${isThisMonth && d === now.getDate() ? 'is-today' : ''} ${marks.length ? 'is-marked' : ''}`}
-                title={marks.map((m) => m.name).join(', ') || undefined}>
-                {d && <span className="boh-cal__num">{d}</span>}
-                {d && (() => {
-                  const main = phaseByDay[d]
-                  const { phase, illumination } = main ? { phase: { new: 0, first: 0.25, full: 0.5, last: 0.75 }[main.type], illumination: null } : dayPhase(x.y, x.m, d)
-                  return (
-                    <span className={`boh-cal__moon ${main ? 'is-main' : ''}`}
-                      title={main ? `${t.phases[main.type]} · ${formatPhaseTime(main.date, language)}` : t.lit(Math.round(illumination * 100))}>
-                      <MoonIcon phase={phase} size={main ? 16 : 11} />
-                    </span>
-                  )
-                })()}
+            const kinds = [...new Set(marks.flatMap((m) => m.kinds || []))]
+            const main = d ? phaseByDay[d] : null
+            const dp = d && !main ? dayPhase(x.y, x.m, d) : null
+            const cls = `boh-cal__day ${!d ? 'is-blank' : ''} ${i % 7 >= 5 ? 'is-weekend' : ''} ${isThisMonth && d === now.getDate() ? 'is-today' : ''} ${marks.length ? 'is-marked' : ''}`
+            const inner = d ? (
+              <>
+                <span className="boh-cal__num">{d}</span>
+                <span className={`boh-cal__moon ${main ? 'is-main' : ''}`}
+                  title={main ? `${t.phases[main.type]} · ${formatPhaseTime(main.date, language)}` : t.lit(Math.round(dp.illumination * 100))}>
+                  <MoonIcon phase={main ? PHASE_POS[main.type] : dp.phase} size={main ? 16 : 11} />
+                </span>
                 {kinds.length > 0 && <span className="boh-cal__dots">{kinds.map((k) => <span key={k} className={`boh-dot boh-dot--${k}`} />)}</span>}
-              </span>
+              </>
+            ) : null
+            return marks.length ? (
+              <button key={i} type="button" role="gridcell" className={cls} onClick={() => openDay(d)}
+                title={marks.map((m) => m.name).join(', ')}>{inner}</button>
+            ) : (
+              <span key={i} role="gridcell" className={cls}>{inner}</span>
             )
           })}
         </div>
         <aside className="boh-zodiac">
           <p className="boh-zodiac__label">{t.zodiac}</p>
-          {data.zodiac.length ? (
-            <ul className="boh-zodiac__list">
-              {data.zodiac.map((z) => (
-                <li key={z.name}>
-                  <span className="boh-zodiac__symbol" aria-hidden="true">{z.glyph || ''}</span>
-                  <span><strong>{z.name}</strong>{z.from ? <small> · {t.from(z.from)}</small> : null}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
+          {data.zodiac.length ? data.zodiac.map((z) => (
+            <div key={z.name} className="boh-sign">
+              <div className="boh-sign__head">
+                <span className="boh-zodiac__symbol" aria-hidden="true"><ZodiacGlyph sign={z.glyph} /></span>
+                <span className="boh-sign__name">
+                  <strong>{z.name}</strong>
+                  {(z.from || z.to) && <small>{[z.from && t.from(z.from), z.to && t.to(z.to)].filter(Boolean).join(' · ')}</small>}
+                </span>
+              </div>
+              <dl className="boh-sign__facts">
+                {z.element && <><dt>{t.element}</dt><dd>{z.element}</dd></>}
+                {z.east && <><dt>{t.east}</dt><dd>{z.east}</dd></>}
+                {z.rulers?.exalted && <><dt>{t.exalted}</dt><dd>{z.rulers.exalted}</dd></>}
+                {z.rulers?.domicile && <><dt>{t.domicile}</dt><dd>{z.rulers.domicile}</dd></>}
+                {z.rulers?.exile && <><dt>{t.exile}</dt><dd>{z.rulers.exile}</dd></>}
+                {z.decans?.length > 0 && <><dt>{t.decans}</dt><dd>{z.decans.join(', ')}</dd></>}
+              </dl>
+              {z.note && <p className="boh-sign__note">{z.note}</p>}
+            </div>
+          )) : (
             <div className="boh-zodiac__empty">
               <span className="boh-zodiac__symbol boh-zodiac__symbol--empty" aria-hidden="true" />
               <span>{t.zodiacEmpty}</span>
@@ -430,7 +482,7 @@ function MonthCalendar({ id, t, names, language }) {
           <ul className="boh-moon">
             {phases.map((p) => (
               <li key={p.type + p.day}>
-                <MoonIcon phase={{ new: 0, first: 0.25, full: 0.5, last: 0.75 }[p.type]} size={22} />
+                <MoonIcon phase={PHASE_POS[p.type]} size={22} />
                 <span><strong>{t.phases[p.type]}</strong><small>{formatPhaseTime(p.date, language)}</small></span>
               </li>
             ))}
@@ -438,24 +490,114 @@ function MonthCalendar({ id, t, names, language }) {
           <p className="boh-moon__note">{t.moonNote}</p>
         </aside>
       </div>
-      <div className="boh-cal__days">
+      <PeriodBands x={x} total={total} t={t} language={language} today={isThisMonth ? now.getDate() : null} />
+      <div className="boh-cal__days" ref={listRef}>
         <p className="boh-zodiac__label">{t.daysTitle}</p>
-        {data.days.length ? (
+        {days.length ? (
           <ul className="boh-daylist">
-            {[...data.days].sort((a, b) => a.day - b.day).map((d) => (
-              <li key={`${d.day}-${d.name}`}>
-                <span className="boh-daylist__d">{d.day}.</span>
-                <span className={`boh-dot boh-dot--${d.kind}`} />
-                <span><strong>{d.name}</strong>{d.note && <span className="boh-daylist__note"> – {d.note}</span>}</span>
-              </li>
-            ))}
+            {days.map((d) => {
+              const k = keyOf(d)
+              const isOpen = open.has(k)
+              return (
+                <li key={k} data-day={d.day} className={isOpen ? 'is-open' : ''}>
+                  <button type="button" className="boh-daylist__head" aria-expanded={isOpen} onClick={() => toggle(k)}>
+                    <span className="boh-daylist__d">{d.day}.</span>
+                    <span className="boh-daylist__dots">{(d.kinds || []).map((kd) => <span key={kd} className={`boh-dot boh-dot--${kd}`} title={t.kinds[kd]} />)}</span>
+                    <span className="boh-daylist__name">{d.name}</span>
+                    <Chevron className="boh-daylist__chev" />
+                  </button>
+                  {isOpen && (
+                    <div className="boh-daylist__body">
+                      {d.summary && <p>{d.summary}</p>}
+                      {d.customs && <p><span className="boh-daylist__tag">{t.customs}</span>{d.customs}</p>}
+                      {d.source && <p className="boh-daylist__src">{t.source}: {d.source}</p>}
+                    </div>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         ) : (
           <p className="boh-daylist__empty">{t.daysEmpty}</p>
         )}
+        {days.length > 0 && (
+          <details className="boh-lit">
+            <summary>{t.literature}</summary>
+            <ul>{LITERATURE.map((l) => <li key={l}>{l}</li>)}</ul>
+          </details>
+        )}
       </div>
     </section>
   )
+}
+
+
+// Időszak-sávok: a hónap napjain átívelő (és hónaphatáron átnyúló) időszakok
+const ymd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
+function PeriodBands({ x, total, t, language, today }) {
+  const monthStart = new Date(x.y, x.m, 1)
+  const monthEnd = new Date(x.y, x.m, total)
+  const fmt = new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'hu-HU', { month: 'short', day: 'numeric' })
+  const rows = PERIODS
+    .map((p) => ({ ...p, a: ymd(p.from), b: ymd(p.to) }))
+    .filter((p) => p.a <= monthEnd && p.b >= monthStart)
+    .map((p) => {
+      const start = p.a < monthStart ? 1 : p.a.getDate()
+      const end = p.b > monthEnd ? total : p.b.getDate()
+      return { ...p, start, end, before: p.a < monthStart, after: p.b > monthEnd }
+    })
+    .sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.start - b.start)
+  if (!rows.length) return null
+  const ticks = [1, 5, 10, 15, 20, 25, total]
+  const pct = (d) => `${((d - 1) / total) * 100}%`
+  return (
+    <div className="boh-bands" aria-label={t.periods}>
+      <p className="boh-zodiac__label">{t.periods}</p>
+      <div className="boh-bands__axis" aria-hidden="true">
+        <span className="boh-bands__label" />
+        <span className="boh-bands__track">
+          {ticks.map((d) => <span key={d} className="boh-bands__tick" style={{ left: `calc(${pct(d)} + ${0.5 / total * 100}%)` }}>{d}</span>)}
+        </span>
+      </div>
+      {rows.map((r) => {
+        const range = `${fmt.format(r.a)} – ${r.open ? '…' : fmt.format(r.b)}`
+        return (
+          <div key={r.id} className={`boh-band boh-band--${r.kind} ${r.sign ? `boh-band--${r.sign}` : ''}`}>
+            <span className="boh-bands__label">
+              <span className={`boh-dot boh-dot--${r.kind}`} />
+              <span className="boh-band__name">{r.name}</span>
+            </span>
+            <span className="boh-bands__track">
+              {today && <span className="boh-bands__today" style={{ left: `calc(${pct(today)} + ${0.5 / total * 100}%)` }} />}
+              <span className={`boh-band__bar ${r.before ? 'is-before' : ''} ${r.after ? 'is-after' : ''}`}
+                style={{ left: pct(r.start), width: `${((r.end - r.start + 1) / total) * 100}%` }}
+                title={`${r.name}: ${range}${r.note ? ` – ${r.note}` : ''}`}>
+                {r.before && <span className="boh-band__arrow" aria-hidden="true">‹</span>}
+                <span className="boh-band__range">{range}</span>
+                {r.after && <span className="boh-band__arrow" aria-hidden="true">›</span>}
+              </span>
+            </span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+const Chevron = ({ className }) => (
+  <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+)
+
+// Saját rajzolt állatövi jelek
+const GLYPHS = {
+  libra: <><path d="M4 19h16" /><path d="M4 15h5.2a4 4 0 1 1 5.6 0H20" /></>,
+  scorpio: <><path d="M3 8v9M3 10c0-1.8 1-3 2.5-3S8 8.2 8 10v7M8 10c0-1.8 1-3 2.5-3S13 8.2 13 10v6c0 2 1.2 3.5 3.5 3.5H20" /><path d="m18 17.5 2 2-2 2" /></>,
+  sagittarius: <><path d="M5 19 19 5" /><path d="M12 5h7v7" /><path d="m7.5 11.5 5 5" /></>,
+  capricorn: <><path d="M4 6c1.6 0 2.6 1.2 3 3l2.2 9 3-11.2c.5-1.9 3-1.9 3.4.2L17 14" /><circle cx="18" cy="16.5" r="2.5" /></>,
+}
+function ZodiacGlyph({ sign }) {
+  if (!GLYPHS[sign]) return null
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{GLYPHS[sign]}</svg>
 }
 
 function Card({ item, t, monthName, onOpen }) {

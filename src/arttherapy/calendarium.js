@@ -1,11 +1,9 @@
 // A hóráskönyv évköre: 2026. szeptember – 2027. augusztus (12 hónap).
 // A félév (AFMMT, szept.–jan.) hónapjai ki vannak emelve.
 //
-// A naptár adatai (jeles napok, csillagjegyek) SZÁNDÉKOSAN üresek: konkrét
-// forrásokból töltjük fel őket. Formátum hónaponként:
-//   zodiac: [{ name: 'Mérleg', symbol: 'libra', from: 23, note: '', source: '' }]
-//           – from: a hónap hányadik napjától érvényes (az első jegynél elhagyható)
-//   days:   [{ day: 29, kind: 'folk' | 'religious' | 'astro', name: '', note: '', source: '' }]
+// A naptár adatai (jeles napok, csillagjegyek) forrásokból: kalendarium-data.js
+
+import { KALENDARIUM } from './kalendarium-data.js'
 
 export const MONTHS = [
   { id: '2026-09', y: 2026, m: 8, season: 'autumn', semester: true },
@@ -41,6 +39,6 @@ export function currentMonthId(now = new Date()) {
 export const KINDS = ['folk', 'religious', 'astro']
 
 // Hónaponkénti naptáradatok – még üresek (forrásból töltjük fel)
-export const CALENDAR = Object.fromEntries(MONTH_IDS.map((id) => [id, { zodiac: [], days: [] }]))
+export const CALENDAR = Object.fromEntries(MONTH_IDS.map((id) => [id, { oldName: '', intro: '', zodiac: [], days: [], ...(KALENDARIUM[id] || {}) }]))
 
 export const TYPE_IDS = ['artwork', 'tradition', 'myth', 'feast', 'own', 'reflection']
