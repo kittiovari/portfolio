@@ -2147,3 +2147,13 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 /* Toolkit → Instructions: a lépéslista doboz és ismételt cím nélkül */
 .cr-steps--bare { margin: 0; padding: 0; background: transparent; border: 0; }
 .cr-dirtool__hint { margin: 0 0 0.6rem; font-size: 0.88rem; }
+
+/* Instructions vetítés: fókusz – a nem aktuális lépések elmosva (kikapcsolható) */
+.cr-stepsrun__bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.cr-stepsrun__focus { display: inline-flex; align-items: center; gap: 0.35rem; height: 40px; padding: 0 0.9rem; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.cr-stepsrun__focus svg { width: 18px; height: 18px; }
+.cr-stepsrun__focus.is-on { background: #fff; color: var(--tool); }
+.cr-stepsrun .cr-stepsrun__list li { transition: filter 0.25s, opacity 0.25s; }
+.cr-stepsrun.is-focus .cr-stepsrun__list li:not(.is-current) { filter: blur(3px); opacity: 0.55; }
+.cr-stepsrun.is-focus .cr-stepsrun__list li:not(.is-current):hover { filter: blur(1px); opacity: 0.8; }
+.cr-stepsrun .cr-directions li.is-current > span:first-child { background: var(--tool); color: #fff; }

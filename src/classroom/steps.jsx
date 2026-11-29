@@ -5,7 +5,7 @@ import { fmtTime, isAbsent, pickName, shuffle, uid } from './model.js'
 import { useCountdown } from './tools.jsx'
 import { MUSIC_CHANNELS, InlineMusic } from './session.jsx'
 import { RichText } from './richtext.jsx'
-import { OrgIcon } from './plan.jsx'
+import { OrgIcon, typeColor } from './plan.jsx'
 
 /*
   Lépésenkénti utasítások egy óraterv-feladathoz (a Directions és a Think–Pair–Share eszköz egyesítve):
@@ -32,7 +32,12 @@ export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = fa
   const summary = filled.length
     ? [`${filled.length} step${filled.length === 1 ? '' : 's'}`, totalMin > 0 ? `${totalMin} min` : null, ...modes.map((m) => (m === 'pairs' ? 'pairs' : 'groups')), item.stepMusic ? `${MUSIC_CHANNELS.find((c) => c.id === item.stepMusic)?.label || ''} music` : null].filter(Boolean).join(' · ')
     : 'none yet'
-  const set = (fn) => onChange((it) => ({ steps: fn(it.steps || []) }))
+  // a feladat perce legalább az instrukciók összideje (a Toolkit eszközében nincs feladatperc)
+  const set = (fn) => onChange((it) => {
+    const next = fn(it.steps || [])
+    const total = Math.ceil(next.filter((x) => (x.text || '').trim()).reduce((a, x) => a + (Number(x.min) || 0), 0))
+    return { steps: next, ...(typeof it.minutes === 'number' && total > (Number(it.minutes) || 0) ? { minutes: total } : {}) }
+  })
   // alapból egy üres instrukció látszik: amint beleírnak, valódi lépés lesz belőle
   const shown = steps.length ? steps : [{ id: BLANK, text: '', min: 0, mode: '' }]
   const setStep = (id, patch) => set((l) => (id === BLANK && !l.length
@@ -67,7 +72,7 @@ export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = fa
                 <div className="cr-step__meta">
                   <label className={`cr-step__timer ${s.min > 0 ? 'is-on' : ''}`} title="Timer for this step (0 = no timer)">
                     <Icon.clock />
-                    <input type="number" min="0" max="60" step="0.5" value={s.min || 0}
+                    <input type="number" min="0" max="60" step="0.5" value={s.min ? String(s.min) : ''} placeholder="0"
                       onChange={(e) => setStep(s.id, { min: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} aria-label={`Minutes for step ${i + 1}`} />
                     <span>min</span>
                   </label>
@@ -113,7 +118,26 @@ export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = fa
 }
 
 // ── Vetítés: teljes képernyő, aktuális lépés kiemelve, időzítő, párok ──
+// a feladat színe a vetítés hátterének: addig sötétítjük, amíg a fehér szöveggel legalább 4.5:1 a kontraszt
+const lum = (hex) => {
+  const c = hex.replace('#', '').match(/.{2}/g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+}
+const mix = (a, b, t) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, '0')).join('')
+export function stageColor(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return COLOR
+  let c = hex
+  for (let t = 0; t <= 1 && 1.05 / (lum(c) + 0.05) < 4.5; t += 0.05) c = mix(hex, '#241422', t)
+  return c
+}
+const FOCUS_KEY = 'cr-steps-focus'
+const focusPref = () => { try { return localStorage.getItem(FOCUS_KEY) !== '0' } catch { return true } }
+
 export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
+  // a nem aktuális lépések elmosva (kikapcsolható, a böngésző megjegyzi)
+  const [focus, setFocus] = useState(focusPref)
+  const toggleFocus = () => setFocus((f) => { try { localStorage.setItem(FOCUS_KEY, f ? '0' : '1') } catch { /* */ } return !f })
+  const bg = stageColor(item.role || item.tags?.length ? typeColor(item) : COLOR)
   const steps = (item.steps || []).filter((s) => (s.text || '').trim())
   const [i, setI] = useState(0)
   const cur = steps[i]
@@ -181,11 +205,15 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
 
   if (!cur) return null
   return (
-    <FullScreen color={COLOR} onClose={onClose} className="cr-stepsrun">
-      {/* zene: a felső sávban, kicsiben – az instrukcióké a hely */}
-      {withMusic && (
-        <div className="cr-stepsrun__top" ref={topRef}>
-          <div className="cr-stepsrun__music" role="group" aria-label="Background music">
+    <FullScreen color={bg} onClose={onClose} className={`cr-stepsrun ${focus ? 'is-focus' : ''}`}>
+      {/* zene: a felső sávban, kicsiben – az instrukcióké a hely; mellette a fókusz-kapcsoló */}
+      <div className="cr-stepsrun__top" ref={topRef}>
+        <div className="cr-stepsrun__bar">
+          <button type="button" className={`cr-stepsrun__focus ${focus ? 'is-on' : ''}`} aria-pressed={focus} onClick={toggleFocus}
+            title={focus ? 'Show all steps sharply' : 'Blur the steps that are not current'}>
+            <Icon.eye />{focus ? 'Focus' : 'All'}
+          </button>
+          {withMusic && <div className="cr-stepsrun__music" role="group" aria-label="Background music">
             <Icon.music />
             {MUSIC_CHANNELS.map((c) => (
               <button key={c.id} type="button" className={music === c.id ? 'is-on' : ''} aria-pressed={music === c.id} onClick={() => pickMusic(c.id)}
@@ -197,10 +225,10 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
               </button>
             )}
-          </div>
-          {music && <InlineMusic key={music} channel={music} doc={doc} hidden={!showPlayer} />}
+          </div>}
         </div>
-      )}
+        {withMusic && music && <InlineMusic key={music} channel={music} doc={doc} hidden={!showPlayer} />}
+      </div>
       {title && <p className="cr-stepsrun__title">{title}</p>}
       <ol className="cr-directions cr-stepsrun__list" ref={listRef}>
         {steps.map((s, k) => (

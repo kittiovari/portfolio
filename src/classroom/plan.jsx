@@ -442,6 +442,8 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
   const fileRef = useRef(null)
   const taRef = useRef(null)
   const barRef = useRef(null)
+  // az instrukciók összideje a feladat legkisebb perce
+  const stepsMin = Math.ceil((item.steps || []).filter((x) => (x.text || '').trim()).reduce((a, x) => a + (Number(x.min) || 0), 0))
   const [linkForm, setLinkForm] = useState(null)
   const [over, setOver] = useState(false)
   const role = item.role
@@ -486,9 +488,9 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
         {role !== 'extra' && <span className="cr-prow__step">{step}</span>}
         {role !== 'extra' && <span className="cr-prow__time">
           <span className="cr-prow__min">
-            <input type="number" min="0" max={maxMinutes} value={item.minutes}
-              onChange={(e) => onChange({ minutes: Math.max(0, Math.min(maxMinutes, Math.round(Number(e.target.value) || 0))) })}
-              title={`Max. ${maxMinutes} min (lesson length)`} aria-label="Minutes" />
+            <input type="number" min={stepsMin} max={maxMinutes} value={item.minutes}
+              onChange={(e) => onChange({ minutes: Math.max(stepsMin, Math.min(maxMinutes, Math.round(Number(e.target.value) || 0))) })}
+              title={stepsMin ? `Min. ${stepsMin} min (the instructions' timers) · max. ${maxMinutes} min (lesson length)` : `Max. ${maxMinutes} min (lesson length)`} aria-label="Minutes" />
             <small>min</small>
           </span>
           {start && <small className="cr-prow__clock" title={`Ends at ${start}`}>→{start}</small>}
