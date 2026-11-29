@@ -154,7 +154,7 @@ export default function Classroom() {
   const closeModal = () => setModal(null)
   const backToKit = () => setModal({ kind: 'toolkit' })
   // a Directions vetítés háttérzenéje: a Timer & music lejátszója kompakt sávként, időzítő nélkül
-  const startMusic = (ch) => setSession({ music: ch, link: doc?.music?.[ch] || MUSIC_CHANNELS.find((c) => c.id === ch)?.link || null, seconds: 0, mode: 'compact', key: Date.now() })
+  const startMusic = (ch) => (!ch ? setSession(null) : setSession({ music: ch, link: doc?.music?.[ch] || MUSIC_CHANNELS.find((c) => c.id === ch)?.link || null, seconds: 0, mode: 'compact', key: Date.now() }))
 
   const header = (
     <header className="cr-top">

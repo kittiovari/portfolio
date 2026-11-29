@@ -2109,3 +2109,8 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-lboard__tests { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: -0.2rem 0 0.6rem; }
 .cr-lboard__tests span { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.7rem; border-radius: 999px; background: #FBEFF4; border: 1.5px solid #B5527A; color: #7A2E4F; font-size: 0.82rem; font-weight: 700; }
 .cr-lboard__tests span.is-vocab { background: #F4EDF7; border-color: #8F5A9E; color: #5E3470; }
+.cr-stepsrun__music { position: absolute; top: 1.2rem; left: 1.2rem; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.3rem 0.25rem 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
+.cr-stepsrun__music svg { width: 18px; height: 18px; }
+.cr-stepsrun__music button { padding: 0.35rem 0.8rem; border: 0; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.cr-stepsrun__music button:hover { background: rgba(255, 255, 255, 0.16); }
+.cr-stepsrun__music button.is-on { background: #fff; color: #2F6F73; }

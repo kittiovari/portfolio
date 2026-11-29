@@ -156,11 +156,23 @@ export function StepsRun({ doc, item, title, onClose, onMusic }) {
     if (secs > 0) c.restart(secs); else c.reset(0)
   }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   // háttérzene a Timer & music lejátszójával (kompakt sáv), a vetítés indításakor
+  const [music, setMusic] = useState(item.stepMusic || null)
   useEffect(() => { if (item.stepMusic) onMusic?.(item.stepMusic) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // zene menet közben is: Relax / Active indítása, újrakattintásra leállítás (a Timer & music lejátszója)
+  const pickMusic = (ch) => { const next = music === ch ? null : ch; setMusic(next); onMusic?.(next) }
 
   if (!cur) return null
   return (
     <FullScreen color={COLOR} onClose={onClose} className="cr-stepsrun">
+      {onMusic && (
+        <div className="cr-stepsrun__music" role="group" aria-label="Background music">
+          <Icon.music />
+          {MUSIC_CHANNELS.map((c) => (
+            <button key={c.id} type="button" className={music === c.id ? 'is-on' : ''} aria-pressed={music === c.id} onClick={() => pickMusic(c.id)}
+              title={music === c.id ? 'Stop the music' : `Play ${c.label} music`}>{c.label}</button>
+          ))}
+        </div>
+      )}
       {title && <p className="cr-stepsrun__title">{title}</p>}
       <ol className="cr-directions cr-stepsrun__list">
         {steps.map((s, k) => (
