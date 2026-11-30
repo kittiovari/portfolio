@@ -7,6 +7,9 @@ import { MONTHS, MONTH_NAMES, WEEKDAYS, CALENDAR, KINDS, TYPE_IDS, monthById, cu
 import { LITERATURE, PERIODS } from './kalendarium-data.js'
 import { ARCHETYPES, HAMANN } from './archetipus-data.js'
 import { DAY_IMAGES } from './kalendarium-kepek.js'
+import { JANKOVICS, JK_DAYS, JK_SIGNS, JK_MONTHS } from './forras-jankovics.js'
+import { SILVERMAN, SV_SIGNS, SV_ELEMENTS } from './forras-silverman.js'
+import { ARISTOTLE, COSMOS } from './forras-arisztotelesz.js'
 import { MoonIcon, SEASON_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon } from './HoursIcons.jsx'
 import '../components/Hero.css'
 import '../pages/Landing.css'
@@ -34,7 +37,7 @@ const L = {
     edit: 'Szerkesztés',
     editHint: 'Szerkesztéshez a saját (tanári) jelszavad kell.',
     ownerTitle: 'Hóráskönyv szerkesztése',
-    kinds: { folk: 'Népi', religious: 'Vallási', astro: 'Asztrológiai' },
+    kinds: { folk: 'Népi', religious: 'Vallási', astro: 'Asztrológiai', symbol: 'Jelkép' },
     zodiac: 'Csillagjegy',
     zodiacEmpty: 'Még nincs megadva',
     daysTitle: 'Jeles napok',
@@ -56,10 +59,15 @@ const L = {
     literature: 'Felhasznált irodalom',
     periods: 'Időszakok',
     commons: 'Wikimedia Commons',
+    symbol: 'Jelkép',
+    monthSymbols: 'A hónap jelképei (Jankovics)',
+    cosmos: 'A világ rendje (Arisztotelész)',
+    spheres: 'A kozmosz rétegei kívülről befelé',
+    seasons: 'Évszakok, a Nap járása',
     arch: {
       title: 'Archetípus (Hamann)', message: 'Kulcsmondat', keywords: 'Kulcsszavak', period: 'Időszaka', quality: 'Minősége', ruler: 'Uralkodója',
       house: 'Háza', opposite: 'Szemközti jegy', theme: 'Témája', goal: 'Célja', learning: 'Tanulási feladata', tale: 'Meséje',
-      corr: 'Megfelelések', colors: 'Színei', scents: 'Illatai', trees: 'Fái, bokrai', flowers: 'Virágai', spices: 'Fűszerei',
+      corr: 'Megfelelések', psyche: 'Lélektana (Silverman)', essence: 'Lényege', shadow: 'Árnyoldala', growth: 'Fejlődési iránya', elementTitle: 'Eleme', symbols: 'Jelképei (Jankovics)', colors: 'Színei', scents: 'Illatai', trees: 'Fái, bokrai', flowers: 'Virágai', spices: 'Fűszerei',
       herbs: 'Gyógynövényei', minerals: 'Ásványai', day: 'Napja',
     },
     collection: 'Gyűjtemény',
@@ -97,7 +105,7 @@ const L = {
     edit: 'Edit',
     editHint: 'Editing needs your own (teacher) password.',
     ownerTitle: 'Edit the Book of Hours',
-    kinds: { folk: 'Folk', religious: 'Religious', astro: 'Astrological' },
+    kinds: { folk: 'Folk', religious: 'Religious', astro: 'Astrological', symbol: 'Symbol' },
     zodiac: 'Zodiac sign',
     zodiacEmpty: 'Not set yet',
     daysTitle: 'Notable days',
@@ -119,10 +127,15 @@ const L = {
     literature: 'Literature',
     periods: 'Periods',
     commons: 'Wikimedia Commons',
+    symbol: 'Symbol',
+    monthSymbols: 'Symbols of the month (Jankovics)',
+    cosmos: 'The order of the world (Aristotle)',
+    spheres: 'Layers of the cosmos, outside in',
+    seasons: 'Seasons, the course of the Sun',
     arch: {
       title: 'Archetype (Hamann)', message: 'Key sentence', keywords: 'Keywords', period: 'Period', quality: 'Quality', ruler: 'Ruler',
       house: 'House', opposite: 'Opposite sign', theme: 'Theme', goal: 'Goal', learning: 'Learning task', tale: 'Fairy tale',
-      corr: 'Correspondences', colors: 'Colours', scents: 'Scents', trees: 'Trees, shrubs', flowers: 'Flowers', spices: 'Spices',
+      corr: 'Correspondences', psyche: 'Psychology (Silverman)', essence: 'Essence', shadow: 'Shadow', growth: 'Growth', elementTitle: 'Element', symbols: 'Symbols (Jankovics)', colors: 'Colours', scents: 'Scents', trees: 'Trees, shrubs', flowers: 'Flowers', spices: 'Spices',
       herbs: 'Herbs', minerals: 'Minerals', day: 'Day',
     },
     collection: 'Collection',
@@ -440,6 +453,13 @@ function MonthCalendar({ id, t, names, language }) {
         </ul>
       </div>
       {data.intro && <p className="boh-cal__intro">{data.intro}</p>}
+      {JK_MONTHS[id]?.length > 0 && (
+        <details className="boh-more">
+          <summary>{t.monthSymbols}</summary>
+          {JK_MONTHS[id].map((s) => <p key={s.title}><strong>{s.title}.</strong> {s.text} <span className="boh-daylist__src">({s.page}. o.)</span></p>)}
+          <p className="boh-daylist__src">{t.source}: {JANKOVICS}</p>
+        </details>
+      )}
       <div className="boh-cal__body">
         <div className="boh-cal__grid" role="grid">
           {WEEKDAYS[language === 'en' ? 'en' : 'hu'].map((w) => <span key={w} className="boh-cal__wd" role="columnheader">{w}</span>)}
@@ -487,7 +507,7 @@ function MonthCalendar({ id, t, names, language }) {
                 {z.decans?.length > 0 && <><dt>{t.decans}</dt><dd>{z.decans.join(', ')}</dd></>}
               </dl>
               {z.note && <p className="boh-sign__note">{z.note}</p>}
-              {ARCHETYPES[z.glyph] && <Archetype a={ARCHETYPES[z.glyph]} t={t} />}
+              {ARCHETYPES[z.glyph] && <Archetype a={{ ...ARCHETYPES[z.glyph], id: z.glyph }} t={t} />}
             </div>
           )) : (
             <div className="boh-zodiac__empty">
@@ -528,6 +548,9 @@ function MonthCalendar({ id, t, names, language }) {
                       {DAY_IMAGES[`${id}|${d.day}|${d.name}`] && <DayImage img={DAY_IMAGES[`${id}|${d.day}|${d.name}`]} t={t} />}
                       {d.summary && <p>{d.summary}</p>}
                       {d.customs && <p><span className="boh-daylist__tag">{t.customs}</span>{d.customs}</p>}
+                      {(JK_DAYS[`${id}|${d.day}|${d.name}`] || []).map((s) => (
+                        <p key={s.title}><span className="boh-daylist__tag boh-daylist__tag--symbol">{t.symbol}</span><em className="boh-symtitle">{s.title}.</em> {s.text} <span className="boh-daylist__src">({JANKOVICS}, {s.page}. o.)</span></p>
+                      ))}
                       {d.source && <p className="boh-daylist__src">{t.source}: {d.source}</p>}
                     </div>
                   )}
@@ -538,10 +561,23 @@ function MonthCalendar({ id, t, names, language }) {
         ) : (
           <p className="boh-daylist__empty">{t.daysEmpty}</p>
         )}
+        <details className="boh-more boh-cosmos">
+          <summary>{t.cosmos}</summary>
+          <p>{COSMOS.intro}</p>
+          <p className="boh-arch__sub">{t.spheres}</p>
+          <ol className="boh-cosmos__spheres">
+            {(COSMOS.spheres || []).map((s) => <li key={s.order}><strong>{s.name}</strong> – {s.text}{s.ref ? <span className="boh-daylist__src"> {s.ref}</span> : null}</li>)}
+          </ol>
+          {COSMOS.seasons?.text && (<><p className="boh-arch__sub">{t.seasons}</p><p>{COSMOS.seasons.text}{COSMOS.seasons.ref ? <span className="boh-daylist__src"> {COSMOS.seasons.ref}</span> : null}</p></>)}
+          {(COSMOS.keyIdeas || []).length > 0 && (
+            <ul className="boh-cosmos__ideas">{COSMOS.keyIdeas.map((k) => <li key={k.text}>{k.text}{k.ref ? <span className="boh-daylist__src"> {k.ref}</span> : null}</li>)}</ul>
+          )}
+          <p className="boh-daylist__src">{t.source}: {ARISTOTLE}</p>
+        </details>
         {days.length > 0 && (
           <details className="boh-lit">
             <summary>{t.literature}</summary>
-            <ul>{LITERATURE.map((l) => <li key={l}>{l}</li>)}</ul>
+            <ul>{[...LITERATURE, HAMANN, JANKOVICS, SILVERMAN, ARISTOTLE].map((l) => <li key={l}>{l}</li>)}</ul>
           </details>
         )}
       </div>
@@ -605,6 +641,10 @@ function PeriodBands({ x, total, t, language, today }) {
 
 // Archetípus-adatlap (Hamann) – lenyíló
 function Archetype({ a, t }) {
+  const sv = SV_SIGNS[a.id]
+  const svEl = SV_ELEMENTS[a.element]
+  const arEl = (COSMOS.elements || []).find((e) => e.name.startsWith(a.element))
+  const jk = JK_SIGNS[a.id] || []
   const rows = [
     [t.arch.message, a.message], [t.arch.keywords, a.keywords], [t.arch.period, a.period],
     [t.arch.quality, `${a.quality} · ${a.element} · ${a.modality}`], [t.arch.ruler, a.ruler], [t.arch.house, a.house], [t.arch.opposite, a.opposite],
@@ -620,6 +660,30 @@ function Archetype({ a, t }) {
       <dl className="boh-arch__list">
         {rows.map(([k, v]) => v && <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
+      {sv && (
+        <>
+          <p className="boh-arch__sub">{t.arch.psyche} – {sv.verb}</p>
+          <dl className="boh-arch__list">
+            <div><dt>{t.arch.essence}</dt><dd>{sv.essence}</dd></div>
+            <div><dt>{t.arch.shadow}</dt><dd>{sv.shadow}</dd></div>
+            <div><dt>{t.arch.growth}</dt><dd>{sv.growth}</dd></div>
+          </dl>
+          <p className="boh-daylist__src">{SILVERMAN}, {sv.chapter}. fejezet</p>
+        </>
+      )}
+      {(svEl || arEl) && (
+        <>
+          <p className="boh-arch__sub">{t.arch.elementTitle} – {a.element}</p>
+          {arEl && <p className="boh-arch__p">{arEl.essence} <span className="boh-daylist__src">({ARISTOTLE}{arEl.ref ? `, ${arEl.ref}` : ''})</span></p>}
+          {svEl && <p className="boh-arch__p">{svEl} <span className="boh-daylist__src">({SILVERMAN})</span></p>}
+        </>
+      )}
+      {jk.length > 0 && (
+        <>
+          <p className="boh-arch__sub">{t.arch.symbols}</p>
+          {jk.map((s) => <p key={s.title} className="boh-arch__p"><strong>{s.title}.</strong> {s.text} <span className="boh-daylist__src">({JANKOVICS}, {s.page}. o.)</span></p>)}
+        </>
+      )}
       <p className="boh-arch__sub">{t.arch.corr}</p>
       <dl className="boh-arch__list boh-arch__list--corr">
         {corr.map(([k, v]) => v && v !== '—' && <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}

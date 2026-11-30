@@ -4,6 +4,7 @@
 // A naptár adatai (jeles napok, csillagjegyek) forrásokból: kalendarium-data.js
 
 import { KALENDARIUM } from './kalendarium-data.js'
+import { JANKOVICS, JK_NEW_DAYS, JK_DAYS } from './forras-jankovics.js'
 
 export const MONTHS = [
   { id: '2026-09', y: 2026, m: 8, season: 'autumn', semester: true },
@@ -36,9 +37,17 @@ export function currentMonthId(now = new Date()) {
   return MONTHS.find((x) => x.y === now.getFullYear() && x.m === now.getMonth())?.id || null
 }
 
-export const KINDS = ['folk', 'religious', 'astro']
+export const KINDS = ['folk', 'religious', 'astro', 'symbol']
 
 // Hónaponkénti naptáradatok – még üresek (forrásból töltjük fel)
-export const CALENDAR = Object.fromEntries(MONTH_IDS.map((id) => [id, { oldName: '', intro: '', zodiac: [], days: [], ...(KALENDARIUM[id] || {}) }]))
+export const CALENDAR = Object.fromEntries(MONTH_IDS.map((id) => {
+  const base = { oldName: '', intro: '', zodiac: [], days: [], ...(KALENDARIUM[id] || {}) }
+  // Jankovics Jelkép-kalendáriumának olyan napjai, amelyek a népi kalendáriumban nem szerepelnek
+  const extra = (JK_NEW_DAYS[id] || []).map((d) => {
+    JK_DAYS[`${id}|${d.day}|${d.name}`] ||= [{ title: d.title, text: d.text, page: d.page }]
+    return { day: d.day, kinds: ['symbol'], name: d.name, source: JANKOVICS }
+  })
+  return [id, { ...base, days: [...(base.days || []), ...extra] }]
+}))
 
 export const TYPE_IDS = ['artwork', 'tradition', 'myth', 'feast', 'own', 'reflection']

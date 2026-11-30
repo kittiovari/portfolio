@@ -423,3 +423,16 @@ button.boh-cal__day:focus-visible { outline: 2px solid var(--boh-accent); outlin
 .boh-dayimg figcaption { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.76rem; line-height: 1.4; color: var(--boh-ink-soft); }
 .boh-dayimg__meta { color: var(--boh-ink-faint); }
 .boh-dayimg__meta a { color: inherit; display: inline; line-height: inherit; }
+
+/* ── Jelkép (Jankovics), A világ rendje (Arisztotelész) ── */
+.boh-page { --boh-symbol: #B39550; }
+.boh-dot--symbol { background: var(--boh-symbol); }
+.boh-daylist__tag--symbol { background: color-mix(in srgb, var(--boh-symbol) 16%, transparent); color: #8A6F33; }
+.boh-symtitle { font-style: italic; }
+.boh-more { font-size: 0.88rem; line-height: 1.6; color: var(--boh-ink-soft); }
+.boh-more summary { cursor: pointer; color: var(--boh-accent); font-weight: 500; }
+.boh-more p { margin: 0.5rem 0 0; }
+.boh-cosmos { margin-top: 0.8rem; }
+.boh-cosmos__spheres, .boh-cosmos__ideas { margin: 0.4rem 0 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.boh-arch__p { margin: 0.4rem 0 0; line-height: 1.5; }
+.boh-band--symbol .boh-band__bar { --band: var(--boh-symbol); }
