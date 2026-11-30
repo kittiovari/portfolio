@@ -10,6 +10,7 @@ import { DAY_IMAGES } from './kalendarium-kepek.js'
 import { JANKOVICS, JK_DAYS, JK_SIGNS, JK_MONTHS } from './forras-jankovics.js'
 import { SILVERMAN, SV_SIGNS, SV_ELEMENTS } from './forras-silverman.js'
 import { ARISTOTLE, COSMOS } from './forras-arisztotelesz.js'
+import { MESE_COLLECTION, BOLDIZSAR } from './forras-meseterapia.js'
 import { ANTALFAI, KKM_SEASONS, KKM_TRANSITIONS, KKM_ELEMENTS, KKM_MONTHS, SEASON_OF, KKM_COLLECTION } from './forras-antalfai.js'
 import { MoonIcon, SEASON_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon } from './HoursIcons.jsx'
 import '../components/Hero.css'
@@ -86,6 +87,8 @@ const L = {
     types: { music: 'Zene', poem: 'Vers', prose: 'Próza', artwork: 'Műalkotás', tradition: 'Hagyomány', myth: 'Mitológia', feast: 'Ünnep', own: 'Saját alkotás', reflection: 'Reflexió' },
     recommended: 'Ajánlott',
     fromNotes: 'Órán',
+    suggested: 'Javasolt',
+    confirmHide: 'Biztosan törlöd ezt az elemet a gyűjteményből?',
     addLink: 'Link hozzáadása (pl. Spotify, YouTube)', changeLink: 'Link módosítása', removeLink: 'Link eltávolítása', linkPh: 'https://open.spotify.com/… vagy https://youtube.com/…',
     dropHint: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle.',
     dropHintReorder: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle. A kártyák húzással átrendezhetők.',
@@ -164,6 +167,8 @@ const L = {
     types: { music: 'Music', poem: 'Poem', prose: 'Prose', artwork: 'Artwork', tradition: 'Tradition', myth: 'Mythology', feast: 'Feast', own: 'Own work', reflection: 'Reflection' },
     recommended: 'Recommended',
     fromNotes: 'In class',
+    suggested: 'Suggested',
+    confirmHide: 'Remove this item from the collection?',
     addLink: 'Add link (e.g. Spotify, YouTube)', changeLink: 'Change link', removeLink: 'Remove link', linkPh: 'https://open.spotify.com/… or https://youtube.com/…',
     dropHint: 'Drop an image, PDF, audio file, link or text here to add it.',
     dropHintReorder: 'Drop an image, PDF, audio file, link or text here to add it. Drag cards to reorder.',
@@ -332,6 +337,7 @@ function BookOfHours() {
   const [askOwner, setAskOwner] = useState(null)
   const [order, setOrder] = useState({})
   const [overrides, setOverrides] = useState({})
+  const [hidden, setHidden] = useState([])
   const [dropOver, setDropOver] = useState(false)
   const [dropBusy, setDropBusy] = useState(false)
   const [dragId, setDragId] = useState(null)
@@ -342,6 +348,7 @@ function BookOfHours() {
       setItems(Array.isArray(data.items) ? data.items : [])
       setOrder(data.order && typeof data.order === 'object' ? data.order : {})
       setOverrides(data.overrides && typeof data.overrides === 'object' ? data.overrides : {})
+      setHidden(Array.isArray(data.hidden) ? data.hidden : [])
       setCanEdit(Boolean(data.canEdit))
       setStatus('ready')
       return data
@@ -372,7 +379,7 @@ function BookOfHours() {
 
   const searching = q.trim() !== ''
   const notes = useMemo(() => (Array.isArray(noteItems) ? noteItems : []).map((x) => ({ ...x, builtin: true, fromNotes: true, image: '', createdAt: 0 })), [noteItems])
-  const all = useMemo(() => [...KKM_COLLECTION, ...notes].map((x) => (overrides[x.id] ? { ...x, ...overrides[x.id] } : x)).concat(items), [items, overrides, notes])
+  const all = useMemo(() => [...KKM_COLLECTION, ...notes, ...MESE_COLLECTION].filter((x) => !hidden.includes(x.id)).map((x) => (overrides[x.id] ? { ...x, ...overrides[x.id] } : x)).concat(items), [items, overrides, notes, hidden])
   const counts = useMemo(() => {
     const c = {}
     for (const it of all) c[it.month] = (c[it.month] || 0) + 1
@@ -445,15 +452,17 @@ function BookOfHours() {
     setDetail(item)
   }
   const onDelete = async (item) => {
-    if (!window.confirm(t.confirmDel)) return
+    if (!window.confirm(item.builtin ? t.confirmHide : t.confirmDel)) return
     try {
       await api.remove(item.id)
-      setItems((prev) => prev.filter((x) => x.id !== item.id))
+      if (item.builtin) setHidden((p) => [...p, item.id])
+      else setItems((prev) => prev.filter((x) => x.id !== item.id))
       setDetail(null)
     } catch {
       window.alert(t.form.saveError)
     }
   }
+
 
   return (
     <main className="landing boh-page">
@@ -571,7 +580,7 @@ function BookOfHours() {
       </div>
 
       {detail && (
-        <Detail item={detail} t={t} monthName={monthLabel(detail.month)} canEdit={canEdit && !detail.builtin}
+        <Detail item={detail} t={t} monthName={monthLabel(detail.month)} canEdit={canEdit && !detail.builtin} canDelete={canEdit}
           canLink={canEdit && detail.builtin}
           onLink={(o) => { setOverrides((p) => { const n = { ...p }; if (o) n[detail.id] = o; else delete n[detail.id]; return n }); setDetail((d) => ({ ...d, link: o?.link || '', image: o?.image || '', site: o?.site || '' })) }}
           onClose={() => setDetail(null)}
@@ -767,7 +776,7 @@ function MonthCalendar({ id, t, names, language }) {
         {days.length > 0 && (
           <details className="boh-lit">
             <summary>{t.literature}</summary>
-            <ul>{[...LITERATURE, HAMANN, JANKOVICS, SILVERMAN, ANTALFAI].map((l) => <li key={l}>{l}</li>)}</ul>
+            <ul>{[...LITERATURE, HAMANN, JANKOVICS, SILVERMAN, ANTALFAI, BOLDIZSAR].map((l) => <li key={l}>{l}</li>)}</ul>
           </details>
         )}
       </div>
@@ -981,7 +990,7 @@ function Card({ item, t, monthName, onOpen }) {
       )}
       <span className="boh-card__body">
         <span className="boh-type"><Icon size={14} />{t.types[item.type]}{monthName && <span className="boh-type__month"> · {monthName}</span>}</span>
-        {item.builtin && <span className="boh-card__rec">{item.fromNotes ? t.fromNotes : t.recommended}</span>}
+        {item.builtin && <span className="boh-card__rec">{item.fromNotes ? t.fromNotes : item.suggested ? t.suggested : t.recommended}</span>}
         <span className="boh-card__title">{item.title}</span>
         {(item.creator || item.when) && <span className="boh-card__by">{[item.creator, item.when].filter(Boolean).join(' · ')}</span>}
         {item.text && !item.text.startsWith('Ajánlás:') && <span className="boh-card__text">{item.text.split('\n\nAjánlás:')[0]}</span>}
@@ -1019,7 +1028,7 @@ function Modal({ label, onClose, children, wide }) {
   )
 }
 
-function Detail({ item, t, monthName, canEdit, canLink, onLink, onClose, onEdit, onDelete }) {
+function Detail({ item, t, monthName, canEdit, canDelete, canLink, onLink, onClose, onEdit, onDelete }) {
   const Icon = TYPE_ICON[item.type]
   const embed = item.link ? embedOf(item.link) : null
   const [linkDraft, setLinkDraft] = useState(null)
@@ -1071,6 +1080,9 @@ function Detail({ item, t, monthName, canEdit, canLink, onLink, onClose, onEdit,
                 {item.link && <button type="button" className="boh-btn boh-btn--danger" disabled={linkBusy} onClick={() => saveLink('')}><Trash size={16} /><span>{t.removeLink}</span></button>}
               </div>
             )
+          )}
+          {canDelete && !canEdit && (
+            <div className="boh-actions"><button type="button" className="boh-btn boh-btn--danger" onClick={onDelete}><Trash size={16} /><span>{t.del}</span></button></div>
           )}
           {canEdit && (
             <div className="boh-actions">

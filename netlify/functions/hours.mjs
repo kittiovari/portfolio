@@ -66,13 +66,24 @@ export default async (req, context) => {
     const doc = (await loadSealedJson(KEY)) || { items: [] }
     doc.order ||= {}
     doc.overrides ||= {}
+    doc.hidden ||= []
 
-    if (req.method === 'GET') return json(200, { items: doc.items, order: doc.order, overrides: doc.overrides, canEdit: owner }, { Vary: 'Cookie' })
+    if (req.method === 'GET') return json(200, { items: doc.items, order: doc.order, overrides: doc.overrides, hidden: doc.hidden, canEdit: owner }, { Vary: 'Cookie' })
 
     if (!owner) return json(403, { error: 'owner' })
     if (!sameOrigin(req)) return json(403, { error: 'origin' })
 
     if (req.method === 'DELETE') {
+      // forrásból beépített elem (ajánlott, órai, mese): elrejtés a gyűjteményből
+      if (/^kkm-[A-Za-z0-9_-]{1,60}$/.test(id || '')) {
+        if (!doc.hidden.includes(id)) doc.hidden.push(id)
+        const prevImg = doc.overrides[id]?.image
+        delete doc.overrides[id]
+        for (const m of Object.keys(doc.order)) doc.order[m] = doc.order[m].filter((x) => x !== id)
+        await saveSealedJson(KEY, doc)
+        if (prevImg && !Object.values(doc.overrides).some((o) => o.image === prevImg)) await dropImage(doc.items, prevImg)
+        return json(200, { ok: true })
+      }
       if (!ITEM_ID.test(id || '')) return json(404, { error: 'item' })
       const item = doc.items.find((x) => x.id === id)
       if (!item) return json(404, { error: 'item' })
