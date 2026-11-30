@@ -466,3 +466,26 @@ button.boh-cal__day:focus-visible { outline: 2px solid var(--boh-accent); outlin
 
 /* ajánlott (forrásból) elem a gyűjteményben */
 .boh-card__rec { align-self: flex-start; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--boh-symbol, #B39550) 16%, transparent); color: #8A6F33; }
+
+/* ── Generált borító ── */
+.boh-cover {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.2rem;
+  width: 100%; height: 100%; padding: 0.9rem 1rem; overflow: hidden; color: hsl(var(--h) 30% 22%);
+  background:
+    radial-gradient(120% 90% at 100% 0%, hsl(var(--h) var(--s) 92% / 0.9), transparent 60%),
+    linear-gradient(160deg, hsl(var(--h) var(--s) 86%), hsl(calc(var(--h) + 25) var(--s) 78%));
+}
+.boh-cover__pattern { position: absolute; inset: 0; width: 100%; height: 100%; color: hsl(var(--h) 35% 30%); }
+.boh-cover__icon { position: absolute; top: 0.8rem; left: 0.9rem; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.55); }
+.boh-cover__title { position: relative; font-family: var(--font-heading); font-weight: 600; font-size: 1rem; line-height: 1.2; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.boh-cover__by { position: relative; font-size: 0.76rem; opacity: 0.75; }
+.boh-cover__site { position: absolute; top: 0.95rem; right: 0.9rem; font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.6); max-width: 55%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.boh-form__hint { font-size: 0.78rem; color: var(--boh-ink-faint); }
+
+/* ── Behúzás és átrendezés ── */
+.boh-drophint { margin: -0.4rem 0.2rem 0; font-size: 0.8rem; color: var(--boh-ink-faint); }
+.boh-grid { border-radius: 24px; transition: background 0.2s, box-shadow 0.2s; }
+.boh-grid.is-dropover, .boh-empty.is-dropover { background: rgba(255, 255, 255, 0.55); box-shadow: 0 0 0 2px var(--boh-accent) inset; }
+.boh-grid li[draggable="true"] { cursor: grab; }
+.boh-grid li.is-dragging { opacity: 0.4; }
+.boh-detail__audio { width: 100%; margin-top: 0.4rem; }

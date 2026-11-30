@@ -21,6 +21,7 @@ const API_ROUTES = [
   { re: /^\/api\/classfile\/([^/]+)(?:\/([^/]+))?$/, fn: 'classfile', keys: ['cls', 'id'] },
   { re: /^\/api\/hours(?:\/([^/]+))?$/, fn: 'hours', keys: ['id'] },
   { re: /^\/api\/hoursfile(?:\/([^/]+))?$/, fn: 'hoursfile', keys: ['id'] },
+  { re: /^\/api\/hourspreview$/, fn: 'hourspreview', keys: [] },
   { re: /^\/api\/asset\/([^/]+)\/([^/]+)$/, fn: 'asset', keys: ['area', 'name'] },
 ]
 

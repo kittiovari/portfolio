@@ -1,7 +1,8 @@
 // Hóráskönyv – a művészetterápiás gyűjtemény elemei (egy titkosított JSON-dokumentum)
-//   GET    /api/hours        – lista (művészetterápia- vagy tanári sütivel); canEdit: tanári süti
-//   POST   /api/hours        – új elem / módosítás (csak tanárként); törzs: { item }
-//   DELETE /api/hours/:id    – törlés (csak tanárként; a hozzá tartozó kép is törlődik)
+//   GET    /api/hours        – lista + hónaponkénti sorrend (művészetterápia- vagy tanári sütivel)
+//   POST   /api/hours        – új elem / módosítás: { item }; vagy sorrend: { order: { month, ids } }
+//   DELETE /api/hours/:id    – törlés (a hozzá tartozó kép és csatolmány is törlődik)
+// Szerkeszteni a művészetterápia jelszavával is lehet (Kitti döntése: nincs külön szerkesztői kód).
 import crypto from 'node:crypto'
 import { hasSession, json, sameOrigin } from '../lib/security.mjs'
 import { loadSealedJson, saveSealedJson, deleteFile, FILE_ID } from '../lib/classroomStore.mjs'
@@ -22,6 +23,10 @@ function clean(raw, prev) {
   let link = str(raw.link, 500)
   if (link && !/^https?:\/\//i.test(link)) link = ''
   const image = typeof raw.image === 'string' && FILE_ID.test(raw.image) ? raw.image : ''
+  const at = raw.attachment
+  const attachment = at && typeof at === 'object' && typeof at.id === 'string' && FILE_ID.test(at.id)
+    ? { id: at.id, name: str(at.name, 120) || 'fájl', type: str(at.type, 80) }
+    : null
   const now = Date.now()
   return {
     id: prev?.id || 'i' + crypto.randomBytes(9).toString('base64url'),
@@ -33,25 +38,34 @@ function clean(raw, prev) {
     text: str(raw.text, 12000),
     link,
     image,
+    site: str(raw.site, 80),
+    attachment,
     createdAt: prev?.createdAt || now,
     updatedAt: now,
   }
 }
 
+// sorrendben szereplő azonosítók: saját elemek és a forrásból ajánlott (beépített) elemek
+const ORDER_ID = /^(i[A-Za-z0-9_-]{8,24}|kkm-[A-Za-z0-9_-]{1,60})$/
+// a csatolmány csak akkor törlődik, ha más elem nem használja
+async function dropFile(items, id) {
+  if (id && !items.some((x) => x.image === id || x.attachment?.id === id)) await deleteFile('hours', id).catch(() => {})
+}
 // a kép csak akkor törlődik, ha más elem nem használja
 async function dropImage(items, image) {
-  if (image && !items.some((x) => x.image === image)) await deleteFile('hours', image).catch(() => {})
+  if (image && !items.some((x) => x.image === image || x.attachment?.id === image)) await deleteFile('hours', image).catch(() => {})
 }
 
 export default async (req, context) => {
   const id = context?.params?.id
-  const owner = hasSession(req, 'teacher')
-  if (!owner && !hasSession(req, 'arttherapy')) return json(401, { error: 'locked' })
+  const owner = hasSession(req, 'teacher') || hasSession(req, 'arttherapy')
+  if (!owner) return json(401, { error: 'locked' })
 
   try {
     const doc = (await loadSealedJson(KEY)) || { items: [] }
+    doc.order ||= {}
 
-    if (req.method === 'GET') return json(200, { items: doc.items, canEdit: owner }, { Vary: 'Cookie' })
+    if (req.method === 'GET') return json(200, { items: doc.items, order: doc.order, canEdit: owner }, { Vary: 'Cookie' })
 
     if (!owner) return json(403, { error: 'owner' })
     if (!sameOrigin(req)) return json(403, { error: 'origin' })
@@ -63,11 +77,20 @@ export default async (req, context) => {
       doc.items = doc.items.filter((x) => x.id !== id)
       await saveSealedJson(KEY, doc)
       await dropImage(doc.items, item.image)
+      await dropFile(doc.items, item.attachment?.id)
+      for (const m of Object.keys(doc.order)) doc.order[m] = doc.order[m].filter((x) => x !== id)
       return json(200, { ok: true })
     }
 
     if (req.method === 'POST' && !id) {
       const body = await req.json().catch(() => null)
+      if (body?.order) {
+        const { month, ids } = body.order
+        if (!MONTHS.includes(month) || !Array.isArray(ids)) return json(400, { error: 'invalid' })
+        doc.order[month] = [...new Set(ids.filter((x) => typeof x === 'string' && ORDER_ID.test(x)))].slice(0, 500)
+        await saveSealedJson(KEY, doc)
+        return json(200, { ok: true })
+      }
       const raw = body?.item
       const prev = raw?.id ? doc.items.find((x) => x.id === raw.id) : null
       if (raw?.id && !prev) return json(404, { error: 'item' })
@@ -76,6 +99,7 @@ export default async (req, context) => {
       doc.items = prev ? doc.items.map((x) => (x.id === prev.id ? item : x)) : [...doc.items, item]
       await saveSealedJson(KEY, doc)
       if (prev && prev.image !== item.image) await dropImage(doc.items, prev.image)
+      if (prev?.attachment?.id && prev.attachment.id !== item.attachment?.id) await dropFile(doc.items, prev.attachment.id)
       return json(200, { item })
     }
 

@@ -6,12 +6,12 @@ import { hasSession, json, sameOrigin } from '../lib/security.mjs'
 import { saveFile, loadFile, fileExists, FILE_ID } from '../lib/classroomStore.mjs'
 
 const MAX_BYTES = 5.5 * 1024 * 1024 // a Netlify-függvények kéréshatára alatt
-const ALLOWED = /^image\/(png|jpeg|gif|webp)$/
+const ALLOWED = /^(image\/(png|jpeg|gif|webp)|application\/pdf|audio\/(mpeg|mp4|x-m4a|aac|ogg|wav|x-wav|webm|flac))$/
 
 export default async (req, context) => {
   const id = context?.params?.id
-  const owner = hasSession(req, 'teacher')
-  if (!owner && !hasSession(req, 'arttherapy')) return json(401, { error: 'locked' })
+  const owner = hasSession(req, 'teacher') || hasSession(req, 'arttherapy')
+  if (!owner) return json(401, { error: 'locked' })
 
   try {
     if (req.method === 'GET' && id) {
@@ -27,7 +27,9 @@ export default async (req, context) => {
           'Cache-Control': 'private, max-age=604800, immutable',
           'X-Content-Type-Options': 'nosniff',
           'X-Robots-Tag': 'noindex, nofollow',
-          'Content-Security-Policy': "default-src 'none'; sandbox",
+          // PDF-nél nincs 'sandbox' (a böngésző PDF-nézője mellette nem mindig nyílik meg)
+          'Content-Security-Policy': file.meta.type === 'application/pdf' ? "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'" : "default-src 'none'; sandbox",
+          ...(file.meta.name ? { 'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(file.meta.name)}` } : {}),
         },
       })
     }
@@ -42,7 +44,10 @@ export default async (req, context) => {
       if (!data.length) return json(400, { error: 'empty' })
       if (data.length > MAX_BYTES) return json(413, { error: 'too-large' })
       const fileId = 'h' + crypto.createHash('sha256').update(data).digest('base64url').slice(0, 27)
-      if (!(await fileExists('hours', fileId))) await saveFile('hours', fileId, data, { type, size: data.length, at: Date.now() })
+      let name = ''
+      try { name = decodeURIComponent(req.headers.get('x-file-name') || '') } catch { /* */ }
+      name = name.replace(/[\\/\r\n"]/g, '_').slice(0, 120)
+      if (!(await fileExists('hours', fileId))) await saveFile('hours', fileId, data, { type, name, size: data.length, at: Date.now() })
       return json(200, { id: fileId })
     }
 

@@ -85,6 +85,9 @@ const L = {
     retry: 'Újra',
     types: { music: 'Zene', poem: 'Vers', prose: 'Próza', artwork: 'Műalkotás', tradition: 'Hagyomány', myth: 'Mitológia', feast: 'Ünnep', own: 'Saját alkotás', reflection: 'Reflexió' },
     recommended: 'Ajánlott',
+    dropHint: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle.',
+    dropHintReorder: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle. A kártyák húzással átrendezhetők.',
+    dropBusy: 'Feltöltés…',
     form: {
       newTitle: 'Új elem', editTitle: 'Elem szerkesztése',
       month: 'Hónap', type: 'Típus', title: 'Cím', creator: 'Alkotó / forrás', when: 'Idő / keletkezés',
@@ -92,6 +95,8 @@ const L = {
       addImage: 'Kép kiválasztása', changeImage: 'Másik kép', removeImage: 'Kép eltávolítása',
       save: 'Mentés', saving: 'Mentés…', cancel: 'Mégse',
       titlePh: 'pl. Szüret', creatorPh: 'pl. Limbourg fivérek', whenPh: 'pl. 1412–1416 k.',
+      previewFromLink: 'Előnézet a linkből', previewLoading: 'Előnézet keresése…', previewHint: 'Ha nincs kép, a linkből automatikus előnézet készül, különben egyedi borító.', previewNone: 'Ehhez a linkhez nem találtam előnézeti képet – egyedi borítót kap.', previewError: 'Az előnézetet most nem sikerült lekérni.',
+      attachment: 'Csatolmány (PDF, hang)', addAttachment: 'Fájl csatolása', changeAttachment: 'Másik fájl', removeAttachment: 'Csatolmány eltávolítása',
       required: 'A cím kötelező.', saveError: 'A mentés nem sikerült.', imageError: 'A képet nem sikerült feltölteni (max. 5 MB, JPG/PNG/WebP/GIF).',
     },
     del: 'Törlés', confirmDel: 'Biztosan törlöd ezt az elemet? A hozzá tartozó kép is törlődik, és ez nem vonható vissza.',
@@ -156,6 +161,9 @@ const L = {
     retry: 'Retry',
     types: { music: 'Music', poem: 'Poem', prose: 'Prose', artwork: 'Artwork', tradition: 'Tradition', myth: 'Mythology', feast: 'Feast', own: 'Own work', reflection: 'Reflection' },
     recommended: 'Recommended',
+    dropHint: 'Drop an image, PDF, audio file, link or text here to add it.',
+    dropHintReorder: 'Drop an image, PDF, audio file, link or text here to add it. Drag cards to reorder.',
+    dropBusy: 'Uploading…',
     form: {
       newTitle: 'New item', editTitle: 'Edit item',
       month: 'Month', type: 'Type', title: 'Title', creator: 'Creator / source', when: 'Date / period',
@@ -163,6 +171,8 @@ const L = {
       addImage: 'Choose image', changeImage: 'Replace image', removeImage: 'Remove image',
       save: 'Save', saving: 'Saving…', cancel: 'Cancel',
       titlePh: 'e.g. Grape harvest', creatorPh: 'e.g. Limbourg brothers', whenPh: 'e.g. c. 1412–1416',
+      previewFromLink: 'Preview from link', previewLoading: 'Fetching preview…', previewHint: 'Without an image, a preview is taken from the link, otherwise a generated cover is used.', previewNone: 'No preview image found for this link – a generated cover will be used.', previewError: 'Could not fetch the preview right now.',
+      attachment: 'Attachment (PDF, audio)', addAttachment: 'Attach file', changeAttachment: 'Replace file', removeAttachment: 'Remove attachment',
       required: 'Title is required.', saveError: 'Saving failed.', imageError: 'Image upload failed (max 5 MB, JPG/PNG/WebP/GIF).',
     },
     del: 'Delete', confirmDel: 'Delete this item? Its image is deleted too, and this cannot be undone.',
@@ -190,13 +200,58 @@ const api = {
     const res = await fetch(`/api/hours/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin' })
     if (!res.ok) throw new Error(String(res.status))
   },
-  async upload(blob) {
-    const res = await fetch('/api/hoursfile', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': blob.type }, body: blob })
+  async upload(blob, name = '') {
+    const res = await fetch('/api/hoursfile', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': blob.type, 'X-File-Name': encodeURIComponent(name) }, body: blob })
     if (!res.ok) throw new Error(String(res.status))
     return (await res.json()).id
   },
 }
 const imgUrl = (id) => `/api/hoursfile/${id}`
+async function saveOrder(month, ids) {
+  const res = await fetch('/api/hours', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: { month, ids } }) })
+  if (!res.ok) throw new Error(String(res.status))
+}
+// Behúzott tartalom típusának becslése
+const IMAGE_RE = /^image\/(png|jpeg|webp|gif)$/
+const ATTACH_RE = /^(application\/pdf|audio\/(mpeg|mp4|x-m4a|aac|ogg|wav|x-wav|webm|flac))$/
+const typeForFile = (f) => (f.type.startsWith('audio/') ? 'music' : f.type === 'application/pdf' ? 'prose' : 'artwork')
+const typeForLink = (url) => {
+  const h = hostOf(url)
+  if (/spotify|soundcloud|bandcamp|music\.apple|deezer/.test(h)) return 'music'
+  if (/\.(png|jpe?g|webp|gif)(\?|$)/i.test(url) || /wikimedia|wikiart|artsandculture|museum|muzeum|gallery|galeria/.test(h)) return 'artwork'
+  if (/youtu|vimeo/.test(h)) return 'music'
+  return 'prose'
+}
+const baseName = (n) => n.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim()
+const attachLabel = (type) => (type === 'application/pdf' ? 'PDF' : type?.startsWith('audio/') ? 'HANG' : '')
+async function linkPreview(url) {
+  const res = await fetch('/api/hourspreview', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })
+  if (!res.ok) throw new Error(String(res.status))
+  return res.json()
+}
+const hostOf = (link) => { try { return new URL(link).hostname.replace(/^www\./, '') } catch { return '' } }
+
+// Generált borító – ha az elemnek nincs képe: típus + cím alapján, természetközeli színekkel
+const COVER_HUES = [[96, 22], [140, 18], [38, 38], [20, 40], [200, 22], [260, 18], [170, 20], [55, 35]]
+function hashOf(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
+const COVER_PATTERN = {
+  music: <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".35">{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M-10 ${70 + i * 9} C 60 ${55 + i * 9}, 140 ${90 + i * 9}, 230 ${68 + i * 9}`} />)}</g>,
+  poem: <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".3">{[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M30 ${40 + i * 14} H ${120 + ((i * 37) % 60)}`} />)}</g>,
+  prose: <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".28">{[0, 1, 2, 3, 4, 5, 6].map((i) => <path key={i} d={`M28 ${34 + i * 12} H 192`} />)}</g>,
+  artwork: <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".35"><rect x="40" y="26" width="140" height="98" rx="2" /><rect x="52" y="38" width="116" height="74" /><path d="M52 100 82 72 104 92 122 78 168 108" /><circle cx="140" cy="56" r="7" /></g>,
+}
+function Cover({ item, t }) {
+  const [h, sat] = COVER_HUES[hashOf(item.title + item.type) % COVER_HUES.length]
+  const Icon = TYPE_ICON[item.type] || TYPE_ICON.artwork
+  const site = attachLabel(item.attachment?.type) || item.site || (item.link ? hostOf(item.link) : '')
+  return (
+    <span className="boh-cover" style={{ '--h': h, '--s': `${sat}%` }} aria-hidden="true">
+      <svg className="boh-cover__pattern" viewBox="0 0 220 150" preserveAspectRatio="xMidYMid slice">{COVER_PATTERN[item.type] || COVER_PATTERN.artwork}</svg>
+      <span className="boh-cover__icon"><Icon size={22} /></span>
+      {site && <span className="boh-cover__site">{site}</span>}
+    </span>
+  )
+}
 
 // Nagy (telefonos) fotók kicsinyítése feltöltés előtt: max. 2000 px, JPEG
 async function prepareImage(file) {
@@ -235,11 +290,16 @@ function BookOfHours() {
   const [detail, setDetail] = useState(null)
   const [draft, setDraft] = useState(null)
   const [askOwner, setAskOwner] = useState(null)
+  const [order, setOrder] = useState({})
+  const [dropOver, setDropOver] = useState(false)
+  const [dropBusy, setDropBusy] = useState(false)
+  const [dragId, setDragId] = useState(null)
 
   const load = useCallback(async () => {
     try {
       const data = await api.list()
       setItems(Array.isArray(data.items) ? data.items : [])
+      setOrder(data.order && typeof data.order === 'object' ? data.order : {})
       setCanEdit(Boolean(data.canEdit))
       setStatus('ready')
       return data
@@ -262,8 +322,8 @@ function BookOfHours() {
     navigate(`/muveszetterapia/horaskonyv/${id}`)
   }
 
-  const startAdd = () => {
-    const d = { month: active, type: 'poem', title: '', creator: '', when: '', text: '', link: '', image: '' }
+  const startAdd = (extra = {}) => {
+    const d = { month: active, type: 'poem', title: '', creator: '', when: '', text: '', link: '', image: '', ...extra }
     if (canEdit) setDraft(d)
     else setAskOwner(d)
   }
@@ -282,8 +342,59 @@ function BookOfHours() {
         (searching ? true : it.month === active) &&
         (type === 'all' || it.type === type) &&
         (!needle || fold([it.title, it.creator, it.when, it.text, t.types[it.type]].join(' ')).includes(needle)))
-      .sort((a, b) => a.month.localeCompare(b.month) || TYPE_IDS.indexOf(a.type) - TYPE_IDS.indexOf(b.type) || (a.createdAt || 0) - (b.createdAt || 0))
-  }, [all, q, searching, active, type, t])
+      .sort((a, b) => {
+        if (a.month !== b.month) return a.month.localeCompare(b.month)
+        const ord = order[a.month] || []
+        const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id)
+        if (ia !== ib) return (ia < 0 ? 1e6 : ia) - (ib < 0 ? 1e6 : ib)
+        return TYPE_IDS.indexOf(a.type) - TYPE_IDS.indexOf(b.type) || (a.createdAt || 0) - (b.createdAt || 0)
+      })
+  }, [all, q, searching, active, type, t, order])
+
+  const canReorder = canEdit && !searching && type === 'all'
+  // Átrendezés: a húzott kártya a célkártya elé kerül; a hónap sorrendje mentődik
+  const moveCard = (fromId, toId) => {
+    if (!fromId || fromId === toId) return
+    const ids = shown.map((x) => x.id).filter((x) => x !== fromId)
+    const at = toId ? ids.indexOf(toId) : ids.length
+    ids.splice(at < 0 ? ids.length : at, 0, fromId)
+    setOrder((p) => ({ ...p, [active]: ids }))
+    saveOrder(active, ids).catch(() => window.alert(t.form.saveError))
+  }
+
+  // Tartalom behúzása a gyűjteménybe: fájl(ok), link vagy szöveg
+  const onDropContent = async (e) => {
+    e.preventDefault()
+    setDropOver(false)
+    if (!canEdit || searching) return
+    const dt = e.dataTransfer
+    const files = [...(dt.files || [])].filter((f) => IMAGE_RE.test(f.type) || ATTACH_RE.test(f.type))
+    if (files.length === 1) {
+      const f = files[0]
+      startAdd({ type: typeForFile(f), title: baseName(f.name), ...(IMAGE_RE.test(f.type) ? { _file: f } : { _attach: f }) })
+      return
+    }
+    if (files.length > 1) {
+      setDropBusy(true)
+      try {
+        for (const f of files) {
+          const isImg = IMAGE_RE.test(f.type)
+          const id = await api.upload(isImg ? await prepareImage(f) : f, f.name)
+          const item = await api.save({ month: active, type: typeForFile(f), title: baseName(f.name), creator: '', when: '', text: '', link: '',
+            image: isImg ? id : '', attachment: isImg ? null : { id, name: f.name, type: f.type } })
+          setItems((p) => [...p, item])
+        }
+      } catch { window.alert(t.form.imageError) }
+      setDropBusy(false)
+      return
+    }
+    const uri = (dt.getData('text/uri-list') || '').split('\n').find((l) => /^https?:\/\//i.test(l.trim()))
+    const txt = (dt.getData('text/plain') || '').trim()
+    const link = uri?.trim() || (/^https?:\/\/\S+$/i.test(txt) ? txt : '')
+    if (link) { startAdd({ type: typeForLink(link), link }); return }
+    if (txt) startAdd({ type: 'poem', title: txt.split('\n')[0].slice(0, 120), text: txt })
+  }
+  const isExternalDrag = (e) => [...(e.dataTransfer?.types || [])].some((x) => x === 'Files' || x === 'text/uri-list' || x === 'text/plain') && !dragId
 
   const onSaved = (item) => {
     setItems((prev) => (prev.some((x) => x.id === item.id) ? prev.map((x) => (x.id === item.id ? item : x)) : [...prev, item]))
@@ -371,7 +482,7 @@ function BookOfHours() {
               </div>
               <div className="boh-toolbar__end">
                 {status === 'ready' && <span className="boh-count">{searching || type !== 'all' ? t.results(shown.length) : t.count(shown.length)}</span>}
-                <button type="button" className="boh-btn boh-btn--primary" onClick={startAdd} title={canEdit ? undefined : t.editHint}>
+                <button type="button" className="boh-btn boh-btn--primary" onClick={() => startAdd()} title={canEdit ? undefined : t.editHint}>
                   {canEdit ? <Plus size={18} /> : <Lock size={16} />}
                   <span>{canEdit ? t.add : t.edit}</span>
                 </button>
@@ -382,17 +493,33 @@ function BookOfHours() {
             {status === 'error' && (
               <p className="boh-status">{t.loadError} <button type="button" className="boh-link" onClick={() => { setStatus('loading'); load() }}>{t.retry}</button></p>
             )}
+            {status === 'ready' && canEdit && !searching && (
+              <p className="boh-drophint">{dropBusy ? t.dropBusy : (canReorder ? t.dropHintReorder : t.dropHint)}</p>
+            )}
             {status === 'ready' && (shown.length > 0 ? (
-              <ul className="boh-grid">
+              <ul className={`boh-grid ${dropOver ? 'is-dropover' : ''}`}
+                onDragOver={(e) => { if (canEdit && !searching && (isExternalDrag(e) || dragId)) { e.preventDefault(); if (isExternalDrag(e)) setDropOver(true) } }}
+                onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDropOver(false) }}
+                onDrop={(e) => { if (dragId) { e.preventDefault(); moveCard(dragId, null); setDragId(null) } else onDropContent(e) }}>
                 {shown.map((it) => (
-                  <li key={it.id}><Card item={it} t={t} monthName={searching ? monthLabel(it.month) : ''} onOpen={() => setDetail(it)} /></li>
+                  <li key={it.id} className={`${dragId === it.id ? 'is-dragging' : ''}`}
+                    draggable={canReorder}
+                    onDragStart={(e) => { if (!canReorder) return; setDragId(it.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-boh-item', it.id) }}
+                    onDragEnd={() => setDragId(null)}
+                    onDragOver={(e) => { if (dragId) { e.preventDefault(); e.dataTransfer.dropEffect = 'move' } }}
+                    onDrop={(e) => { if (dragId) { e.preventDefault(); e.stopPropagation(); moveCard(dragId, it.id); setDragId(null) } }}>
+                    <Card item={it} t={t} monthName={searching ? monthLabel(it.month) : ''} onOpen={() => setDetail(it)} />
+                  </li>
                 ))}
               </ul>
             ) : (
-              <div className="boh-empty">
+              <div className={`boh-empty ${dropOver ? 'is-dropover' : ''}`}
+                onDragOver={(e) => { if (canEdit && !searching && isExternalDrag(e)) { e.preventDefault(); setDropOver(true) } }}
+                onDragLeave={() => setDropOver(false)}
+                onDrop={onDropContent}>
                 <p>{searching || type !== 'all' ? t.noResults : t.emptyMonth}</p>
                 {canEdit && !searching && (
-                  <button type="button" className="boh-btn" onClick={startAdd}><Plus size={16} /><span>{t.add}</span></button>
+                  <button type="button" className="boh-btn" onClick={() => startAdd()}><Plus size={16} /><span>{t.add}</span></button>
                 )}
               </div>
             ))}
@@ -802,14 +929,14 @@ function Card({ item, t, monthName, onOpen }) {
       {item.image ? (
         <span className="boh-card__img"><img src={imgUrl(item.image)} alt="" loading="lazy" /></span>
       ) : (
-        <span className="boh-card__img boh-card__img--none"><Icon size={34} /></span>
+        <span className="boh-card__img"><Cover item={item} t={t} /></span>
       )}
       <span className="boh-card__body">
         <span className="boh-type"><Icon size={14} />{t.types[item.type]}{monthName && <span className="boh-type__month"> · {monthName}</span>}</span>
         {item.builtin && <span className="boh-card__rec">{t.recommended}</span>}
         <span className="boh-card__title">{item.title}</span>
         {(item.creator || item.when) && <span className="boh-card__by">{[item.creator, item.when].filter(Boolean).join(' · ')}</span>}
-        {item.text && <span className="boh-card__text">{item.text}</span>}
+        {item.text && !item.text.startsWith('Ajánlás:') && <span className="boh-card__text">{item.text.split('\n\nAjánlás:')[0]}</span>}
       </span>
     </button>
   )
@@ -860,6 +987,10 @@ function Detail({ item, t, monthName, canEdit, onClose, onEdit, onDelete }) {
           <h3 className="boh-detail__title">{item.title}</h3>
           {(item.creator || item.when) && <p className="boh-card__by">{[item.creator, item.when].filter(Boolean).join(' · ')}</p>}
           {item.text && <p className="boh-detail__text">{item.text}</p>}
+          {item.attachment?.type?.startsWith('audio/') && <audio className="boh-detail__audio" controls preload="none" src={imgUrl(item.attachment.id)} />}
+          {item.attachment && (
+            <a className="boh-link boh-detail__link" href={imgUrl(item.attachment.id)} target="_blank" rel="noopener noreferrer"><LinkIcon size={16} />{item.attachment.name}</a>
+          )}
           {item.link && (
             <a className="boh-link boh-detail__link" href={item.link} target="_blank" rel="noopener noreferrer"><LinkIcon size={16} />{item.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}</a>
           )}
@@ -880,8 +1011,10 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
   const [v, setV] = useState(draft)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [preview, setPreview] = useState(draft.image ? imgUrl(draft.image) : '')
-  const [file, setFile] = useState(null)
+  const [preview, setPreview] = useState(draft.image ? imgUrl(draft.image) : (draft._file ? URL.createObjectURL(draft._file) : ''))
+  const [file, setFile] = useState(draft._file || null)
+  const [attach, setAttach] = useState(draft._attach || null)
+  const attachRef = useRef(null)
   const fileRef = useRef(null)
   const set = (k) => (e) => setV((p) => ({ ...p, [k]: e.target.value }))
 
@@ -895,6 +1028,19 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
     setPreview(URL.createObjectURL(fl))
   }
   const clearImage = () => { setFile(null); setPreview(''); setV((p) => ({ ...p, image: '' })) }
+  const [pv, setPv] = useState('')
+  useEffect(() => { if (draft.link && !draft.image && !draft._file) fetchPreview(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const fetchPreview = async (silent) => {
+    if (!/^https?:\/\//i.test(v.link || '')) return null
+    setPv('loading')
+    try {
+      const r = await linkPreview(v.link)
+      setPv(r.image ? '' : (silent ? '' : 'none'))
+      if (r.image && !file) { setPreview(imgUrl(r.image)); setV((p) => ({ ...p, image: r.image })) }
+      setV((p) => ({ ...p, site: r.site || p.site || '', title: p.title || r.title || '' }))
+      return r
+    } catch { setPv(silent ? '' : 'error'); return null }
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -902,9 +1048,25 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
     setBusy(true)
     setError('')
     let image = v.image
+    let site = v.site || ''
+    if (!file && !image && v.link) {
+      const r = await fetchPreview(true)
+      if (r?.image) image = r.image
+      if (r?.site) site = r.site
+    }
+    let attachment = v.attachment || null
+    if (attach) {
+      try {
+        attachment = { id: await api.upload(attach, attach.name), name: attach.name, type: attach.type }
+      } catch {
+        setError(f.imageError)
+        setBusy(false)
+        return
+      }
+    }
     if (file) {
       try {
-        image = await api.upload(await prepareImage(file))
+        image = await api.upload(await prepareImage(file), file.name)
       } catch {
         setError(f.imageError)
         setBusy(false)
@@ -912,7 +1074,8 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
       }
     }
     try {
-      onSaved(await api.save({ ...v, image }))
+      const { _file, _attach, ...clean } = v
+      onSaved(await api.save({ ...clean, image, site, attachment }))
     } catch {
       setError(f.saveError)
       setBusy(false)
@@ -951,7 +1114,7 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
           <textarea value={v.text} onChange={set('text')} rows={6} maxLength={12000} />
         </label>
         <label>{f.link}
-          <input type="url" value={v.link} onChange={set('link')} placeholder="https://" maxLength={500} />
+          <input type="url" value={v.link} onChange={set('link')} onBlur={() => { if (v.link && !preview) fetchPreview(true) }} placeholder="https://" maxLength={500} />
         </label>
         <div className="boh-form__image">
           <span className="boh-form__label">{f.image}</span>
@@ -959,8 +1122,19 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
           <div className="boh-actions">
             <button type="button" className="boh-btn" onClick={() => fileRef.current?.click()}><ImageIcon size={16} /><span>{preview ? f.changeImage : f.addImage}</span></button>
             {preview && <button type="button" className="boh-btn" onClick={clearImage}><Trash size={16} /><span>{f.removeImage}</span></button>}
+            {v.link && <button type="button" className="boh-btn" onClick={() => fetchPreview(false)} disabled={pv === 'loading'}><LinkIcon size={16} /><span>{pv === 'loading' ? f.previewLoading : f.previewFromLink}</span></button>}
           </div>
+          {!preview && <span className="boh-form__hint">{pv === 'none' ? f.previewNone : pv === 'error' ? f.previewError : f.previewHint}</span>}
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={pick} hidden />
+        </div>
+        <div className="boh-form__image">
+          <span className="boh-form__label">{f.attachment}</span>
+          {(attach || v.attachment) && <span className="boh-form__hint">{(attach || v.attachment).name}</span>}
+          <div className="boh-actions">
+            <button type="button" className="boh-btn" onClick={() => attachRef.current?.click()}><LinkIcon size={16} /><span>{attach || v.attachment ? f.changeAttachment : f.addAttachment}</span></button>
+            {(attach || v.attachment) && <button type="button" className="boh-btn" onClick={() => { setAttach(null); setV((p) => ({ ...p, attachment: null })) }}><Trash size={16} /><span>{f.removeAttachment}</span></button>}
+          </div>
+          <input ref={attachRef} type="file" accept="application/pdf,audio/*" hidden onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) setAttach(fl) }} />
         </div>
         {error && <p className="boh-error" role="alert">{error}</p>}
         <div className="boh-actions boh-actions--end">
