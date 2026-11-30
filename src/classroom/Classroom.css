@@ -2246,3 +2246,33 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 /* ha a sor rövidebb a képernyőnél, középen marad */
 .cr-stepsrun .cr-tps-pairs > span:first-child { margin-left: auto; }
 .cr-stepsrun .cr-tps-pairs > span:last-child { margin-right: auto; }
+
+/* ── Instructions vetítés: kompakt nézet (lebegő panel jobb alul, a lap mellette használható) ── */
+.cr-stepsrun__size { position: absolute; top: 20px; right: 78px; width: 48px; height: 48px; background: rgba(255, 255, 255, 0.2); color: #fff; }
+.cr-stepsrun__size:hover { background: rgba(255, 255, 255, 0.35); }
+.cr-stepsrun__size svg { width: 20px; height: 20px; }
+.cr-full.cr-stepsrun.is-compact {
+  inset: auto 18px 96px auto; width: min(400px, calc(100vw - 24px)); max-height: min(70vh, 560px); z-index: 45;
+  padding: 3.4rem 0.9rem 0.9rem; gap: 0.55rem; border-radius: 24px; justify-content: flex-start;
+  box-shadow: 0 24px 50px -22px rgba(36, 20, 34, 0.65); overflow: hidden;
+}
+.cr-stepsrun.is-compact .cr-full__close, .cr-stepsrun.is-compact .cr-stepsrun__size { top: 10px; width: 36px; height: 36px; }
+.cr-stepsrun.is-compact .cr-full__close { right: 10px; }
+.cr-stepsrun.is-compact .cr-stepsrun__size { right: 52px; }
+.cr-stepsrun.is-compact .cr-stepsrun__top { position: absolute; top: 10px; left: 10px; right: 96px; }
+.cr-stepsrun.is-compact .cr-stepsrun__focus, .cr-stepsrun.is-compact .cr-stepsrun__music > svg { display: none; }
+.cr-stepsrun.is-compact .cr-stepsrun__music button { padding: 0.25rem 0.55rem; font-size: 0.78rem; }
+.cr-stepsrun.is-compact .cr-stepsrun__title { font-size: 0.82rem; }
+/* csak az aktuális lépés látszik */
+.cr-stepsrun.is-compact .cr-stepsrun__list { flex: none; max-height: none; overflow: visible; padding: 0; }
+.cr-stepsrun.is-compact .cr-stepsrun__list li:not(.is-current) { display: none; }
+.cr-stepsrun.is-compact .cr-directions li { padding: 0.6rem 0.8rem; gap: 0.6rem; border-radius: 16px; font-size: 1.05rem; transform: none; }
+.cr-stepsrun.is-compact .cr-bigtime--md, .cr-stepsrun.is-compact .cr-stepsrun__time { font-size: 2.8rem; }
+.cr-stepsrun.is-compact .cr-tps-pairs span { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
+.cr-stepsrun.is-compact .cr-controls { gap: 0.35rem; }
+.cr-stepsrun.is-compact .cr-ctrl { width: 40px; height: 40px; }
+.cr-stepsrun.is-compact .cr-ctrl svg { width: 18px; height: 18px; }
+.cr-stepsrun.is-compact .cr-ctrl--main { width: 52px; height: 52px; }
+.cr-stepsrun.is-compact .cr-ctrl.cr-stepsrun__add { width: auto; height: 40px; padding: 0 0.6rem; font-size: 0.8rem !important; border-radius: 999px; }
+.cr-stepsrun.is-compact .cr-stepsrun__next { position: static; align-self: stretch; max-width: none; padding: 0.5rem 0.8rem; }
+@media (max-width: 700px) { .cr-full.cr-stepsrun.is-compact { inset: auto 12px 84px 12px; width: auto; } }

@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import { areaArt } from '../components/AreaIllustrations.jsx'
 import PasswordModal from '../components/PasswordModal.jsx'
@@ -41,6 +41,10 @@ function Landing({ gateArea = null, onUnlock }) {
   const l = t.landing
   const navigate = useNavigate()
   const [pending, setPending] = useState(gateArea)
+  // a tanári osztályoldalon (/classroom/9b) a csoport jelszava is elfogadott – az a csoportoldalt nyitja
+  const { pathname } = useLocation()
+  const classId = gateArea === 'teacher' ? (pathname.match(/^\/classroom\/([a-z0-9]{1,12})\/?$/i) || [])[1] : null
+  const altArea = classId ? `language-${classId.toLowerCase()}` : null
 
   // A lakat ikonok állapotát a szervertől kérdezzük (a süti HttpOnly, a JS nem látja)
   const [, rerender] = useReducer((x) => x + 1, 0)
@@ -165,6 +169,7 @@ function Landing({ gateArea = null, onUnlock }) {
             initialProfile={pending !== 'language' && isLanguageArea(pending) ? pending : null}
             onSuccess={handleSuccess}
             onClose={handleClose}
+            altArea={pending === 'teacher' ? altArea : null}
           />
         )}
       </AnimatePresence>

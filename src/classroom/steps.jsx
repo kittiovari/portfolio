@@ -136,6 +136,8 @@ const focusPref = () => { try { return localStorage.getItem(FOCUS_KEY) !== '0' }
 export function StepsRun({ doc, item, title, onClose, withMusic = true, next = null }) {
   // a nem aktuális lépések elmosva (kikapcsolható, a böngésző megjegyzi)
   const [focus, setFocus] = useState(focusPref)
+  // kompakt nézet: kis lebegő panel, közben az óraterv / idővonal látszik és használható
+  const [compact, setCompact] = useState(false)
   const toggleFocus = () => setFocus((f) => { try { localStorage.setItem(FOCUS_KEY, f ? '0' : '1') } catch { /* */ } return !f })
   const bg = stageColor(item.role || item.tags?.length ? typeColor(item) : COLOR)
   const steps = (item.steps || []).filter((s) => (s.text || '').trim())
@@ -202,7 +204,7 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
     let fs = parseFloat(getComputedStyle(cur).fontSize) || 24
     const room = list.clientHeight - 10
     while (room > 40 && cur.offsetHeight * 1.03 > room && fs > 12) { fs -= 1; cur.style.fontSize = `${fs}px` }
-  }, [i, vp])
+  }, [i, vp, compact])
   // görgetés az aktuális lépéshez – a kirajzolás után (a betűméret-igazítás már megtörtént)
   useEffect(() => {
     const t = setTimeout(() => {
@@ -229,7 +231,11 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
 
   if (!cur) return null
   return (
-    <FullScreen color={bg} onClose={onClose} className={`cr-stepsrun ${focus ? 'is-focus' : ''}`}>
+    <FullScreen color={bg} onClose={onClose} compact={compact} className={`cr-stepsrun ${focus ? 'is-focus' : ''} ${compact ? 'is-compact' : ''}`}>
+      <button type="button" className="cr-iconbtn cr-stepsrun__size" onClick={() => setCompact((c) => !c)}
+        aria-label={compact ? 'Full screen' : 'Compact view – see the lesson plan'} title={compact ? 'Full screen' : 'Compact view – see the lesson plan'}>
+        {compact ? <Icon.expand /> : <Icon.compact />}
+      </button>
       {/* zene: a felső sávban, kicsiben – az instrukcióké a hely; mellette a fókusz-kapcsoló */}
       <div className="cr-stepsrun__top" ref={topRef}>
         <div className="cr-stepsrun__bar">

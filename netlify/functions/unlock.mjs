@@ -1,4 +1,6 @@
-// POST /api/unlock  { area, password }
+// POST /api/unlock  { area, password, alt? }
+//   alt: a tanári kapun (/classroom/9b) megadható csoport-terület (language-9b). Ha a jelszó nem a tanári,
+//   de a csoporté, a csoport sütijét adja (NEM a tanárit) és { area: alt } – a kliens a csoportoldalra visz.
 // Jelszó ellenőrzése a szerveren; helyes jelszóra aláírt, HttpOnly sütit ad.
 import {
   isArea, areaPasswordHash, verifyPassword, signSession, sessionCookie,
@@ -37,6 +39,15 @@ export default async (req, context) => {
   }
 
   if (!verifyPassword(password, stored)) {
+    const alt = area === 'teacher' && isArea(body?.alt) && String(body.alt).startsWith('language-') ? body.alt : null
+    if (alt) {
+      const c = (await loadRegistry()).find((x) => `language-${x.id}` === alt && !x.archived)
+      const altStored = c ? (c.pw || areaPasswordHash(alt)) : null
+      if (altStored && verifyPassword(password, altStored)) {
+        await registerSuccess(ip, area)
+        return json(200, { ok: true, area: alt }, { 'Set-Cookie': sessionCookie(alt, signSession(alt)) })
+      }
+    }
     const { remaining, lockedSeconds } = await registerFailure(ip, area)
     if (lockedSeconds) return json(429, { error: 'locked', retryAfter: lockedSeconds }, { 'Retry-After': String(lockedSeconds) })
     return json(401, { error: 'wrong', remaining })

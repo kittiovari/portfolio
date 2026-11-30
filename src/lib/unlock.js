@@ -72,18 +72,21 @@ export async function refreshSession() {
 
 // Jelszó ellenőrzése a szerveren.
 // Visszatérés: { ok: true } vagy { ok: false, reason: 'wrong'|'locked'|'unavailable', retryAfter? }
-export async function checkPassword(area, password) {
+export async function checkPassword(area, password, alt = null) {
   if (!password.trim()) return { ok: false, reason: 'wrong' }
   try {
     const res = await fetch('/api/unlock', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ area, password }),
+      body: JSON.stringify({ area, password, ...(alt ? { alt } : {}) }),
     })
     if (res.ok) {
-      markUnlocked(area)
-      return { ok: true }
+      // a tanári kapun a csoport jelszavával: a csoport területe nyílik meg
+      const data = await res.json().catch(() => ({}))
+      const opened = data.area || area
+      markUnlocked(opened)
+      return { ok: true, area: opened }
     }
     const data = await res.json().catch(() => ({}))
     if (res.status === 429) return { ok: false, reason: 'locked', retryAfter: data.retryAfter }

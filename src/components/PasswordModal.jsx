@@ -19,7 +19,7 @@ const ease = [0.22, 1, 0.36, 1]
     initialProfile: előre kijelölt profil (pl. közvetlen URL esetén).
   onSuccess(area): a sikeresen feloldott terület azonosítójával hívódik.
 */
-function PasswordModal({ area, title, profiles = null, initialProfile = null, onSuccess, onClose }) {
+function PasswordModal({ area, title, profiles = null, initialProfile = null, onSuccess, onClose, altArea = null }) {
   const t = useTranslation()
   const [selected, setSelected] = useState(profiles ? initialProfile : area)
   const [value, setValue] = useState('')
@@ -86,10 +86,10 @@ function PasswordModal({ area, title, profiles = null, initialProfile = null, on
     e.preventDefault()
     if (busy || !selected) return
     setBusy(true)
-    const res = await checkPassword(selected, value)
+    const res = await checkPassword(selected, value, altArea)
     setBusy(false)
     if (res.ok) {
-      onSuccess(selected)
+      onSuccess(res.area || selected)
       return
     }
     // Hibaüzenet a hiba okától függően (a szerver dönt, nem a böngésző)

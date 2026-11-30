@@ -35,15 +35,16 @@ export function unlockBody() {
   locks = Math.max(0, locks - 1)
   if (!locks) document.body.style.overflow = ''
 }
-function useBodyLock() {
+function useBodyLock(active = true) {
   useEffect(() => {
+    if (!active) return undefined
     const prevFocus = document.activeElement
     lockBody()
     return () => {
       unlockBody()
       prevFocus?.focus?.({ preventScroll: true })
     }
-  }, [])
+  }, [active])
 }
 
 // Középre nyíló, fehér panel (opcionálisan színes fejléccel)
@@ -92,9 +93,10 @@ export function Sheet({ title, color, icon, onClose, onBack, wide, children, cla
 }
 
 // Teljes képernyős eszköznézet (időzítő, véletlen választó stb.) – kivetítőre
-export function FullScreen({ color, onClose, children, className = '' }) {
+// compact: kis lebegő panel (a lap alatta görgethető, használható) – pl. az Instructions vetítés óra közben
+export function FullScreen({ color, onClose, children, className = '', compact = false }) {
   useEscape(onClose)
-  useBodyLock()
+  useBodyLock(!compact)
   return createPortal(
     <motion.div
       className={`cr-full ${className}`}
@@ -102,7 +104,7 @@ export function FullScreen({ color, onClose, children, className = '' }) {
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
       role="dialog"
-      aria-modal="true"
+      aria-modal={compact ? undefined : 'true'}
     >
       <button className="cr-iconbtn cr-full__close" onClick={onClose} aria-label="Close"><Icon.close /></button>
       {children}
