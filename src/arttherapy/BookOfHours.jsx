@@ -85,6 +85,7 @@ const L = {
     retry: 'Újra',
     types: { music: 'Zene', poem: 'Vers', prose: 'Próza', artwork: 'Műalkotás', tradition: 'Hagyomány', myth: 'Mitológia', feast: 'Ünnep', own: 'Saját alkotás', reflection: 'Reflexió' },
     recommended: 'Ajánlott',
+    addLink: 'Link hozzáadása (pl. Spotify, YouTube)', changeLink: 'Link módosítása', removeLink: 'Link eltávolítása', linkPh: 'https://open.spotify.com/… vagy https://youtube.com/…',
     dropHint: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle.',
     dropHintReorder: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle. A kártyák húzással átrendezhetők.',
     dropBusy: 'Feltöltés…',
@@ -161,6 +162,7 @@ const L = {
     retry: 'Retry',
     types: { music: 'Music', poem: 'Poem', prose: 'Prose', artwork: 'Artwork', tradition: 'Tradition', myth: 'Mythology', feast: 'Feast', own: 'Own work', reflection: 'Reflection' },
     recommended: 'Recommended',
+    addLink: 'Add link (e.g. Spotify, YouTube)', changeLink: 'Change link', removeLink: 'Remove link', linkPh: 'https://open.spotify.com/… or https://youtube.com/…',
     dropHint: 'Drop an image, PDF, audio file, link or text here to add it.',
     dropHintReorder: 'Drop an image, PDF, audio file, link or text here to add it. Drag cards to reorder.',
     dropBusy: 'Uploading…',
@@ -230,6 +232,38 @@ async function linkPreview(url) {
   return res.json()
 }
 const hostOf = (link) => { try { return new URL(link).hostname.replace(/^www\./, '') } catch { return '' } }
+// Lejátszó-beágyazás: YouTube (nocookie), Spotify, Vimeo, SoundCloud
+function embedOf(link) {
+  let u
+  try { u = new URL(link) } catch { return null }
+  const h = u.hostname.replace(/^(www|m|music)\./, '')
+  if (h === 'youtu.be' || h === 'youtube.com') {
+    const id = h === 'youtu.be' ? u.pathname.slice(1) : (u.searchParams.get('v') || u.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/)?.[1])
+    const list = u.searchParams.get('list')
+    if (id && /^[\w-]{6,20}$/.test(id)) return { src: `https://www.youtube-nocookie.com/embed/${id}${list ? `?list=${encodeURIComponent(list)}` : ''}`, kind: 'video' }
+    if (list) return { src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}`, kind: 'video' }
+  }
+  if (h === 'open.spotify.com') {
+    const m = u.pathname.match(/\/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/)
+    if (m) return { src: `https://open.spotify.com/embed/${m[1]}/${m[2]}`, kind: m[1] === 'track' || m[1] === 'episode' ? 'audio-small' : 'audio' }
+  }
+  if (h === 'vimeo.com') {
+    const id = u.pathname.match(/\/(\d{5,})/)?.[1]
+    if (id) return { src: `https://player.vimeo.com/video/${id}`, kind: 'video' }
+  }
+  if (h === 'soundcloud.com') return { src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(link)}&visual=false`, kind: 'audio-small' }
+  return null
+}
+function Player({ link, title }) {
+  const e = embedOf(link)
+  if (!e) return null
+  return (
+    <div className={`boh-player boh-player--${e.kind}`}>
+      <iframe src={e.src} title={title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
+    </div>
+  )
+}
 
 // Generált borító – ha az elemnek nincs képe: típus + cím alapján, természetközeli színekkel
 const COVER_HUES = [[96, 22], [140, 18], [38, 38], [20, 40], [200, 22], [260, 18], [170, 20], [55, 35]]
@@ -291,6 +325,7 @@ function BookOfHours() {
   const [draft, setDraft] = useState(null)
   const [askOwner, setAskOwner] = useState(null)
   const [order, setOrder] = useState({})
+  const [overrides, setOverrides] = useState({})
   const [dropOver, setDropOver] = useState(false)
   const [dropBusy, setDropBusy] = useState(false)
   const [dragId, setDragId] = useState(null)
@@ -300,6 +335,7 @@ function BookOfHours() {
       const data = await api.list()
       setItems(Array.isArray(data.items) ? data.items : [])
       setOrder(data.order && typeof data.order === 'object' ? data.order : {})
+      setOverrides(data.overrides && typeof data.overrides === 'object' ? data.overrides : {})
       setCanEdit(Boolean(data.canEdit))
       setStatus('ready')
       return data
@@ -329,7 +365,7 @@ function BookOfHours() {
   }
 
   const searching = q.trim() !== ''
-  const all = useMemo(() => [...KKM_COLLECTION, ...items], [items])
+  const all = useMemo(() => [...KKM_COLLECTION.map((x) => (overrides[x.id] ? { ...x, ...overrides[x.id] } : x)), ...items], [items, overrides])
   const counts = useMemo(() => {
     const c = {}
     for (const it of all) c[it.month] = (c[it.month] || 0) + 1
@@ -529,6 +565,8 @@ function BookOfHours() {
 
       {detail && (
         <Detail item={detail} t={t} monthName={monthLabel(detail.month)} canEdit={canEdit && !detail.builtin}
+          canLink={canEdit && detail.builtin}
+          onLink={(o) => { setOverrides((p) => { const n = { ...p }; if (o) n[detail.id] = o; else delete n[detail.id]; return n }); setDetail((d) => ({ ...d, link: o?.link || '', image: o?.image || '', site: o?.site || '' })) }}
           onClose={() => setDetail(null)}
           onEdit={() => { setDraft({ ...detail }); setDetail(null) }}
           onDelete={() => onDelete(detail)} />
@@ -931,6 +969,9 @@ function Card({ item, t, monthName, onOpen }) {
       ) : (
         <span className="boh-card__img"><Cover item={item} t={t} /></span>
       )}
+      {item.link && embedOf(item.link) && (
+        <span className="boh-card__play" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg></span>
+      )}
       <span className="boh-card__body">
         <span className="boh-type"><Icon size={14} />{t.types[item.type]}{monthName && <span className="boh-type__month"> · {monthName}</span>}</span>
         {item.builtin && <span className="boh-card__rec">{t.recommended}</span>}
@@ -971,13 +1012,29 @@ function Modal({ label, onClose, children, wide }) {
   )
 }
 
-function Detail({ item, t, monthName, canEdit, onClose, onEdit, onDelete }) {
+function Detail({ item, t, monthName, canEdit, canLink, onLink, onClose, onEdit, onDelete }) {
   const Icon = TYPE_ICON[item.type]
+  const embed = item.link ? embedOf(item.link) : null
+  const [linkDraft, setLinkDraft] = useState(null)
+  const [linkBusy, setLinkBusy] = useState(false)
+  const saveLink = async (link) => {
+    setLinkBusy(true)
+    try {
+      let image = '', site = ''
+      if (link) { try { const r = await linkPreview(link); image = r.image || ''; site = r.site || '' } catch { /* előnézet nélkül is mentjük */ } }
+      const res = await fetch('/api/hours', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ override: { id: item.id, link, image, site } }) })
+      if (!res.ok) throw new Error()
+      onLink((await res.json()).override)
+      setLinkDraft(null)
+    } catch { window.alert(t.form.saveError) }
+    setLinkBusy(false)
+  }
   return (
-    <Modal label={item.title} onClose={onClose} wide={Boolean(item.image)}>
+    <Modal label={item.title} onClose={onClose} wide={Boolean(item.image) || Boolean(embed)}>
       <button type="button" className="boh-x" onClick={onClose} aria-label={t.close}><Close size={20} /></button>
-      <div className={`boh-detail ${item.image ? 'boh-detail--img' : ''}`}>
-        {item.image && (
+      <div className={`boh-detail ${item.image && !embed ? 'boh-detail--img' : ''}`}>
+        {embed && <Player link={item.link} title={item.title} />}
+        {item.image && !embed && (
           <a className="boh-detail__img" href={imgUrl(item.image)} target="_blank" rel="noopener noreferrer" title={t.open}>
             <img src={imgUrl(item.image)} alt={item.title} />
           </a>
@@ -993,6 +1050,20 @@ function Detail({ item, t, monthName, canEdit, onClose, onEdit, onDelete }) {
           )}
           {item.link && (
             <a className="boh-link boh-detail__link" href={item.link} target="_blank" rel="noopener noreferrer"><LinkIcon size={16} />{item.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}</a>
+          )}
+          {canLink && (
+            linkDraft !== null ? (
+              <form className="boh-linkform" onSubmit={(e) => { e.preventDefault(); saveLink(linkDraft.trim()) }}>
+                <input type="url" value={linkDraft} onChange={(e) => setLinkDraft(e.target.value)} placeholder={t.linkPh} autoFocus />
+                <button type="submit" className="boh-btn boh-btn--primary" disabled={linkBusy || !/^https?:\/\//i.test(linkDraft.trim())}>{linkBusy ? t.form.saving : t.form.save}</button>
+                <button type="button" className="boh-btn" onClick={() => setLinkDraft(null)}>{t.form.cancel}</button>
+              </form>
+            ) : (
+              <div className="boh-actions">
+                <button type="button" className="boh-btn" onClick={() => setLinkDraft(item.link || '')}><LinkIcon size={16} /><span>{item.link ? t.changeLink : t.addLink}</span></button>
+                {item.link && <button type="button" className="boh-btn boh-btn--danger" disabled={linkBusy} onClick={() => saveLink('')}><Trash size={16} /><span>{t.removeLink}</span></button>}
+              </div>
+            )
           )}
           {canEdit && (
             <div className="boh-actions">

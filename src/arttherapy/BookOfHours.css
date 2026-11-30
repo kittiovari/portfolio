@@ -489,3 +489,14 @@ button.boh-cal__day:focus-visible { outline: 2px solid var(--boh-accent); outlin
 .boh-grid li[draggable="true"] { cursor: grab; }
 .boh-grid li.is-dragging { opacity: 0.4; }
 .boh-detail__audio { width: 100%; margin-top: 0.4rem; }
+
+/* ── Beágyazott lejátszó ── */
+.boh-player { width: 100%; border-radius: 16px; overflow: hidden; background: rgba(31, 36, 28, 0.06); }
+.boh-player iframe { display: block; width: 100%; border: 0; }
+.boh-player--video iframe { aspect-ratio: 16 / 9; height: auto; }
+.boh-player--audio iframe { height: 352px; }
+.boh-player--audio-small iframe { height: 166px; }
+.boh-card { position: relative; }
+.boh-card__play { position: absolute; top: 1rem; right: 1rem; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(31, 36, 28, 0.72); color: #fff; padding-left: 2px; }
+.boh-linkform { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.boh-linkform input { flex: 1 1 240px; min-width: 0; font: inherit; font-size: 0.92rem; padding: 0.5rem 0.8rem; border-radius: 999px; border: 1px solid var(--boh-line); background: rgba(255, 255, 255, 0.8); }

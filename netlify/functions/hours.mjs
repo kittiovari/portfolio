@@ -54,6 +54,7 @@ async function dropFile(items, id) {
 // a kép csak akkor törlődik, ha más elem nem használja
 async function dropImage(items, image) {
   if (image && !items.some((x) => x.image === image || x.attachment?.id === image)) await deleteFile('hours', image).catch(() => {})
+  // (a beépített elemek előnézeti képeit a hívó ellenőrzi)
 }
 
 export default async (req, context) => {
@@ -64,8 +65,9 @@ export default async (req, context) => {
   try {
     const doc = (await loadSealedJson(KEY)) || { items: [] }
     doc.order ||= {}
+    doc.overrides ||= {}
 
-    if (req.method === 'GET') return json(200, { items: doc.items, order: doc.order, canEdit: owner }, { Vary: 'Cookie' })
+    if (req.method === 'GET') return json(200, { items: doc.items, order: doc.order, overrides: doc.overrides, canEdit: owner }, { Vary: 'Cookie' })
 
     if (!owner) return json(403, { error: 'owner' })
     if (!sameOrigin(req)) return json(403, { error: 'origin' })
@@ -84,6 +86,20 @@ export default async (req, context) => {
 
     if (req.method === 'POST' && !id) {
       const body = await req.json().catch(() => null)
+      // a forrásból ajánlott (beépített) elemekhez fűzött link és előnézeti kép
+      if (body?.override) {
+        const { id: oid } = body.override
+        if (typeof oid !== 'string' || !/^kkm-[A-Za-z0-9_-]{1,60}$/.test(oid)) return json(400, { error: 'invalid' })
+        let link = str(body.override.link, 500)
+        if (link && !/^https?:\/\//i.test(link)) link = ''
+        const image = typeof body.override.image === 'string' && FILE_ID.test(body.override.image) ? body.override.image : ''
+        const prevImg = doc.overrides[oid]?.image
+        if (link) doc.overrides[oid] = { link, image, site: str(body.override.site, 80) }
+        else delete doc.overrides[oid]
+        await saveSealedJson(KEY, doc)
+        if (prevImg && prevImg !== image && !Object.values(doc.overrides).some((o) => o.image === prevImg)) await dropImage(doc.items, prevImg)
+        return json(200, { override: doc.overrides[oid] || null })
+      }
       if (body?.order) {
         const { month, ids } = body.order
         if (!MONTHS.includes(month) || !Array.isArray(ids)) return json(400, { error: 'invalid' })
