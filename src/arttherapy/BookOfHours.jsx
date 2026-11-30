@@ -10,6 +10,7 @@ import { DAY_IMAGES } from './kalendarium-kepek.js'
 import { JANKOVICS, JK_DAYS, JK_SIGNS, JK_MONTHS } from './forras-jankovics.js'
 import { SILVERMAN, SV_SIGNS, SV_ELEMENTS } from './forras-silverman.js'
 import { ARISTOTLE, COSMOS } from './forras-arisztotelesz.js'
+import { ANTALFAI, KKM_INTRO, KKM_SEASONS, KKM_TRANSITIONS, KKM_ELEMENTS, KKM_MONTHS, SEASON_OF } from './forras-antalfai.js'
 import { MoonIcon, SEASON_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon } from './HoursIcons.jsx'
 import '../components/Hero.css'
 import '../pages/Landing.css'
@@ -59,6 +60,8 @@ const L = {
     literature: 'Felhasznált irodalom',
     periods: 'Időszakok',
     commons: 'Wikimedia Commons',
+    zodiacSheets: 'A hónap csillagjegyei',
+    kkm: { title: 'Művészetterápia', about: 'Az évkör a Katarzisz Komplex Művészetterápiában', archetype: 'Archetípusa', christian: 'Keresztény hagyomány', folkName: 'Népi név', element: 'Eleme', lifeStage: 'Életkori analógia', content: 'Lelki tartalma', goal: 'Művészetterápiás cél', symptoms: 'Tünetileg', decor: 'Asztali dísz', theory: 'Elmélet, felvezető téma', warmup: 'Ráhangoló gyakorlat', poems: 'Versek', music: 'Zene', home: 'Otthoni feladat', season: 'Évszak', elements: 'A négy elem az évkörben', empty: 'Ehhez a hónaphoz még nincs foglalkozástervezet a forrásból.' },
     symbol: 'Jelkép',
     monthSymbols: 'A hónap jelképei (Jankovics)',
     cosmos: 'A világ rendje (Arisztotelész)',
@@ -127,6 +130,8 @@ const L = {
     literature: 'Literature',
     periods: 'Periods',
     commons: 'Wikimedia Commons',
+    zodiacSheets: 'Zodiac signs of the month',
+    kkm: { title: 'Art therapy', about: 'The cycle of the year in Katharsis Complex Art Therapy', archetype: 'Archetype', christian: 'Christian tradition', folkName: 'Folk name', element: 'Element', lifeStage: 'Life-stage analogy', content: 'Psychological content', goal: 'Therapeutic goal', symptoms: 'Symptoms', decor: 'Table decoration', theory: 'Theory, introductory theme', warmup: 'Warm-up exercise', poems: 'Poems', music: 'Music', home: 'Homework', season: 'Season', elements: 'The four elements in the year', empty: 'No session plan from the source for this month yet.' },
     symbol: 'Symbol',
     monthSymbols: 'Symbols of the month (Jankovics)',
     cosmos: 'The order of the world (Aristotle)',
@@ -342,7 +347,10 @@ function BookOfHours() {
                 <button type="button" className="boh-link" onClick={() => setQ('')}>{t.clear}</button>
               </div>
             ) : (
-              <MonthCalendar key={active} id={active} t={t} names={names} language={language} />
+              <>
+                <MonthCalendar key={active} id={active} t={t} names={names} language={language} />
+                <ArtTherapy key={`kkm-${active}`} id={active} t={t} />
+              </>
             )}
 
             <div className="boh-toolbar">
@@ -489,27 +497,19 @@ function MonthCalendar({ id, t, names, language }) {
         </div>
         <aside className="boh-zodiac">
           <p className="boh-zodiac__label">{t.zodiac}</p>
-          {data.zodiac.length ? data.zodiac.map((z) => (
-            <div key={z.name} className="boh-sign">
-              <div className="boh-sign__head">
-                <span className="boh-zodiac__symbol" aria-hidden="true"><ZodiacGlyph sign={z.glyph} /></span>
-                <span className="boh-sign__name">
-                  <strong>{z.name}</strong>
-                  {(z.from || z.to) && <small>{[z.from && t.from(z.from), z.to && t.to(z.to)].filter(Boolean).join(' · ')}</small>}
-                </span>
-              </div>
-              <dl className="boh-sign__facts">
-                {z.element && <><dt>{t.element}</dt><dd>{z.element}</dd></>}
-                {z.east && <><dt>{t.east}</dt><dd>{z.east}</dd></>}
-                {z.rulers?.exalted && <><dt>{t.exalted}</dt><dd>{z.rulers.exalted}</dd></>}
-                {z.rulers?.domicile && <><dt>{t.domicile}</dt><dd>{z.rulers.domicile}</dd></>}
-                {z.rulers?.exile && <><dt>{t.exile}</dt><dd>{z.rulers.exile}</dd></>}
-                {z.decans?.length > 0 && <><dt>{t.decans}</dt><dd>{z.decans.join(', ')}</dd></>}
-              </dl>
-              {z.note && <p className="boh-sign__note">{z.note}</p>}
-              {ARCHETYPES[z.glyph] && <Archetype a={{ ...ARCHETYPES[z.glyph], id: z.glyph }} t={t} />}
-            </div>
-          )) : (
+          {data.zodiac.length ? (
+            <ul className="boh-zodiac__list">
+              {data.zodiac.map((z) => (
+                <li key={z.name}>
+                  <span className="boh-zodiac__symbol" aria-hidden="true"><ZodiacGlyph sign={z.glyph} /></span>
+                  <span className="boh-sign__name">
+                    <strong>{z.name}</strong>
+                    {(z.from || z.to) && <small>{[z.from && t.from(z.from), z.to && t.to(z.to)].filter(Boolean).join(' · ')}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
             <div className="boh-zodiac__empty">
               <span className="boh-zodiac__symbol boh-zodiac__symbol--empty" aria-hidden="true" />
               <span>{t.zodiacEmpty}</span>
@@ -528,6 +528,34 @@ function MonthCalendar({ id, t, names, language }) {
         </aside>
       </div>
       <PeriodBands x={x} total={total} t={t} language={language} today={isThisMonth ? now.getDate() : null} />
+      {data.zodiac.length > 0 && (
+        <div className="boh-signs">
+          <p className="boh-zodiac__label">{t.zodiacSheets}</p>
+          <div className="boh-signs__grid">
+            {data.zodiac.map((z) => (
+              <div key={z.name} className="boh-sign">
+                <div className="boh-sign__head">
+                  <span className="boh-zodiac__symbol" aria-hidden="true"><ZodiacGlyph sign={z.glyph} /></span>
+                  <span className="boh-sign__name">
+                    <strong>{z.name}</strong>
+                    {(z.from || z.to) && <small>{[z.from && t.from(z.from), z.to && t.to(z.to)].filter(Boolean).join(' · ')}</small>}
+                  </span>
+                </div>
+                <dl className="boh-sign__facts">
+                  {z.element && <><dt>{t.element}</dt><dd>{z.element}</dd></>}
+                  {z.east && <><dt>{t.east}</dt><dd>{z.east}</dd></>}
+                  {z.rulers?.exalted && <><dt>{t.exalted}</dt><dd>{z.rulers.exalted}</dd></>}
+                  {z.rulers?.domicile && <><dt>{t.domicile}</dt><dd>{z.rulers.domicile}</dd></>}
+                  {z.rulers?.exile && <><dt>{t.exile}</dt><dd>{z.rulers.exile}</dd></>}
+                  {z.decans?.length > 0 && <><dt>{t.decans}</dt><dd>{z.decans.join(', ')}</dd></>}
+                </dl>
+                {z.note && <p className="boh-sign__note">{z.note}</p>}
+                {ARCHETYPES[z.glyph] && <Archetype a={{ ...ARCHETYPES[z.glyph], id: z.glyph }} t={t} />}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="boh-cal__days" ref={listRef}>
         <p className="boh-zodiac__label">{t.daysTitle}</p>
         {days.length ? (
@@ -577,7 +605,7 @@ function MonthCalendar({ id, t, names, language }) {
         {days.length > 0 && (
           <details className="boh-lit">
             <summary>{t.literature}</summary>
-            <ul>{[...LITERATURE, HAMANN, JANKOVICS, SILVERMAN, ARISTOTLE].map((l) => <li key={l}>{l}</li>)}</ul>
+            <ul>{[...LITERATURE, HAMANN, JANKOVICS, SILVERMAN, ARISTOTLE, ANTALFAI].map((l) => <li key={l}>{l}</li>)}</ul>
           </details>
         )}
       </div>
@@ -705,6 +733,75 @@ function DayImage({ img, t }) {
         <span className="boh-dayimg__meta">{img.artist} · {img.license} · <a href={img.page} target="_blank" rel="noopener noreferrer">{t.commons}</a></span>
       </figcaption>
     </figure>
+  )
+}
+
+
+// Művészetterápia – Antalfai Márta: Alkotás és kibontakozás (KKM) – hónaponként
+function ArtTherapy({ id, t }) {
+  const m = KKM_MONTHS[id]
+  const season = KKM_SEASONS[SEASON_OF[id]]
+  const tr = KKM_TRANSITIONS[id]
+  const facts = m ? [[t.kkm.archetype, m.archetype], [t.kkm.christian, m.christian], [t.kkm.folkName, m.folkName], [t.kkm.element, m.element], [t.kkm.lifeStage, m.lifeStage]].filter(([, v]) => v) : []
+  return (
+    <section className="boh-kkm" aria-label={t.kkm.title}>
+      <div className="boh-kkm__head">
+        <h2 className="boh-section-title">{t.kkm.title}</h2>
+        <details className="boh-more boh-kkm__about">
+          <summary>{t.kkm.about}</summary>
+          {KKM_INTRO.map((p) => <p key={p}>{p}</p>)}
+          <p className="boh-daylist__src">{ANTALFAI}, 146–148., 174. o.</p>
+        </details>
+      </div>
+      {m ? (
+        <>
+          <dl className="boh-kkm__facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <div className="boh-kkm__cols">
+            <div><p className="boh-arch__sub">{t.kkm.content}</p><p>{m.content}</p></div>
+            <div><p className="boh-arch__sub">{t.kkm.goal}</p><p>{m.goal}</p>
+              {m.symptoms && <><p className="boh-arch__sub">{t.kkm.symptoms}</p><p>{m.symptoms}</p></>}
+            </div>
+          </div>
+          {m.feast && <p className="boh-kkm__note">{m.feast}</p>}
+          {m.questions && <p className="boh-kkm__note">{m.questions}</p>}
+          {m.artworks && <p className="boh-kkm__note">{m.artworks}</p>}
+          {m.sessions?.length > 0 && (
+            <div className="boh-kkm__sessions">
+              {m.sessions.map((ss) => (
+                <details key={ss.title} className="boh-kkm__session">
+                  <summary><strong>{ss.title}</strong> <span className="boh-daylist__src">{ss.page}. o.</span></summary>
+                  <dl className="boh-arch__list">
+                    {ss.decor && <div><dt>{t.kkm.decor}</dt><dd>{ss.decor}</dd></div>}
+                    {ss.theory && <div><dt>{t.kkm.theory}</dt><dd>{ss.theory}</dd></div>}
+                    {ss.warmup && <div><dt>{t.kkm.warmup}</dt><dd>{ss.warmup}</dd></div>}
+                  </dl>
+                  {ss.steps?.length > 0 && <ol className="boh-kkm__steps">{ss.steps.map((x) => <li key={x}>{x}</li>)}</ol>}
+                  {ss.poems?.length > 0 && <p><span className="boh-daylist__tag">{t.kkm.poems}</span>{ss.poems.join(' · ')}</p>}
+                  {ss.music?.length > 0 && <p><span className="boh-daylist__tag boh-daylist__tag--symbol">{t.kkm.music}</span>{ss.music.join(' · ')}</p>}
+                  {ss.home && <p><strong>{t.kkm.home}:</strong> {ss.home}</p>}
+                  {ss.note && <p className="boh-daylist__src">{ss.note}</p>}
+                </details>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <p className="boh-daylist__empty">{t.kkm.empty}</p>
+      )}
+      {tr && (<div className="boh-kkm__season"><p className="boh-arch__sub">{tr.name}</p><p>{tr.text}</p></div>)}
+      {season && (
+        <details className="boh-more">
+          <summary>{t.kkm.season}: {season.name}</summary>
+          <p>{season.text}</p>
+          <p><strong>{t.kkm.goal}:</strong> {season.therapy}</p>
+          <p className="boh-arch__sub">{t.kkm.elements}</p>
+          <p>{KKM_ELEMENTS.intro}</p>
+          <ul className="boh-cosmos__ideas">{['víz', 'tűz', 'levegő', 'föld'].map((e) => <li key={e}><strong>{e}</strong> – {KKM_ELEMENTS[e]}</li>)}</ul>
+          <p className="boh-daylist__src">{ANTALFAI}, {season.page}., {KKM_ELEMENTS.page}. o.</p>
+        </details>
+      )}
+      {m && <p className="boh-daylist__src">{t.source}: {ANTALFAI}, {m.page}. o.</p>}
+    </section>
   )
 }
 
