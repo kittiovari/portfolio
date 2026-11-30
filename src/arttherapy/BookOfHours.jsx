@@ -10,7 +10,7 @@ import { DAY_IMAGES } from './kalendarium-kepek.js'
 import { JANKOVICS, JK_DAYS, JK_SIGNS, JK_MONTHS } from './forras-jankovics.js'
 import { SILVERMAN, SV_SIGNS, SV_ELEMENTS } from './forras-silverman.js'
 import { ARISTOTLE, COSMOS } from './forras-arisztotelesz.js'
-import { ANTALFAI, KKM_INTRO, KKM_SEASONS, KKM_TRANSITIONS, KKM_ELEMENTS, KKM_MONTHS, SEASON_OF } from './forras-antalfai.js'
+import { ANTALFAI, KKM_SEASONS, KKM_TRANSITIONS, KKM_ELEMENTS, KKM_MONTHS, SEASON_OF, KKM_COLLECTION } from './forras-antalfai.js'
 import { MoonIcon, SEASON_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon } from './HoursIcons.jsx'
 import '../components/Hero.css'
 import '../pages/Landing.css'
@@ -83,7 +83,8 @@ const L = {
     loading: 'Betöltés…',
     loadError: 'A gyűjteményt most nem sikerült betölteni.',
     retry: 'Újra',
-    types: { artwork: 'Műalkotás', tradition: 'Hagyomány', myth: 'Mitológia', feast: 'Ünnep', own: 'Saját alkotás', reflection: 'Reflexió' },
+    types: { music: 'Zene', poem: 'Vers', prose: 'Próza', artwork: 'Műalkotás', tradition: 'Hagyomány', myth: 'Mitológia', feast: 'Ünnep', own: 'Saját alkotás', reflection: 'Reflexió' },
+    recommended: 'Ajánlott',
     form: {
       newTitle: 'Új elem', editTitle: 'Elem szerkesztése',
       month: 'Hónap', type: 'Típus', title: 'Cím', creator: 'Alkotó / forrás', when: 'Idő / keletkezés',
@@ -153,7 +154,8 @@ const L = {
     loading: 'Loading…',
     loadError: 'The collection could not be loaded right now.',
     retry: 'Retry',
-    types: { artwork: 'Artwork', tradition: 'Tradition', myth: 'Mythology', feast: 'Feast', own: 'Own work', reflection: 'Reflection' },
+    types: { music: 'Music', poem: 'Poem', prose: 'Prose', artwork: 'Artwork', tradition: 'Tradition', myth: 'Mythology', feast: 'Feast', own: 'Own work', reflection: 'Reflection' },
+    recommended: 'Recommended',
     form: {
       newTitle: 'New item', editTitle: 'Edit item',
       month: 'Month', type: 'Type', title: 'Title', creator: 'Creator / source', when: 'Date / period',
@@ -261,26 +263,27 @@ function BookOfHours() {
   }
 
   const startAdd = () => {
-    const d = { month: active, type: 'artwork', title: '', creator: '', when: '', text: '', link: '', image: '' }
+    const d = { month: active, type: 'poem', title: '', creator: '', when: '', text: '', link: '', image: '' }
     if (canEdit) setDraft(d)
     else setAskOwner(d)
   }
 
   const searching = q.trim() !== ''
+  const all = useMemo(() => [...KKM_COLLECTION, ...items], [items])
   const counts = useMemo(() => {
     const c = {}
-    for (const it of items) c[it.month] = (c[it.month] || 0) + 1
+    for (const it of all) c[it.month] = (c[it.month] || 0) + 1
     return c
-  }, [items])
+  }, [all])
   const shown = useMemo(() => {
     const needle = fold(q.trim())
-    return items
+    return all
       .filter((it) =>
         (searching ? true : it.month === active) &&
         (type === 'all' || it.type === type) &&
         (!needle || fold([it.title, it.creator, it.when, it.text, t.types[it.type]].join(' ')).includes(needle)))
-      .sort((a, b) => a.month.localeCompare(b.month) || a.createdAt - b.createdAt)
-  }, [items, q, searching, active, type, t])
+      .sort((a, b) => a.month.localeCompare(b.month) || TYPE_IDS.indexOf(a.type) - TYPE_IDS.indexOf(b.type) || (a.createdAt || 0) - (b.createdAt || 0))
+  }, [all, q, searching, active, type, t])
 
   const onSaved = (item) => {
     setItems((prev) => (prev.some((x) => x.id === item.id) ? prev.map((x) => (x.id === item.id ? item : x)) : [...prev, item]))
@@ -398,7 +401,7 @@ function BookOfHours() {
       </div>
 
       {detail && (
-        <Detail item={detail} t={t} monthName={monthLabel(detail.month)} canEdit={canEdit}
+        <Detail item={detail} t={t} monthName={monthLabel(detail.month)} canEdit={canEdit && !detail.builtin}
           onClose={() => setDetail(null)}
           onEdit={() => { setDraft({ ...detail }); setDetail(null) }}
           onDelete={() => onDelete(detail)} />
@@ -589,23 +592,10 @@ function MonthCalendar({ id, t, names, language }) {
         ) : (
           <p className="boh-daylist__empty">{t.daysEmpty}</p>
         )}
-        <details className="boh-more boh-cosmos">
-          <summary>{t.cosmos}</summary>
-          <p>{COSMOS.intro}</p>
-          <p className="boh-arch__sub">{t.spheres}</p>
-          <ol className="boh-cosmos__spheres">
-            {(COSMOS.spheres || []).map((s) => <li key={s.order}><strong>{s.name}</strong> – {s.text}{s.ref ? <span className="boh-daylist__src"> {s.ref}</span> : null}</li>)}
-          </ol>
-          {COSMOS.seasons?.text && (<><p className="boh-arch__sub">{t.seasons}</p><p>{COSMOS.seasons.text}{COSMOS.seasons.ref ? <span className="boh-daylist__src"> {COSMOS.seasons.ref}</span> : null}</p></>)}
-          {(COSMOS.keyIdeas || []).length > 0 && (
-            <ul className="boh-cosmos__ideas">{COSMOS.keyIdeas.map((k) => <li key={k.text}>{k.text}{k.ref ? <span className="boh-daylist__src"> {k.ref}</span> : null}</li>)}</ul>
-          )}
-          <p className="boh-daylist__src">{t.source}: {ARISTOTLE}</p>
-        </details>
         {days.length > 0 && (
           <details className="boh-lit">
             <summary>{t.literature}</summary>
-            <ul>{[...LITERATURE, HAMANN, JANKOVICS, SILVERMAN, ARISTOTLE, ANTALFAI].map((l) => <li key={l}>{l}</li>)}</ul>
+            <ul>{[...LITERATURE, HAMANN, JANKOVICS, SILVERMAN, ANTALFAI].map((l) => <li key={l}>{l}</li>)}</ul>
           </details>
         )}
       </div>
@@ -747,11 +737,6 @@ function ArtTherapy({ id, t }) {
     <section className="boh-kkm" aria-label={t.kkm.title}>
       <div className="boh-kkm__head">
         <h2 className="boh-section-title">{t.kkm.title}</h2>
-        <details className="boh-more boh-kkm__about">
-          <summary>{t.kkm.about}</summary>
-          {KKM_INTRO.map((p) => <p key={p}>{p}</p>)}
-          <p className="boh-daylist__src">{ANTALFAI}, 146–148., 174. o.</p>
-        </details>
       </div>
       {m ? (
         <>
@@ -765,25 +750,6 @@ function ArtTherapy({ id, t }) {
           {m.feast && <p className="boh-kkm__note">{m.feast}</p>}
           {m.questions && <p className="boh-kkm__note">{m.questions}</p>}
           {m.artworks && <p className="boh-kkm__note">{m.artworks}</p>}
-          {m.sessions?.length > 0 && (
-            <div className="boh-kkm__sessions">
-              {m.sessions.map((ss) => (
-                <details key={ss.title} className="boh-kkm__session">
-                  <summary><strong>{ss.title}</strong> <span className="boh-daylist__src">{ss.page}. o.</span></summary>
-                  <dl className="boh-arch__list">
-                    {ss.decor && <div><dt>{t.kkm.decor}</dt><dd>{ss.decor}</dd></div>}
-                    {ss.theory && <div><dt>{t.kkm.theory}</dt><dd>{ss.theory}</dd></div>}
-                    {ss.warmup && <div><dt>{t.kkm.warmup}</dt><dd>{ss.warmup}</dd></div>}
-                  </dl>
-                  {ss.steps?.length > 0 && <ol className="boh-kkm__steps">{ss.steps.map((x) => <li key={x}>{x}</li>)}</ol>}
-                  {ss.poems?.length > 0 && <p><span className="boh-daylist__tag">{t.kkm.poems}</span>{ss.poems.join(' · ')}</p>}
-                  {ss.music?.length > 0 && <p><span className="boh-daylist__tag boh-daylist__tag--symbol">{t.kkm.music}</span>{ss.music.join(' · ')}</p>}
-                  {ss.home && <p><strong>{t.kkm.home}:</strong> {ss.home}</p>}
-                  {ss.note && <p className="boh-daylist__src">{ss.note}</p>}
-                </details>
-              ))}
-            </div>
-          )}
         </>
       ) : (
         <p className="boh-daylist__empty">{t.kkm.empty}</p>
@@ -840,6 +806,7 @@ function Card({ item, t, monthName, onOpen }) {
       )}
       <span className="boh-card__body">
         <span className="boh-type"><Icon size={14} />{t.types[item.type]}{monthName && <span className="boh-type__month"> · {monthName}</span>}</span>
+        {item.builtin && <span className="boh-card__rec">{t.recommended}</span>}
         <span className="boh-card__title">{item.title}</span>
         {(item.creator || item.when) && <span className="boh-card__by">{[item.creator, item.when].filter(Boolean).join(' · ')}</span>}
         {item.text && <span className="boh-card__text">{item.text}</span>}

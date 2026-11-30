@@ -10,7 +10,8 @@ const KEY = 'hours-items'
 const ITEM_ID = /^i[A-Za-z0-9_-]{8,24}$/
 // az évkör hónapjai: 2026-09 … 2027-08 (lásd src/arttherapy/calendarium.js)
 const MONTHS = ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06', '2027-07', '2027-08']
-const TYPES = ['artwork', 'tradition', 'myth', 'feast', 'own', 'reflection']
+// a gyűjtemény típusai; a régiek csak a korábban mentett elemek miatt maradnak érvényesek
+const TYPES = ['music', 'poem', 'prose', 'artwork', 'tradition', 'myth', 'feast', 'own', 'reflection']
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
 function clean(raw, prev) {

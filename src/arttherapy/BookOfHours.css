@@ -463,3 +463,6 @@ button.boh-cal__day:focus-visible { outline: 2px solid var(--boh-accent); outlin
 .boh-kkm__steps { margin: 0.6rem 0 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; line-height: 1.5; }
 .boh-kkm__season { border-top: 1px solid var(--boh-line); padding-top: 0.8rem; }
 @media (max-width: 760px) { .boh-page section.boh-kkm { padding: 1.1rem; border-radius: 22px; } }
+
+/* ajánlott (forrásból) elem a gyűjteményben */
+.boh-card__rec { align-self: flex-start; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--boh-symbol, #B39550) 16%, transparent); color: #8A6F33; }

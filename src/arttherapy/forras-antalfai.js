@@ -161,3 +161,43 @@ export const KKM_MONTHS = {
 
 // Melyik hónaphoz melyik évszak-leírás tartozik
 export const SEASON_OF = { '2026-09': 'autumn', '2026-10': 'autumn', '2026-11': 'autumn', '2026-12': 'winter', '2027-01': 'winter', '2027-02': 'winter', '2027-03': 'spring', '2027-04': 'spring', '2027-05': 'spring', '2027-06': 'summer', '2027-07': 'summer', '2027-08': 'summer' }
+
+// ── A gyűjtemény ajánlott elemei (versek, zenék, prózai részletek) a könyv havi ajánlásai szerint ──
+const REC = {
+  '2026-09': {
+    prose: [['Kalendárium – szeptemberi felvezetés', 'Molnár V. József', 'Kalendárium, 113. o.', 'A szeptemberi foglalkozások felvezető szövege: az élet magba, gumóba sűrűsödik, a „bent” nyitja kapuját, a Nap először ad hírt haláláról.']],
+    poem: [['Párizsban járt az Ősz', 'Ady Endre', '', 'A mulandóság szele: a szeptemberi hónap lelki tartalmának példája.']],
+  },
+  '2026-10': {
+    prose: [['Kalendárium – októberi felvezetés', 'Molnár V. József', 'Kalendárium, 21. o.', 'Az októberi foglalkozások felvezető szövege: az ember Szent Mihály mérlegére lép, számot vet és számot ad – az esztendő estéje.']],
+    poem: ['Juhász Gyula: Merengés', 'Ady Endre: Egyedül a tengerrel', 'Kosztolányi Dezső: Őszi reggel', 'Vajda János: A fa', 'Juhász Gyula: Emlék', 'Takáts Gyula: Szüreti vers', 'Juhász Gyula: Október', 'Babits Mihály: Szüret előtt', 'Szabó Magda: Végül', 'Szabó Magda: Ha majd…'],
+    music: ['Vivaldi: Ősz (A négy évszak)', 'Szkrjabin: cisz-moll etűd, Op. 2, No. 1', 'Vivaldi: Adagio', 'Liszt Ferenc: Desz-dúr Consolation', 'Brahms: 3. szimfónia – Poco allegretto', 'Debussy: g-moll vonósnégyes, III. tétel', 'Mozart: 29. A-dúr szimfónia – Allegro moderato, Andante', 'Mozart: 30. szimfónia – Andante con moto', 'Csajkovszkij: Szerenád vonószenekarra'],
+  },
+  '2026-11': {
+    prose: [['Kalendárium – novemberi felvezetés', 'Molnár V. József', 'Kalendárium, 133. o.', 'A novemberi foglalkozások felvezető szövege: halálba fordul a földi mindenek; halottak napján félúton találkozik az élő az eltávozottal.']],
+    poem: ['Alphonse de Lamartine: Ősz', 'Szabó Lőrinc: A 26. év', 'Reményik Sándor: Mi mindig búcsúzunk', 'Nemes Nagy Ágnes: Halottak napja', 'Nemes Nagy Ágnes: Az őszi tarlón', 'Nagy László: Ki viszi át a szerelmet?', 'Ady Endre: Az eltévedt lovas', 'Ady Endre: Az Úr érkezése', 'Weöres Sándor: A halálról'],
+    music: ['Mozart: Requiem', 'Beethoven: Holdfény-szonáta', 'Albinoni: g-moll Adagio', 'Mahler: 8. szimfónia, II. rész', 'Rachmaninov: gisz-moll prelűd, Op. 32', 'J. S. Bach: 1. csellószvit – Prelude', 'Holst: A bolygók – Neptunusz, a misztikus'],
+  },
+  '2026-12': {
+    prose: [
+      ['Kalendárium – decemberi felvezetés', 'Molnár V. József', 'Kalendárium, 19. o.', 'A decemberi foglalkozások felvezető szövege: az esztendő adventtel kezdődött; a karácsonyi ünnepkör rítusait a „zárt” és „nyitott” kettőssége jellemezte.'],
+      ['Az ünnepről', 'Márai Sándor', '1977', 'Felolvasott részlet a decemberi foglalkozáson: ha az ünnep elérkezik, ünnepelj egészen – az ünnep az élet rangja, felsőbb értelme.'],
+      ['Advent – a várakozás ideje', 'Anselm Grün', '2000', 'Advent mint a csend ideje: figyeljünk befelé – mire vágyom, mi jelentené életem beteljesedését?'],
+    ],
+    poem: ['Nagy László: Ki viszi át a szerelmet?'],
+    music: ['Massenet: Thaïs – Meditáció', 'Bizet: L’Arlésienne'],
+  },
+  '2027-03': {
+    poem: ['Juhász Gyula: Tavaszvárás'],
+    music: ['Smetana: Moldva (Hazám)'],
+  },
+}
+export const KKM_COLLECTION = Object.entries(REC).flatMap(([month, groups]) =>
+  Object.entries(groups).flatMap(([type, list]) => list.map((x, i) => {
+    const [title, creator, when, text] = Array.isArray(x) ? x : [x.split(': ').slice(1).join(': '), x.split(': ')[0], '', '']
+    return {
+      id: `kkm-${month}-${type}-${i}`, builtin: true, month, type, title, creator, when: when || '',
+      text: (text ? text + '\n\n' : '') + `Ajánlás: ${ANTALFAI}.`,
+      link: '', image: '', createdAt: 0,
+    }
+  })))
