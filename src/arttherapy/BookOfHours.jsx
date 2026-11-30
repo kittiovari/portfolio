@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useLanguage } from '../i18n/LanguageContext.jsx'
+import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import PasswordModal from '../components/PasswordModal.jsx'
 import { MONTHS, MONTH_NAMES, WEEKDAYS, CALENDAR, KINDS, TYPE_IDS, monthById, currentMonthId } from './calendarium.js'
 import { LITERATURE, PERIODS } from './kalendarium-data.js'
@@ -85,6 +85,7 @@ const L = {
     retry: 'Újra',
     types: { music: 'Zene', poem: 'Vers', prose: 'Próza', artwork: 'Műalkotás', tradition: 'Hagyomány', myth: 'Mitológia', feast: 'Ünnep', own: 'Saját alkotás', reflection: 'Reflexió' },
     recommended: 'Ajánlott',
+    fromNotes: 'Órán',
     addLink: 'Link hozzáadása (pl. Spotify, YouTube)', changeLink: 'Link módosítása', removeLink: 'Link eltávolítása', linkPh: 'https://open.spotify.com/… vagy https://youtube.com/…',
     dropHint: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle.',
     dropHintReorder: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle. A kártyák húzással átrendezhetők.',
@@ -162,6 +163,7 @@ const L = {
     retry: 'Retry',
     types: { music: 'Music', poem: 'Poem', prose: 'Prose', artwork: 'Artwork', tradition: 'Tradition', myth: 'Mythology', feast: 'Feast', own: 'Own work', reflection: 'Reflection' },
     recommended: 'Recommended',
+    fromNotes: 'In class',
     addLink: 'Add link (e.g. Spotify, YouTube)', changeLink: 'Change link', removeLink: 'Remove link', linkPh: 'https://open.spotify.com/… or https://youtube.com/…',
     dropHint: 'Drop an image, PDF, audio file, link or text here to add it.',
     dropHintReorder: 'Drop an image, PDF, audio file, link or text here to add it. Drag cards to reorder.',
@@ -232,6 +234,8 @@ async function linkPreview(url) {
   return res.json()
 }
 const hostOf = (link) => { try { return new URL(link).hostname.replace(/^www\./, '') } catch { return '' } }
+const SITE_NAMES = { 'open.spotify.com': 'Spotify', 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'vimeo.com': 'Vimeo', 'soundcloud.com': 'SoundCloud' }
+const siteOf = (link) => { const h = hostOf(link); return SITE_NAMES[h] || h }
 // Lejátszó-beágyazás: YouTube (nocookie), Spotify, Vimeo, SoundCloud
 function embedOf(link) {
   let u
@@ -277,7 +281,7 @@ const COVER_PATTERN = {
 function Cover({ item, t }) {
   const [h, sat] = COVER_HUES[hashOf(item.title + item.type) % COVER_HUES.length]
   const Icon = TYPE_ICON[item.type] || TYPE_ICON.artwork
-  const site = attachLabel(item.attachment?.type) || item.site || (item.link ? hostOf(item.link) : '')
+  const site = attachLabel(item.attachment?.type) || item.site || (item.link ? siteOf(item.link) : '')
   return (
     <span className="boh-cover" style={{ '--h': h, '--s': `${sat}%` }} aria-hidden="true">
       <svg className="boh-cover__pattern" viewBox="0 0 220 150" preserveAspectRatio="xMidYMid slice">{COVER_PATTERN[item.type] || COVER_PATTERN.artwork}</svg>
@@ -308,6 +312,8 @@ const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 function BookOfHours() {
   const { language, setLanguage } = useLanguage()
+  // saját órai jegyzetekből gyűjtött művek – a védett (titkosított) tartalomból
+  const noteItems = useTranslation().topics?.arttherapy?.notesItems
   const t = L[language] || L.hu
   const names = MONTH_NAMES[language] || MONTH_NAMES.hu
   const monthLabel = (id) => { const x = monthById(id); return x ? `${names[x.m]} ${x.y}` : '' }
@@ -365,7 +371,8 @@ function BookOfHours() {
   }
 
   const searching = q.trim() !== ''
-  const all = useMemo(() => [...KKM_COLLECTION.map((x) => (overrides[x.id] ? { ...x, ...overrides[x.id] } : x)), ...items], [items, overrides])
+  const notes = useMemo(() => (Array.isArray(noteItems) ? noteItems : []).map((x) => ({ ...x, builtin: true, fromNotes: true, image: '', createdAt: 0 })), [noteItems])
+  const all = useMemo(() => [...KKM_COLLECTION, ...notes].map((x) => (overrides[x.id] ? { ...x, ...overrides[x.id] } : x)).concat(items), [items, overrides, notes])
   const counts = useMemo(() => {
     const c = {}
     for (const it of all) c[it.month] = (c[it.month] || 0) + 1
@@ -974,7 +981,7 @@ function Card({ item, t, monthName, onOpen }) {
       )}
       <span className="boh-card__body">
         <span className="boh-type"><Icon size={14} />{t.types[item.type]}{monthName && <span className="boh-type__month"> · {monthName}</span>}</span>
-        {item.builtin && <span className="boh-card__rec">{t.recommended}</span>}
+        {item.builtin && <span className="boh-card__rec">{item.fromNotes ? t.fromNotes : t.recommended}</span>}
         <span className="boh-card__title">{item.title}</span>
         {(item.creator || item.when) && <span className="boh-card__by">{[item.creator, item.when].filter(Boolean).join(' · ')}</span>}
         {item.text && !item.text.startsWith('Ajánlás:') && <span className="boh-card__text">{item.text.split('\n\nAjánlás:')[0]}</span>}
