@@ -2231,3 +2231,18 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
   .cr-members__code { font-size: 0.72rem; padding: 0.15rem 0.3rem; }
   .cr-members__list li .cr-iconbtn--sm { width: 28px; height: 28px; }
 }
+
+/* ── Instructions vetítés: az aktuális lépés mindig látszik ── */
+.cr-stepsrun.cr-full { justify-content: flex-start; gap: 0.9rem; padding-bottom: 1.2rem; }
+.cr-stepsrun .cr-stepsrun__title { flex: none; margin: 0; }
+.cr-stepsrun .cr-stepsrun__list { flex: 1 1 auto; min-height: 0; max-height: none; }
+.cr-stepsrun .cr-bigtime--md, .cr-stepsrun .cr-stepsrun__time { flex: none; font-size: clamp(2.6rem, min(14vw, 15vh), 9rem); line-height: 0.95; }
+.cr-stepsrun .cr-controls { flex: none; }
+/* párok / csoportok: egy sorban, vízszintesen görgethetők */
+.cr-stepsrun .cr-tps-pairs { flex: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; max-width: 100%; max-height: none; padding: 0.15rem 0.2rem 0.4rem; scrollbar-width: thin; }
+.cr-stepsrun .cr-tps-pairs span { flex: none; white-space: nowrap; padding: 0.35rem 0.8rem; font-size: 0.92rem; }
+.cr-stepsrun .cr-stepsrun__groups span { display: inline-flex; flex-direction: row; align-items: baseline; gap: 0.4rem; }
+.cr-stepsrun .cr-stepsrun__groups b { font-size: 0.68rem; letter-spacing: 0.06em; opacity: 0.65; }
+/* ha a sor rövidebb a képernyőnél, középen marad */
+.cr-stepsrun .cr-tps-pairs > span:first-child { margin-left: auto; }
+.cr-stepsrun .cr-tps-pairs > span:last-child { margin-right: auto; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FullScreen, Sheet, Icon, play } from './ui.jsx'
 import { fmtTime, isAbsent, pickName, shuffle, uid } from './model.js'
@@ -186,14 +186,38 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
   const pickMusic = (ch) => setMusic((m) => (m === ch ? null : ch))
   const [showPlayer, setShowPlayer] = useState(false) // a Spotify-lejátszó alapból rejtve
   // az aktuális instrukció mindig látható: lépésváltáskor a lista odagörget (csak a listán belül)
+  // ha a lépés így sem fér ki, a betűmérete addig csökken, amíg egészében látszik (ablakméret-váltáskor is)
   const listRef = useRef(null)
+  const [vp, setVp] = useState(0)
   useEffect(() => {
+    const on = () => setVp((n) => n + 1)
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  useLayoutEffect(() => {
     const list = listRef.current
     const cur = list?.querySelector('.is-current')
     if (!list || !cur) return
-    const top = cur.offsetTop - list.offsetTop - (list.clientHeight - cur.offsetHeight) / 2
-    list.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
-  }, [i])
+    list.querySelectorAll('li').forEach((li) => { li.style.fontSize = '' })
+    let fs = parseFloat(getComputedStyle(cur).fontSize) || 24
+    const room = list.clientHeight - 10
+    while (room > 40 && cur.offsetHeight * 1.03 > room && fs > 12) { fs -= 1; cur.style.fontSize = `${fs}px` }
+  }, [i, vp])
+  // görgetés az aktuális lépéshez – a kirajzolás után (a betűméret-igazítás már megtörtént)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const list = listRef.current
+      const cur = list?.querySelector('.is-current')
+      if (!list || !cur) return
+      const top = cur.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - (list.clientHeight - cur.offsetHeight) / 2
+      const target = Math.max(0, Math.min(top, list.scrollHeight - list.clientHeight))
+      list.scrollTo({ top: target, behavior: 'smooth' })
+      // ha a sima görgetés nem futott le (pl. a böngésző épp nem animál), azonnal a helyére
+      t2 = setTimeout(() => { if (Math.abs(list.scrollTop - target) > 4) list.scrollTop = target }, 550)
+    }, 60)
+    let t2
+    return () => { clearTimeout(t); clearTimeout(t2) }
+  }, [i, vp])
   const topRef = useRef(null)
   // a lenyitott lejátszó kívülre kattintva becsukódik
   useEffect(() => {
@@ -251,7 +275,7 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
       )}
       {modeOf(cur) === 'groups' && groups.length > 0 && (
         <div className="cr-tps-pairs cr-stepsrun__groups">
-          {groups.map((g, k) => <span key={k}><b>{g.name || `Group ${k + 1}`}</b>{g.members.map((s) => pickName(s, doc.students)).join(', ')}</span>)}
+          {groups.map((g, k) => <span key={k}><b>{g.name || `Group ${k + 1}`}</b> {g.members.map((s) => pickName(s, doc.students)).join(', ')}</span>)}
         </div>
       )}
       <div className="cr-controls">
