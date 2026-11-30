@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { Sheet, Icon, play, lockBody, unlockBody } from './ui.jsx'
 import { useCountdown } from './tools.jsx'
 import { fmtTime, dayKey, nameOf } from './model.js'
-import { api, connect, disconnect, finishLogin, getToken, isConfigured, isConnected, loadSdk } from './spotify.js'
+import { api, connect, disconnect, finishLogin, getToken, isConfigured, isConnected, isMobile, loadSdk } from './spotify.js'
 
 /*
   „Időzítő és zene” – egy eszköz, három választással:
@@ -291,7 +291,76 @@ function useSdkPlayer(uri, playlist) {
   }
 }
 
+// ── Mobil: a telefon Spotify-appjának vezérlése (Spotify Connect) – a böngészős lejátszó (Web Playback
+// SDK) mobilon nem működik. Az app legyen megnyitva a telefonon (vagy bármelyik eszközön); a zene ott szól. ──
+function useConnectPlayer(uri, playlist) {
+  const [st, setSt] = useState({ ready: false, paused: true, track: null, volume: savedVolume(), error: null })
+  const set = (patch) => setSt((x) => ({ ...x, ...patch }))
+  const device = useRef(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    if (!uri) return undefined
+    let alive = true
+    ;(async () => {
+      try {
+        const { devices = [] } = (await api('/me/player/devices')) || {}
+        const d = devices.find((x) => x.is_active) || devices.find((x) => x.type === 'Smartphone') || devices[0]
+        if (!d) { if (alive) set({ error: 'nodevice' }); return }
+        device.current = d.id
+        let offset
+        try {
+          const info = await api(`/playlists/${playlist}?fields=tracks.total`)
+          const total = info?.tracks?.total || 0
+          if (total > 1) offset = { position: Math.floor(Math.random() * total) }
+        } catch { /* az elejéről */ }
+        await api(`/me/player/play?device_id=${d.id}`, { method: 'PUT', body: { context_uri: uri, ...(offset ? { offset } : {}) } })
+        api(`/me/player/shuffle?state=true&device_id=${d.id}`, { method: 'PUT' }).catch(() => {})
+        if (alive) set({ ready: true, error: null, paused: false })
+      } catch (e) {
+        if (alive) set({ error: /not-connected|token/.test(e.message) ? 'auth' : 'play' })
+      }
+    })()
+    // a lejátszás állapota (szám, szünet) néhány másodpercenként
+    const poll = setInterval(async () => {
+      try {
+        const p = await api('/me/player')
+        if (!alive || !p) return
+        const t = p.item
+        set({ paused: !p.is_playing, track: t ? { name: t.name, artist: (t.artists || []).map((a) => a.name).join(', '), image: t.album?.images?.[0]?.url } : null })
+      } catch { /* */ }
+    }, 4000)
+    return () => {
+      alive = false
+      clearInterval(poll)
+      // a vetítés / időzítő bezárásakor a zene is álljon le
+      if (device.current) api(`/me/player/pause?device_id=${device.current}`, { method: 'PUT' }).catch(() => {})
+    }
+  }, [uri, playlist, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const call = (path, method = 'PUT', after = null) => api(`${path}${path.includes('?') ? '&' : '?'}device_id=${device.current || ''}`, { method })
+    .then(() => after && set(after)).catch(() => {})
+  return {
+    ...st,
+    toggle: () => (st.paused ? call('/me/player/play', 'PUT', { paused: false }) : call('/me/player/pause', 'PUT', { paused: true })),
+    pause: () => call('/me/player/pause', 'PUT', { paused: true }),
+    resume: () => call('/me/player/play', 'PUT', { paused: false }),
+    next: () => call('/me/player/next', 'POST'),
+    prev: () => call('/me/player/previous', 'POST'),
+    setVolume: (v) => {
+      set({ volume: v })
+      try { localStorage.setItem(VOL_KEY, String(v)) } catch { /* */ }
+      call(`/me/player/volume?volume_percent=${Math.round(v * 100)}`)
+    },
+    retry: () => { set({ error: null }); setAttempt((n) => n + 1) },
+  }
+}
+
+// melyik lejátszó: összekötött Spotify-fióknál asztalon a böngésző, mobilon a Spotify-app; különben a beágyazott sáv
+const musicMode = () => (!isConfigured() || !isConnected() ? 'embed' : isMobile() ? 'connect' : 'sdk')
+
 const SDK_ERRORS = {
+  nodevice: 'Open the Spotify app on this phone (or on any device), then tap Try again.',
   auth: 'Spotify connection expired – please reconnect.',
   premium: 'The built-in player needs Spotify Premium.',
   play: 'Couldn\'t start playback. Try the play button.',
@@ -300,11 +369,12 @@ const SDK_ERRORS = {
 }
 
 function MusicBar({ m }) {
-  if (m.error && m.error !== 'play') {
+  if (m.error && (m.error !== 'play' || m.retry)) {
     return (
       <div className="cr-mbar cr-mbar--error">
         <span>{SDK_ERRORS[m.error] || SDK_ERRORS.sdk}</span>
         {m.error === 'auth' && <button className="cr-pillbtn cr-pillbtn--sm" onClick={() => connect()}>Connect</button>}
+        {(m.error === 'nodevice' || m.error === 'play') && m.retry && <button className="cr-pillbtn cr-pillbtn--sm" onClick={m.retry}>Try again</button>}
       </div>
     )
   }
@@ -335,15 +405,17 @@ function MusicBar({ m }) {
 export function InlineMusic({ channel, doc, hidden = false }) {
   const id = playlistId(linkOf(doc, channel))
   const host = useRef(null)
-  const [useSdk] = useState(() => isConfigured() && isConnected())
+  const [mode] = useState(musicMode)
   const uri = id ? `spotify:playlist:${id}` : null
-  const sdk = useSdkPlayer(useSdk ? uri : null, id)
-  const embed = useSpotify(host, useSdk ? null : uri)
+  const sdk = useSdkPlayer(mode === 'sdk' ? uri : null, id)
+  const cp = useConnectPlayer(mode === 'connect' ? uri : null, id)
+  const embed = useSpotify(host, mode === 'embed' ? uri : null)
+  const useSdk = mode !== 'embed'
   if (!id) return null
   return (
     // rejtve is szól: a lejátszó a helyén marad, csak nem látszik (kinyitva léptethető)
     <div className={`cr-inmusic ${hidden ? 'is-hidden' : ''}`} aria-hidden={hidden || undefined}>
-      {useSdk ? <MusicBar m={sdk} />
+      {useSdk ? <MusicBar m={mode === 'connect' ? cp : sdk} />
         : embed.error ? <p className="cr-hint">The Spotify player didn't load. Check your internet connection.</p>
           : <div ref={host} className="cr-session__embed" />}
     </div>
@@ -357,10 +429,13 @@ export function SessionPlayer({ session, onMode, onClose }) {
   const id = playlistId(session.link)
   const host = useRef(null)
   // Ha Spotify-fiókkal csatlakozva vagy: saját lejátszó; különben a beágyazott Spotify-sáv
-  const [useSdk] = useState(() => isConfigured() && isConnected())
+  const [mode] = useState(musicMode)
+  const useSdk = mode !== 'embed'
   const uri = id ? `spotify:playlist:${id}` : null
-  const sdk = useSdkPlayer(useSdk ? uri : null, id)
-  const embed = useSpotify(host, useSdk ? null : uri)
+  const sdkP = useSdkPlayer(mode === 'sdk' ? uri : null, id)
+  const cp = useConnectPlayer(mode === 'connect' ? uri : null, id)
+  const sdk = mode === 'connect' ? cp : sdkP
+  const embed = useSpotify(host, mode === 'embed' ? uri : null)
   const music = useSdk ? sdk : embed
   const [done, setDone] = useState(false)
   const full = session.mode === 'full'

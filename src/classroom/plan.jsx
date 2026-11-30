@@ -1071,7 +1071,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                   {/* munkaforma – óra közben is átállítható */}
                   {/* lépésenkénti utasítások (Directions / Think–Pair–Share) vetítése */}
                   {!it.moved && hasSteps(it) && (
-                    <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" onClick={() => onRunSteps?.({ item: it, title })}>
+                    <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" onClick={() => onRunSteps?.({ item: it, title, key })}>
                       <Icon.play />Instructions · {it.steps.filter((x) => (x.text || '').trim()).length} steps
                     </button>
                   )}
@@ -1115,12 +1115,12 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                   {it.role === 'attendance' && quizletOn(doc) && (() => {
                     const helpers = helpersOn(doc, splitKey(key).date)
                     const qs = [...(doc.skills?.positive || [])].find((k) => k.key === 'quizlet')
-                    if (!helpers.length) return <button className="cr-link cr-lcard__qpick" onClick={() => onOpenQuizlet?.()}><Art name="quizlet" className="cr-art cr-art--xs" />Pick the Quizlet helper</button>
+                    if (!helpers.length) return <button className="cr-link cr-lcard__qpick" onClick={() => onOpenQuizlet?.()}><Art name="quizlet" className="cr-art cr-art--xs" />Pick the Quizlet Master</button>
                     const given = qs && doc.events.some((e) => e.l === key && e.k === qs.id)
                     const names = helpers.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
                     return (
                       <button className={`cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light cr-lcard__quizlet ${given ? 'is-given' : ''}`} disabled={!qs}
-                        title={given ? 'Already given for this lesson – click to give again' : 'New word set uploaded – give the Quizlet helper point'}
+                        title={given ? 'Already given for this lesson – click to give again' : 'New word set uploaded – give the Quizlet Master point'}
                         onClick={() => onQuizlet?.({ ids: helpers, skill: qs, step: { key, itemId: it.id, title } })}>
                         <Art name="quizlet" className="cr-art cr-art--xs" />{given ? '✓ ' : ''}Quizlet · {names}
                       </button>

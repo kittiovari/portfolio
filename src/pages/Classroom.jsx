@@ -9,7 +9,9 @@ import {
 } from '../classroom/tools.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, OrgIcon, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
-import { StepsRun, DirectionsTool } from '../classroom/steps.jsx'
+import { StepsRun, DirectionsTool, hasSteps } from '../classroom/steps.jsx'
+import { QuickNotes, openNotes } from '../classroom/notes.jsx'
+import { autoConnect } from '../classroom/spotify.js'
 import { useClassroom } from '../classroom/useClassroom.js'
 import { SkillArt } from '../classroom/art.jsx'
 import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.jsx'
@@ -72,6 +74,14 @@ export default function Classroom() {
   const [activeStep, setActiveStep] = useState(null) // { key, itemId, title } – erre a feladatra mennek a pontok
 
   useEffect(() => { try { localStorage.setItem('cr-class', cls) } catch { /* */ } }, [cls])
+  // Spotify: ha ezen az eszközön még nincs összekötve, a tanári belépéssel a szerverről átveszi
+  useEffect(() => { autoConnect().catch(() => {}) }, [])
+  // a böngészőfül címe: az osztály neve (nem a portfólió címe)
+  useEffect(() => {
+    const prev = document.title
+    document.title = `${meta?.label || cls.toUpperCase()} · Classroom`
+    return () => { document.title = prev }
+  }, [meta?.label, cls])
   useEffect(() => { setMode('normal'); setSelected(new Set()); setModal(null); setActiveStep(null) }, [cls])
   // kijelölt feladat → a diáknézet a munkaformát követi (pár → Pairs, csoport → Groups)
   const stepOrgNow = activeStep && doc ? (withSkeleton(getPlan(doc, activeStep.key)).items.find((x) => x.id === activeStep.itemId)?.org || '') : ''
@@ -385,6 +395,10 @@ export default function Classroom() {
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'toolkit' })}><Icon.grid />Toolkit</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
+            {/* gyors jegyzet óra közben (csak a tanárnak) */}
+            <button className="cr-dockbtn cr-dockbtn--notes" onClick={() => setModal({ kind: 'notes' })} title="Quick note – things to do after the lesson">
+              <Icon.pencil />Notes{openNotes(doc) > 0 && <i className="cr-dockbtn__n">{openNotes(doc)}</i>}
+            </button>
           </>
         )}
         {mode === 'attendance' && (
@@ -470,8 +484,17 @@ export default function Classroom() {
         )}
         {modal?.kind === 'steps' && (
           <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} title={modal.title} onClose={closeModal}
-            />
+            next={(() => {
+              // a lecke következő feladata, amelynek van instrukciója
+              if (!modal.key) return null
+              const list = withSkeleton(getPlan(doc, modal.key)).items.filter((x) => !x.moved && hasSteps(x))
+              const n = list[list.findIndex((x) => x.id === modal.item.id) + 1]
+              if (!n) return null
+              const t = n.aim || ({ warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', reflection: 'Self-reflection & Overall evaluation' })[n.role] || 'Task'
+              return { title: t, onGo: () => setModal({ kind: 'steps', item: n, title: t, key: modal.key }) }
+            })()} />
         )}
+        {modal?.kind === 'notes' && <QuickNotes key="notes" doc={doc} update={update} onClose={closeModal} context={activeStep?.title || ''} />}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}
         {modal?.kind === 'group' && <GroupEditor key={`group-${modal.group?.id || 'new'}`} doc={doc} group={modal.group} update={update} onClose={closeModal} />}

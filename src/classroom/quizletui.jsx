@@ -36,7 +36,7 @@ function TurnPicker({ doc, start, label, per, exclude, onSet }) {
           return s ? <span key={id} className="cr-qchip"><Avatar a={s.avatar} />{nameOf(s)} {s.last}<button type="button" onClick={() => toggle(id)} aria-label={`Remove ${nameOf(s)}`}><Icon.close /></button></span> : null
         }) : <span className="cr-muted">Nobody yet – pick below or use Suggest.</span>}
       </div>
-      <div className="cr-qturn__pick" role="group" aria-label={`Pick the Quizlet helper for ${label}`}>
+      <div className="cr-qturn__pick" role="group" aria-label={`Pick the Quizlet Master for ${label}`}>
         {sortStudents(doc.students).map((s) => (
           <button key={s.id} type="button" className={`cr-qpick ${chosen.includes(s.id) ? 'is-on' : ''}`} aria-pressed={chosen.includes(s.id)} onClick={() => toggle(s.id)} title={`${counts[s.id] || 0} turn${counts[s.id] === 1 ? '' : 's'} so far`}>
             <Avatar a={s.avatar} /><span>{nameOf(s)}</span>{counts[s.id] ? <small>{counts[s.id]}×</small> : null}
@@ -69,20 +69,20 @@ export function QuizletSettings({ doc, update }) {
           <input type="url" value={q.url || ''} placeholder="https://quizlet.com/class/…" onChange={(e) => setQ({ url: e.target.value.trim() })} />
         </label>
         <div className="cr-qset__row">
-          <label className="cr-field"><span>New Quizlet helper</span>
+          <label className="cr-field"><span>New Quizlet Master</span>
             <select value={two ? 2 : 1} onChange={(e) => setQ({ every: Number(e.target.value), start: q.start || cur })}>
               <option value={1}>every Monday</option>
               <option value={2}>every 2nd Monday</option>
             </select>
           </label>
-          <label className="cr-field"><span>Helpers at a time</span>
+          <label className="cr-field"><span>Quizlet Masters at a time</span>
             <select value={per} onChange={(e) => setQ({ per: Number(e.target.value) })}>
               {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
         </div>
         <p className="cr-muted cr-qset__note">
-          The helper uploads a new word set to Quizlet. Give the <b>Quizlet helper</b> point on the <b>Attendance</b> card of the lesson – this also shows students the date of the newest set.
+          The Quizlet Master uploads a new word set to Quizlet. Give the <b>Quizlet Master</b> point on the <b>Attendance</b> card of the lesson – this also shows students the date of the newest set.
           {last?.at ? <> Newest set: <b>{new Date(last.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b>{lastBy ? ` (${lastBy})` : ''}.</> : null}
         </p>
         <TurnPicker doc={doc} start={cur} label={two ? 'These two weeks' : 'This week'} per={per} exclude={q.turns?.[nextTurnStart(q, cur)] || []} onSet={(ids) => setTurn(cur, ids)} />
@@ -159,7 +159,7 @@ export function StudentQuizletCard({ data }) {
       {helpers.length > 0 && (
         <p className="cr-qcard__who">
           <span className="cr-qcard__avs">{helpers.map((s) => <Avatar key={s.id} a={s.avatar} />)}</span>
-          <span>Quizlet helper{helpers.length > 1 ? 's' : ''}: <b>{helpers.map((s) => `${nameOf(s)} ${s.last ? `${s.last[0]}.` : ''}`.trim()).join(', ')}</b>
+          <span>Quizlet Master{helpers.length > 1 ? 's' : ''}: <b>{helpers.map((s) => `${nameOf(s)} ${s.last ? `${s.last[0]}.` : ''}`.trim()).join(', ')}</b>
             {q.from && <small>{fmtDay(q.from)} – {fmtDay(q.to)}</small>}</span>
         </p>
       )}

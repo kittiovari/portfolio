@@ -278,7 +278,7 @@ export const SKILL_DEFS = [
   { key: 'late', name: 'Late', icon: '⏰', value: -1, re: /^late$|^késés$/i },
   { key: 'no_hw', name: 'No homework', icon: '🗑️', value: -2, re: /no homework|nincs házi/i },
   // a heti / kétheti Quizlet-felelős munkája (új szókészlet feltöltése) – az Attendance kártyáról adható
-  { key: 'quizlet', name: 'Quizlet helper', icon: 'art:quizlet', value: 2, re: /quizlet/i },
+  { key: 'quizlet', name: 'Quizlet Master', icon: 'art:quizlet', value: 2, re: /quizlet/i },
 ]
 // Melyik lépésnél / munkaformánál mi adható
 export const POINT_RULES = {
@@ -321,6 +321,11 @@ export function ensureSkills(doc) {
     if (i >= 0) list[i] = { ...list[i], key: def.key }
     else list.push({ id: uid(), key: def.key, name: def.name, icon: def.icon, value: def.value })
     changed = true
+  }
+  // a korábbi „Quizlet helper” név: Quizlet Master
+  for (const list of [sk.positive, sk.negative]) {
+    const i = list.findIndex((k) => k.key === 'quizlet' && k.name === 'Quizlet helper')
+    if (i >= 0) { list[i] = { ...list[i], name: 'Quizlet Master' }; changed = true }
   }
   return changed ? { ...doc, skills: sk } : doc
 }

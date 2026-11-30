@@ -26,7 +26,26 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'
 const write = (v) => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY) } catch { /* */ } }
 
 export const isConnected = () => Boolean(read()?.refresh)
-export function disconnect() { write(null) }
+// a kapcsolat a szerveren is (tanári belépéssel): így minden eszközön automatikusan összekötött
+const vault = (method, body) => fetch('/api/spotify', {
+  method, credentials: 'same-origin', cache: 'no-store',
+  ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+}).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+export function disconnect() { write(null); vault('DELETE') }
+// tanári oldal betöltésekor: ha ebben a böngészőben még nincs kapcsolat, a szerverről átveszi
+export async function autoConnect() {
+  if (!isConfigured()) return false
+  const v = await vault('GET')
+  const local = read()?.refresh
+  // ez az eszköz már össze van kötve, a szerveren még nincs: feltöltjük (a többi eszköz innen veszi át)
+  if (local) { if (v && !v.refresh) vault('PUT', { refresh: local }); return true }
+  if (v?.refresh) { write({ refresh: v.refresh }); return true }
+  return false
+}
+// mobil böngészőben a Web Playback SDK nem működik (Spotify-korlát): ott a telefon Spotify-appját
+// vezéreljük (Spotify Connect)
+export const isMobile = () => typeof navigator !== 'undefined'
+  && (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)))
 
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const randomString = (n = 64) => b64url(crypto.getRandomValues(new Uint8Array(n))).slice(0, n)
@@ -66,6 +85,8 @@ async function tokenRequest(body) {
     exp: Date.now() + (data.expires_in - 60) * 1000,
   }
   write(next)
+  // új (rotált) frissítő token: a szerveren is frissítjük, hogy a többi eszköz is használhassa
+  if (data.refresh_token && data.refresh_token !== prev?.refresh) vault('PUT', { refresh: data.refresh_token })
   return next
 }
 
@@ -99,7 +120,14 @@ export async function getToken() {
   if (t.access && t.exp > Date.now()) return t.access
   if (!refreshing) {
     refreshing = tokenRequest({ grant_type: 'refresh_token', refresh_token: t.refresh })
-      .catch((e) => { if (/token 400/.test(e.message)) disconnect(); throw e })
+      .catch(async (e) => {
+        if (!/token 400/.test(e.message)) throw e
+        // lehet, hogy egy másik eszköz már frissítette: a szerveren lévő újabb tokennel még egyszer
+        const v = await vault('GET')
+        if (v?.refresh && v.refresh !== t.refresh) return tokenRequest({ grant_type: 'refresh_token', refresh_token: v.refresh })
+        write(null)
+        throw e
+      })
       .finally(() => { refreshing = null })
   }
   return (await refreshing).access

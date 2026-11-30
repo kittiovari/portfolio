@@ -133,7 +133,7 @@ export function stageColor(hex) {
 const FOCUS_KEY = 'cr-steps-focus'
 const focusPref = () => { try { return localStorage.getItem(FOCUS_KEY) !== '0' } catch { return true } }
 
-export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
+export function StepsRun({ doc, item, title, onClose, withMusic = true, next = null }) {
   // a nem aktuális lépések elmosva (kikapcsolható, a böngésző megjegyzi)
   const [focus, setFocus] = useState(focusPref)
   const toggleFocus = () => setFocus((f) => { try { localStorage.setItem(FOCUS_KEY, f ? '0' : '1') } catch { /* */ } return !f })
@@ -263,6 +263,12 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true }) {
         {secs > 0 && <button className="cr-ctrl cr-ctrl--text cr-stepsrun__add" onClick={() => c.add(300)} title="Add 5 minutes">+5 min</button>}
         <button className={`cr-ctrl ${secs > 0 ? '' : 'cr-ctrl--main'}`} onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next step"><Icon.next /></button>
       </div>
+      {/* az utolsó lépésnél: tovább a lecke következő vetíthető feladatára */}
+      {next && i === steps.length - 1 && (
+        <button type="button" className="cr-stepsrun__next" onClick={next.onGo} title="Present the next task's instructions">
+          <small>Next task</small><b>{next.title}</b><Icon.next />
+        </button>
+      )}
     </FullScreen>
   )
 }

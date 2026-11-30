@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import { profileArt, classArt } from '../components/AreaIllustrations.jsx'
@@ -20,6 +20,12 @@ function ClassPage({ id }) {
   const title = t.topics.classes?.[id]?.title ?? LANGUAGE_PROFILES.find((p) => p.id === id)?.label ?? id.toUpperCase()
   const Art = classArt(`language-${id}`)
   const TeacherArt = profileArt.teacher
+  // a böngészőfül címe a csoport neve (nem a portfólió címe)
+  useEffect(() => {
+    const prev = document.title
+    document.title = `${title} · English`
+    return () => { document.title = prev }
+  }, [title])
 
   return (
     <main className="landing">

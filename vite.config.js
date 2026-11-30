@@ -15,6 +15,7 @@ const API_ROUTES = [
   { re: /^\/api\/studentview\/([^/]+)$/, fn: 'studentview', keys: ['cls'] },
   { re: /^\/api\/studentwork\/([^/]+)$/, fn: 'studentwork', keys: ['cls'] },
   { re: /^\/api\/school$/, fn: 'school', keys: [] },
+  { re: /^\/api\/spotify$/, fn: 'spotify', keys: [] },
   { re: /^\/api\/classes$/, fn: 'classes', keys: [] },
   { re: /^\/api\/classarchive\/([^/]+)(?:\/([^/]+))?$/, fn: 'classarchive', keys: ['cls', 'year'] },
   { re: /^\/api\/classfile\/([^/]+)(?:\/([^/]+))?$/, fn: 'classfile', keys: ['cls', 'id'] },
