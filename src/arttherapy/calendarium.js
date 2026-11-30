@@ -50,4 +50,4 @@ export const CALENDAR = Object.fromEntries(MONTH_IDS.map((id) => {
   return [id, { ...base, days: [...(base.days || []), ...extra] }]
 }))
 
-export const TYPE_IDS = ['artwork', 'tradition', 'myth', 'feast', 'own', 'reflection']
+export const TYPE_IDS = ['music', 'poem', 'prose', 'artwork']

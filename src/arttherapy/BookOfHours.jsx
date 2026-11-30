@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useLanguage } from '../i18n/LanguageContext.jsx'
+import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import PasswordModal from '../components/PasswordModal.jsx'
 import { MONTHS, MONTH_NAMES, WEEKDAYS, CALENDAR, KINDS, TYPE_IDS, monthById, currentMonthId } from './calendarium.js'
 import { LITERATURE, PERIODS } from './kalendarium-data.js'
@@ -10,7 +10,7 @@ import { DAY_IMAGES } from './kalendarium-kepek.js'
 import { JANKOVICS, JK_DAYS, JK_SIGNS, JK_MONTHS } from './forras-jankovics.js'
 import { SILVERMAN, SV_SIGNS, SV_ELEMENTS } from './forras-silverman.js'
 import { ARISTOTLE, COSMOS } from './forras-arisztotelesz.js'
-import { ANTALFAI, KKM_INTRO, KKM_SEASONS, KKM_TRANSITIONS, KKM_ELEMENTS, KKM_MONTHS, SEASON_OF } from './forras-antalfai.js'
+import { ANTALFAI, KKM_SEASONS, KKM_TRANSITIONS, KKM_ELEMENTS, KKM_MONTHS, SEASON_OF, KKM_COLLECTION } from './forras-antalfai.js'
 import { MoonIcon, SEASON_ICON, TYPE_ICON, Search, Plus, Lock, Close, Pencil, Trash, ImageIcon, LinkIcon } from './HoursIcons.jsx'
 import '../components/Hero.css'
 import '../pages/Landing.css'
@@ -83,7 +83,13 @@ const L = {
     loading: 'Betöltés…',
     loadError: 'A gyűjteményt most nem sikerült betölteni.',
     retry: 'Újra',
-    types: { artwork: 'Műalkotás', tradition: 'Hagyomány', myth: 'Mitológia', feast: 'Ünnep', own: 'Saját alkotás', reflection: 'Reflexió' },
+    types: { music: 'Zene', poem: 'Vers', prose: 'Próza', artwork: 'Műalkotás', tradition: 'Hagyomány', myth: 'Mitológia', feast: 'Ünnep', own: 'Saját alkotás', reflection: 'Reflexió' },
+    recommended: 'Ajánlott',
+    fromNotes: 'Órán',
+    addLink: 'Link hozzáadása (pl. Spotify, YouTube)', changeLink: 'Link módosítása', removeLink: 'Link eltávolítása', linkPh: 'https://open.spotify.com/… vagy https://youtube.com/…',
+    dropHint: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle.',
+    dropHintReorder: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle. A kártyák húzással átrendezhetők.',
+    dropBusy: 'Feltöltés…',
     form: {
       newTitle: 'Új elem', editTitle: 'Elem szerkesztése',
       month: 'Hónap', type: 'Típus', title: 'Cím', creator: 'Alkotó / forrás', when: 'Idő / keletkezés',
@@ -91,6 +97,8 @@ const L = {
       addImage: 'Kép kiválasztása', changeImage: 'Másik kép', removeImage: 'Kép eltávolítása',
       save: 'Mentés', saving: 'Mentés…', cancel: 'Mégse',
       titlePh: 'pl. Szüret', creatorPh: 'pl. Limbourg fivérek', whenPh: 'pl. 1412–1416 k.',
+      previewFromLink: 'Előnézet a linkből', previewLoading: 'Előnézet keresése…', previewHint: 'Ha nincs kép, a linkből automatikus előnézet készül, különben egyedi borító.', previewNone: 'Ehhez a linkhez nem találtam előnézeti képet – egyedi borítót kap.', previewError: 'Az előnézetet most nem sikerült lekérni.',
+      attachment: 'Csatolmány (PDF, hang)', addAttachment: 'Fájl csatolása', changeAttachment: 'Másik fájl', removeAttachment: 'Csatolmány eltávolítása',
       required: 'A cím kötelező.', saveError: 'A mentés nem sikerült.', imageError: 'A képet nem sikerült feltölteni (max. 5 MB, JPG/PNG/WebP/GIF).',
     },
     del: 'Törlés', confirmDel: 'Biztosan törlöd ezt az elemet? A hozzá tartozó kép is törlődik, és ez nem vonható vissza.',
@@ -153,7 +161,13 @@ const L = {
     loading: 'Loading…',
     loadError: 'The collection could not be loaded right now.',
     retry: 'Retry',
-    types: { artwork: 'Artwork', tradition: 'Tradition', myth: 'Mythology', feast: 'Feast', own: 'Own work', reflection: 'Reflection' },
+    types: { music: 'Music', poem: 'Poem', prose: 'Prose', artwork: 'Artwork', tradition: 'Tradition', myth: 'Mythology', feast: 'Feast', own: 'Own work', reflection: 'Reflection' },
+    recommended: 'Recommended',
+    fromNotes: 'In class',
+    addLink: 'Add link (e.g. Spotify, YouTube)', changeLink: 'Change link', removeLink: 'Remove link', linkPh: 'https://open.spotify.com/… or https://youtube.com/…',
+    dropHint: 'Drop an image, PDF, audio file, link or text here to add it.',
+    dropHintReorder: 'Drop an image, PDF, audio file, link or text here to add it. Drag cards to reorder.',
+    dropBusy: 'Uploading…',
     form: {
       newTitle: 'New item', editTitle: 'Edit item',
       month: 'Month', type: 'Type', title: 'Title', creator: 'Creator / source', when: 'Date / period',
@@ -161,6 +175,8 @@ const L = {
       addImage: 'Choose image', changeImage: 'Replace image', removeImage: 'Remove image',
       save: 'Save', saving: 'Saving…', cancel: 'Cancel',
       titlePh: 'e.g. Grape harvest', creatorPh: 'e.g. Limbourg brothers', whenPh: 'e.g. c. 1412–1416',
+      previewFromLink: 'Preview from link', previewLoading: 'Fetching preview…', previewHint: 'Without an image, a preview is taken from the link, otherwise a generated cover is used.', previewNone: 'No preview image found for this link – a generated cover will be used.', previewError: 'Could not fetch the preview right now.',
+      attachment: 'Attachment (PDF, audio)', addAttachment: 'Attach file', changeAttachment: 'Replace file', removeAttachment: 'Remove attachment',
       required: 'Title is required.', saveError: 'Saving failed.', imageError: 'Image upload failed (max 5 MB, JPG/PNG/WebP/GIF).',
     },
     del: 'Delete', confirmDel: 'Delete this item? Its image is deleted too, and this cannot be undone.',
@@ -188,13 +204,92 @@ const api = {
     const res = await fetch(`/api/hours/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin' })
     if (!res.ok) throw new Error(String(res.status))
   },
-  async upload(blob) {
-    const res = await fetch('/api/hoursfile', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': blob.type }, body: blob })
+  async upload(blob, name = '') {
+    const res = await fetch('/api/hoursfile', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': blob.type, 'X-File-Name': encodeURIComponent(name) }, body: blob })
     if (!res.ok) throw new Error(String(res.status))
     return (await res.json()).id
   },
 }
 const imgUrl = (id) => `/api/hoursfile/${id}`
+async function saveOrder(month, ids) {
+  const res = await fetch('/api/hours', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: { month, ids } }) })
+  if (!res.ok) throw new Error(String(res.status))
+}
+// Behúzott tartalom típusának becslése
+const IMAGE_RE = /^image\/(png|jpeg|webp|gif)$/
+const ATTACH_RE = /^(application\/pdf|audio\/(mpeg|mp4|x-m4a|aac|ogg|wav|x-wav|webm|flac))$/
+const typeForFile = (f) => (f.type.startsWith('audio/') ? 'music' : f.type === 'application/pdf' ? 'prose' : 'artwork')
+const typeForLink = (url) => {
+  const h = hostOf(url)
+  if (/spotify|soundcloud|bandcamp|music\.apple|deezer/.test(h)) return 'music'
+  if (/\.(png|jpe?g|webp|gif)(\?|$)/i.test(url) || /wikimedia|wikiart|artsandculture|museum|muzeum|gallery|galeria/.test(h)) return 'artwork'
+  if (/youtu|vimeo/.test(h)) return 'music'
+  return 'prose'
+}
+const baseName = (n) => n.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim()
+const attachLabel = (type) => (type === 'application/pdf' ? 'PDF' : type?.startsWith('audio/') ? 'HANG' : '')
+async function linkPreview(url) {
+  const res = await fetch('/api/hourspreview', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })
+  if (!res.ok) throw new Error(String(res.status))
+  return res.json()
+}
+const hostOf = (link) => { try { return new URL(link).hostname.replace(/^www\./, '') } catch { return '' } }
+const SITE_NAMES = { 'open.spotify.com': 'Spotify', 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'vimeo.com': 'Vimeo', 'soundcloud.com': 'SoundCloud' }
+const siteOf = (link) => { const h = hostOf(link); return SITE_NAMES[h] || h }
+// Lejátszó-beágyazás: YouTube (nocookie), Spotify, Vimeo, SoundCloud
+function embedOf(link) {
+  let u
+  try { u = new URL(link) } catch { return null }
+  const h = u.hostname.replace(/^(www|m|music)\./, '')
+  if (h === 'youtu.be' || h === 'youtube.com') {
+    const id = h === 'youtu.be' ? u.pathname.slice(1) : (u.searchParams.get('v') || u.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/)?.[1])
+    const list = u.searchParams.get('list')
+    if (id && /^[\w-]{6,20}$/.test(id)) return { src: `https://www.youtube-nocookie.com/embed/${id}${list ? `?list=${encodeURIComponent(list)}` : ''}`, kind: 'video' }
+    if (list) return { src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}`, kind: 'video' }
+  }
+  if (h === 'open.spotify.com') {
+    const m = u.pathname.match(/\/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/)
+    if (m) return { src: `https://open.spotify.com/embed/${m[1]}/${m[2]}`, kind: m[1] === 'track' || m[1] === 'episode' ? 'audio-small' : 'audio' }
+  }
+  if (h === 'vimeo.com') {
+    const id = u.pathname.match(/\/(\d{5,})/)?.[1]
+    if (id) return { src: `https://player.vimeo.com/video/${id}`, kind: 'video' }
+  }
+  if (h === 'soundcloud.com') return { src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(link)}&visual=false`, kind: 'audio-small' }
+  return null
+}
+function Player({ link, title }) {
+  const e = embedOf(link)
+  if (!e) return null
+  return (
+    <div className={`boh-player boh-player--${e.kind}`}>
+      <iframe src={e.src} title={title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
+    </div>
+  )
+}
+
+// Generált borító – ha az elemnek nincs képe: típus + cím alapján, természetközeli színekkel
+const COVER_HUES = [[96, 22], [140, 18], [38, 38], [20, 40], [200, 22], [260, 18], [170, 20], [55, 35]]
+function hashOf(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
+const COVER_PATTERN = {
+  music: <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".35">{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M-10 ${70 + i * 9} C 60 ${55 + i * 9}, 140 ${90 + i * 9}, 230 ${68 + i * 9}`} />)}</g>,
+  poem: <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".3">{[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M30 ${40 + i * 14} H ${120 + ((i * 37) % 60)}`} />)}</g>,
+  prose: <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".28">{[0, 1, 2, 3, 4, 5, 6].map((i) => <path key={i} d={`M28 ${34 + i * 12} H 192`} />)}</g>,
+  artwork: <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".35"><rect x="40" y="26" width="140" height="98" rx="2" /><rect x="52" y="38" width="116" height="74" /><path d="M52 100 82 72 104 92 122 78 168 108" /><circle cx="140" cy="56" r="7" /></g>,
+}
+function Cover({ item, t }) {
+  const [h, sat] = COVER_HUES[hashOf(item.title + item.type) % COVER_HUES.length]
+  const Icon = TYPE_ICON[item.type] || TYPE_ICON.artwork
+  const site = attachLabel(item.attachment?.type) || item.site || (item.link ? siteOf(item.link) : '')
+  return (
+    <span className="boh-cover" style={{ '--h': h, '--s': `${sat}%` }} aria-hidden="true">
+      <svg className="boh-cover__pattern" viewBox="0 0 220 150" preserveAspectRatio="xMidYMid slice">{COVER_PATTERN[item.type] || COVER_PATTERN.artwork}</svg>
+      <span className="boh-cover__icon"><Icon size={22} /></span>
+      {site && <span className="boh-cover__site">{site}</span>}
+    </span>
+  )
+}
 
 // Nagy (telefonos) fotók kicsinyítése feltöltés előtt: max. 2000 px, JPEG
 async function prepareImage(file) {
@@ -217,6 +312,8 @@ const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 function BookOfHours() {
   const { language, setLanguage } = useLanguage()
+  // saját órai jegyzetekből gyűjtött művek – a védett (titkosított) tartalomból
+  const noteItems = useTranslation().topics?.arttherapy?.notesItems
   const t = L[language] || L.hu
   const names = MONTH_NAMES[language] || MONTH_NAMES.hu
   const monthLabel = (id) => { const x = monthById(id); return x ? `${names[x.m]} ${x.y}` : '' }
@@ -233,11 +330,18 @@ function BookOfHours() {
   const [detail, setDetail] = useState(null)
   const [draft, setDraft] = useState(null)
   const [askOwner, setAskOwner] = useState(null)
+  const [order, setOrder] = useState({})
+  const [overrides, setOverrides] = useState({})
+  const [dropOver, setDropOver] = useState(false)
+  const [dropBusy, setDropBusy] = useState(false)
+  const [dragId, setDragId] = useState(null)
 
   const load = useCallback(async () => {
     try {
       const data = await api.list()
       setItems(Array.isArray(data.items) ? data.items : [])
+      setOrder(data.order && typeof data.order === 'object' ? data.order : {})
+      setOverrides(data.overrides && typeof data.overrides === 'object' ? data.overrides : {})
       setCanEdit(Boolean(data.canEdit))
       setStatus('ready')
       return data
@@ -260,27 +364,80 @@ function BookOfHours() {
     navigate(`/muveszetterapia/horaskonyv/${id}`)
   }
 
-  const startAdd = () => {
-    const d = { month: active, type: 'artwork', title: '', creator: '', when: '', text: '', link: '', image: '' }
+  const startAdd = (extra = {}) => {
+    const d = { month: active, type: 'poem', title: '', creator: '', when: '', text: '', link: '', image: '', ...extra }
     if (canEdit) setDraft(d)
     else setAskOwner(d)
   }
 
   const searching = q.trim() !== ''
+  const notes = useMemo(() => (Array.isArray(noteItems) ? noteItems : []).map((x) => ({ ...x, builtin: true, fromNotes: true, image: '', createdAt: 0 })), [noteItems])
+  const all = useMemo(() => [...KKM_COLLECTION, ...notes].map((x) => (overrides[x.id] ? { ...x, ...overrides[x.id] } : x)).concat(items), [items, overrides, notes])
   const counts = useMemo(() => {
     const c = {}
-    for (const it of items) c[it.month] = (c[it.month] || 0) + 1
+    for (const it of all) c[it.month] = (c[it.month] || 0) + 1
     return c
-  }, [items])
+  }, [all])
   const shown = useMemo(() => {
     const needle = fold(q.trim())
-    return items
+    return all
       .filter((it) =>
         (searching ? true : it.month === active) &&
         (type === 'all' || it.type === type) &&
         (!needle || fold([it.title, it.creator, it.when, it.text, t.types[it.type]].join(' ')).includes(needle)))
-      .sort((a, b) => a.month.localeCompare(b.month) || a.createdAt - b.createdAt)
-  }, [items, q, searching, active, type, t])
+      .sort((a, b) => {
+        if (a.month !== b.month) return a.month.localeCompare(b.month)
+        const ord = order[a.month] || []
+        const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id)
+        if (ia !== ib) return (ia < 0 ? 1e6 : ia) - (ib < 0 ? 1e6 : ib)
+        return TYPE_IDS.indexOf(a.type) - TYPE_IDS.indexOf(b.type) || (a.createdAt || 0) - (b.createdAt || 0)
+      })
+  }, [all, q, searching, active, type, t, order])
+
+  const canReorder = canEdit && !searching && type === 'all'
+  // Átrendezés: a húzott kártya a célkártya elé kerül; a hónap sorrendje mentődik
+  const moveCard = (fromId, toId) => {
+    if (!fromId || fromId === toId) return
+    const ids = shown.map((x) => x.id).filter((x) => x !== fromId)
+    const at = toId ? ids.indexOf(toId) : ids.length
+    ids.splice(at < 0 ? ids.length : at, 0, fromId)
+    setOrder((p) => ({ ...p, [active]: ids }))
+    saveOrder(active, ids).catch(() => window.alert(t.form.saveError))
+  }
+
+  // Tartalom behúzása a gyűjteménybe: fájl(ok), link vagy szöveg
+  const onDropContent = async (e) => {
+    e.preventDefault()
+    setDropOver(false)
+    if (!canEdit || searching) return
+    const dt = e.dataTransfer
+    const files = [...(dt.files || [])].filter((f) => IMAGE_RE.test(f.type) || ATTACH_RE.test(f.type))
+    if (files.length === 1) {
+      const f = files[0]
+      startAdd({ type: typeForFile(f), title: baseName(f.name), ...(IMAGE_RE.test(f.type) ? { _file: f } : { _attach: f }) })
+      return
+    }
+    if (files.length > 1) {
+      setDropBusy(true)
+      try {
+        for (const f of files) {
+          const isImg = IMAGE_RE.test(f.type)
+          const id = await api.upload(isImg ? await prepareImage(f) : f, f.name)
+          const item = await api.save({ month: active, type: typeForFile(f), title: baseName(f.name), creator: '', when: '', text: '', link: '',
+            image: isImg ? id : '', attachment: isImg ? null : { id, name: f.name, type: f.type } })
+          setItems((p) => [...p, item])
+        }
+      } catch { window.alert(t.form.imageError) }
+      setDropBusy(false)
+      return
+    }
+    const uri = (dt.getData('text/uri-list') || '').split('\n').find((l) => /^https?:\/\//i.test(l.trim()))
+    const txt = (dt.getData('text/plain') || '').trim()
+    const link = uri?.trim() || (/^https?:\/\/\S+$/i.test(txt) ? txt : '')
+    if (link) { startAdd({ type: typeForLink(link), link }); return }
+    if (txt) startAdd({ type: 'poem', title: txt.split('\n')[0].slice(0, 120), text: txt })
+  }
+  const isExternalDrag = (e) => [...(e.dataTransfer?.types || [])].some((x) => x === 'Files' || x === 'text/uri-list' || x === 'text/plain') && !dragId
 
   const onSaved = (item) => {
     setItems((prev) => (prev.some((x) => x.id === item.id) ? prev.map((x) => (x.id === item.id ? item : x)) : [...prev, item]))
@@ -368,7 +525,7 @@ function BookOfHours() {
               </div>
               <div className="boh-toolbar__end">
                 {status === 'ready' && <span className="boh-count">{searching || type !== 'all' ? t.results(shown.length) : t.count(shown.length)}</span>}
-                <button type="button" className="boh-btn boh-btn--primary" onClick={startAdd} title={canEdit ? undefined : t.editHint}>
+                <button type="button" className="boh-btn boh-btn--primary" onClick={() => startAdd()} title={canEdit ? undefined : t.editHint}>
                   {canEdit ? <Plus size={18} /> : <Lock size={16} />}
                   <span>{canEdit ? t.add : t.edit}</span>
                 </button>
@@ -379,17 +536,33 @@ function BookOfHours() {
             {status === 'error' && (
               <p className="boh-status">{t.loadError} <button type="button" className="boh-link" onClick={() => { setStatus('loading'); load() }}>{t.retry}</button></p>
             )}
+            {status === 'ready' && canEdit && !searching && (
+              <p className="boh-drophint">{dropBusy ? t.dropBusy : (canReorder ? t.dropHintReorder : t.dropHint)}</p>
+            )}
             {status === 'ready' && (shown.length > 0 ? (
-              <ul className="boh-grid">
+              <ul className={`boh-grid ${dropOver ? 'is-dropover' : ''}`}
+                onDragOver={(e) => { if (canEdit && !searching && (isExternalDrag(e) || dragId)) { e.preventDefault(); if (isExternalDrag(e)) setDropOver(true) } }}
+                onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDropOver(false) }}
+                onDrop={(e) => { if (dragId) { e.preventDefault(); moveCard(dragId, null); setDragId(null) } else onDropContent(e) }}>
                 {shown.map((it) => (
-                  <li key={it.id}><Card item={it} t={t} monthName={searching ? monthLabel(it.month) : ''} onOpen={() => setDetail(it)} /></li>
+                  <li key={it.id} className={`${dragId === it.id ? 'is-dragging' : ''}`}
+                    draggable={canReorder}
+                    onDragStart={(e) => { if (!canReorder) return; setDragId(it.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-boh-item', it.id) }}
+                    onDragEnd={() => setDragId(null)}
+                    onDragOver={(e) => { if (dragId) { e.preventDefault(); e.dataTransfer.dropEffect = 'move' } }}
+                    onDrop={(e) => { if (dragId) { e.preventDefault(); e.stopPropagation(); moveCard(dragId, it.id); setDragId(null) } }}>
+                    <Card item={it} t={t} monthName={searching ? monthLabel(it.month) : ''} onOpen={() => setDetail(it)} />
+                  </li>
                 ))}
               </ul>
             ) : (
-              <div className="boh-empty">
+              <div className={`boh-empty ${dropOver ? 'is-dropover' : ''}`}
+                onDragOver={(e) => { if (canEdit && !searching && isExternalDrag(e)) { e.preventDefault(); setDropOver(true) } }}
+                onDragLeave={() => setDropOver(false)}
+                onDrop={onDropContent}>
                 <p>{searching || type !== 'all' ? t.noResults : t.emptyMonth}</p>
                 {canEdit && !searching && (
-                  <button type="button" className="boh-btn" onClick={startAdd}><Plus size={16} /><span>{t.add}</span></button>
+                  <button type="button" className="boh-btn" onClick={() => startAdd()}><Plus size={16} /><span>{t.add}</span></button>
                 )}
               </div>
             ))}
@@ -398,7 +571,9 @@ function BookOfHours() {
       </div>
 
       {detail && (
-        <Detail item={detail} t={t} monthName={monthLabel(detail.month)} canEdit={canEdit}
+        <Detail item={detail} t={t} monthName={monthLabel(detail.month)} canEdit={canEdit && !detail.builtin}
+          canLink={canEdit && detail.builtin}
+          onLink={(o) => { setOverrides((p) => { const n = { ...p }; if (o) n[detail.id] = o; else delete n[detail.id]; return n }); setDetail((d) => ({ ...d, link: o?.link || '', image: o?.image || '', site: o?.site || '' })) }}
           onClose={() => setDetail(null)}
           onEdit={() => { setDraft({ ...detail }); setDetail(null) }}
           onDelete={() => onDelete(detail)} />
@@ -589,23 +764,10 @@ function MonthCalendar({ id, t, names, language }) {
         ) : (
           <p className="boh-daylist__empty">{t.daysEmpty}</p>
         )}
-        <details className="boh-more boh-cosmos">
-          <summary>{t.cosmos}</summary>
-          <p>{COSMOS.intro}</p>
-          <p className="boh-arch__sub">{t.spheres}</p>
-          <ol className="boh-cosmos__spheres">
-            {(COSMOS.spheres || []).map((s) => <li key={s.order}><strong>{s.name}</strong> – {s.text}{s.ref ? <span className="boh-daylist__src"> {s.ref}</span> : null}</li>)}
-          </ol>
-          {COSMOS.seasons?.text && (<><p className="boh-arch__sub">{t.seasons}</p><p>{COSMOS.seasons.text}{COSMOS.seasons.ref ? <span className="boh-daylist__src"> {COSMOS.seasons.ref}</span> : null}</p></>)}
-          {(COSMOS.keyIdeas || []).length > 0 && (
-            <ul className="boh-cosmos__ideas">{COSMOS.keyIdeas.map((k) => <li key={k.text}>{k.text}{k.ref ? <span className="boh-daylist__src"> {k.ref}</span> : null}</li>)}</ul>
-          )}
-          <p className="boh-daylist__src">{t.source}: {ARISTOTLE}</p>
-        </details>
         {days.length > 0 && (
           <details className="boh-lit">
             <summary>{t.literature}</summary>
-            <ul>{[...LITERATURE, HAMANN, JANKOVICS, SILVERMAN, ARISTOTLE, ANTALFAI].map((l) => <li key={l}>{l}</li>)}</ul>
+            <ul>{[...LITERATURE, HAMANN, JANKOVICS, SILVERMAN, ANTALFAI].map((l) => <li key={l}>{l}</li>)}</ul>
           </details>
         )}
       </div>
@@ -747,11 +909,6 @@ function ArtTherapy({ id, t }) {
     <section className="boh-kkm" aria-label={t.kkm.title}>
       <div className="boh-kkm__head">
         <h2 className="boh-section-title">{t.kkm.title}</h2>
-        <details className="boh-more boh-kkm__about">
-          <summary>{t.kkm.about}</summary>
-          {KKM_INTRO.map((p) => <p key={p}>{p}</p>)}
-          <p className="boh-daylist__src">{ANTALFAI}, 146–148., 174. o.</p>
-        </details>
       </div>
       {m ? (
         <>
@@ -765,25 +922,6 @@ function ArtTherapy({ id, t }) {
           {m.feast && <p className="boh-kkm__note">{m.feast}</p>}
           {m.questions && <p className="boh-kkm__note">{m.questions}</p>}
           {m.artworks && <p className="boh-kkm__note">{m.artworks}</p>}
-          {m.sessions?.length > 0 && (
-            <div className="boh-kkm__sessions">
-              {m.sessions.map((ss) => (
-                <details key={ss.title} className="boh-kkm__session">
-                  <summary><strong>{ss.title}</strong> <span className="boh-daylist__src">{ss.page}. o.</span></summary>
-                  <dl className="boh-arch__list">
-                    {ss.decor && <div><dt>{t.kkm.decor}</dt><dd>{ss.decor}</dd></div>}
-                    {ss.theory && <div><dt>{t.kkm.theory}</dt><dd>{ss.theory}</dd></div>}
-                    {ss.warmup && <div><dt>{t.kkm.warmup}</dt><dd>{ss.warmup}</dd></div>}
-                  </dl>
-                  {ss.steps?.length > 0 && <ol className="boh-kkm__steps">{ss.steps.map((x) => <li key={x}>{x}</li>)}</ol>}
-                  {ss.poems?.length > 0 && <p><span className="boh-daylist__tag">{t.kkm.poems}</span>{ss.poems.join(' · ')}</p>}
-                  {ss.music?.length > 0 && <p><span className="boh-daylist__tag boh-daylist__tag--symbol">{t.kkm.music}</span>{ss.music.join(' · ')}</p>}
-                  {ss.home && <p><strong>{t.kkm.home}:</strong> {ss.home}</p>}
-                  {ss.note && <p className="boh-daylist__src">{ss.note}</p>}
-                </details>
-              ))}
-            </div>
-          )}
         </>
       ) : (
         <p className="boh-daylist__empty">{t.kkm.empty}</p>
@@ -836,13 +974,17 @@ function Card({ item, t, monthName, onOpen }) {
       {item.image ? (
         <span className="boh-card__img"><img src={imgUrl(item.image)} alt="" loading="lazy" /></span>
       ) : (
-        <span className="boh-card__img boh-card__img--none"><Icon size={34} /></span>
+        <span className="boh-card__img"><Cover item={item} t={t} /></span>
+      )}
+      {item.link && embedOf(item.link) && (
+        <span className="boh-card__play" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg></span>
       )}
       <span className="boh-card__body">
         <span className="boh-type"><Icon size={14} />{t.types[item.type]}{monthName && <span className="boh-type__month"> · {monthName}</span>}</span>
+        {item.builtin && <span className="boh-card__rec">{item.fromNotes ? t.fromNotes : t.recommended}</span>}
         <span className="boh-card__title">{item.title}</span>
         {(item.creator || item.when) && <span className="boh-card__by">{[item.creator, item.when].filter(Boolean).join(' · ')}</span>}
-        {item.text && <span className="boh-card__text">{item.text}</span>}
+        {item.text && !item.text.startsWith('Ajánlás:') && <span className="boh-card__text">{item.text.split('\n\nAjánlás:')[0]}</span>}
       </span>
     </button>
   )
@@ -877,13 +1019,29 @@ function Modal({ label, onClose, children, wide }) {
   )
 }
 
-function Detail({ item, t, monthName, canEdit, onClose, onEdit, onDelete }) {
+function Detail({ item, t, monthName, canEdit, canLink, onLink, onClose, onEdit, onDelete }) {
   const Icon = TYPE_ICON[item.type]
+  const embed = item.link ? embedOf(item.link) : null
+  const [linkDraft, setLinkDraft] = useState(null)
+  const [linkBusy, setLinkBusy] = useState(false)
+  const saveLink = async (link) => {
+    setLinkBusy(true)
+    try {
+      let image = '', site = ''
+      if (link) { try { const r = await linkPreview(link); image = r.image || ''; site = r.site || '' } catch { /* előnézet nélkül is mentjük */ } }
+      const res = await fetch('/api/hours', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ override: { id: item.id, link, image, site } }) })
+      if (!res.ok) throw new Error()
+      onLink((await res.json()).override)
+      setLinkDraft(null)
+    } catch { window.alert(t.form.saveError) }
+    setLinkBusy(false)
+  }
   return (
-    <Modal label={item.title} onClose={onClose} wide={Boolean(item.image)}>
+    <Modal label={item.title} onClose={onClose} wide={Boolean(item.image) || Boolean(embed)}>
       <button type="button" className="boh-x" onClick={onClose} aria-label={t.close}><Close size={20} /></button>
-      <div className={`boh-detail ${item.image ? 'boh-detail--img' : ''}`}>
-        {item.image && (
+      <div className={`boh-detail ${item.image && !embed ? 'boh-detail--img' : ''}`}>
+        {embed && <Player link={item.link} title={item.title} />}
+        {item.image && !embed && (
           <a className="boh-detail__img" href={imgUrl(item.image)} target="_blank" rel="noopener noreferrer" title={t.open}>
             <img src={imgUrl(item.image)} alt={item.title} />
           </a>
@@ -893,8 +1051,26 @@ function Detail({ item, t, monthName, canEdit, onClose, onEdit, onDelete }) {
           <h3 className="boh-detail__title">{item.title}</h3>
           {(item.creator || item.when) && <p className="boh-card__by">{[item.creator, item.when].filter(Boolean).join(' · ')}</p>}
           {item.text && <p className="boh-detail__text">{item.text}</p>}
+          {item.attachment?.type?.startsWith('audio/') && <audio className="boh-detail__audio" controls preload="none" src={imgUrl(item.attachment.id)} />}
+          {item.attachment && (
+            <a className="boh-link boh-detail__link" href={imgUrl(item.attachment.id)} target="_blank" rel="noopener noreferrer"><LinkIcon size={16} />{item.attachment.name}</a>
+          )}
           {item.link && (
             <a className="boh-link boh-detail__link" href={item.link} target="_blank" rel="noopener noreferrer"><LinkIcon size={16} />{item.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}</a>
+          )}
+          {canLink && (
+            linkDraft !== null ? (
+              <form className="boh-linkform" onSubmit={(e) => { e.preventDefault(); saveLink(linkDraft.trim()) }}>
+                <input type="url" value={linkDraft} onChange={(e) => setLinkDraft(e.target.value)} placeholder={t.linkPh} autoFocus />
+                <button type="submit" className="boh-btn boh-btn--primary" disabled={linkBusy || !/^https?:\/\//i.test(linkDraft.trim())}>{linkBusy ? t.form.saving : t.form.save}</button>
+                <button type="button" className="boh-btn" onClick={() => setLinkDraft(null)}>{t.form.cancel}</button>
+              </form>
+            ) : (
+              <div className="boh-actions">
+                <button type="button" className="boh-btn" onClick={() => setLinkDraft(item.link || '')}><LinkIcon size={16} /><span>{item.link ? t.changeLink : t.addLink}</span></button>
+                {item.link && <button type="button" className="boh-btn boh-btn--danger" disabled={linkBusy} onClick={() => saveLink('')}><Trash size={16} /><span>{t.removeLink}</span></button>}
+              </div>
+            )
           )}
           {canEdit && (
             <div className="boh-actions">
@@ -913,8 +1089,10 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
   const [v, setV] = useState(draft)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [preview, setPreview] = useState(draft.image ? imgUrl(draft.image) : '')
-  const [file, setFile] = useState(null)
+  const [preview, setPreview] = useState(draft.image ? imgUrl(draft.image) : (draft._file ? URL.createObjectURL(draft._file) : ''))
+  const [file, setFile] = useState(draft._file || null)
+  const [attach, setAttach] = useState(draft._attach || null)
+  const attachRef = useRef(null)
   const fileRef = useRef(null)
   const set = (k) => (e) => setV((p) => ({ ...p, [k]: e.target.value }))
 
@@ -928,6 +1106,19 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
     setPreview(URL.createObjectURL(fl))
   }
   const clearImage = () => { setFile(null); setPreview(''); setV((p) => ({ ...p, image: '' })) }
+  const [pv, setPv] = useState('')
+  useEffect(() => { if (draft.link && !draft.image && !draft._file) fetchPreview(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const fetchPreview = async (silent) => {
+    if (!/^https?:\/\//i.test(v.link || '')) return null
+    setPv('loading')
+    try {
+      const r = await linkPreview(v.link)
+      setPv(r.image ? '' : (silent ? '' : 'none'))
+      if (r.image && !file) { setPreview(imgUrl(r.image)); setV((p) => ({ ...p, image: r.image })) }
+      setV((p) => ({ ...p, site: r.site || p.site || '', title: p.title || r.title || '' }))
+      return r
+    } catch { setPv(silent ? '' : 'error'); return null }
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -935,9 +1126,25 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
     setBusy(true)
     setError('')
     let image = v.image
+    let site = v.site || ''
+    if (!file && !image && v.link) {
+      const r = await fetchPreview(true)
+      if (r?.image) image = r.image
+      if (r?.site) site = r.site
+    }
+    let attachment = v.attachment || null
+    if (attach) {
+      try {
+        attachment = { id: await api.upload(attach, attach.name), name: attach.name, type: attach.type }
+      } catch {
+        setError(f.imageError)
+        setBusy(false)
+        return
+      }
+    }
     if (file) {
       try {
-        image = await api.upload(await prepareImage(file))
+        image = await api.upload(await prepareImage(file), file.name)
       } catch {
         setError(f.imageError)
         setBusy(false)
@@ -945,7 +1152,8 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
       }
     }
     try {
-      onSaved(await api.save({ ...v, image }))
+      const { _file, _attach, ...clean } = v
+      onSaved(await api.save({ ...clean, image, site, attachment }))
     } catch {
       setError(f.saveError)
       setBusy(false)
@@ -984,7 +1192,7 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
           <textarea value={v.text} onChange={set('text')} rows={6} maxLength={12000} />
         </label>
         <label>{f.link}
-          <input type="url" value={v.link} onChange={set('link')} placeholder="https://" maxLength={500} />
+          <input type="url" value={v.link} onChange={set('link')} onBlur={() => { if (v.link && !preview) fetchPreview(true) }} placeholder="https://" maxLength={500} />
         </label>
         <div className="boh-form__image">
           <span className="boh-form__label">{f.image}</span>
@@ -992,8 +1200,19 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
           <div className="boh-actions">
             <button type="button" className="boh-btn" onClick={() => fileRef.current?.click()}><ImageIcon size={16} /><span>{preview ? f.changeImage : f.addImage}</span></button>
             {preview && <button type="button" className="boh-btn" onClick={clearImage}><Trash size={16} /><span>{f.removeImage}</span></button>}
+            {v.link && <button type="button" className="boh-btn" onClick={() => fetchPreview(false)} disabled={pv === 'loading'}><LinkIcon size={16} /><span>{pv === 'loading' ? f.previewLoading : f.previewFromLink}</span></button>}
           </div>
+          {!preview && <span className="boh-form__hint">{pv === 'none' ? f.previewNone : pv === 'error' ? f.previewError : f.previewHint}</span>}
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={pick} hidden />
+        </div>
+        <div className="boh-form__image">
+          <span className="boh-form__label">{f.attachment}</span>
+          {(attach || v.attachment) && <span className="boh-form__hint">{(attach || v.attachment).name}</span>}
+          <div className="boh-actions">
+            <button type="button" className="boh-btn" onClick={() => attachRef.current?.click()}><LinkIcon size={16} /><span>{attach || v.attachment ? f.changeAttachment : f.addAttachment}</span></button>
+            {(attach || v.attachment) && <button type="button" className="boh-btn" onClick={() => { setAttach(null); setV((p) => ({ ...p, attachment: null })) }}><Trash size={16} /><span>{f.removeAttachment}</span></button>}
+          </div>
+          <input ref={attachRef} type="file" accept="application/pdf,audio/*" hidden onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) setAttach(fl) }} />
         </div>
         {error && <p className="boh-error" role="alert">{error}</p>}
         <div className="boh-actions boh-actions--end">

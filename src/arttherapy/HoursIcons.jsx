@@ -78,7 +78,20 @@ export const Quill = (p) => (
     <path d="M6.5 17 4 20.5" />
   </S>
 )
-export const TYPE_ICON = { artwork: Frame, tradition: Wheat, myth: Amphora, feast: Candle, own: Brush, reflection: Quill }
+export const Note = (p) => (
+  <S {...p}>
+    <path d="M9 18V5.5l11-2V16" />
+    <circle cx="6.5" cy="18" r="2.5" /><circle cx="17.5" cy="16" r="2.5" />
+    <path d="M9 9.5l11-2" />
+  </S>
+)
+export const Book = (p) => (
+  <S {...p}>
+    <path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z" />
+    <path d="M12 6.5v13" />
+  </S>
+)
+export const TYPE_ICON = { music: Note, poem: Quill, prose: Book, artwork: Frame, tradition: Wheat, myth: Amphora, feast: Candle, own: Brush, reflection: Quill }
 
 // ── Kezelőelemek ──
 export const Search = (p) => (<S {...p}><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></S>)
