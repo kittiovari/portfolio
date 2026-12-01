@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar, { AvatarThemeContext, ClassAvatar } from '../classroom/Avatar.jsx'
@@ -9,6 +9,7 @@ import {
 } from '../classroom/tools.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, OrgIcon, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
+import { TimetableSheet } from '../classroom/timetable.jsx'
 import { StepsRun, DirectionsTool, hasSteps } from '../classroom/steps.jsx'
 import { QuickNotes, openNotes } from '../classroom/notes.jsx'
 import { autoConnect } from '../classroom/spotify.js'
@@ -20,8 +21,9 @@ import SeasonScene from '../classroom/SeasonScene.jsx'
 import Deskmates from '../classroom/Deskmates.jsx'
 import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor } from '../classroom/extratask.jsx'
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
+import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
-import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, pointsBy, sortStudents, uid } from '../classroom/model.js'
+import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, ruleHas, pointsBy, sortStudents, uid } from '../classroom/model.js'
 import '../components/PasswordModal.css'
 import '../classroom/Classroom.css'
 
@@ -62,7 +64,30 @@ export default function Classroom() {
     update((d) => ({ ...d, events: [...d.events.filter((e) => e.src !== 'x'), ...studentWork.events] }))
   }, [studentWork.events]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // új diák-üzenetek: percenként frissül a postafiók-jelvény (csak látható lapon)
+  useEffect(() => {
+    if (!doc) return undefined
+    const id = setInterval(() => { if (!document.hidden) studentWork.reload() }, 60000)
+    return () => clearInterval(id)
+  }, [doc?.rev !== undefined, studentWork.reload]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const [view, setView] = useState('students') // students | groups
+  // mobil fejléc: a „⋯” menü és az osztályválasztó lenyitása (kívülre kattintva zárul)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [classesOpen, setClassesOpen] = useState(false)
+  const moreRef = useRef(null)
+  const classesRef = useRef(null)
+  useEffect(() => {
+    if (!moreOpen && !classesOpen) return undefined
+    const close = (e) => {
+      if (moreOpen && !moreRef.current?.contains(e.target)) setMoreOpen(false)
+      if (classesOpen && !classesRef.current?.contains(e.target)) setClassesOpen(false)
+    }
+    const esc = (e) => { if (e.key === 'Escape') { setMoreOpen(false); setClassesOpen(false) } }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc) }
+  }, [moreOpen, classesOpen])
   const [mode, setMode] = useState('normal') // normal | attendance | select
   const [selected, setSelected] = useState(() => new Set())
   const [draftAtt, setDraftAtt] = useState({})
@@ -168,13 +193,13 @@ export default function Classroom() {
     <header className="cr-top">
       <div className="cr-top__left">
         <Link to="/" className="cr-back" aria-label="Back to Kittipedia"><Icon.back /></Link>
-        <div className="cr-classes" role="tablist" aria-label="Class">
+        <div className={`cr-classes ${classesOpen ? 'is-open' : ''}`} role="tablist" aria-label="Class" ref={classesRef}>
           {classList.filter((c) => !c.archived || c.id === cls).map((c) => {
             const Art = classArt(c.area)
             return (
               <button key={c.id} role="tab" aria-selected={c.id === cls}
                 className={`cr-class ${c.id === cls ? 'is-active' : ''}`}
-                onClick={() => navigate(`/classroom/${c.id}`)}>
+                onClick={() => { if (c.id === cls && !classesOpen && window.matchMedia('(max-width: 720px)').matches) { setClassesOpen(true); return } setClassesOpen(false); if (c.id !== cls) navigate(`/classroom/${c.id}`) }}>
                 <span className={`cr-class__badge pw-profile__circle--${c.area}`}>{Art && <Art />}</span>
                 {c.label}
                 {c.id === cls && doc && <small className="cr-class__count" title={`${doc.students.length} students in ${c.label}`} aria-label={`${doc.students.length} students`}><Icon.people />{doc.students.length}</small>}
@@ -185,34 +210,53 @@ export default function Classroom() {
         </div>
       </div>
       <div className="cr-top__right">
-        {doc && (
-          <button className="cr-iconbtn cr-inboxbtn" onClick={() => { studentWork.reload(); setModal({ kind: 'extra', task: null }) }} aria-label="Extra tasks handed in" title="Extra tasks handed in">
-            <Art name="extra_hw" className="cr-art cr-art--sm" />
-            {pendingCount(studentWork.work) > 0 && <i className="cr-inboxbtn__n">{pendingCount(studentWork.work)}</i>}
+        <div className={`cr-more ${moreOpen ? 'is-open' : ''}`} ref={moreRef}>
+          <button type="button" className="cr-iconbtn cr-more__btn" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} aria-haspopup="menu" aria-label="More">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18.5" cy="12" r="1.7" /></svg>
+            {(() => { const n = pendingCount(studentWork.work) + unreadFromStudents(studentWork.work) + pendingRequests(studentWork.work); return n > 0 ? <i className="cr-more__count" aria-label={`${n} new`}>{n}</i> : (status !== 'ready' && status !== 'saved' ? <i className="cr-more__dot" aria-hidden="true" /> : null) })()}
           </button>
-        )}
+          <div className="cr-more__menu" role="menu" onClick={() => setMoreOpen(false)}>
+          {doc && (
+            <button className="cr-iconbtn cr-inboxbtn" onClick={() => { studentWork.reload(); setModal({ kind: 'extra', task: null }) }} aria-label="Extra tasks handed in" title="Extra tasks handed in">
+              <Art name="extra_hw" className="cr-art cr-art--sm" /><span className="cr-more__label">Extra tasks</span>
+              {pendingCount(studentWork.work) > 0 && <i className="cr-inboxbtn__n">{pendingCount(studentWork.work)}</i>}
+            </button>
+          )}
+          {doc && (
+            <button className="cr-iconbtn cr-inboxbtn" onClick={() => { studentWork.reload(); setModal({ kind: 'inbox' }) }} aria-label="Inbox – messages from students" title="Inbox – messages from students">
+              <MailIcon className="cr-mailicon" /><span className="cr-more__label">Inbox</span>
+              {unreadFromStudents(studentWork.work) > 0 && <i className="cr-inboxbtn__n">{unreadFromStudents(studentWork.work)}</i>}
+            </button>
+          )}
+          {doc && (
+            <button className="cr-iconbtn cr-inboxbtn" onClick={() => { studentWork.reload(); setModal({ kind: 'privreq' }) }} aria-label="Privilege requests" title="Privilege requests">
+              <Art name="ticket" className="cr-art cr-art--sm" /><span className="cr-more__label">Privilege requests</span>
+              {pendingRequests(studentWork.work) > 0 && <i className="cr-inboxbtn__n">{pendingRequests(studentWork.work)}</i>}
+            </button>
+          )}
+          {doc && (
+            <a className="cr-iconbtn" href={`/nyelvoktatas/${cls}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
+              <Icon.eye /><span className="cr-more__label">Student view</span>
+            </a>
+          )}
         {doc && (
-          <button className="cr-iconbtn cr-inboxbtn" onClick={() => { studentWork.reload(); setModal({ kind: 'privreq' }) }} aria-label="Privilege requests" title="Privilege requests">
-            <Art name="ticket" className="cr-art cr-art--sm" />
-            {pendingRequests(studentWork.work) > 0 && <i className="cr-inboxbtn__n">{pendingRequests(studentWork.work)}</i>}
+          <button className="cr-btn cr-btn--sm cr-ttbtn" onClick={() => setModal({ kind: 'timetable' })} title="My timetable – all classes in one week">
+            <Icon.clock /><span>Timetable</span>
           </button>
-        )}
-        {doc && (
-          <a className="cr-iconbtn" href={`/nyelvoktatas/${cls}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
-            <Icon.eye />
-          </a>
         )}
         <span className={`cr-status is-${status}`} role="status">
           {status === 'error' ? <button className="cr-link" onClick={retry}>{STATUS.error}</button> : STATUS[status]}
         </span>
         <button className="cr-iconbtn" onClick={() => { setMuted(!muted); setMutedState(!muted) }} aria-label={muted ? 'Sound on' : 'Sound off'} title={muted ? 'Sound on' : 'Sound off'}>
-          {muted ? <Icon.mute /> : <Icon.sound />}
+          {muted ? <Icon.mute /> : <Icon.sound />}<span className="cr-more__label">{muted ? 'Sound off' : 'Sound on'}</span>
         </button>
         {doc && (
           <button className="cr-iconbtn" onClick={() => setModal({ kind: 'settings' })} aria-label="Class settings" title="Class settings (timetable)">
-            <Icon.gear />
+            <Icon.gear /><span className="cr-more__label">Class settings</span>
           </button>
         )}
+          </div>
+        </div>
       </div>
     </header>
   )
@@ -287,7 +331,7 @@ export default function Classroom() {
               // az új szókészlet dátuma (a diákoldalon látszik)
               update((d) => ({ ...d, quizlet: { ...(d.quizlet || {}), lastSet: { at: Date.now(), by: ids } } }))
             }}
-            onEdit={(k) => setModal({ kind: 'tool', id: 'today', key: k })} />
+            onEdit={(k, itemId) => setModal({ kind: 'tool', id: 'today', key: k, open: itemId || null })} onOpenSettings={() => setModal({ kind: 'settings' })} />
         )}
       </div>
 
@@ -378,8 +422,8 @@ export default function Classroom() {
 
       {/* Szorgalmi feladatok: dedikált hely a diákok (avatarok) alatt */}
       <div className="cr-main">
-        <ExtraTasksPanel doc={doc} cls={cls} work={studentWork.work}
-          onEdit={(k) => setModal({ kind: 'tool', id: 'today', key: k })}
+        <ExtraTasksPanel doc={doc} cls={cls} work={studentWork.work} update={update}
+          onEdit={(k, itemId) => setModal({ kind: 'tool', id: 'today', key: k, open: itemId || null })} onOpenSettings={() => setModal({ kind: 'settings' })}
           onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
           onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })}
           onRunSteps={(x) => setModal({ kind: 'steps', ...x })} />
@@ -450,7 +494,7 @@ export default function Classroom() {
         {modal?.kind === 'attendance' && (
           <AttendanceWizard key="attendance" doc={doc} date={modal.date} onClose={closeModal}
             onSave={(map) => {
-              const late = skillByKey(doc, 'late')
+              const late = ruleHas(doc, 'attendance', 'late') ? skillByKey(doc, 'late') : null
               const lateIds = Object.keys(map).filter((id) => map[id] === 'late')
               update((d) => {
                 // korábbi automatikus késés-pontok törlése ennél az óránál, majd az újak
@@ -467,9 +511,9 @@ export default function Classroom() {
             onSave={(doneIds, missingIds, doneSkill, missSkill, perfectIds = [], extraIds = []) => {
               const ds = doneSkill || { id: 'hw-done', name: 'Homework done', icon: '👍', value: 2 }
               const ms = missSkill || { id: 'hw-missing', name: 'No homework', icon: '🗑️', value: -2 }
-              if (doneIds.length) award(doneIds, ds, `${doneIds.length} student${doneIds.length === 1 ? '' : 's'}`)
-              if (missingIds.length) setTimeout(() => award(missingIds, ms, `${missingIds.length} student${missingIds.length === 1 ? '' : 's'}`), doneIds.length ? 900 : 0)
-              const ph = skillByKey(doc, 'perfect_hw'), xh = skillByKey(doc, 'extra_hw')
+              if (doneIds.length && ruleHas(doc, 'hwreview', 'hw_done')) award(doneIds, ds, `${doneIds.length} student${doneIds.length === 1 ? '' : 's'}`)
+              if (missingIds.length && ruleHas(doc, 'hwreview', 'no_hw')) setTimeout(() => award(missingIds, ms, `${missingIds.length} student${missingIds.length === 1 ? '' : 's'}`), doneIds.length ? 900 : 0)
+              const ph = ruleHas(doc, 'hwreview', 'perfect_hw') ? skillByKey(doc, 'perfect_hw') : null, xh = ruleHas(doc, 'hwreview', 'extra_hw') ? skillByKey(doc, 'extra_hw') : null
               if (ph && perfectIds.length) setTimeout(() => award(perfectIds, ph, `${perfectIds.length} student${perfectIds.length === 1 ? '' : 's'}`), 1800)
               if (xh && extraIds.length) setTimeout(() => award(extraIds, xh, `${extraIds.length} student${extraIds.length === 1 ? '' : 's'}`), 2700)
               closeModal()
@@ -479,6 +523,7 @@ export default function Classroom() {
           <ExtraReview key="extra" doc={doc} cls={cls} work={studentWork.work} post={studentWork.post} initialTask={modal.task} onClose={closeModal} />
         )}
         {modal?.kind === 'xedit' && <ExtraTaskEditor key={`xedit-${modal.task?.id || 'new'}`} cls={cls} update={update} task={modal.task} onClose={closeModal} />}
+        {modal?.kind === 'inbox' && studentWork.work && <InboxSheet key="inbox" doc={doc} work={studentWork.work} post={studentWork.post} onClose={closeModal} />}
         {modal?.kind === 'privreq' && studentWork.work && (
           <PrivilegeRequests key="privreq" doc={doc} work={studentWork.work} post={studentWork.post} points={points} onClose={closeModal} />
         )}
@@ -510,7 +555,8 @@ export default function Classroom() {
         {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}
           onClose={() => { closeModal(); if (!modal.fromBoard) setView('groups') }} onBack={modal.fromBoard ? undefined : backToKit} />}
         {modal?.kind === 'tool' && (modal.id === 'directions' || modal.id === 'tps') && <DirectionsTool key="dir" doc={doc} update={update} onClose={closeModal} onBack={backToKit} />}
-        {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined} onOpenSettings={() => setModal({ kind: 'settings' })} />}
+        {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} initialOpen={modal.open || null} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined} onOpenSettings={() => setModal({ kind: 'settings' })} />}
+        {modal?.kind === 'timetable' && <TimetableSheet key="timetable" doc={doc} update={update} cls={cls} label={meta?.label} onClose={closeModal} />}
         {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} initialTab={modal.tab || 'timetable'} />}
         {modal?.kind === 'addclass' && <AddClassSheet key="addclass" taken={classList.map((c) => c.id)} onClose={closeModal} onAdded={async (id) => { await refreshClasses(); closeModal(); navigate(`/classroom/${id}`) }} />}
       </AnimatePresence>

@@ -21,6 +21,10 @@ export function LanguageProvider({ children }) {
     setProtectedContent((prev) => ({ ...prev, [area]: data }))
   }, [])
 
+  const removeProtected = useCallback((area) => {
+    setProtectedContent((prev) => { if (!(area in prev)) return prev; const next = { ...prev }; delete next[area]; return next })
+  }, [])
+
   const t = useMemo(() => {
     let merged = translations[language]
     for (const data of Object.values(protectedContent)) merged = deepMerge(merged, data?.[language])
@@ -28,8 +32,8 @@ export function LanguageProvider({ children }) {
   }, [language, protectedContent])
 
   const value = useMemo(
-    () => ({ language, setLanguage, t, protectedContent, addProtected }),
-    [language, t, protectedContent, addProtected]
+    () => ({ language, setLanguage, t, protectedContent, addProtected, removeProtected }),
+    [language, t, protectedContent, addProtected, removeProtected]
   )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
@@ -44,6 +48,6 @@ export function useTranslation() {
 }
 
 export function useProtectedContent() {
-  const { protectedContent, addProtected } = useContext(LanguageContext)
-  return { protectedContent, addProtected }
+  const { protectedContent, addProtected, removeProtected } = useContext(LanguageContext)
+  return { protectedContent, addProtected, removeProtected }
 }

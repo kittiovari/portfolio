@@ -291,22 +291,25 @@ export const POINT_RULES = {
   attendance: ['late', 'quizlet'],
 }
 // A tanár által szerkesztett szabályok: doc.pointRules[ctx] = [skill id-k]; ha nincs, az alapértelmezés.
-// A Homework review és az Attendance kötött folyamat (kész / nincs házi, késés) – ott csak név, pont, ikon módosítható.
+// A Homework review és az Attendance kötött folyamat (kész / nincs házi / bónusz, késés / Quizlet): ott a tételek
+// törölhetők (és visszatehetők), de csak az alapértelmezettek – a lépés ezekhez köti a pontadást.
 export const RULE_FIXED = ['hwreview', 'attendance']
 export function ruleSkills(doc, ctx) {
-  const ids = RULE_FIXED.includes(ctx) ? null : doc?.pointRules?.[ctx]
+  const ids = doc?.pointRules?.[ctx]
   if (Array.isArray(ids)) {
     const all = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])]
     return ids.map((id) => all.find((k) => k.id === id)).filter(Boolean)
   }
   return (POINT_RULES[ctx] || []).map((k) => skillByKey(doc, k)).filter(Boolean)
 }
+// Szerepel-e az adott kategória (key) a lépés szabályai között? (pl. ruleHas(doc, 'attendance', 'late'))
+export const ruleHas = (doc, ctx, key) => ruleSkills(doc, ctx).some((k) => k.key === key)
 export const RULE_LABELS = {
   frontal: 'Frontal work', individual: 'Individual work', pairs: 'Pair work', groups: 'Group work',
   reflection: 'Self-reflection & Overall evaluation', hwreview: 'Homework review', attendance: 'Attendance',
 }
 // Követett viselkedések (statisztika és E-Kréta-küszöbök)
-export const TRACKED = ['passivity', 'extra_hw', 'active', 'late', 'no_hw', 'missing_eq']
+export const TRACKED = ['passivity', 'disruptive', 'extra_hw', 'active', 'late', 'no_hw', 'missing_eq']
 export const THRESHOLDS = [3, 5, 10]
 
 // A hiányzó kategóriák pótlása és a meglévők kulcsolása (egyszer, betöltéskor)
@@ -466,6 +469,43 @@ export function undoMove(doc, key, itemId) {
   if (plans[to]) plans[to] = { ...plans[to], items: (plans[to].items || []).filter((x) => !(x.from === key && x.fromId === itemId)) }
   return { ...doc, plans }
 }
+
+// ── Feladatgyűjtemény (doc.bank): az órán el nem végzett (vagy félretett) feladatok ──
+// A feladat kikerül az óraterv menetéből (az idők és a sorszámok újraszámolódnak), és a
+// gyűjteményben vár; bármikor visszatehető egy másik óra tervébe. Visszavonható.
+export function parkItem(doc, key, itemId) {
+  const cur = withSkeleton(getPlan(doc, key))
+  const it = cur.items.find((x) => x.id === itemId)
+  if (!it || it.role || it.moved) return doc
+  const { moved, from, fromId, done, ...rest } = it // eslint-disable-line no-unused-vars
+  const entry = { id: uid(), at: Date.now(), from: key, item: rest }
+  return {
+    ...doc,
+    plans: { ...(doc.plans || {}), [key]: { ...cur, items: cur.items.filter((x) => x.id !== itemId) } },
+    bank: [entry, ...(doc.bank || [])],
+  }
+}
+export function unparkLast(doc, itemId, key) {
+  const e = (doc.bank || []).find((b) => b.from === key && b.item?.id === itemId)
+  if (!e) return doc
+  const entryId = e.id
+  const cur = withSkeleton(getPlan(doc, key))
+  const items = [...cur.items]
+  const at = items.findIndex((x) => x.role === 'homework' || x.role === 'reflection')
+  items.splice(at >= 0 ? at : items.length, 0, { ...e.item })
+  return { ...doc, plans: { ...(doc.plans || {}), [key]: { ...cur, items } }, bank: doc.bank.filter((b) => b.id !== entryId) }
+}
+// A gyűjteményből az óraterv menetébe (a Next homework / Self-reflection elé); másolat új azonosítóval
+export function addFromBank(doc, entryId, key, { keep = false } = {}) {
+  const e = (doc.bank || []).find((b) => b.id === entryId)
+  if (!e) return doc
+  const cur = withSkeleton(getPlan(doc, key))
+  const items = [...cur.items]
+  const at = items.findIndex((x) => x.role === 'homework' || x.role === 'reflection')
+  items.splice(at >= 0 ? at : items.length, 0, { ...e.item, id: uid(), done: false })
+  return { ...doc, plans: { ...(doc.plans || {}), [key]: { ...cur, items } }, bank: keep ? doc.bank : doc.bank.filter((b) => b.id !== entryId) }
+}
+export const removeFromBank = (doc, entryId) => ({ ...doc, bank: (doc.bank || []).filter((b) => b.id !== entryId) })
 
 // A következő (vagy most zajló) óra kulcsa
 export function nextLessonKey(doc, now = new Date()) {

@@ -97,6 +97,20 @@ export async function checkPassword(area, password, alt = null) {
   }
 }
 
+// Kijelentkezés egy területről (a süti törlése a szerveren, az emlékezett állapot is)
+export async function logoutArea(area) {
+  known.delete(area)
+  emit()
+  try {
+    await fetch('/api/session', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ area }),
+    })
+  } catch { /* a süti 7 nap után úgyis lejár */ }
+}
+
 // Védett tartalom lekérése. { status: 200, data } | { status: 401 } | { status: 0 }
 export async function fetchContent(area) {
   try {

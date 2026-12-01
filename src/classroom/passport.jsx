@@ -207,11 +207,13 @@ const visaPlace = (l) => ({
   fact: `Reached ${l.min} XP – levels never go down.`,
   art: <g transform="translate(-1 -2) scale(1.55)">{BADGE[l.id]}</g>,
 })
-export const extraCount = (events = []) => events.filter(isExtraSub).length
+// egy elfogadott szorgalmi annyi lépést (nevezetességet) ér, amennyit a tanár megadott (alap: 1)
+const stepsOf = (e) => Math.max(1, Math.min(5, Math.round(Number(e.sp) || 1)))
+export const extraCount = (events = []) => events.filter(isExtraSub).reduce((n, e) => n + stepsOf(e), 0)
 // Utazás: minden elfogadott szorgalmi a következő nevezetességhez visz; egy város 5–8 állomás.
 // Ha egy város minden állomása megvan → városbélyeg, és jön a következő város.
 export function journey(events = []) {
-  const ex = events.filter(isExtraSub).sort((a, b) => a.t - b.t).map((e) => ({ t: e.t, title: taskTitle(e) }))
+  const ex = events.filter(isExtraSub).sort((a, b) => a.t - b.t).flatMap((e) => Array.from({ length: stepsOf(e) }, () => ({ t: e.t, title: taskTitle(e) })))
   const done = []
   let i = 0
   // a 10 város után nincs újrakezdés (később új tematika jöhet) – current: null
@@ -232,7 +234,7 @@ export function stampsOf(events = []) {
 export const nextCity = (events = []) => journey(events).current
 
 // lábnyom a haladásjelzőhöz (bal/jobb váltakozva; megtett lépés: kitöltve)
-function Footprint({ on, right }) {
+export function Footprint({ on, right }) {
   return (
     <svg className={`cr-foot ${on ? 'is-on' : ''}`} viewBox="0 0 16 24" aria-hidden="true" style={right ? { transform: 'scaleX(-1) translateY(-3px)' } : undefined}>
       <path d="M7.6 8.6c2.6-.2 4.3 1.9 4.2 5.2-.1 3.3-1.4 6.4-1.6 8-.2 1.3-1.4 1.9-2.6 1.7-1.4-.2-2.1-1.3-2.2-2.8-.2-2.2-1.6-3.9-1.7-6.4-.1-3.2 1.5-5.5 3.9-5.7z" />

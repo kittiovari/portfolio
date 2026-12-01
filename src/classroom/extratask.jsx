@@ -3,8 +3,9 @@ import Avatar from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { Art } from './art.jsx'
 import { Resource, uploadFile } from './plan.jsx'
+import { Footprint } from './passport.jsx'
 import { RichText } from './richtext.jsx'
-import { uid, sortStudents, fullName, lessonLabel, getPlan, withSkeleton, splitKey, nameOf } from './model.js'
+import { uid, sortStudents, fullName, lessonLabel, getPlan, withSkeleton, splitKey, nameOf, tagOf, TASK_TAGS } from './model.js'
 
 /*
   Szorgalmi feladat (Extra task): tanári kulcs + diák beadás + tanári javítás.
@@ -15,21 +16,52 @@ import { uid, sortStudents, fullName, lessonLabel, getPlan, withSkeleton, splitK
 */
 
 export const taskIdOf = (key, itemId) => `${key}~${itemId}`
-export const XT_DEFAULT = { items: [], px: 1, py: 1, due: '' }
+export const XT_DEFAULT = { items: [], px: 0, py: 0, steps: 1, skills: [], topic: '', current: true }
+// Mit ér és miről szól a szorgalmi: lépések az útlevél-utazásban, fejlesztett készségek, témakör –
+// ebből dönti el a diák, melyiket válassza (a diák- és a tanári nézetben is ez a jelölés)
+export function XtChips({ task, className = '' }) {
+  const steps = Math.max(1, Number(task?.steps) || 1)
+  const skills = (task?.skills || []).map(tagOf).filter(Boolean)
+  return (
+    <span className={`cr-xtchips ${className}`}>
+      <span className="cr-chip cr-chip--steps" title={`${steps} step${steps === 1 ? '' : 's'} on your passport journey`}>
+        <span className="cr-feet" aria-hidden="true">{Array.from({ length: steps }, (_, k) => <Footprint key={k} on right={k % 2 === 1} />)}</span>
+        <span className="sr-only">{steps} step{steps === 1 ? '' : 's'}</span>
+      </span>
+      {skills.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }} title="Skill you practise">{t.label.replace(/ practice$/, '')}</span>)}
+      {task?.topic && <span className="cr-tag cr-tag--topic" title="Topic">{task.topic}</span>}
+    </span>
+  )
+}
 export const xtOf = (it) => ({ ...XT_DEFAULT, ...(it?.xt || {}), items: it?.xt?.items || [] })
-const fmtDue = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '')
 const todayIso = () => { const d = new Date(); const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` }
 export const isPastDue = (due) => Boolean(due) && todayIso() > due
+// Aktualitás: szinkronban van-e a feladat az aktuális tananyaggal (nincs határidő). A nem aktuális feladatok az
+// „Extra work archive”-ba kerülnek. Régi, határidős feladatnál a határidő lejártáig aktuális.
+export const isCurrent = (xt) => (typeof xt?.current === 'boolean' ? xt.current : !xt?.due || !isPastDue(xt.due))
+// a feladat „aktuális / archív” jelölése
+export function CurrentTag({ current, className = '' }) {
+  return <span className={`cr-curtag ${current ? 'is-current' : 'is-archive'} ${className}`} title={current ? 'Actual – in sync with what we are learning now' : 'Extra work archive – still open any time'}>{current ? 'Actual' : 'Archive'}</span>
+}
 
-// ── Tanár: a kulcs, a pontok és a határidő a lépés szerkesztőjében ──
-// defaultDue: ha még nincs határidő, ezt kapja (a szorgalmiknak mindig legyen határideje)
-export function ExtraTaskSetup({ item, onChange, defaultDue = '' }) {
+// ── Tanár: a megoldás, a pontok és az aktualitás a lépés szerkesztőjében ──
+export function ExtraTaskSetup({ item, onChange, cls = '' }) {
   const xt = xtOf(item)
   const [bulk, setBulk] = useState(null)
+  const showKey = xt.items.length > 0 // csak a régi, begépelt kulcsos feladatoknál
+  const [busy, setBusy] = useState(0)
+  const [err, setErr] = useState('')
+  const solFile = useRef(null)
+  const addSolFiles = async (files) => {
+    setErr('')
+    for (const f of files) {
+      setBusy((n) => n + 1)
+      try { const r = await uploadFile(cls, f); set((x) => ({ sres: [...(x.sres || []), r].slice(0, 6) })) } catch (e) { setErr(e.message) } finally { setBusy((n) => n - 1) }
+    }
+  }
   const set = (patch) => onChange((it) => {
     const cur = xtOf(it)
     const next = { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch) }
-    if (!next.due && defaultDue && (typeof patch === 'function' || !('due' in patch))) next.due = defaultDue
     return { xt: next }
   })
   const setItem = (id, patch) => set((x) => ({ items: x.items.map((q) => (q.id === id ? { ...q, ...patch } : q)) }))
@@ -40,6 +72,19 @@ export function ExtraTaskSetup({ item, onChange, defaultDue = '' }) {
   }
   return (
     <div className="cr-xtset">
+      {!showKey && (
+        <>
+          <h4><Art name="perfect_hw" className="cr-art cr-art--xs" /> Solution <small>students see it after they hand in</small></h4>
+          <textarea rows={3} value={xt.solution || ''} onChange={(e) => set({ solution: e.target.value })} maxLength={4000} placeholder="Type the solution here – or attach it as a PDF / photo below" aria-label="Solution" />
+          <div className="cr-xteditor__files">
+            {(xt.sres || []).map((r) => <Resource key={r.id} r={r} cls={cls} onRemove={() => set((x) => ({ sres: (x.sres || []).filter((y) => y.id !== r.id) }))} />)}
+            {cls && <button type="button" className="cr-btn cr-btn--sm" onClick={() => solFile.current?.click()} disabled={busy > 0 || (xt.sres || []).length >= 6}><Art name="clip" className="cr-art cr-art--xs" />{busy ? 'Uploading…' : 'Add files'}</button>}
+            <input ref={solFile} type="file" multiple hidden accept=".pdf,image/*" onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) addSolFiles(f) }} />
+          </div>
+          {err && <p className="cr-codeform__err" role="alert">{err}</p>}
+        </>
+      )}
+      {showKey && <>
       <h4><Art name="perfect_hw" className="cr-art cr-art--xs" /> Answer key <small>students never see it</small></h4>
       {xt.items.length > 0 && (
         <ol className="cr-xtset__list">
@@ -74,19 +119,49 @@ export function ExtraTaskSetup({ item, onChange, defaultDue = '' }) {
         </div>
       )}
       <p className="cr-muted cr-xtset__note">Closed answers are checked automatically: capitals, spaces and punctuation don’t count; separate accepted alternatives with “/”. Attach the worksheet (PDF) with <b>File</b> above.</p>
+      </>}
       <div className="cr-xtset__row">
-        <label className="cr-field cr-field--num"><span>Handed in</span><span className="cr-xtset__pts">+<input type="number" min="0" max="20" value={xt.px} onChange={(e) => set({ px: Math.max(0, Math.min(20, Math.round(Number(e.target.value) || 0))) })} /></span></label>
-        <label className="cr-field cr-field--num"><span>Flawless</span><span className="cr-xtset__pts">+<input type="number" min="0" max="20" value={xt.py} onChange={(e) => set({ py: Math.max(0, Math.min(20, Math.round(Number(e.target.value) || 0))) })} /></span></label>
-        <label className={`cr-field ${xt.due ? '' : 'is-missing'}`}><span>Deadline (required – hidden from students after this day)</span>
-          <span className="cr-xtset__due"><input type="date" value={xt.due} onChange={(e) => set({ due: e.target.value })} required /></span>
+        {showKey && <label className="cr-field cr-field--num"><span>Handed in</span><span className="cr-xtset__pts">+<input type="number" min="0" max="20" value={xt.px} onChange={(e) => set({ px: Math.max(0, Math.min(20, Math.round(Number(e.target.value) || 0))) })} aria-label="Points for handing in" /></span></label>}
+        {showKey && <label className="cr-field cr-field--num"><span>Flawless</span><span className="cr-xtset__pts">+<input type="number" min="0" max="20" value={xt.py} onChange={(e) => set({ py: Math.max(0, Math.min(20, Math.round(Number(e.target.value) || 0))) })} aria-label="Points for flawless" /></span></label>}
+        <div className="cr-field cr-field--steps">
+          <span>Worth</span>
+          <span className="cr-xtsteps" role="radiogroup" aria-label="Steps on the passport journey">
+            {[1, 2, 3, 4, 5].map((k) => {
+              const steps = xt.steps || 1
+              return (
+                <button key={k} type="button" role="radio" aria-checked={steps === k} className={`cr-xtsteps__f ${k <= steps ? 'is-on' : ''}`} onClick={() => set({ steps: k })}
+                  aria-label={`${k} step${k === 1 ? '' : 's'}`} title={`${k} step${k === 1 ? '' : 's'}`}>
+                  <Footprint on={k <= steps} right={k % 2 === 0} />
+                </button>
+              )
+            })}
+          </span>
+        </div>
+      </div>
+      <div className="cr-xtset__topic">
+        <h4>Helps students choose <small>shown on the task card</small></h4>
+        <div className="cr-pcard__skills" role="group" aria-label="Skills this task develops">
+          {TASK_TAGS.map((t) => {
+            const on = (xt.skills || []).includes(t.id)
+            return <button key={t.id} type="button" className={`cr-sk ${on ? 'is-on' : ''}`} style={{ '--sk': t.color }} aria-pressed={on}
+              onClick={() => set((x) => ({ skills: on ? (x.skills || []).filter((k) => k !== t.id) : [...(x.skills || []), t.id].slice(-4) }))}>{t.label.replace(/ practice$/, '')}</button>
+          })}
+        </div>
+        <label className="cr-field"><span>Topic</span>
+          <input value={xt.topic || ''} maxLength={24} onChange={(e) => set({ topic: e.target.value })} placeholder="a few words, e.g. Past simple" />
         </label>
       </div>
     </div>
   )
 }
 
-// ── Fotó: kicsinyítés a böngészőben (~1600 px, JPEG), base64 ──
-const MAX_SIDE = 1600
+// ── Fotó: tömörítés a böngészőben – bármilyen telefon képe beküldhető ──
+// Lépcső: először a minőséget, aztán a méretet csökkenti, amíg a kép ~1 MB alá kerül (a szerver felé mindig befér);
+// a kézírás olvasható marad (2000 px-ről indul). Egyenként dolgozunk, és a memóriát minden kép után felszabadítjuk.
+const SIDES = [2000, 1600, 1200]
+const QUALITIES = [0.85, 0.75, 0.65, 0.55]
+const TARGET_BYTES = 1000 * 1024
+const HARD_BYTES = 2200 * 1024
 async function decode(file) {
   if (window.createImageBitmap) {
     try { return await createImageBitmap(file, { imageOrientation: 'from-image' }) } catch { /* tovább */ }
@@ -97,25 +172,36 @@ async function decode(file) {
     img.src = url
     await img.decode()
     return img
-  } finally { setTimeout(() => URL.revokeObjectURL(url), 1000) }
+  } catch { throw new Error('decode') } finally { setTimeout(() => URL.revokeObjectURL(url), 1000) }
 }
 export async function photoToJpeg(file) {
+  if (!file || file.size > 60 * 1024 * 1024) throw new Error('too-big')
   const src = await decode(file)
-  const w = src.width, h = src.height
-  const scale = Math.min(1, MAX_SIDE / Math.max(w, h))
   const c = document.createElement('canvas')
-  c.width = Math.round(w * scale); c.height = Math.round(h * scale)
-  const g = c.getContext('2d')
-  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height)
-  g.drawImage(src, 0, 0, c.width, c.height)
-  let blob = null
-  for (const q of [0.82, 0.7, 0.55]) {
-    blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q))
-    if (blob && blob.size < 1.6 * 1024 * 1024) break
+  try {
+    let best = null
+    for (const side of SIDES) {
+      const scale = Math.min(1, side / Math.max(src.width, src.height))
+      c.width = Math.max(1, Math.round(src.width * scale)); c.height = Math.max(1, Math.round(src.height * scale))
+      const g = c.getContext('2d')
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height)
+      g.drawImage(src, 0, 0, c.width, c.height)
+      for (const q of QUALITIES) {
+        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q))
+        if (!blob) continue
+        if (!best || blob.size < best.size) best = blob
+        if (blob.size <= TARGET_BYTES) { best = blob; break }
+      }
+      if (best && best.size <= TARGET_BYTES) break
+    }
+    if (!best) throw new Error('encode')
+    if (best.size > HARD_BYTES) throw new Error('too-big')
+    const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(best) })
+    return { data, url: URL.createObjectURL(best), bytes: best.size }
+  } finally {
+    src.close?.()
+    c.width = 1; c.height = 1
   }
-  if (!blob) throw new Error('encode')
-  const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob) })
-  return { data, url: URL.createObjectURL(blob) }
 }
 
 async function workPost(cls, body) {
@@ -130,9 +216,13 @@ const ERR = {
   closed: 'The deadline has passed – you can’t change this any more.',
   checked: 'Your teacher has already checked this.',
   'slow-down': 'Too many saves in a short time – wait a few minutes.',
-  'max-photos': 'You can add up to 4 photos.',
-  'photo-size': 'This photo is too large.',
+  'max-photos': 'You can add up to 10 photos.',
+  'photo-size': 'This photo is too large – try taking it again.',
+  'photo-total': 'These photos are too large together – remove one or retake it.',
+  'photo-required': 'Add a photo of your work first.',
   'photo-type': 'This photo format isn’t supported – try a JPEG or a screenshot.',
+  decode: 'Your browser can’t open this photo. On iPhone: Settings → Camera → Formats → Most Compatible – or share the photo as JPEG.',
+  'too-big': 'This photo is too big to send – take it again at a lower quality.',
   wrong: 'Your code didn’t work – open your report again.',
 }
 const errText = (e) => ERR[e?.body?.error] || ERR[e?.message] || 'Something went wrong – please try again.'
@@ -144,7 +234,7 @@ function Mark({ ok }) {
 
 // ── Diák: kitöltés és beadás (a saját kódjával) ──
 export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSaved, onClose }) {
-  const t = item.task || { kinds: [], px: 1, py: 1, due: '' }
+  const t = item.task || { kinds: [], px: 1, py: 1 }
   const [sub, setSub] = useState(initial || null)
   const [answers, setAnswers] = useState(() => t.kinds.map((_, i) => initial?.a?.[i] || ''))
   const [openText, setOpenText] = useState(initial?.open || '')
@@ -153,10 +243,23 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const fileRef = useRef(null)
-  const locked = Boolean(sub?.checked) || isPastDue(t.due)
+  const locked = Boolean(sub?.checked) // nincs határidő: csak a tanári elfogadás zár
   const hasOpen = t.kinds.includes('o')
+  const photoMode = t.kinds.length === 0 // fotós beadás: nincs begépelt kulcs, a fotó a bizonyíték
+  const MAX_PH = 10
   const photoCount = (sub?.photos?.length || 0) + queue.length
+  const handedIn = Boolean(sub) && !sub.draft
+  const [prep, setPrep] = useState('') // „Fotó előkészítése…”
+  const [solution, setSolution] = useState(null) // { solution, files } – a leadás után
   const base = { code, id: me.id, task: taskId }
+
+  // a megoldás a leadás után tölthető le
+  useEffect(() => {
+    if (!photoMode || !handedIn || solution) return
+    let alive = true
+    workPost(cls, { ...base, action: 'getsolution' }).then((r) => { if (alive) setSolution(r) }).catch(() => {})
+    return () => { alive = false }
+  }, [photoMode, handedIn]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // a már feltöltött fotók előnézete (a saját kóddal kérve)
   useEffect(() => {
@@ -181,16 +284,36 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
   }
   const pick = async (files) => {
     setMsg('')
-    const room = 4 - photoCount
+    const room = (photoMode ? MAX_PH : 4) - photoCount
     const picked = [...files].slice(0, Math.max(0, room))
-    if (files.length > room) setMsg(ERR['max-photos'])
+    if (files.length > room) setMsg(photoMode ? ERR['max-photos'] : 'You can add up to 4 photos.')
     setBusy(true)
     try {
-      const ready = []
-      for (const f of picked) ready.push(await photoToJpeg(f))
-      if (sub) { const s = await upload(sub, ready); onSaved?.(s) } else setQueue((q) => [...q, ...ready])
-    } catch (e) { setMsg(e?.message === 'encode' || !e?.status ? ERR['photo-type'] : errText(e)) }
-    finally { setBusy(false) }
+      if (photoMode) {
+        // egyenként: előkészítés (tömörítés) → feltöltés; a memória minden kép után felszabadul
+        let s = sub
+        for (let i = 0; i < picked.length; i++) {
+          setPrep(`Preparing photo ${i + 1} of ${picked.length}…`)
+          const ready = await photoToJpeg(picked[i])
+          setPrep(`Uploading photo ${i + 1} of ${picked.length}…`)
+          s = await upload(s, [ready])
+          onSaved?.(s)
+        }
+      } else {
+        const ready = []
+        for (const f of picked) ready.push(await photoToJpeg(f))
+        if (sub) { const s = await upload(sub, ready); onSaved?.(s) } else setQueue((q) => [...q, ...ready])
+      }
+    } catch (e) { setMsg(e?.status ? errText(e) : ERR[e?.message] || ERR['photo-type']) }
+    finally { setBusy(false); setPrep('') }
+  }
+  const move = async (i, dir) => {
+    const order = [...(sub?.photos || [])]
+    const j = i + dir
+    if (j < 0 || j >= order.length) return
+    ;[order[i], order[j]] = [order[j], order[i]]
+    setBusy(true); setMsg('')
+    try { const r = await workPost(cls, { ...base, action: 'reorder', order }); setSub(r.sub); onSaved?.(r.sub) } catch (e) { setMsg(errText(e)) } finally { setBusy(false) }
   }
   const removePhoto = async (p) => {
     setBusy(true); setMsg('')
@@ -202,6 +325,7 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
     try {
       const r = await workPost(cls, { ...base, action: 'submit', answers, open: openText })
       let s = r.sub
+      if (photoMode) setSolution(null)
       setSub(s)
       if (queue.length) { s = await upload(s, queue); setQueue([]) }
       onSaved?.(s, r.events)
@@ -218,14 +342,27 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
     <Sheet title={item.aim || 'Extra task'} onClose={onClose} wide className="cr-xtsheet">
       <form className="cr-form" onSubmit={submit}>
         <div className="cr-xtsheet__meta">
-          <span className="cr-chip"><b>+{t.px}</b> for handing in</span>
+          <XtChips task={t} />
+          {t.px > 0 && <span className="cr-chip"><b>+{t.px}</b> for handing in</span>}
           {t.py > 0 && <span className="cr-chip"><b>+{t.py}</b> if flawless</span>}
-          {t.due && <span className={`cr-chip ${isPastDue(t.due) ? 'cr-chip--neg' : 'cr-chip--muted'}`}>Deadline: {fmtDue(t.due)}</span>}
+          <CurrentTag current={t.current !== false} />
         </div>
         {item.activity && <RichText text={item.activity} className="cr-xtsheet__text" />}
         {item.resources?.length > 0 && <div className="cr-tcard__res">{item.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
 
-        {sub && (
+        {sub && photoMode && (
+          <div className={`cr-xtstatus ${sub.checked ? 'is-checked' : ''}`} role="status">
+            <Art name="extra_hw" className="cr-art cr-art--md" />
+            <span>
+              <b>{sub.draft ? 'Not handed in yet' : sub.paper ? 'Handed in on paper' : sub.checked ? (sub.subOk ? 'Accepted by your teacher' : 'Not accepted this time') : 'Handed in'}</b>
+              <small>
+                {sub.draft ? 'Add photos of your work, then press Hand in.'
+                  : <>{sub.subOk !== false ? `+${t.steps || 1} step${(t.steps || 1) === 1 ? '' : 's'} in your passport` : 'no steps for this one'}{!sub.checked && !locked && ' · you can still add photos'}</>}
+              </small>
+            </span>
+          </div>
+        )}
+        {sub && !photoMode && (
           <div className={`cr-xtstatus ${sub.checked ? 'is-checked' : ''}`} role="status">
             <Art name="extra_hw" className="cr-art cr-art--md" />
             <span>
@@ -253,7 +390,7 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
             ))}
           </ol>
         )}
-        {(hasOpen || !t.kinds.length) && (
+        {!photoMode && (hasOpen || !t.kinds.length) && (
           <label className="cr-field">
             <span>{hasOpen ? 'Your answers to the open questions (write the number first)' : 'Your answer'}</span>
             <textarea rows={6} value={openText} onChange={(e) => setOpenText(e.target.value)} disabled={locked} maxLength={5000} />
@@ -261,12 +398,18 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
         )}
 
         <div className="cr-xtphotos">
-          <span className="cr-xtphotos__label"><Art name="clip" className="cr-art cr-art--xs" /> Photos of your work <small>optional · max 4 pages</small></span>
+          <span className="cr-xtphotos__label"><Art name="clip" className="cr-art cr-art--xs" /> Photos of your work <small>{photoMode ? 'required · up to 10 pages · one photo per page' : 'optional · max 4 pages'}</small></span>
           <div className="cr-xtphotos__row">
             {(sub?.photos || []).map((p, i) => (
               <figure key={p} className="cr-xtphoto">
                 {shots[p] ? <img src={shots[p]} alt={`Page ${i + 1}`} /> : <span className="cr-xtphoto__ph">Page {i + 1}</span>}
                 {!locked && <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => removePhoto(p)} aria-label={`Remove page ${i + 1}`} disabled={busy}><Icon.close /></button>}
+                {photoMode && !locked && (sub?.photos?.length || 0) > 1 && (
+                  <span className="cr-xtphoto__move">
+                    <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => move(i, -1)} disabled={busy || i === 0} aria-label={`Move page ${i + 1} earlier`}><Icon.prev /></button>
+                    <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => move(i, 1)} disabled={busy || i === (sub.photos.length - 1)} aria-label={`Move page ${i + 1} later`}><Icon.next /></button>
+                  </span>
+                )}
               </figure>
             ))}
             {queue.map((q, i) => (
@@ -275,14 +418,22 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
                 <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => setQueue((x) => x.filter((y) => y !== q))} aria-label="Remove"><Icon.close /></button>
               </figure>
             ))}
-            {!locked && photoCount < 4 && (
+            {!locked && photoCount < (photoMode ? MAX_PH : 4) && (
               <button type="button" className="cr-xtphoto cr-xtphoto--add" onClick={() => fileRef.current?.click()} disabled={busy}><Icon.plus /><span>Add photo</span></button>
             )}
           </div>
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) pick(f) }} />
+          {prep && <small className="cr-muted" role="status">{prep}</small>}
           {queue.length > 0 && <small className="cr-muted">These photos are sent when you hand in.</small>}
         </div>
 
+        {photoMode && handedIn && solution && (solution.solution || solution.files?.length > 0) && (
+          <div className="cr-xtsolution">
+            <h4><Art name="perfect_hw" className="cr-art cr-art--xs" /> Solution <small>check your own work with it</small></h4>
+            {solution.solution && <RichText text={solution.solution} className="cr-xtsheet__text" />}
+            {solution.files?.length > 0 && <div className="cr-tcard__res">{solution.files.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
+          </div>
+        )}
         {msg && msg !== 'saved' && <p className="cr-codeform__err" role="alert">{msg}</p>}
         {msg === 'saved' && <p className="cr-xtsaved" role="status"><Icon.check /> Saved – only you and your teacher can see it.</p>}
         <div className="cr-form__actions">
@@ -290,7 +441,8 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
           {!sub?.first && sub && !sub.flaw && closedRes.length > 0 && !hasOpen && <span className="cr-muted">“Flawless” points only count on the first try.</span>}
           <span className="cr-spacer" />
           <button type="button" className="cr-btn" onClick={onClose}>Close</button>
-          {!locked && <button type="submit" className="cr-btn cr-btn--primary" disabled={busy}>{busy ? 'Saving…' : sub ? 'Save changes' : 'Hand in'}</button>}
+          {!locked && photoMode && !handedIn && <button type="submit" className="cr-btn cr-btn--primary" disabled={busy || photoCount < 1} title={photoCount < 1 ? 'Add a photo of your work first' : undefined}>{busy ? 'Please wait…' : 'Hand in'}</button>}
+          {!locked && !photoMode && <button type="submit" className="cr-btn cr-btn--primary" disabled={busy}>{busy ? 'Saving…' : sub ? 'Save changes' : 'Hand in'}</button>}
         </div>
       </form>
     </Sheet>
@@ -323,7 +475,7 @@ export function useStudentWork(cls, enabled = true) {
   return { work, events, reload: load, post }
 }
 // a még nem javított beadások száma (a tanári jelvényhez)
-export const pendingCount = (work) => Object.values(work || {}).reduce((n, w) => n + Object.values(w.subs || {}).filter((s) => !s.checked).length, 0)
+export const pendingCount = (work) => Object.values(work || {}).reduce((n, w) => n + Object.values(w.subs || {}).filter((s) => !s.checked && !s.draft).length, 0)
 
 // a feladat (óraterv lépése vagy önálló szorgalmi) az azonosítója alapján
 export function itemOf(doc, id) {
@@ -339,11 +491,11 @@ export const taskWhen = (doc, key, item) => (key === 'x'
 // a feladatok listája a beadásokból (óra + lépés), időrendben
 function tasksOf(doc, work) {
   const ids = new Set()
-  for (const w of Object.values(work || {})) for (const k of Object.keys(w.subs || {})) ids.add(k)
+  for (const w of Object.values(work || {})) for (const [k, sb] of Object.entries(w.subs || {})) if (!sb.draft) ids.add(k) // a még le nem adott (csak fotós) piszkozat nem számít beadásnak
   return [...ids].map((id) => {
     const [key] = id.split('~')
     const item = itemOf(doc, id)
-    const subs = Object.entries(work).filter(([, w]) => w.subs?.[id]).map(([sid, w]) => ({ sid, sub: w.subs[id] }))
+    const subs = Object.entries(work).filter(([, w]) => w.subs?.[id] && !w.subs[id].draft).map(([sid, w]) => ({ sid, sub: w.subs[id] }))
     return { id, key, item, subs, title: item?.aim || subs[0]?.sub?.sn?.replace(/^Extra task:?\s*/, '') || 'Extra task' }
   }).sort((a, b) => (a.key < b.key ? 1 : -1))
 }
@@ -360,6 +512,11 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
   const mark = async (sid, patch) => {
     setBusy(sid); setErr('')
     try { await post({ action: 'mark', sid, task: task.id, ...patch }) } catch { setErr('Could not save – try again.') } finally { setBusy(null) }
+  }
+  const photoMode = xt.items.length === 0 // fotós beadás: a tanár a fotókat nézi át, elfogad vagy elutasít
+  const act = async (sid, action) => {
+    setBusy(sid); setErr('')
+    try { await post({ action, sid, task: task.id }) } catch { setErr('Could not save – try again.') } finally { setBusy(null) }
   }
   const byId = Object.fromEntries(doc.students.map((s) => [s.id, s]))
   const subs = (task?.subs || []).filter((x) => byId[x.sid]).sort((a, b) => (a.sub.checked - b.sub.checked) || (a.sub.at - b.sub.at))
@@ -385,7 +542,7 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
           )}
           {task && (
             <p className="cr-muted cr-xtreview__info">
-              {xt.items.length} item{xt.items.length === 1 ? '' : 's'} · +{xt.px} handed in · +{xt.py} flawless{xt.due ? ` · deadline ${fmtDue(xt.due)}` : ''}
+              {photoMode ? 'Photo proof' : `${xt.items.length} item${xt.items.length === 1 ? '' : 's'} · +${xt.px} handed in · +${xt.py} flawless`} · {xt.steps || 1} step{(xt.steps || 1) === 1 ? '' : 's'}{xt.topic ? ` · ${xt.topic}` : ''}
             </p>
           )}
           {err && <p className="cr-codeform__err" role="alert">{err}</p>}
@@ -400,7 +557,7 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
                   <header>
                     <Avatar a={s.avatar} />
                     <span className="cr-xtsub__who"><b>{fullName(s)}</b><small>{new Date(sub.upd || sub.at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}{closed.length ? ` · ${closed.filter(Boolean).length}/${closed.length} auto-correct` : ''}</small></span>
-                    {sub.checked ? <span className="cr-chip">Checked</span> : <span className="cr-chip cr-chip--muted">To check</span>}
+                    {sub.checked ? <span className="cr-chip">{photoMode ? (sub.paper ? 'On paper' : sub.subOk === false ? 'Not accepted' : 'Accepted') : 'Checked'}</span> : <span className="cr-chip cr-chip--muted">To check</span>}
                   </header>
                   {xt.items.length > 0 && (
                     <table className="cr-xtsub__table">
@@ -438,7 +595,21 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
                       ))}
                     </div>
                   )}
-                  <div className="cr-xtsub__actions">
+                  {photoMode && (
+                    <div className="cr-xtsub__actions">
+                      {!sub.checked ? (
+                        <>
+                          <button className="cr-btn cr-btn--sm cr-btn--primary" onClick={() => act(sid, 'accept')} disabled={busy === sid} title="Confirms the steps and deletes the photos"><Icon.check />Accept &amp; delete photos</button>
+                          <button className="cr-btn cr-btn--sm" onClick={() => act(sid, 'reject')} disabled={busy === sid} title="No steps for this one; the photos are deleted">Not accepted</button>
+                        </>
+                      ) : (
+                        <span className="cr-muted">{sub.paper ? 'Handed in on paper – steps given.' : sub.subOk === false ? 'Not accepted – no steps. Photos deleted.' : 'Accepted – steps given. Photos deleted.'}</span>
+                      )}
+                      <span className="cr-spacer" />
+                      {sub.checked && <button className="cr-btn cr-btn--sm" onClick={() => mark(sid, { checked: false })} disabled={busy === sid}>Reopen</button>}
+                    </div>
+                  )}
+                  {!photoMode && <div className="cr-xtsub__actions">
                     <button className={`cr-btn cr-btn--sm ${sub.subOk !== false ? 'is-on' : ''}`} onClick={() => mark(sid, { subOk: sub.subOk === false })} disabled={busy === sid} aria-pressed={sub.subOk !== false}>
                       <Art name="extra_hw" className="cr-art cr-art--xs" />Handed in +{sub.px ?? xt.px}
                     </button>
@@ -449,12 +620,26 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
                     <button className="cr-btn cr-btn--sm cr-btn--primary" onClick={() => mark(sid, { checked: !sub.checked })} disabled={busy === sid}>
                       {sub.checked ? 'Reopen for edits' : <><Icon.check />Mark as checked</>}
                     </button>
-                  </div>
+                  </div>}
                 </article>
               )
             })}
           </div>
-          {task && missing.length > 0 && <p className="cr-muted cr-xtreview__missing">Not handed in: {missing.map((s) => nameOf(s)).join(', ')}</p>}
+          {task && missing.length > 0 && !photoMode && <p className="cr-muted cr-xtreview__missing">Not handed in: {missing.map((s) => nameOf(s)).join(', ')}</p>}
+          {task && missing.length > 0 && photoMode && (
+            <div className="cr-xtmissing">
+              <p className="cr-muted cr-xtreview__missing">Not handed in – brought it on paper? Tick it here:</p>
+              <ul>
+                {missing.map((s) => (
+                  <li key={s.id}>
+                    <Avatar a={s.avatar} />
+                    <span>{nameOf(s)}</span>
+                    <button className="cr-btn cr-btn--sm" onClick={() => act(s.id, 'paper')} disabled={busy === s.id} title="Handed in on paper – gives the steps">On paper ✓</button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </>
       )}
       {zoom && (
@@ -470,9 +655,8 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
 export const taskLessonLabel = (taskId, doc) => lessonLabel(splitKey(taskId.split('~')[0]).date, { weekday: 'short', day: 'numeric', month: 'short' }, doc)
 
 // ── Tanár: önálló szorgalmi (nem órához kötött) – a szorgalmi szekcióból hozható létre ──
-const plusDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); const z = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` }
 export function ExtraTaskEditor({ cls, update, task = null, onClose }) {
-  const [it, setIt] = useState(() => task || { id: uid(), aim: '', activity: '', resources: [], xt: { ...XT_DEFAULT, due: plusDays(7) }, at: Date.now() })
+  const [it, setIt] = useState(() => task || { id: uid(), aim: '', activity: '', resources: [], xt: { ...XT_DEFAULT }, at: Date.now() })
   const [busy, setBusy] = useState(0)
   const [err, setErr] = useState('')
   const fileRef = useRef(null)
@@ -484,8 +668,7 @@ export function ExtraTaskEditor({ cls, update, task = null, onClose }) {
       try { const r = await uploadFile(cls, f); change((c) => ({ resources: [...(c.resources || []), r] })) } catch (e) { setErr(e.message) } finally { setBusy((n) => n - 1) }
     }
   }
-  const due = it.xt?.due || ''
-  const canSave = Boolean((it.aim || '').trim() && due)
+  const canSave = Boolean((it.aim || '').trim())
   const save = () => {
     if (!canSave) return
     update((d) => {
@@ -510,10 +693,10 @@ export function ExtraTaskEditor({ cls, update, task = null, onClose }) {
           <input ref={fileRef} type="file" multiple hidden accept=".pdf,image/*,audio/*,.doc,.docx" onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) addFiles(f) }} />
         </div>
         {err && <p className="cr-codeform__err" role="alert">{err}</p>}
-        <ExtraTaskSetup item={it} onChange={(fn) => change(typeof fn === 'function' ? fn(it) : fn)} defaultDue={plusDays(7)} />
+        <ExtraTaskSetup item={it} cls={cls} onChange={(fn) => change(typeof fn === 'function' ? fn(it) : fn)} />
         <div className="cr-form__actions">
           {task && <button type="button" className="cr-btn cr-btn--danger" onClick={remove}><Icon.trash />Delete</button>}
-          {!canSave && <span className="cr-muted">{!(it.aim || '').trim() ? 'Add a title.' : 'Set a deadline.'}</span>}
+          {!canSave && <span className="cr-muted">Add a title.</span>}
           <span className="cr-spacer" />
           <button type="button" className="cr-btn" onClick={onClose}>Cancel</button>
           <button type="button" className="cr-btn cr-btn--primary" onClick={save} disabled={!canSave}>{task ? 'Save' : 'Publish'}</button>
