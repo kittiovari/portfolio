@@ -239,10 +239,10 @@ export const STUDENT_ID = /^[A-Za-z0-9_-]{1,40}$/
 export async function loadWork(cls, sid) {
   const raw = await readRaw(workKey(cls, sid)).catch(() => null)
   const w = raw ? JSON.parse(open(raw).toString('utf8')) : null
-  return { subs: w?.subs || {}, reqs: w?.reqs || [] }
+  return { subs: w?.subs || {}, reqs: w?.reqs || [], msgs: w?.msgs || [], mail: w?.mail || {} }
 }
 export async function saveWork(cls, sid, w) {
-  await writeRaw(workKey(cls, sid), seal(Buffer.from(JSON.stringify({ subs: w.subs || {}, reqs: w.reqs || [] }), 'utf8')))
+  await writeRaw(workKey(cls, sid), seal(Buffer.from(JSON.stringify({ subs: w.subs || {}, reqs: w.reqs || [], msgs: w.msgs || [], mail: w.mail || {} }), 'utf8')))
 }
 async function listKeys(prefix) {
   if (isNetlify()) {
@@ -256,7 +256,7 @@ export async function loadAllWork(cls, ids) {
   for (const sid of ids) {
     if (!STUDENT_ID.test(sid)) continue
     const w = await loadWork(cls, sid)
-    if (Object.keys(w.subs).length || w.reqs.length) out[sid] = w
+    if (Object.keys(w.subs).length || w.reqs.length || w.msgs.length) out[sid] = w
   }
   return out
 }

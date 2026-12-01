@@ -30,7 +30,7 @@ const cleanRes = (r) => (r.type === 'file'
 
 const taskMeta = (xt) => {
   const x = cleanXt(xt)
-  return { kinds: x.items.map((i) => (i.open ? 'o' : 'c')), px: x.px, py: x.py, due: x.due }
+  return { kinds: x.items.map((i) => (i.open ? 'o' : 'c')), px: x.px, py: x.py, steps: x.steps, skills: x.skills, topic: x.topic, current: x.current }
 }
 
 // rövidített napon a rövidített csengetési rend szerinti kezdés
@@ -73,7 +73,6 @@ export default async (req, context) => {
       const p = plansAll[key]
       const prevHw = prevHwOf(key)
       const keep = (it) => (it.role === 'attendance' || it.moved ? false
-        : it.role === 'extra' && it.xt?.due && it.xt.due < today ? false
         : it.role === 'reflection' ? true
           : it.auto === 'hwreview' || it.role === 'hwreview' ? prevHw.length > 0 || Boolean(it.forced)
             : (!it.role || hasContent(it)))
@@ -113,7 +112,8 @@ export default async (req, context) => {
       avatarTheme: doc.avatarTheme || 'monsters',
       label: (await loadRegistry()).find((c) => c.id === cls)?.label || cls.toUpperCase(),
       // önálló szorgalmik (a tanári szekcióból) – csak a határidőn belüliek; a kulcs sosem megy ki
-      extraTasks: (doc.extras || []).filter((e) => e.xt?.due && e.xt.due >= today).map((e) => ({
+      // az összes (aktuális + archív) önálló szorgalmi; az aktualitást a task.current jelzi
+      extraTasks: (doc.extras || []).filter((e) => e.xt).map((e) => ({
         id: e.id, role: 'extra', aim: e.aim || '', activity: e.activity || '', at: e.at || 0,
         resources: (e.resources || []).map(cleanRes), task: taskMeta(e.xt),
       })),

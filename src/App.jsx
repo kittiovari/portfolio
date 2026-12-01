@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import Landing from './pages/Landing.jsx'
 import UX from './pages/UX.jsx'
@@ -12,7 +12,7 @@ const SpotifyCallback = lazy(() => import('./classroom/session.jsx').then((m) =>
 // A művészetterápiás hóráskönyv is külön csomagban
 const BookOfHours = lazy(() => import('./arttherapy/BookOfHours.jsx'))
 const lazyEl = (el) => <Suspense fallback={<div className="home" aria-busy="true" />}>{el}</Suspense>
-import { areaPath, fetchContent, refreshSession, unlockedLanguageAreas } from './lib/unlock.js'
+import { areaPath, fetchContent, logoutArea, refreshSession, unlockedLanguageAreas } from './lib/unlock.js'
 import { useProtectedContent } from './i18n/LanguageContext.jsx'
 
 // Oldalváltáskor az új oldal tetejére ugrunk; #horgonynál a horgonyhoz.
@@ -23,6 +23,29 @@ function ScrollToTop() {
     const id = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant', block: 'start' }), 80)
     return () => clearTimeout(id)
   }, [pathname, hash])
+  return null
+}
+
+/*
+  Kilépés az osztályoldalról: ha a tanári Osztályteremből vagy egy csoport oldaláról
+  bármerre továbblépünk (pl. vissza a kittipedia nyitóoldalára, a böngésző Vissza
+  gombjával is), a belépés megszűnik – újra be kell írni a jelszót.
+*/
+const protectedGroup = (pathname) => {
+  if (/^\/(classroom|osztalyterem)(\/|$)/.test(pathname)) return 'teacher'
+  const m = pathname.match(/^\/nyelvoktatas\/([a-z0-9]{1,12})(\/|$)/)
+  return m ? `language-${m[1]}` : null
+}
+function SessionGuard() {
+  const { pathname } = useLocation()
+  const { removeProtected } = useProtectedContent()
+  const prev = useRef(protectedGroup(pathname))
+  useEffect(() => {
+    const was = prev.current
+    const now = protectedGroup(pathname)
+    prev.current = now
+    if (was && was !== now) { removeProtected(was); logoutArea(was) }
+  }, [pathname, removeProtected])
   return null
 }
 
@@ -106,6 +129,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <SessionGuard />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/ux" element={<Gated area="ux" key="ux"><UX /></Gated>} />

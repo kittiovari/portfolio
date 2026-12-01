@@ -7,6 +7,8 @@
 //   GET  /api/studentwork/:cls?photo=<id>                      – tanár: egy beadott fotó
 //   POST /api/studentwork/:cls  { action: 'mark', sid, task, subOk?, flaw?, marks?, checked? } – tanár
 //   POST /api/studentwork/:cls  { action: 'decide', sid, req, approve }                         – tanár
+//   POST /api/studentwork/:cls  { code, id, action: 'msg', text } | { action: 'msgread' }       – diák: privát üzenet a tanárnak / a válaszok olvasottra
+//   POST /api/studentwork/:cls  { action: 'reply', sid, text } | { action: 'tread', sid } | { action: 'mdel', sid, mid } – tanár: válasz / olvasottra / törlés
 // Minden diákadat titkosítva, diákonként külön blobban (classroomStore: work-<cls>-<id>).
 // Pont csak a beadásért / hibátlanért / beváltásért keletkezik, és csak az adott diák látja.
 // MI-alapú javítás nincs: a zárt kérdéseket egyszerű szövegegyezés ellenőrzi.
@@ -14,12 +16,21 @@ import crypto from 'node:crypto'
 import { hasSession, json, sameOrigin } from '../lib/security.mjs'
 import { isClass, loadClass, loadWork, saveWork, savePhoto, loadPhoto, deletePhoto, PHOTO_ID, STUDENT_ID } from '../lib/classroomStore.mjs'
 import { allowHit } from '../lib/rateLimit.mjs'
-import { privilegesOf, balanceOf } from '../lib/privileges.mjs'
-import { authStudent, findTask, checkAnswers, pastDue, allWorkEvents, workEvents, publicSub, TASK_ID, loadAllWorkFast } from '../lib/studentWork.mjs'
+import { notifyTeacher, notifyStudent } from '../lib/mail.mjs'
+import { loadRegistry } from '../lib/classroomStore.mjs'
+import { privilegesOf, levelOf } from '../lib/privileges.mjs'
+import { cleanMsg, pushMsg, authStudent, findTask, checkAnswers, pastDue, allWorkEvents, workEvents, publicSub, TASK_ID, loadAllWorkFast } from '../lib/studentWork.mjs'
 
-const MAX_BODY = 2.6 * 1024 * 1024 // egy fotó base64-ben + tartalék
-const MAX_PHOTO = 1.8 * 1024 * 1024
-const MAX_PHOTOS = 4
+// új beadás (vagy fotós piszkozat) a feladat jelenlegi beállításai szerint
+const newSub = (t, now, extra = {}) => ({
+  at: now, l: t.key === 'x' ? null : t.key, st: t.item.id, sn: `Extra task${(t.item.aim || '').trim() ? `: ${t.item.aim.trim().slice(0, 80)}` : ''}`,
+  px: t.xt.px, py: t.xt.py, sp: t.xt.steps, photos: [], ps: {}, ...extra,
+})
+const labelOf = async (cls) => (await loadRegistry().catch(() => [])).find((c) => c.id === cls)?.label || cls.toUpperCase()
+const MAX_BODY = 3.4 * 1024 * 1024 // egy fotó base64-ben + tartalék
+const MAX_PHOTO = 2.3 * 1024 * 1024 // a kliens 1 MB körülire tömöríti; ez csak a biztonsági korlát
+const MAX_PHOTOS = 10 // több oldalas feladathoz
+const MAX_TOTAL = 9 * 1024 * 1024 // egy beadás összes fotója
 const isJpeg = (b) => b.length > 4 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
 
 const editable = (sub, xt) => !sub?.checked && !pastDue(xt)
@@ -53,7 +64,7 @@ export default async (req, context) => {
     try { body = JSON.parse(raw.toString('utf8')) } catch { return json(400, { error: 'body' }) }
 
     // ── tanár: javítás / jóváhagyás ──
-    if (body?.action === 'mark' || body?.action === 'decide') {
+    if (['mark', 'decide', 'reply', 'tread', 'mdel', 'paper', 'accept', 'reject'].includes(body?.action)) {
       if (!teacher) return json(401, { error: 'locked' })
       const sid = String(body.sid || '')
       if (!STUDENT_ID.test(sid)) return json(400, { error: 'student' })
@@ -71,6 +82,35 @@ export default async (req, context) => {
         }
         if (typeof body.checked === 'boolean') sub.checked = body.checked
         else sub.checked = true // bármilyen tanári jelölés lezárja a beadást
+      } else if (body.action === 'paper' || body.action === 'accept' || body.action === 'reject') {
+        const taskId = String(body.task || '')
+        if (!TASK_ID.test(taskId)) return json(400, { error: 'task' })
+        const now = Date.now()
+        let sub = w.subs[taskId]
+        if (body.action === 'paper') {
+          // papíron leadta: a tanár látta a munkát, fotó nem kell; a lépések azonnal végleges
+          const t = findTask(doc, taskId)
+          if (!t) return json(404, { error: 'task' })
+          if (!sub) sub = newSub(t, now)
+          for (const p of sub.photos || []) await deletePhoto(cls, p).catch(() => {})
+          Object.assign(sub, { photos: [], ps: {}, paper: true, draft: false, checked: true, subOk: true, at: sub.draft || !sub.at ? now : sub.at, upd: now, px: t.xt.px, py: t.xt.py, sp: t.xt.steps, a: [], open: '', res: [] })
+          w.subs[taskId] = sub
+        } else {
+          // elfogadás / elutasítás: a fotók törlődnek (csak addig kellenek, amíg a tanár átnézi)
+          if (!sub) return json(404, { error: 'task' })
+          for (const p of sub.photos || []) await deletePhoto(cls, p).catch(() => {})
+          Object.assign(sub, { photos: [], ps: {}, checked: true, subOk: body.action === 'accept', pdel: now, upd: now })
+        }
+      } else if (body.action === 'reply') {
+        const text = cleanMsg(body.text)
+        if (!text) return json(400, { error: 'text' })
+        pushMsg(w, 't', text)
+        const stu = (doc?.students || []).find((x) => x.id === sid)
+        if (stu) await notifyStudent({ cls, label: await labelOf(cls), student: stu, w }).catch(() => {})
+      } else if (body.action === 'tread') {
+        w.msgs = (w.msgs || []).map((m) => (m.from === 's' && !m.read ? { ...m, read: true } : m))
+      } else if (body.action === 'mdel') {
+        w.msgs = (w.msgs || []).filter((m) => m.id !== body.mid)
       } else {
         const r = w.reqs.find((x) => x.id === body.req)
         if (!r || r.status !== 'pending') return json(404, { error: 'request' })
@@ -89,7 +129,7 @@ export default async (req, context) => {
     const w = await loadWork(cls, s.id)
     const action = body?.action
 
-    if (['submit', 'photo', 'delphoto', 'getphoto'].includes(action)) {
+    if (['submit', 'photo', 'delphoto', 'getphoto', 'reorder', 'getsolution'].includes(action)) {
       const taskId = String(body.task || '')
       if (!TASK_ID.test(taskId)) return json(400, { error: 'task' })
       const t = findTask(doc, taskId)
@@ -101,9 +141,25 @@ export default async (req, context) => {
         const data = await loadPhoto(cls, body.photo)
         return data ? new Response(data, { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } }) : json(404, { error: 'photo' })
       }
+      // a megoldás csak a leadás UTÁN látszik (a diák ebből ellenőrzi a saját munkáját)
+      if (action === 'getsolution') {
+        if (!sub || sub.draft) return json(403, { error: 'submit-first' })
+        return json(200, { ok: true, solution: t.xt.solution || '', files: t.xt.sres || [] }, { 'Cache-Control': 'no-store' })
+      }
+      // fotós beadás: nincs begépelt kulcs – a fotó a bizonyíték
+      const photoMode = t.xt.items.length === 0
       if (sub && !editable(sub, t.xt)) return json(409, { error: sub.checked ? 'checked' : 'closed', sub: publicSub(sub) })
       if (!sub && pastDue(t.xt)) return json(409, { error: 'closed' })
 
+      if (action === 'submit' && photoMode) {
+        if (!sub || !(sub.photos || []).length) return json(409, { error: 'photo-required', sub: sub ? publicSub(sub) : null })
+        const now = Date.now()
+        if (sub.draft) Object.assign(sub, { draft: false, at: now, px: t.xt.px, py: t.xt.py, sp: t.xt.steps })
+        Object.assign(sub, { a: [], res: [], open: String(body.open ?? '').slice(0, 500), upd: now })
+        w.subs[taskId] = sub
+        await saveWork(cls, s.id, w)
+        return json(200, { ok: true, sub: publicSub(sub), events: workEvents(doc, s.id, w) })
+      }
       if (action === 'submit') {
         const answers = Array.isArray(body.answers) ? body.answers.slice(0, t.xt.items.length).map((x) => String(x ?? '').slice(0, 300)) : []
         const openText = String(body.open ?? '').slice(0, 5000)
@@ -116,7 +172,7 @@ export default async (req, context) => {
           const auto = closed.length > 0 && !hasOpen && closed.every(Boolean)
           sub = {
             at: now, l: t.key === 'x' ? null : t.key, st: t.item.id, sn: `Extra task${(t.item.aim || '').trim() ? `: ${t.item.aim.trim().slice(0, 80)}` : ''}`,
-            px: t.xt.px, py: t.xt.py, photos: [], first: auto, ...(auto ? { flaw: true, ft: now } : {}),
+            px: t.xt.px, py: t.xt.py, sp: t.xt.steps, photos: [], first: auto, ...(auto ? { flaw: true, ft: now } : {}),
           }
         }
         Object.assign(sub, { a: answers, open: openText, res, upd: now })
@@ -124,27 +180,61 @@ export default async (req, context) => {
         await saveWork(cls, s.id, w)
         return json(200, { ok: true, sub: publicSub(sub), events: workEvents(doc, s.id, w) })
       }
+      if (!sub && action === 'photo' && photoMode) {
+        sub = newSub(t, Date.now(), { draft: true })
+        w.subs[taskId] = sub
+      }
       if (!sub) return json(409, { error: 'submit-first' })
+      if (action === 'reorder') {
+        const order = Array.isArray(body.order) ? body.order.map(String) : []
+        const cur = sub.photos || []
+        if (order.length !== cur.length || !order.every((p) => cur.includes(p)) || new Set(order).size !== order.length) return json(400, { error: 'order' })
+        sub.photos = order
+        sub.upd = Date.now()
+        await saveWork(cls, s.id, w)
+        return json(200, { ok: true, sub: publicSub(sub) })
+      }
       if (action === 'photo') {
         if ((sub.photos || []).length >= MAX_PHOTOS) return json(409, { error: 'max-photos' })
         const data = Buffer.from(String(body.data || ''), 'base64')
         if (!data.length || data.length > MAX_PHOTO) return json(413, { error: 'photo-size' })
         if (!isJpeg(data)) return json(415, { error: 'photo-type' })
+        const used = Object.values(sub.ps || {}).reduce((a, n) => a + (Number(n) || 0), 0)
+        if (used + data.length > MAX_TOTAL) return json(413, { error: 'photo-total' })
         const id = 'p' + crypto.randomBytes(15).toString('base64url')
         await savePhoto(cls, id, data)
         sub.photos = [...(sub.photos || []), id]
+        sub.ps = { ...(sub.ps || {}), [id]: data.length }
         sub.upd = Date.now()
         await saveWork(cls, s.id, w)
         return json(200, { ok: true, sub: publicSub(sub) })
       }
       if (action === 'delphoto') {
         if (!sub.photos?.includes(body.photo)) return json(404, { error: 'photo' })
+        if (photoMode && !sub.draft && sub.photos.length <= 1) return json(409, { error: 'photo-required', sub: publicSub(sub) })
         await deletePhoto(cls, body.photo).catch(() => {})
         sub.photos = sub.photos.filter((p) => p !== body.photo)
+        if (sub.ps) { const { [body.photo]: _drop, ...rest } = sub.ps; sub.ps = rest } // eslint-disable-line no-unused-vars
         sub.upd = Date.now()
         await saveWork(cls, s.id, w)
         return json(200, { ok: true, sub: publicSub(sub) })
       }
+    }
+
+    // ── üzenet a tanárnak (privát; csak a diák és a tanár látja) ──
+    if (action === 'msg') {
+      if (!(await allowHit(`${cls}|${s.id}`, 'studentmsg', 30, 3600))) return json(429, { error: 'slow-down', retryAfter: 3600 })
+      const text = cleanMsg(body.text)
+      if (!text) return json(400, { error: 'text' })
+      pushMsg(w, 's', text)
+      await notifyTeacher({ cls, label: await labelOf(cls), student: s, w }).catch(() => {})
+      await saveWork(cls, s.id, w)
+      return json(200, { ok: true, msgs: w.msgs })
+    }
+    if (action === 'msgread') {
+      w.msgs = (w.msgs || []).map((m) => (m.from === 't' && !m.read ? { ...m, read: true } : m))
+      await saveWork(cls, s.id, w)
+      return json(200, { ok: true, msgs: w.msgs })
     }
 
     // ── kiváltság-kérés ──
@@ -152,18 +242,19 @@ export default async (req, context) => {
       const p = privilegesOf(doc).find((x) => x.id === body.pid)
       if (!p) return json(404, { error: 'privilege' })
       if (w.reqs.filter((r) => r.status === 'pending').length >= 3) return json(409, { error: 'too-many' })
-      if (balanceOf(doc, s.id, w) < p.cost) return json(409, { error: 'points' })
+      const level = await levelOf(cls, doc, s.id, w)
+      if (level < p.level) return json(409, { error: 'level', need: p.level })
       const choice = p.dj && ['relax', 'active'].includes(body.choice) ? body.choice : undefined
-      w.reqs = [...w.reqs.slice(-40), { id: crypto.randomBytes(8).toString('base64url'), pid: p.id, name: p.name, cost: p.cost, at: Date.now(), status: 'pending', ...(choice ? { choice } : {}) }]
+      w.reqs = [...w.reqs.slice(-40), { id: crypto.randomBytes(8).toString('base64url'), pid: p.id, name: p.name, level: p.level, at: Date.now(), status: 'pending', ...(choice ? { choice } : {}) }]
       await saveWork(cls, s.id, w)
-      return json(200, { ok: true, reqs: w.reqs, balance: balanceOf(doc, s.id, w) })
+      return json(200, { ok: true, reqs: w.reqs })
     }
     if (action === 'cancel') {
       const r = w.reqs.find((x) => x.id === body.req && x.status === 'pending')
       if (!r) return json(404, { error: 'request' })
       w.reqs = w.reqs.filter((x) => x !== r)
       await saveWork(cls, s.id, w)
-      return json(200, { ok: true, reqs: w.reqs, balance: balanceOf(doc, s.id, w) })
+      return json(200, { ok: true, reqs: w.reqs })
     }
     return json(400, { error: 'action' })
   } catch (err) {

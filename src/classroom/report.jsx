@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { Icon } from './ui.jsx'
 import { Art, SkillArt, eventArtName } from './art.jsx'
+import { turnEnd } from './quizlet.js'
 import { TRACKED, THRESHOLDS, skillByKey, pickName, fullName, lessonLabel, sortStudents } from './model.js'
 
 // ── Időszakok ──
@@ -471,6 +472,43 @@ export function Alerts({ doc, update, ids, all = false }) {
   )
 }
 
+// ── Quizlet-felelősök: ki mikor (forduló = időszak) és melyik témakör (unit) idején ──
+// ids: csak az adott diák(ok) fordulói; from/to: a nézet időszaka (Date) – a forduló kezdő hétfője számít
+function QuizletMasters({ doc, ids = null, from = null, to = null }) {
+  const q = doc.quizlet
+  const sk = skillByKey(doc, 'quizlet')
+  const byId = Object.fromEntries(doc.students.map((s) => [s.id, s]))
+  const units = (doc.units || []).filter((u) => u.from && u.to)
+  const days = (q?.every === 2 ? 14 : 7) * 864e5
+  const turns = Object.entries(q?.turns || {})
+    .map(([start, list]) => ({ start, list: (list || []).filter((id) => byId[id]) }))
+    .filter((t) => t.list.length && (!ids || t.list.some((id) => ids.includes(id))) && (!from || t.start >= iso(from)) && (!to || t.start < iso(to)))
+    .sort((a, b) => (a.start < b.start ? 1 : -1))
+  if (!turns.length) return null
+  const quizletEv = sk ? doc.events.filter((e) => e.k === sk.id) : []
+  const range = (start) => `${fmt(parse(start))} – ${fmt(parse(turnEnd(q, start)))}`
+  return (
+    <div className="cr-qmasters">
+      <h4><Art name="quizlet" className="cr-art cr-art--xs" /> Quizlet Masters</h4>
+      <ul>
+        {turns.slice(0, 40).map(({ start, list }) => {
+          const unit = units.find((u) => u.from <= start && start <= u.to)
+          const t0 = parse(start).getTime()
+          const given = quizletEv.filter((e) => list.includes(e.s) && e.t >= t0 && e.t < t0 + days)
+          return (
+            <li key={start}>
+              <span className="cr-qmasters__when">{range(start)}</span>
+              <span className="cr-qmasters__topic">{unit ? (unit.name || 'Unit') : <i>no unit</i>}</span>
+              <span className="cr-qmasters__who">{list.map((id) => pickName(byId[id], doc.students)).join(', ')}</span>
+              <span className={`cr-qmasters__set ${given.length ? 'is-done' : ''}`}>{given.length ? '✓ new set' : 'no set yet'}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
 // ── Osztály-összesítő: ki mennyit tett hozzá egy tanulási ciklusban (Unit / időszak) ──
 function Overview({ doc, update, publicView }) {
   const units = (doc.units || []).filter((u) => u.from && u.to).sort((a, b) => (a.from < b.from ? -1 : 1))
@@ -534,6 +572,7 @@ function Overview({ doc, update, publicView }) {
         </ul>
       </div>
       {prevBounds && <ChangeList doc={doc} now={bounds} before={prevBounds} label={prevBounds.label} />}
+      {!publicView && <QuizletMasters doc={doc} from={bounds.from} to={bounds.to} />}
     </>
   )
 }
@@ -559,6 +598,8 @@ export function ReportPanel({ doc, update, ids, isClass = false, studentId = nul
       {view === 'all' && <AllYears doc={doc} ids={ids} multi={multi} publicView={publicView} />}
       {['week', 'month', 'semester', 'year'].includes(view) && <PeriodView key={view} doc={doc} ids={ids} view={view} multi={multi} publicView={publicView} />}
       {studentId && view !== 'lesson' && !publicView && <Alerts doc={doc} update={update} ids={[studentId]} all />}
+      {!publicView && ['week', 'month', 'semester', 'year'].includes(view) && (() => { const b = periodBounds(doc, view, 0); return <QuizletMasters doc={doc} ids={studentId ? [studentId] : multi ? ids : null} from={b.from} to={b.to} /> })()}
+      {!publicView && view === 'all' && <QuizletMasters doc={doc} ids={studentId ? [studentId] : multi ? ids : null} />}
     </div>
   )
 }

@@ -1,12 +1,16 @@
-// Kiváltságok a szerveren: a lista (alapértelmezésekkel) és a diák elkölthető egyenlege.
+// Kiváltságok a szerveren: a lista (alapértelmezésekkel) és a diák szintje.
 import { workEvents } from './studentWork.mjs'
+import { loadArchive } from './classroomStore.mjs'
+import { levelIndex, positiveTotal } from '../../src/classroom/levels.js'
 export { privilegesOf, DEFAULT_PRIVILEGES } from '../../src/classroom/privileges.js'
 
-// egyenleg: az idei pontok (a tanári események + a beadásokból/beváltásokból képzettek),
-// mínusz a még függő kérések ára
-export function balanceOf(doc, sid, w) {
-  const own = (doc?.events || []).filter((e) => e.s === sid && e.src !== 'x')
-  const sum = [...own, ...workEvents(doc, sid, w)].reduce((a, e) => a + (Number(e.v) || 0), 0)
-  const pending = (w?.reqs || []).filter((r) => r.status === 'pending').reduce((a, r) => a + (Number(r.cost) || 0), 0)
-  return sum - pending
+// a diák szintje (0 = még nincs, 1 = Explorer … 5 = Legend): a pozitív pontok összege minden tanévben
+export async function levelOf(cls, doc, sid, w) {
+  const past = []
+  for (const y of doc.previousYears || []) {
+    const a = await loadArchive(cls, y).catch(() => null)
+    if (a) past.push(...(a.events || []).filter((e) => e.s === sid))
+  }
+  const all = [...past, ...(doc.events || []).filter((e) => e.src !== 'x'), ...workEvents(doc, sid, w)].filter((e) => e.s === sid)
+  return levelIndex(positiveTotal(all))
 }
