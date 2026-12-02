@@ -18,6 +18,11 @@ export const toggleSlot = (doc, day, p) => {
   const m = slotMatch(day, p)
   return { ...doc, schedule: list.some(m) ? list.filter((s) => !m(s)) : [...list, { id: uid(), day, period: p }] }
 }
+// ugyanez egy korábbi (archivált) órarendre: doc.schedHist[id].schedule
+export const toggleHistSlot = (doc, id, day, p) => {
+  const m = slotMatch(day, p)
+  return { ...doc, schedHist: (doc.schedHist || []).map((h) => (h.id !== id ? h : { ...h, schedule: (h.schedule || []).some(m) ? h.schedule.filter((s) => !m(s)) : [...(h.schedule || []), { id: uid(), day, period: p }] })) }
+}
 // A többi osztály órarendje (a szerverről); hiba esetén üres lista
 export function useOtherSchedules(cls, enabled = true) {
   const [classes, setClasses] = useState([])

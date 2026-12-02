@@ -2735,3 +2735,38 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-tally__step input::-webkit-outer-spin-button, .cr-tally__step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .cr-tally .cr-pick__mark { position: static; flex-shrink: 0; min-width: 2.6rem; height: 24px; padding: 0 8px; }
 .cr-tally li:not(.is-on) .cr-pick__mark { background: transparent; color: var(--muted); }
+
+/* Óra végi dobogó (teljes képernyő) */
+.cr-podium { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; padding: clamp(1rem, 4vh, 2.5rem) 1rem 0; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #5A2E9E 0%, #3F1F7F 55%, #2E1560 100%); color: #fff; }
+.cr-podium__confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cr-podium__confetti i { position: absolute; top: -20px; border-radius: 2px; opacity: 0.9; animation: cr-confetti linear infinite; }
+.cr-podium__confetti i.is-round { border-radius: 50%; }
+@keyframes cr-confetti { to { transform: translateY(110vh) rotate(540deg); } }
+.cr-podium__close { position: absolute; top: 1rem; right: 1rem; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.55); color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+.cr-podium__close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.cr-podium__title { position: relative; margin: 0; padding: 0.4rem 1.8rem; background: #fff; color: #2B1B3D; border-radius: 6px; font-size: clamp(1.4rem, 4.5vw, 2.6rem); font-weight: 800; text-align: center; }
+.cr-podium__empty { margin-top: 4rem; font-size: 1.2rem; opacity: 0.85; }
+.cr-podium__stage { position: relative; flex: 1; width: min(1100px, 100%); display: flex; align-items: flex-end; justify-content: center; gap: 0; margin-top: 1rem; }
+.cr-podium__col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.cr-podium__who { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 0.2rem 0.8rem; padding: 0 0.4rem 2.2rem; }
+.cr-podium__one { display: flex; flex-direction: column; align-items: center; max-width: 11rem; }
+.cr-podium__one b { font-size: clamp(1.1rem, 3.2vw, 2.2rem); font-weight: 800; text-align: center; line-height: 1.1; transform: rotate(-3deg); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); overflow-wrap: anywhere; }
+.cr-podium__face { display: block; width: clamp(64px, 14vh, 130px); }
+.cr-podium__face .cr-avatar { width: 100%; height: auto; aspect-ratio: 50 / 58; display: block; }
+.cr-podium__col.is-p1 .cr-podium__face { width: clamp(84px, 19vh, 170px); }
+.cr-podium__block { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 2.6rem; border-radius: 6px 6px 0 0; background: #7F52B8; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.cr-podium__col.is-p1 .cr-podium__block { height: min(46vh, 420px); }
+.cr-podium__col.is-p2 .cr-podium__block { height: min(36vh, 330px); }
+.cr-podium__col.is-p3 .cr-podium__block { height: min(28vh, 250px); }
+.cr-podium__medal { position: absolute; top: -1.6rem; width: 3.2rem; height: 3.2rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; font-weight: 800; color: #2B1B3D; border: 4px solid rgba(255, 255, 255, 0.55); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+.cr-podium__block strong { font-size: clamp(1.8rem, 5vw, 3.2rem); font-weight: 800; line-height: 1; }
+.cr-podium__block small { font-size: clamp(0.95rem, 2vw, 1.4rem); font-weight: 700; opacity: 0.9; }
+@media (max-width: 720px) {
+  .cr-podium__one { max-width: 6.5rem; }
+  .cr-podium__medal { width: 2.6rem; height: 2.6rem; font-size: 1.3rem; top: -1.3rem; }
+}
+
+/* Korábbi órarendek (óramódosítás) */
+.cr-hist { margin: 0.6rem 0 0.9rem; padding: 0.7rem 0.8rem; border: 1.5px dashed rgba(36, 20, 34, 0.18); border-radius: 16px; }
+.cr-hist__head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.cr-hist__head label { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }

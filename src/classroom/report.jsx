@@ -3,6 +3,7 @@ import Avatar from './Avatar.jsx'
 import { Icon } from './ui.jsx'
 import { Art, SkillArt, eventArtName } from './art.jsx'
 import { turnEnd } from './quizlet.js'
+import { podiumWins, TrophyIcon } from './podium.jsx'
 import { TRACKED, THRESHOLDS, skillByKey, pickName, fullName, lessonLabel, sortStudents } from './model.js'
 
 // ── Időszakok ──
@@ -128,7 +129,7 @@ function Totals({ events }) {
 }
 
 // követett viselkedések: hányszor és mikor (diák) / kinél (osztály)
-function TrackedStats({ doc, events, multi }) {
+function TrackedStats({ doc, events, multi, ids = null, from = null, to = null }) {
   const rows = TRACKED.map((key) => {
     const sk = skillByKey(doc, key)
     const ev = events.filter((e) => keyOfEvent(doc, e) === key).sort((a, b) => a.t - b.t)
@@ -147,6 +148,18 @@ function TrackedStats({ doc, events, multi }) {
     for (const e of ev) { const d = fmt(new Date(e.t), { weekday: 'short', day: 'numeric', month: 'short' }); c.set(d, (c.get(d) || 0) + 1) }
     return [...c].map(([d, n]) => `${d}${n > 1 ? ` ×${n}` : ''}`)
   }
+  // hányszor végzett 1. helyen a lecke-dobogón (az aznapi legtöbb pont; holtverseny is számít)
+  const wins = ids ? podiumWins(doc).filter((w) => (!from || w.t >= from.getTime()) && (!to || w.t < to.getTime())) : null
+  const mineIds = ids ? new Set(ids) : null
+  const myWins = wins ? wins.filter((w) => w.ids.some((id) => mineIds.has(id))) : []
+  const winNames = () => {
+    const c = {}
+    for (const w of myWins) for (const id of w.ids) if (mineIds.has(id)) c[id] = (c[id] || 0) + 1
+    return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([id, n]) => {
+      const s = doc.students.find((x) => x.id === id)
+      return `${s ? pickName(s, doc.students) : '?'}${n > 1 ? ` ×${n}` : ''}`
+    })
+  }
   return (
     <div className="cr-tracked">
       <h4>Tracked behaviour</h4>
@@ -160,6 +173,16 @@ function TrackedStats({ doc, events, multi }) {
           </span>
         </div>
       ))}
+      {wins && (
+        <div className={`cr-tracked__row ${myWins.length ? '' : 'is-zero'}`}>
+          <span className="cr-tracked__icon"><TrophyIcon className="cr-art cr-art--sm" /></span>
+          <span className="cr-tracked__name">1st place on the podium</span>
+          <b className="is-pos">{myWins.length}×</b>
+          <span className="cr-tracked__when">
+            {(multi ? winNames() : myWins.map((w) => fmt(new Date(w.t), { weekday: 'short', day: 'numeric', month: 'short' }))).map((x, i) => <span key={i}>{x}</span>)}
+          </span>
+        </div>
+      )}
     </div>
   )
 }
@@ -320,7 +343,7 @@ function AllYears({ doc, ids, multi, publicView }) {
         </ul>
       </div>
       <section className="cr-rsec"><h4>Points by category</h4><Donut slices={slicesOf(doc, events)} /></section>
-      <TrackedStats doc={doc} events={events} multi={multi} />
+      <TrackedStats doc={doc} events={events} multi={multi} ids={publicView ? null : ids} />
     </>
   )
 }
@@ -409,7 +432,7 @@ function PeriodView({ doc, ids, view, multi, publicView }) {
           <Totals events={events} />
           <Compare doc={doc} ids={ids} view={view} offset={offset} publicView={publicView} />
           <section className="cr-rsec"><h4>Points by category</h4><Donut slices={slicesOf(doc, events)} /></section>
-          <TrackedStats doc={doc} events={events} multi={multi} />
+          <TrackedStats doc={doc} events={events} multi={multi} ids={publicView ? null : ids} from={from} to={to} />
         </>
       )}
     </>
