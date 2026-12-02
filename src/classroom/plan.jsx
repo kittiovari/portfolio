@@ -374,10 +374,10 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
       )}
 
       {copying ? (
-        <PlanCopy key={key} cls={cls} plan={plan} fromKey={key} onClose={() => setCopying(false)} />
+        <PlanCopy key={key} cls={cls} plan={plan} fromKey={key} doc={doc} update={update} onClose={() => setCopying(false)} />
       ) : (
         <div className="cr-plan__copybar">
-          <button type="button" className="cr-btn cr-btn--sm" onClick={() => setCopying(true)}><Art name="copy" className="cr-art cr-art--xs" />Copy to another class</button>
+          <button type="button" className="cr-btn cr-btn--sm" onClick={() => setCopying(true)}><Art name="copy" className="cr-art cr-art--xs" />Copy plan</button>
         </div>
       )}
 
