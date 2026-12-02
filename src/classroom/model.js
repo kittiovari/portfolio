@@ -413,15 +413,21 @@ export const lessonLength = (doc, key) => (isShortDay(doc, splitKey(key).date) ?
 export const periodOfKey = (key) => { const t = splitKey(key).time; return t ? periodOfTime(t) : -1 }
 
 // Az órarend szerinti órák egy időablakban (kulcsok, időrendben)
+// Órarend-módosítás: doc.schedHist = [{ id, until: 'YYYY-MM-DD', schedule }] – a korábbi órarendek, amelyek az
+// `until` napig (az előző bejegyzés végétől) érvényesek; ez után a mostani doc.schedule él.
+const prepSched = (list) => [...(list || [])].map((s) => ({ ...s, t: entryTime(s) })).filter((s) => s.t)
+  .sort((a, b) => a.day - b.day || a.t.localeCompare(b.t))
+export const sortedHist = (doc) => [...(doc.schedHist || [])].filter((h) => h.until).sort((a, b) => a.until.localeCompare(b.until))
 export function scheduledLessons(doc, fromDate, days) {
-  const sched = [...(doc.schedule || [])].map((s) => ({ ...s, t: entryTime(s) })).filter((s) => s.t)
-    .sort((a, b) => a.day - b.day || a.t.localeCompare(b.t))
-  if (!sched.length) return []
+  const hist = sortedHist(doc).map((h) => ({ until: h.until, sched: prepSched(h.schedule) }))
+  const current = prepSched(doc.schedule)
+  if (!current.length && !hist.some((h) => h.sched.length)) return []
   const out = []
   const d = parseDate(fromDate)
   for (let i = 0; i < days; i++) {
     const wd = d.getDay() === 0 ? 7 : d.getDay()
     const date = dayKey(d)
+    const sched = (hist.find((h) => date <= h.until) || { sched: current }).sched
     // szünetben és a tanéven kívül nincs óra
     if (isSchoolDay(doc, date)) for (const s of sched) if (s.day === wd) out.push(lessonKey(date, s.t))
     d.setDate(d.getDate() + 1)

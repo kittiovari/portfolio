@@ -8,13 +8,13 @@ import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.j
 import { ExtraTaskSetup, taskIdOf, isCurrent, CurrentTag } from './extratask.jsx'
 import { PlanCopy } from './plancopy.jsx'
 import { BankPicker, BankSheet, BankIcon, ArchiveIcon, SleepIcon, TrayIcon } from './bank.jsx'
-import { TimetableGrid, useOtherSchedules, toggleSlot } from './timetable.jsx'
+import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './timetable.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
 import { StepsEditor, hasSteps } from './steps.jsx'
 import { QuizletSettings, TestsSettings } from './quizletui.jsx'
 import { helpersOn, quizletOn, testsOnLesson } from './quizlet.js'
 import {
-  ORG_FORMS, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas,
+  ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas,
 } from './model.js'
 
 /*
@@ -772,6 +772,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
   const setCal = (patch) => update((d) => ({ ...d, calendar: { ...(d.calendar || {}), ...(typeof patch === 'function' ? patch(d.calendar || {}) : patch) } }))
   const shortDays = [...(doc.shortDays || [])].sort()
   const [newShort, setNewShort] = useState('')
+  const [histUntil, setHistUntil] = useState('')
   const count = sched.length
 
   return (
@@ -794,6 +795,24 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
           ))}
         </div>
       )}
+
+      <h3 className="cr-settings__h">Earlier timetables <small className="cr-muted">· if the timetable changed, set the old one for the past weeks</small></h3>
+      {sortedHist(doc).map((h) => (
+        <div key={h.id} className="cr-hist">
+          <div className="cr-hist__head">
+            <label>Valid until (including) <input type="date" value={h.until} onChange={(e) => e.target.value && update((d) => ({ ...d, schedHist: (d.schedHist || []).map((x) => (x.id === h.id ? { ...x, until: e.target.value } : x)) }))} /></label>
+            <span className="cr-muted">{(h.schedule || []).length} lesson{(h.schedule || []).length === 1 ? '' : 's'} a week</span>
+            <span className="cr-spacer" />
+            <button className="cr-iconbtn cr-iconbtn--sm" aria-label="Remove this earlier timetable" title="Remove"
+              onClick={() => { if (window.confirm('Remove this earlier timetable? Those weeks will use the next timetable again.')) update((d) => ({ ...d, schedHist: (d.schedHist || []).filter((x) => x.id !== h.id) })) }}><Icon.trash /></button>
+          </div>
+          <TimetableGrid schedule={h.schedule || []} onToggle={(day, p) => update((d) => toggleHistSlot(d, h.id, day, p))} ownLabel={className} />
+        </div>
+      ))}
+      <form className="cr-chiplist__add" onSubmit={(e) => { e.preventDefault(); if (!histUntil) return; update((d) => ({ ...d, schedHist: [...(d.schedHist || []), { id: uid(), until: histUntil, schedule: (d.schedule || []).map((s) => ({ ...s, id: uid() })) }] })); setHistUntil('') }}>
+        <label className="cr-muted">The timetable changed after <input type="date" value={histUntil} onChange={(e) => setHistUntil(e.target.value)} aria-label="Last day of the earlier timetable" /></label>
+        <button className="cr-btn cr-btn--sm" type="submit" disabled={!histUntil}><Icon.plus />Add earlier timetable</button>
+      </form>
 
       </>)}
       {tab === 'calendar' && (<>

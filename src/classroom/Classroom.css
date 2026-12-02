@@ -2765,3 +2765,8 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
   .cr-podium__one { max-width: 6.5rem; }
   .cr-podium__medal { width: 2.6rem; height: 2.6rem; font-size: 1.3rem; top: -1.3rem; }
 }
+
+/* Korábbi órarendek (óramódosítás) */
+.cr-hist { margin: 0.6rem 0 0.9rem; padding: 0.7rem 0.8rem; border: 1.5px dashed rgba(36, 20, 34, 0.18); border-radius: 16px; }
+.cr-hist__head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.cr-hist__head label { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
