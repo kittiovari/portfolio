@@ -141,7 +141,6 @@ export function PrivilegeEditor({ doc, update }) {
   const set = (id, patch) => setList((l) => l.map((p) => (p.id === id ? { ...p, ...patch } : p)))
   return (
     <div className="cr-priveditor">
-      <p className="cr-hint">Each privilege opens at a level – no points are spent. Students who reached it ask from their own page; you approve in the ticket menu at the top. The DJ privilege lets them pick the warmer music (Relax / Active) – it shows up in Timer &amp; music.</p>
       <ul>
         {list.map((p) => (
           <li key={p.id}>

@@ -155,7 +155,8 @@ export default function Classroom() {
   // ── Pontadás: mindig egy kijelölt lépéshez (feladathoz) kötve ──
   const stepItem = (step) => step && doc ? withSkeleton(getPlan(doc, step.key)).items.find((x) => x.id === step.itemId) : null
   const givePoints = (ids = [], step = activeStep) => {
-    if (!step) { setNotice('Select a task in the lesson timeline to give points'); return }
+    // kijelölt feladat nélkül is adható pont (általános lista, a feladathoz nem kötve)
+    if (!step) return setModal({ kind: 'points', step: null, preselect: ids })
     if (step.role === 'hwreview') return setModal({ kind: 'homework', preselect: ids })
     if (step.role === 'attendance') return setModal({ kind: 'attendance', date: step.key.slice(0, 10) })
     if (!stepSkills(doc, stepItem(step)).length) { setNotice('No points are set for this step – add them in the lesson plan'); return }
@@ -437,6 +438,7 @@ export default function Classroom() {
         {mode === 'normal' && (
           <>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'toolkit' })}><Icon.grid />Toolkit</button>
+            <button className="cr-dockbtn" onClick={() => { setMode('select'); setSelected(new Set()) }} disabled={!doc.students.length} title="Pick students one by one, then give points"><Icon.checkbox />Select</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
             {/* gyors jegyzet óra közben (csak a tanárnak) */}
@@ -461,9 +463,10 @@ export default function Classroom() {
             <span className="cr-spacer" />
             <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => { setMode('normal'); setSelected(new Set()) }}>Cancel</button>
             <button className="cr-dockbtn cr-dockbtn--primary" disabled={!selected.size}
-              onClick={() => (activeStep?.role === 'hwreview'
-                ? (setModal({ kind: 'homework', preselect: [...selected] }), setMode('normal'), setSelected(new Set()))
-                : setModal({ kind: 'target', target: { type: 'multi', ids: [...selected], title: `${selected.size} selected student${selected.size === 1 ? '' : 's'}` } }))}>
+              onClick={() => {
+                // kijelölt feladatnál a kijelölt diákok a feladathoz kötve kapnak pontot (jelenlét / házi: a saját lépése)
+                const ids = [...selected]; setMode('normal'); setSelected(new Set()); givePoints(ids)
+              }}>
               <Icon.plus />Give points ({selected.size})
             </button>
           </>
@@ -479,11 +482,13 @@ export default function Classroom() {
         )}
         {modal?.kind === 'points' && (() => {
           const step = modal.step || activeStep
-          const item = stepItem(step)
-          const date = step.key.slice(0, 10)
+          const item = step ? stepItem(step) : null
+          const date = step ? step.key.slice(0, 10) : dayKey()
+          // feladat nélkül: az általános pontkategóriák (a jelenlét / házi automatikus tételei nélkül)
+          const generalSkills = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])].filter((k) => !['late', 'quizlet', 'hw_done', 'no_hw', 'perfect_hw', 'extra_hw'].includes(k.key))
           const here = doc.students.filter((s) => doc.attendance?.[date]?.[s.id] !== 'absent').map((s) => s.id)
           return (
-            <PointsWizard key="points" doc={doc} skills={stepSkills(doc, item)} stepTitle={step.title} presentIds={here} preselect={modal.preselect || []}
+            <PointsWizard key="points" doc={doc} skills={step ? stepSkills(doc, item) : generalSkills} stepTitle={step ? step.title : 'Points for any task'} presentIds={here} preselect={modal.preselect || []}
               units={item?.org === 'pairs' ? (doc.deskmates || []).map((ids, i) => ({ id: `d${i}`, label: `Desk ${i + 1}`, ids }))
                 : item?.org === 'groups' ? groupsToday.map((g) => ({ id: g.id, label: g.name, ids: g.ids })) : null}
               unitLabel={item?.org === 'pairs' ? 'pair' : 'group'}

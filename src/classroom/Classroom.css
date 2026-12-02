@@ -2676,3 +2676,33 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
   .cr-lpick__btn > .cr-lpick__past { font-size: 0; gap: 0; padding: 0.2rem 0.35rem; }
   .cr-lpick__btn > .cr-lpick__past svg { width: 12px; height: 12px; }
 }
+
+/* idővonal-kártya: egérrel bárhol megfogható és húzható */
+.cr-lcard { user-select: none; -webkit-user-select: none; }
+.cr-lcard .cr-lcard__btn { cursor: grab; }
+.cr-lcard:active .cr-lcard__btn { cursor: grabbing; }
+.cr-lcard .cr-lcard__detail { user-select: text; -webkit-user-select: text; }
+
+/* Point rules: a Privileges külön blokk az Attendance alatt, szaggatott vonallal elválasztva */
+.cr-rules__divider { grid-column: 1 / -1; margin: 0.6rem 0 0.2rem; border-top: 1px dashed rgba(36, 20, 34, 0.25); }
+.cr-rules__ctx.cr-rules__privs { grid-column: 1 / -1; margin-top: 0; padding: 0.8rem; border-top: 0; }
+.cr-rules__privs h3 small { font-family: var(--font-body, inherit); font-weight: 500; font-size: 0.8rem; }
+.cr-rules__privs .cr-priveditor ul { margin-bottom: 0.6rem; }
+/* kiváltság-sorok: asztalon egy sorban, keskenyen két sorban rendezett rácson */
+.cr-priveditor li > input { min-width: 0; }
+@media (max-width: 640px) {
+  .cr-priveditor li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0.4rem 0.6rem; }
+  .cr-priveditor li > details { grid-row: 1; grid-column: 1; }
+  .cr-priveditor li > input { grid-row: 1; grid-column: 2; }
+  .cr-priveditor li > button { grid-row: 1; grid-column: 3; }
+  .cr-priveditor li > .cr-priveditor__level { grid-row: 2; grid-column: 2; }
+  .cr-priveditor li > .cr-chip { grid-row: 2; grid-column: 3; }
+}
+/* mobil: az óraválasztó a jobb szélig kitölti a sort */
+@media (max-width: 640px) { .cr-lboard__main { grid-column: 2 / -1; } }
+
+/* Students lista: a név-mezők saját sorukban maradnak, az e-mail külön sorba kerül (nem szorítja össze a neveket) */
+.cr-members__list li { flex-wrap: wrap; row-gap: 0.3rem; }
+.cr-sheet .cr-members__list input.cr-members__email { flex: 1 1 100%; order: 9; margin-left: 38px; width: auto; }
+.cr-sheet .cr-members__list li > input:not(.cr-members__email):not(.cr-members__nick) { flex: 1 1 120px; }
+.cr-sheet .cr-members__list li > input.cr-members__nick { flex: 1 1 100px; }
