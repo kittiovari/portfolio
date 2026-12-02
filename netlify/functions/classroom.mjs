@@ -11,7 +11,8 @@ import { allWorkEvents, stripWorkEvents, loadAllWorkFast } from '../lib/studentW
 async function withWork(cls, doc) {
   if (!doc) return doc
   const work = await loadAllWorkFast(cls, (doc.students || []).map((s) => s.id), { budgetMs: 3500 }).catch(() => ({}))
-  const extra = allWorkEvents(doc, work)
+  let extra = []
+  try { extra = allWorkEvents(doc, work) } catch (err) { console.error('work events failed', cls, err?.message) } // egy hibás beadás ne vigye el az egész oldalt
   return extra.length ? { ...doc, events: [...stripWorkEvents(doc.events), ...extra] } : doc
 }
 
@@ -84,7 +85,8 @@ export default async (req, context) => {
     return json(200, { rev: next.rev })
   } catch (err) {
     console.error('classroom failed', cls, err?.message)
-    return json(500, { error: 'store' })
+    // a tanárnak (hitelesített kérés) a hiba rövid oka is látszik – a hibakereséshez
+    return json(500, { error: 'store', detail: String(err?.message || err).slice(0, 140) })
   }
 }
 
