@@ -602,8 +602,9 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
   // „Összesítve”: a feladatsor végén megszámolt hibátlan megoldások – diákonként a darabszám × a tétel pontja
   // csak a hibátlan feladatmegoldásra (Perfect solution / class task): alapból be van kapcsolva
   const canTally = Boolean(skill) && (skill.key === 'perfect_task' || /perfect (class task|solution)|hibátlan órai/i.test(skill.name || ''))
-  const [tallyOn, setTally] = useState(null)
-  const tally = canTally && tallyOn !== false
+  const tally = canTally
+  // minden kijelöltnek ugyanannyi alkalom (pl. ×3 = háromszoros pont egyszerre)
+  const [times, setTimes] = useState(1)
   const [counts, setCounts] = useState({})
   const setCount = (id, n) => setCounts((c) => ({ ...c, [id]: Math.max(0, Math.min(99, n || 0)) }))
   const present = sortStudents(doc.students.filter((s) => presentIds.includes(s.id)))
@@ -643,8 +644,14 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
             {!tally && <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set())}>Nobody</button>}
             {!tally && <span className="cr-muted">{who.size} / {present.length} selected</span>}
             {tally && <span className="cr-muted">{tallyIds.length} students · {tallyTotal} in total</span>}
-            {canTally && <button type="button" className={`cr-btn cr-btn--sm cr-tallybtn ${tally ? 'is-on' : ''}`} aria-pressed={tally} onClick={() => setTally(!tally)}
-              title="Count each student's flawless solutions at the end, then enter the totals">Sum up at the end</button>}
+            {!tally && (
+              <span className="cr-times" title="How many times the points are given to each selected student">
+                <span className="cr-muted">Times</span>
+                <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="Fewer times" onClick={() => setTimes((n) => Math.max(1, n - 1))} disabled={times <= 1}>−</button>
+                <b>{times}</b>
+                <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="More times" onClick={() => setTimes((n) => Math.min(20, n + 1))}>+</button>
+              </span>
+            )}
           </div>
           {tally && (
             <ul className="cr-tally">
@@ -684,7 +691,7 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
             {present.map((s) => (
               <button type="button" key={s.id} className={`cr-pick ${who.has(s.id) ? `is-active ${skill.value < 0 ? 'is-no' : 'is-yes'}` : ''}`} onClick={() => toggle(s.id)} aria-pressed={who.has(s.id)}>
                 <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
-                {who.has(s.id) && <i className={`cr-pick__mark ${skill.value < 0 ? 'is-no' : 'is-yes'}`}>{skill.value > 0 ? `+${skill.value}` : skill.value}</i>}
+                {who.has(s.id) && <i className={`cr-pick__mark ${skill.value < 0 ? 'is-no' : 'is-yes'}`}>{skill.value * times > 0 ? `+${skill.value * times}` : skill.value * times}</i>}
               </button>
             ))}
             {absentees.map((s) => (
@@ -696,7 +703,7 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
             <span className="cr-spacer" />
             {tally
               ? <button className="cr-btn cr-btn--primary" disabled={!tallyIds.length} onClick={() => onSave(skill, tallyIds, counts)}>Save</button>
-              : <button className="cr-btn cr-btn--primary" disabled={!who.size} onClick={() => onSave(skill, [...who])}>Save</button>}
+              : <button className="cr-btn cr-btn--primary" disabled={!who.size} onClick={() => onSave(skill, [...who], times > 1 ? Object.fromEntries([...who].map((id) => [id, times])) : null)}>Save</button>}
           </div>
         </>
       )}
