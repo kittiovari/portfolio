@@ -2709,3 +2709,9 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-sheet .cr-members__list input.cr-members__email { flex: 1 1 100%; order: 9; margin-left: 38px; width: auto; }
 .cr-sheet .cr-members__list li > input:not(.cr-members__email):not(.cr-members__nick) { flex: 1 1 120px; }
 .cr-sheet .cr-members__list li > input.cr-members__nick { flex: 1 1 100px; }
+
+/* az aktív osztály neve melletti átnevezés-ikon */
+.cr-class__rename { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 0.15rem; border-radius: 50%; color: var(--muted); cursor: pointer; }
+.cr-class__rename:hover, .cr-class__rename:focus-visible { background: rgba(36, 20, 34, 0.08); color: var(--ink); }
+.cr-class__rename svg { width: 13px; height: 13px; }
+@media (max-width: 720px) { .cr-classes:not(.is-open) .cr-class__rename { display: none; } }

@@ -204,6 +204,11 @@ export default function Classroom() {
                 <span className={`cr-class__badge pw-profile__circle--${c.area}`}>{Art && <Art />}</span>
                 {c.label}
                 {c.id === cls && doc && <small className="cr-class__count" title={`${doc.students.length} students in ${c.label}`} aria-label={`${doc.students.length} students`}><Icon.people />{doc.students.length}</small>}
+                {c.id === cls && (
+                  <span role="button" tabIndex={0} className="cr-class__rename" aria-label={`Rename ${c.label}`} title="Rename this class"
+                    onClick={(e) => { e.stopPropagation(); setModal({ kind: 'settings', tab: 'access' }) }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setModal({ kind: 'settings', tab: 'access' }) } }}><Icon.pencil /></span>
+                )}
               </button>
             )
           })}
