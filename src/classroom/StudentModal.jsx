@@ -602,10 +602,11 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
   // „Összesítve”: a feladatsor végén megszámolt hibátlan megoldások – diákonként a darabszám × a tétel pontja
   // csak a hibátlan feladatmegoldásra (Perfect solution / class task): alapból be van kapcsolva
   const canTally = Boolean(skill) && (skill.key === 'perfect_task' || /perfect (class task|solution)|hibátlan órai/i.test(skill.name || ''))
-  const tally = canTally
+  const [tallyOn, setTallyOn] = useState(null) // null: a „Perfect solution” alapból egyenként, a többi egységesen
+  const tally = tallyOn ?? canTally
   // minden kijelöltnek ugyanannyi alkalom (pl. ×3 = háromszoros pont egyszerre)
   const [times, setTimes] = useState(1)
-  const [counts, setCounts] = useState({})
+  const [counts, setCounts] = useState(() => Object.fromEntries(preselect.filter((id) => presentIds.includes(id)).map((id) => [id, 1])))
   const setCount = (id, n) => setCounts((c) => ({ ...c, [id]: Math.max(0, Math.min(99, n || 0)) }))
   const present = sortStudents(doc.students.filter((s) => presentIds.includes(s.id)))
   const absentees = sortStudents(doc.students.filter((s) => !presentIds.includes(s.id)))
@@ -614,6 +615,9 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
   const toggle = (id) => setWho((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
   const pos = skills.filter((k) => k.value > 0)
   const neg = skills.filter((k) => k.value < 0)
+  // „Kiváló megoldások – összesítve”: a hibátlan megoldások a végén összeszámolva, diákonként eltérő darabszámmal
+  const isPerfect = (k) => k.key === 'perfect_task' || /perfect (class task|solution)|hibátlan órai/i.test(k.name || '')
+  const perfect = skills.find(isPerfect) || skillByKey(doc, 'perfect_task') || { id: 'perfect-task', name: 'Perfect solution', icon: '🎯', value: 1 }
 
   return (
     <Sheet title="Give points" onClose={onClose} className="cr-hwwiz cr-ptwiz">
@@ -626,7 +630,12 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
         <>
           <p className="cr-hwwiz__q">What for?</p>
           <div className="cr-skills cr-skills--sm">
-            {[...pos, ...neg].map((k) => (
+            <button className="cr-skill cr-skill--sum" onClick={() => { setSkill(perfect); setTallyOn(true) }} title="Count each student's excellent solutions, then enter the totals">
+              <span className="cr-skill__val">Σ</span>
+              <span className="cr-skill__icon"><SkillArt skill={perfect} className="cr-art cr-art--lg" /></span>
+              <span className="cr-skill__name">Excellent solutions – add up</span>
+            </button>
+            {[...pos, ...neg].filter((k) => k.id !== perfect.id).map((k) => (
               <button key={k.id} className="cr-skill" onClick={() => setSkill(k)}>
                 <span className={`cr-skill__val ${k.value < 0 ? 'is-neg' : ''}`}>{k.value > 0 ? `+${k.value}` : k.value}</span>
                 <span className="cr-skill__icon"><SkillArt skill={k} className="cr-art cr-art--lg" /></span>
@@ -644,6 +653,9 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
             {!tally && <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set())}>Nobody</button>}
             {!tally && <span className="cr-muted">{who.size} / {present.length} selected</span>}
             {tally && <span className="cr-muted">{tallyIds.length} students · {tallyTotal} in total</span>}
+            <button type="button" className={`cr-btn cr-btn--sm cr-tallybtn ${tally ? 'is-on' : ''}`} aria-pressed={tally}
+              title="Give a different number of points to each student (e.g. the flawless solutions counted at the end)"
+              onClick={() => { if (!tally) setCounts((c) => ({ ...Object.fromEntries([...who].map((id) => [id, times])), ...c })); setTallyOn(!tally) }}>Different for each student</button>
             {!tally && (
               <span className="cr-times" title="How many times the points are given to each selected student">
                 <span className="cr-muted">Times</span>
