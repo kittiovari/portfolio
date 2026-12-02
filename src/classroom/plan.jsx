@@ -1055,6 +1055,16 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const options = [...new Set([...planned, ...(current ? [current] : [])])].sort()
   const initial = current || planned.find((k) => !nowKey || k >= nowKey) || planned[planned.length - 1] || nowKey
   const [key, setKey] = useState(initial)
+  // ha a megnyitott óra terve törlődött, a tábla ne maradjon a már nem létező órán: ugrás a következőre
+  const wasPlanned = useRef(planned.includes(key))
+  useEffect(() => {
+    const now = planned.includes(key)
+    if (wasPlanned.current && !now && key !== current) {
+      const fallback = current || planned.find((k) => !nowKey || k >= nowKey) || planned[planned.length - 1] || nowKey
+      if (fallback && fallback !== key) setKey(fallback)
+    }
+    wasPlanned.current = now
+  }, [planned.join('|'), key]) // eslint-disable-line react-hooks/exhaustive-deps
   const [kreta, setKreta] = useState(false)
   const [undo, setUndo] = useState(null) // { key, itemId, title, to | bank } – az imént áttolt / gyűjteménybe tett feladat
   const [bankOpen, setBankOpen] = useState(false)
