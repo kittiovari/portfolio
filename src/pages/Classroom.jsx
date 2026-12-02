@@ -133,6 +133,9 @@ export default function Classroom() {
 
   // ── Pont adása (egy vagy több diáknak) ──
   const award = (ids, skill, label, forStep = null) => {
+    // a hiányzónak jelölt diák semmilyen módon nem kaphat pontot
+    ids = ids.filter((id) => !absent(id))
+    if (!ids.length) return
     const now = Date.now()
     const at = forStep || activeStep
     const step = at ? { l: at.key, st: at.itemId, sn: at.title } : {}
@@ -155,6 +158,7 @@ export default function Classroom() {
   // ── Pontadás: mindig egy kijelölt lépéshez (feladathoz) kötve ──
   const stepItem = (step) => step && doc ? withSkeleton(getPlan(doc, step.key)).items.find((x) => x.id === step.itemId) : null
   const givePoints = (ids = [], step = activeStep) => {
+    ids = ids.filter((id) => !absent(id))
     // kijelölt feladat nélkül is adható pont (általános lista, a feladathoz nem kötve)
     if (!step) return setModal({ kind: 'points', step: null, preselect: ids })
     if (step.role === 'hwreview') return setModal({ kind: 'homework', preselect: ids })
@@ -167,6 +171,8 @@ export default function Classroom() {
   const onStudent = (s) => {
     if (mode === 'attendance') {
       setDraftAtt((a) => ({ ...a, [s.id]: ATTENDANCE[a[s.id] || 'present'].next }))
+    } else if (absent(s.id)) {
+      setNotice(`${nameOf(s)} is marked absent – change it in Attendance`)
     } else if (mode === 'select') {
       setSelected((set) => { const n = new Set(set); n.has(s.id) ? n.delete(s.id) : n.add(s.id); return n })
     } else if (activeStep) {
@@ -292,6 +298,7 @@ export default function Classroom() {
         className={`cr-tile ${a === 'absent' ? 'is-absent' : ''} ${sel ? 'is-selected' : ''} ${toast?.student?.id === s.id ? 'is-awarded' : ''}`}
         onClick={() => onStudent(s)}
         aria-pressed={mode === 'select' ? sel : undefined}
+        aria-disabled={mode !== 'attendance' && a === 'absent' ? true : undefined}
         aria-label={`${nameOf(s)} ${s.last}, ${p} point${Math.abs(p) === 1 ? '' : 's'}${a && a !== 'present' ? `, ${ATTENDANCE[a].label}` : ''}`}
       >
         <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
@@ -302,7 +309,7 @@ export default function Classroom() {
         ) : (
           <span className={`cr-badge ${p < 0 ? 'is-neg' : p === 0 ? 'is-zero' : ''}`}>{p}</span>
         )}
-        {mode === 'normal' && a && a !== 'present' && <span className={`cr-att cr-att--mini cr-att--${a}`} title={ATTENDANCE[a].label}><AttIcon /></span>}
+        {mode !== 'attendance' && a && <span className={`cr-att cr-att--mini cr-att--${a}`} title={ATTENDANCE[a].label}><AttIcon /></span>}
         <span className="cr-tile__last">{s.last || ' '}</span>
         <span className="cr-tile__first">{nameOf(s)}</span>
         <AnimatePresence>
@@ -383,18 +390,19 @@ export default function Classroom() {
         ) : (
           <div className="cr-grid cr-grid--groups">
             {groupsToday.map((g) => {
-              const members = g.ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean)
+              const allMembers = g.ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean)
+              const members = allMembers.filter((s) => !absent(s.id))
               return (
                 <div key={g.id} className="cr-group">
                   <button className="cr-group__main" onClick={() => members.length && (activeStep ? givePoints(members.map((s) => s.id)) : setModal({ kind: 'target', target: { type: 'multi', ids: members.map((s) => s.id), title: g.name } }))}>
                     <span className="cr-group__faces">
-                      {members.slice(0, 4).map((s) => <Avatar key={s.id} a={s.avatar} />)}
-                      {members.length > 4 && <span className="cr-group__more">+{members.length - 4}</span>}
+                      {allMembers.slice(0, 4).map((s) => <span key={s.id} className={absent(s.id) ? 'cr-group__face is-absent' : 'cr-group__face'}><Avatar a={s.avatar} /></span>)}
+                      {allMembers.length > 4 && <span className="cr-group__more">+{allMembers.length - 4}</span>}
                     </span>
                     <span className="cr-group__name">
                       <b>{g.name}</b>
                     </span>
-                    <small>{members.map((s) => pickName(s, doc.students)).join(', ') || 'empty'}</small>
+                    <small>{allMembers.map((s) => absent(s.id) ? `${pickName(s, doc.students)} (absent)` : pickName(s, doc.students)).join(', ') || 'empty'}</small>
                   </button>
                   <span className="cr-group__actions">
                     <button className="cr-iconbtn cr-iconbtn--sm" aria-label="Edit group" title="Edit" onClick={() => setModal({ kind: 'group', group: g })}><Icon.pencil /></button>
