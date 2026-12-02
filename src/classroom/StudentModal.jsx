@@ -599,8 +599,17 @@ export function AttendanceWizard({ doc, date, preselect = null, onSave, onClose 
 export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [], units = null, unitLabel = 'group', onSave, onClose }) {
   const [skill, setSkill] = useState(skills.length === 1 ? skills[0] : null)
   const [who, setWho] = useState(() => new Set(preselect.filter((id) => presentIds.includes(id))))
+  // „Összesítve”: a feladatsor végén megszámolt hibátlan megoldások – diákonként a darabszám × a tétel pontja
+  // csak a hibátlan feladatmegoldásra (Perfect solution / class task): alapból be van kapcsolva
+  const canTally = Boolean(skill) && (skill.key === 'perfect_task' || /perfect (class task|solution)|hibátlan órai/i.test(skill.name || ''))
+  const [tallyOn, setTally] = useState(null)
+  const tally = canTally && tallyOn !== false
+  const [counts, setCounts] = useState({})
+  const setCount = (id, n) => setCounts((c) => ({ ...c, [id]: Math.max(0, Math.min(99, n || 0)) }))
   const present = sortStudents(doc.students.filter((s) => presentIds.includes(s.id)))
   const absentees = sortStudents(doc.students.filter((s) => !presentIds.includes(s.id)))
+  const tallyIds = present.filter((s) => (counts[s.id] || 0) > 0).map((s) => s.id)
+  const tallyTotal = tallyIds.reduce((t, id) => t + counts[id], 0)
   const toggle = (id) => setWho((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
   const pos = skills.filter((k) => k.value > 0)
   const neg = skills.filter((k) => k.value < 0)
@@ -630,11 +639,32 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
         <>
           <p className="cr-hwwiz__q"><SkillArt skill={skill} className="cr-art cr-art--md" /> {skill.name} <b className={skill.value < 0 ? 'is-neg' : 'is-pos'}>{skill.value > 0 ? `+${skill.value}` : skill.value}</b> – who?</p>
           <div className="cr-hwwiz__quick">
-            <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set(present.map((s) => s.id)))}>Everyone</button>
-            <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set())}>Nobody</button>
-            <span className="cr-muted">{who.size} / {present.length} selected</span>
+            {!tally && <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set(present.map((s) => s.id)))}>Everyone</button>}
+            {!tally && <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set())}>Nobody</button>}
+            {!tally && <span className="cr-muted">{who.size} / {present.length} selected</span>}
+            {tally && <span className="cr-muted">{tallyIds.length} students · {tallyTotal} in total</span>}
+            {canTally && <button type="button" className={`cr-btn cr-btn--sm cr-tallybtn ${tally ? 'is-on' : ''}`} aria-pressed={tally} onClick={() => setTally(!tally)}
+              title="Count each student's flawless solutions at the end, then enter the totals">Sum up at the end</button>}
           </div>
-          {units?.length > 0 && (
+          {tally && (
+            <ul className="cr-tally">
+              {present.map((s) => {
+                const n = counts[s.id] || 0
+                return (
+                  <li key={s.id} className={n > 0 ? 'is-on' : ''}>
+                    <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
+                    <span className="cr-tally__step">
+                      <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label={`Fewer for ${nameOf(s)}`} onClick={() => setCount(s.id, n - 1)} disabled={!n}>−</button>
+                      <input type="number" inputMode="numeric" min="0" max="99" value={n || ''} placeholder="0" aria-label={`Number for ${nameOf(s)}`} onChange={(e) => setCount(s.id, parseInt(e.target.value, 10))} />
+                      <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label={`More for ${nameOf(s)}`} onClick={() => setCount(s.id, n + 1)}>+</button>
+                    </span>
+                    <i className={`cr-pick__mark ${skill.value < 0 ? 'is-no' : 'is-yes'}`}>{n > 0 ? (skill.value * n > 0 ? `+${skill.value * n}` : skill.value * n) : '–'}</i>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {!tally && units?.length > 0 && (
             <div className="cr-units">
               {units.map((u) => {
                 const ids = u.ids.filter((id) => presentIds.includes(id))
@@ -649,8 +679,8 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
               })}
             </div>
           )}
-          {units && !units.length && <p className="cr-hint">No {unitLabel}s yet – pick students below.</p>}
-          <div className={`cr-pickgrid ${units?.length ? 'cr-pickgrid--sub' : ''}`}>
+          {!tally && units && !units.length && <p className="cr-hint">No {unitLabel}s yet – pick students below.</p>}
+          {!tally && <div className={`cr-pickgrid ${units?.length ? 'cr-pickgrid--sub' : ''}`}>
             {present.map((s) => (
               <button type="button" key={s.id} className={`cr-pick ${who.has(s.id) ? `is-active ${skill.value < 0 ? 'is-no' : 'is-yes'}` : ''}`} onClick={() => toggle(s.id)} aria-pressed={who.has(s.id)}>
                 <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
@@ -660,11 +690,13 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
             {absentees.map((s) => (
               <span key={s.id} className="cr-pick is-absentee"><Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span><i className="cr-pick__mark is-abs">absent</i></span>
             ))}
-          </div>
+          </div>}
           <div className="cr-form__actions">
             {skills.length > 1 && <button className="cr-btn" onClick={() => setSkill(null)}>Back</button>}
             <span className="cr-spacer" />
-            <button className="cr-btn cr-btn--primary" disabled={!who.size} onClick={() => onSave(skill, [...who])}>Save</button>
+            {tally
+              ? <button className="cr-btn cr-btn--primary" disabled={!tallyIds.length} onClick={() => onSave(skill, tallyIds, counts)}>Save</button>
+              : <button className="cr-btn cr-btn--primary" disabled={!who.size} onClick={() => onSave(skill, [...who])}>Save</button>}
           </div>
         </>
       )}

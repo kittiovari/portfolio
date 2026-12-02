@@ -132,19 +132,21 @@ export default function Classroom() {
   const classTotal = doc ? doc.events.reduce((s, e) => s + e.v, 0) : 0
 
   // ── Pont adása (egy vagy több diáknak) ──
-  const award = (ids, skill, label, forStep = null) => {
+  const award = (ids, skill, label, forStep = null, counts = null) => {
     // a hiányzónak jelölt diák semmilyen módon nem kaphat pontot
     ids = ids.filter((id) => !absent(id))
     if (!ids.length) return
     const now = Date.now()
     const at = forStep || activeStep
     const step = at ? { l: at.key, st: at.itemId, sn: at.title } : {}
-    const evs = ids.map((s) => ({ id: uid(), s, k: skill.id, n: skill.name, i: skill.icon, v: skill.value, t: now, ...step }))
+    // összesítve: diákonként a darabszám × a tétel pontja egyetlen tételként
+    const times = (s) => Math.max(1, counts?.[s] || 1)
+    const evs = ids.map((s) => ({ id: uid(), s, k: skill.id, n: times(s) > 1 ? `${skill.name} ×${times(s)}` : skill.name, i: skill.icon, v: skill.value * times(s), t: now, ...step }))
     update((d) => ({ ...d, events: [...d.events, ...evs] }))
     play(skill.value > 0 ? 'positive' : 'negative')
     const one = ids.length === 1 ? doc.students.find((s) => s.id === ids[0]) : null
     setToast({ key: now, student: one, label: one ? fullName(one) : label, skill, count: ids.length, step: activeStep?.title })
-    setFloats((f) => [...f, ...ids.map((s) => ({ key: `${now}-${s}`, s, v: skill.value }))])
+    setFloats((f) => [...f, ...ids.map((s) => ({ key: `${now}-${s}`, s, v: skill.value * times(s) }))])
     setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     if (mode === 'select') { setMode('normal'); setSelected(new Set()) }
   }
@@ -506,7 +508,7 @@ export default function Classroom() {
                 : item?.org === 'groups' ? groupsToday.map((g) => ({ id: g.id, label: g.name, ids: g.ids })) : null}
               unitLabel={item?.org === 'pairs' ? 'pair' : 'group'}
               onClose={closeModal}
-              onSave={(skill, ids) => { award(ids, skill, `${ids.length} student${ids.length === 1 ? '' : 's'}`); closeModal() }} />
+              onSave={(skill, ids, counts) => { award(ids, skill, `${ids.length} student${ids.length === 1 ? '' : 's'}`, null, counts); closeModal() }} />
           )
         })()}
         {modal?.kind === 'attendance' && (
