@@ -51,7 +51,7 @@ export default function Classroom() {
   const meta = classList.find((c) => c.id === cls)
   // ismeretlen (pl. törölt) osztály → az első
   useEffect(() => { if (classesLoaded && !meta && classList[0]) navigate(`/classroom/${classList[0].id}`, { replace: true }) }, [classesLoaded, meta]) // eslint-disable-line react-hooks/exhaustive-deps
-  const { doc, status, update, retry, reload } = useClassroom(meta ? cls : '9b')
+  const { doc, status, update, retry, reload, loadError } = useClassroom(meta ? cls : '9b')
   // az archivált tanévek eseményei is a riportokba kerülnek (tanéveken átívelő kép)
   const archives = useArchives(meta ? cls : '9b', doc?.previousYears || [])
   // a diákok saját munkái (szorgalmi beadások, kiváltság-kérések) – csak tanári sütivel
@@ -280,7 +280,7 @@ export default function Classroom() {
         <main className="cr-main" aria-busy={status === 'loading'}>
           {status === 'locked'
             ? <p className="cr-hint">Your session has expired. <a href={`/classroom/${cls}`}>Reload the page</a> and enter the password again.</p>
-            : status === 'error' ? <p className="cr-hint">Couldn't load the data. <button className="cr-link" onClick={() => window.location.reload()}>Try again</button></p>
+            : status === 'error' ? <p className="cr-hint">Couldn't load the data{loadError ? <> <small className="cr-muted">({loadError})</small></> : ''}. <button className="cr-link" onClick={() => window.location.reload()}>Try again</button></p>
             : <div className="cr-skeleton" />}
         </main>
       </div>
