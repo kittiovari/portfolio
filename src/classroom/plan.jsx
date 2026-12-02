@@ -220,7 +220,7 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
     setKey(dayKey(d))
   }
   const nextKey = nextLessonKey(doc)
-  const upcoming = timeline.filter((k) => !nextKey || k >= nextKey) // az egész hátralévő tanév
+  const upcoming = timeline // az egész tanév: a már megtartott órák is felvehetők / pótolhatók visszamenőleg
 
   const setPlan = (fn) => update((d) => {
     const next = withSkeleton(fn(withSkeleton(getPlan(d, key))))
@@ -460,6 +460,12 @@ export function LessonPicker({ value, options, nextKey, planned, onChange, doc =
     document.addEventListener('mousedown', close)
     document.addEventListener('keydown', esc, true)
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc, true) }
+  }, [open])
+  // megnyitáskor a kijelölt óra legyen látható (a lista a tanév elejétől indul)
+  useEffect(() => {
+    if (!open) return
+    const el = ref.current?.querySelector('.cr-lpick__list .is-active')
+    if (el) el.scrollIntoView({ block: 'center' })
   }, [open])
   const label = (k) => lessonLabel(k, { weekday: 'long', day: 'numeric', month: 'long' }, doc)
   const labelShort = (k) => lessonLabel(k, { weekday: 'short', day: 'numeric', month: 'short' }, doc)

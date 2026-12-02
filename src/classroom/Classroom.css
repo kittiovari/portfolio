@@ -100,8 +100,12 @@
 .cr-avatar { width: 100%; height: 100%; overflow: visible; }
 .cr-tile__first { font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; }
 .cr-tile__last { font-size: 0.82rem; color: var(--muted); line-height: 1.2; }
-.cr-tile.is-absent { opacity: 0.4; }
+.cr-tile.is-absent .cr-tile__art, .cr-tile.is-absent .cr-tile__last, .cr-tile.is-absent .cr-tile__first, .cr-tile.is-absent .cr-badge { opacity: 0.4; }
 .cr-tile.is-absent .cr-tile__art { filter: grayscale(1); }
+.cr-tile.is-absent { cursor: not-allowed; }
+.cr-tile.is-absent .cr-att--mini { opacity: 1; }
+.cr-group__face { display: flex; }
+.cr-group__face.is-absent { opacity: 0.4; filter: grayscale(1); }
 .cr-tile.is-selected { background: #fff; border-color: var(--ink); }
 .cr-tile.is-awarded { background: rgba(63, 125, 78, 0.12); }
 .cr-tile.is-dim:disabled { opacity: 0.4; cursor: default; }
