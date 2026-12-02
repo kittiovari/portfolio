@@ -31,6 +31,25 @@ export function podiumOf(doc, day = dayKey()) {
     .map(([points, students], i) => ({ place: i + 1, points, students }))
 }
 
+// Minden olyan nap, amelyen valaki (valakik) az 1. helyen végzett: [{ day, t, ids, points }]
+export function podiumWins(doc) {
+  const perDay = new Map()
+  for (const e of doc.events || []) {
+    const d = dayKey(new Date(e.t))
+    const day = perDay.get(d) || {}
+    day[e.s] = (day[e.s] || 0) + e.v
+    perDay.set(d, day)
+  }
+  const out = []
+  for (const [day, tot] of perDay) {
+    const known = Object.entries(tot).filter(([id, v]) => v > 0 && doc.students.some((s) => s.id === id))
+    if (!known.length) continue
+    const top = Math.max(...known.map(([, v]) => v))
+    out.push({ day, t: new Date(`${day}T12:00`).getTime(), ids: known.filter(([, v]) => v === top).map(([id]) => id), points: top })
+  }
+  return out.sort((a, b) => a.t - b.t)
+}
+
 const MEDAL = { 1: '#F2C14E', 2: '#C9CED6', 3: '#D98A4A' }
 const CONFETTI = ['#E4572E', '#F2C14E', '#4C9F70', '#3E7CB1', '#B65FCF', '#fff']
 
