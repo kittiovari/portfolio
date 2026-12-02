@@ -42,7 +42,10 @@ export function useClassroom(cls) {
     try {
       const res = await fetch(`/api/classroom/${cls}`, { credentials: 'same-origin', cache: 'no-store' })
       if (res.status === 401) { setStatus('locked'); return }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(`HTTP ${res.status}${body?.detail ? ` – ${body.detail}` : ''}`)
+      }
       const data = await res.json()
       const school = await fetch('/api/school', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).then((x) => x.school).catch(() => null)
       const base = data.doc ? { ...emptyClass(), ...data.doc } : emptyClass()
