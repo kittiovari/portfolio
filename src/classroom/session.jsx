@@ -231,6 +231,8 @@ function useSdkPlayer(uri, playlist) {
     if (!uri) return
     let alive = true
     let p = null
+    // a lejátszási lista hossza az SDK betöltésével párhuzamosan érkezik (gyorsabb indulás)
+    const total = api(`/playlists/${playlist}?fields=tracks.total`).then((i) => i?.tracks?.total || 0).catch(() => 0)
     loadSdk().then((Spotify) => {
       if (!alive) return
       p = new Spotify.Player({
@@ -243,11 +245,8 @@ function useSdkPlayer(uri, playlist) {
         try {
           // véletlen kezdőszám, utána keverés
           let offset
-          try {
-            const info = await api(`/playlists/${playlist}?fields=tracks.total`)
-            const total = info?.tracks?.total || 0
-            if (total > 1) offset = { position: Math.floor(Math.random() * total) }
-          } catch { /* nem baj, az elejéről indul */ }
+          const n = await total
+          if (n > 1) offset = { position: Math.floor(Math.random() * n) }
           await api(`/me/player/play?device_id=${device}`, { method: 'PUT', body: { context_uri: uri, ...(offset ? { offset } : {}) } })
           api(`/me/player/shuffle?state=true&device_id=${device}`, { method: 'PUT' }).catch(() => {})
           if (alive) set({ ready: true, error: null })

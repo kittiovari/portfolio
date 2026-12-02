@@ -2615,10 +2615,13 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-curtag { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.12rem 0.6rem 0.12rem 0.5rem; border-radius: 99px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
 .cr-curtag::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 .cr-curtag.is-current { background: #E3F1E6; color: #2F6B3E; }
-.cr-curtag.is-current::before { background: #2FA05A; animation: cr-actual-pulse 1.8s ease-out infinite; }
+.cr-curtag.is-current::before { background: #2FA05A; }
+/* a pulzálás a gyűrűn (transform + opacity) fut, nem a box-shadow-n: nem terheli a lapot, nem akasztja a zenelejátszást */
+.cr-curtag.is-current { position: relative; }
+.cr-curtag.is-current::after { content: ''; position: absolute; left: 0.5rem; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #2FA05A; opacity: 0.55; animation: cr-actual-pulse 1.8s ease-out infinite; will-change: transform, opacity; pointer-events: none; }
 .cr-curtag.is-archive { background: #EDE8E1; color: #6B5A69; }
-@keyframes cr-actual-pulse { 0% { box-shadow: 0 0 0 0 rgba(47, 160, 90, 0.55); } 70% { box-shadow: 0 0 0 6px rgba(47, 160, 90, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 160, 90, 0); } }
-@media (prefers-reduced-motion: reduce) { .cr-curtag.is-current::before { animation: none; } }
+@keyframes cr-actual-pulse { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cr-curtag.is-current::after { animation: none; display: none; } }
 
 /* idővonal-fejléc: ikon · (választó + óracím) · műveletek · + – rendezett rácson */
 .cr-lboard__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: 0.7rem; row-gap: 0.5rem; }
