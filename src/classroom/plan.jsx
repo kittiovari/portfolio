@@ -325,7 +325,7 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
               {row(it, {
                 open: true, onToggle: () => {},
                 onRemove: it.role === 'hwreview' && it.forced && !prevHw ? () => { setItem(it.id, { forced: false }); onClose() } : () => { removeItem(it); onClose() },
-                onPark: !it.role && i >= 0 ? () => { update((d) => parkItem(d, key, it.id)); onClose() } : undefined,
+                onPark: (!it.role || it.role === 'warmer') && i >= 0 ? () => { update((d) => parkItem(d, key, it.id)); onClose() } : undefined,
               })}
             </ol>
             {onBack && <div className="cr-plan__copybar"><button type="button" className="cr-link" onClick={onBack}>Open the whole lesson plan →</button></div>}
@@ -409,7 +409,7 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
           draggable: true,
           // a kézzel hozzáadott (előző házi nélküli) Homework review törlése = visszarejtés
           onRemove: it.role === 'hwreview' && it.forced && !prevHw ? () => setItem(it.id, { forced: false }) : () => removeItem(it),
-          onPark: !it.role ? () => { if (open === it.id) setOpen(null); update((d) => parkItem(d, key, it.id)) } : undefined,
+          onPark: (!it.role || it.role === 'warmer') ? () => { if (open === it.id) setOpen(null); update((d) => parkItem(d, key, it.id)) } : undefined,
         }))}
       </Reorder.Group>
       <div className="cr-pcards__add">
@@ -966,8 +966,15 @@ function attSummary(doc, date) {
 // Az órai idővonal kártyája: a fogantyúval (⠿) vízszintesen húzható
 function BoardCard({ id, className, style, children }) {
   const controls = useDragControls()
+  const dragged = useRef(false)
+  // egérrel a kártya bárhol megfogható (a gombok, linkek és a munkaforma-választó kivételével); érintéssel a felső fogantyú
+  const NO_DRAG = 'a, input, select, textarea, [role=radio], .cr-lcard__tools, .cr-lcard__later, .cr-lcard__action, .cr-lcard__org, .cr-lcard__more, .cr-link, .cr-res, .cr-lcard__grip'
   return (
-    <Reorder.Item as="li" value={id} data-step={id} className={className} style={style} dragListener={false} dragControls={controls} layout="position" transition={{ layout: { duration: 0.16, ease: 'easeOut' } }}>
+    <Reorder.Item as="li" value={id} data-step={id} className={className} style={style} dragListener={false} dragControls={controls} layout="position" transition={{ layout: { duration: 0.16, ease: 'easeOut' } }}
+      onPointerDown={(e) => { if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest(NO_DRAG)) controls.start(e) }}
+      onDragStart={() => { dragged.current = true }}
+      onDragEnd={() => { setTimeout(() => { dragged.current = false }, 0) }}
+      onClickCapture={(e) => { if (dragged.current) { e.stopPropagation(); e.preventDefault() } }}>
       <button type="button" className="cr-lcard__grip" onPointerDown={(e) => controls.start(e)} aria-label="Drag to reorder" title="Drag to reorder" />
       {children}
     </Reorder.Item>
@@ -1172,7 +1179,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                   {/* nem maradt rá idő → a következő órára (visszavonható) */}
                   {it.moved ? (
                     <p className="cr-lcard__moved">→ Moved to {lessonLabel(it.moved, undefined, doc)} <button className="cr-link" onClick={() => { if (sel) onSelect(null); update((d) => undoMove(d, key, it.id)) }}>Undo</button></p>
-                  ) : !it.role && (
+                  ) : (!it.role || it.role === 'warmer') && (
                     <div className="cr-lcard__later">
                       {nextKeyAfter(doc, key) && (
                         <button className="cr-link cr-lcard__next" title="No time left? Move this task to the next lesson" onClick={() => { if (sel) onSelect(null); update((d) => moveToNext(d, key, it.id)); showUndo({ key, itemId: it.id, title, to: nextKeyAfter(doc, key) }) }}>

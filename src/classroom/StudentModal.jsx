@@ -434,7 +434,6 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
   ))
   const [step, setStep] = useState(1)
   const [done, setDone] = useState(() => new Set(preselect))
-  const [excused, setExcused] = useState(() => new Set())
   const [bonus, setBonus] = useState({}) // id → { perfect, extra }
   const rest = present.filter((s) => !done.has(s.id))
   const doneList = present.filter((s) => done.has(s.id))
@@ -443,7 +442,9 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
     Object.keys(bonus).filter((id) => bonus[id]?.perfect && done.has(id)), Object.keys(bonus).filter((id) => bonus[id]?.extra && done.has(id)))
   const hasPerfect = ruleHas(doc, 'hwreview', 'perfect_hw'), hasExtra = ruleHas(doc, 'hwreview', 'extra_hw')
   const toBonus = () => (done.size && (hasPerfect || hasExtra) ? setStep(3) : finish())
-  const missing = rest.filter((s) => !excused.has(s.id))
+  const missing = rest // akik nem jelölték „kész”-nek, azok nem csinálták meg (nincs külön ellenpróba)
+  const perfectSk = skillByKey(doc, 'perfect_hw'), extraSk = skillByKey(doc, 'extra_hw')
+  const pts = (k) => (k ? (k.value > 0 ? `+${k.value}` : String(k.value)) : '')
   const toggle = (_set, setter, id) => setter((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
   const doneSkill = findSkill(doc.skills?.positive, /homework done|elkészített házi/i) || { id: 'hw-done', name: 'Homework done', icon: '👍', value: 2 }
   const missSkill = findSkill(doc.skills?.negative, /no homework|nincs házi/i) || { id: 'hw-missing', name: 'No homework', icon: '🗑️', value: -2 }
@@ -452,8 +453,7 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
     <Sheet title="Check homework" onClose={onClose} className="cr-hwwiz">
       <ol className="cr-hwwiz__steps">
         <li className={step === 1 ? 'is-current' : 'is-done'}>1. Who did it?</li>
-        <li className={step === 2 ? 'is-current' : step > 2 ? 'is-done' : ''}>2. Who didn't?</li>
-        <li className={step === 3 ? 'is-current' : ''}>3. Bonus</li>
+        <li className={step === 3 ? 'is-current' : ''}>2. Bonus</li>
       </ol>
 
       {step === 3 ? (
@@ -465,14 +465,14 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
                 <Avatar a={s.avatar} />
                 <b>{pickName(s, doc.students)}</b>
                 <div className="cr-attrow__seg">
-                  {hasPerfect && <button className={bonus[s.id]?.perfect ? 'is-on is-bonus' : ''} onClick={() => flip(s.id, 'perfect')} aria-pressed={Boolean(bonus[s.id]?.perfect)}><Art name="perfect_hw" className="cr-art cr-art--xs" /> Perfect</button>}
-                  {hasExtra && <button className={bonus[s.id]?.extra ? 'is-on is-bonus' : ''} onClick={() => flip(s.id, 'extra')} aria-pressed={Boolean(bonus[s.id]?.extra)}><Art name="extra_hw" className="cr-art cr-art--xs" /> Extra</button>}
+                  {hasPerfect && <button className={bonus[s.id]?.perfect ? 'is-on is-bonus' : ''} onClick={() => flip(s.id, 'perfect')} aria-pressed={Boolean(bonus[s.id]?.perfect)}><Art name="perfect_hw" className="cr-art cr-art--xs" /> {perfectSk?.name || 'Perfect'} <b>{pts(perfectSk)}</b></button>}
+                  {hasExtra && <button className={bonus[s.id]?.extra ? 'is-on is-bonus' : ''} onClick={() => flip(s.id, 'extra')} aria-pressed={Boolean(bonus[s.id]?.extra)}><Art name="extra_hw" className="cr-art cr-art--xs" /> {extraSk?.name || 'Extra'} <b>{pts(extraSk)}</b></button>}
                 </div>
               </div>
             ))}
           </div>
           <div className="cr-form__actions">
-            <button className="cr-btn" onClick={() => setStep(rest.length ? 2 : 1)}>Back</button>
+            <button className="cr-btn" onClick={() => setStep(1)}>Back</button>
             <span className="cr-spacer" />
             <button className="cr-btn cr-btn--primary" onClick={finish}>Save</button>
           </div>
@@ -497,37 +497,10 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
           <div className="cr-form__actions">
             <span className="cr-spacer" />
             <button className="cr-btn" onClick={onClose}>Cancel</button>
-            <button className="cr-btn cr-btn--primary" onClick={() => (rest.length ? setStep(2) : toBonus())}>Next</button>
+            <button className="cr-btn cr-btn--primary" onClick={toBonus}>{done.size && (hasPerfect || hasExtra) ? 'Next' : 'Save'}</button>
           </div>
         </>
-      ) : (
-        <>
-          <p className="cr-hwwiz__q">So these students didn't do it?</p>
-          <div className="cr-pickgrid">
-            {rest.map((s) => {
-              const ex = excused.has(s.id)
-              return (
-                <button type="button" key={s.id} className={`cr-pick ${ex ? 'is-excused' : 'is-active is-no'}`} onClick={() => toggle(excused, setExcused, s.id)} aria-pressed={!ex}>
-                  <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
-                  <i className={`cr-pick__mark ${ex ? 'is-ex' : 'is-no'}`}>{ex ? 'excused' : '✗'}</i>
-                </button>
-              )
-            })}
-            <AbsentCards />
-          </div>
-          <p className="cr-hwwiz__sum">
-            <span className="is-yes">✓ {done.size} done</span>
-            <span className="is-no">✗ {missing.length} no homework</span>
-            {excused.size > 0 && <span>{excused.size} excused</span>}
-            {absentees.length > 0 && <span>{absentees.length} absent</span>}
-          </p>
-          <div className="cr-form__actions">
-            <button className="cr-btn" onClick={() => setStep(1)}>Back</button>
-            <span className="cr-spacer" />
-            <button className="cr-btn cr-btn--primary" onClick={toBonus}>{done.size ? 'Next' : 'Save'}</button>
-          </div>
-        </>
-      )}
+      ) : null}
     </Sheet>
   )
 }
@@ -832,8 +805,10 @@ export function PointRules({ doc, update }) {
           </section>
         )
       })}
-      <section className="cr-rules__privs">
-        <h3 className="cr-settings__h">Privileges <small className="cr-muted">· unlocked by level, no points spent</small></h3>
+      {/* az Attendance alatt: szaggatott vonallal leválasztott, külön blokk */}
+      <div className="cr-rules__divider" role="separator" />
+      <section className="cr-rules__ctx cr-rules__privs">
+        <h3>Privileges <small className="cr-muted">· unlock at a level, no points spent</small></h3>
         <PrivilegeEditor doc={doc} update={update} />
       </section>
     </div>

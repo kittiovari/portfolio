@@ -451,8 +451,9 @@ export function moveToNext(doc, key, itemId) {
   if (!to) return doc
   const cur = withSkeleton(getPlan(doc, key))
   const it = cur.items.find((x) => x.id === itemId)
-  if (!it || it.role || it.moved) return doc
-  const { moved, ...rest } = it // eslint-disable-line no-unused-vars
+  if (!it || (it.role && it.role !== 'warmer') || it.moved) return doc
+  // a Warmer is áttolható: a következő órán saját (warmer-címkés) feladatként jelenik meg
+  const { moved, role, auto, ...rest } = it // eslint-disable-line no-unused-vars
   const copy = { ...rest, id: uid(), done: false, from: key, fromId: it.id }
   const nxt = withSkeleton(getPlan(doc, to))
   const at = nxt.items.findIndex((x) => !x.role)
@@ -476,21 +477,28 @@ export function undoMove(doc, key, itemId) {
 export function parkItem(doc, key, itemId) {
   const cur = withSkeleton(getPlan(doc, key))
   const it = cur.items.find((x) => x.id === itemId)
-  if (!it || it.role || it.moved) return doc
-  const { moved, from, fromId, done, ...rest } = it // eslint-disable-line no-unused-vars
-  const entry = { id: uid(), at: Date.now(), from: key, item: rest }
+  if (!it || (it.role && it.role !== 'warmer') || it.moved) return doc
+  // a Warmer is félretehető: a gyűjteményben saját feladat (a címkéje marad), ennél az óránál pedig nem jön vissza üresen
+  const { moved, from, fromId, done, role, auto, ...rest } = it // eslint-disable-line no-unused-vars
+  const entry = { id: uid(), at: Date.now(), from: key, item: rest, ...(role ? { role, itemId: it.id } : {}) }
   return {
     ...doc,
-    plans: { ...(doc.plans || {}), [key]: { ...cur, items: cur.items.filter((x) => x.id !== itemId) } },
+    plans: { ...(doc.plans || {}), [key]: { ...cur, items: cur.items.filter((x) => x.id !== itemId), ...(role ? { drop: [...new Set([...(cur.drop || []), role])] } : {}) } },
     bank: [entry, ...(doc.bank || [])],
   }
 }
 export function unparkLast(doc, itemId, key) {
-  const e = (doc.bank || []).find((b) => b.from === key && b.item?.id === itemId)
+  const e = (doc.bank || []).find((b) => b.from === key && (b.item?.id === itemId || b.itemId === itemId))
   if (!e) return doc
   const entryId = e.id
   const cur = withSkeleton(getPlan(doc, key))
   const items = [...cur.items]
+  if (e.role) {
+    // a Warmer visszakerül a helyére (a Attendance után), és a „kimaradt lépések” közül is kikerül
+    const att = items.findIndex((x) => x.role === 'attendance')
+    items.splice(att + 1, 0, { ...e.item, role: e.role, id: e.itemId || e.item.id })
+    return { ...doc, plans: { ...(doc.plans || {}), [key]: { ...cur, items, drop: (cur.drop || []).filter((r) => r !== e.role) } }, bank: doc.bank.filter((b) => b.id !== entryId) }
+  }
   const at = items.findIndex((x) => x.role === 'homework' || x.role === 'reflection')
   items.splice(at >= 0 ? at : items.length, 0, { ...e.item })
   return { ...doc, plans: { ...(doc.plans || {}), [key]: { ...cur, items } }, bank: doc.bank.filter((b) => b.id !== entryId) }
