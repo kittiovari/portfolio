@@ -602,10 +602,11 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
   // „Összesítve”: a feladatsor végén megszámolt hibátlan megoldások – diákonként a darabszám × a tétel pontja
   // csak a hibátlan feladatmegoldásra (Perfect solution / class task): alapból be van kapcsolva
   const canTally = Boolean(skill) && (skill.key === 'perfect_task' || /perfect (class task|solution)|hibátlan órai/i.test(skill.name || ''))
-  const tally = canTally
+  const [tallyOn, setTallyOn] = useState(null) // null: a „Perfect solution” alapból egyenként, a többi egységesen
+  const tally = tallyOn ?? canTally
   // minden kijelöltnek ugyanannyi alkalom (pl. ×3 = háromszoros pont egyszerre)
   const [times, setTimes] = useState(1)
-  const [counts, setCounts] = useState({})
+  const [counts, setCounts] = useState(() => Object.fromEntries(preselect.filter((id) => presentIds.includes(id)).map((id) => [id, 1])))
   const setCount = (id, n) => setCounts((c) => ({ ...c, [id]: Math.max(0, Math.min(99, n || 0)) }))
   const present = sortStudents(doc.students.filter((s) => presentIds.includes(s.id)))
   const absentees = sortStudents(doc.students.filter((s) => !presentIds.includes(s.id)))
@@ -644,6 +645,9 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
             {!tally && <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set())}>Nobody</button>}
             {!tally && <span className="cr-muted">{who.size} / {present.length} selected</span>}
             {tally && <span className="cr-muted">{tallyIds.length} students · {tallyTotal} in total</span>}
+            <button type="button" className={`cr-btn cr-btn--sm cr-tallybtn ${tally ? 'is-on' : ''}`} aria-pressed={tally}
+              title="Give a different number of points to each student (e.g. the flawless solutions counted at the end)"
+              onClick={() => { if (!tally) setCounts((c) => ({ ...Object.fromEntries([...who].map((id) => [id, times])), ...c })); setTallyOn(!tally) }}>Different for each student</button>
             {!tally && (
               <span className="cr-times" title="How many times the points are given to each selected student">
                 <span className="cr-muted">Times</span>

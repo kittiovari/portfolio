@@ -166,7 +166,6 @@ export default function Classroom() {
     if (!step) return setModal({ kind: 'points', step: null, preselect: ids })
     if (step.role === 'hwreview') return setModal({ kind: 'homework', preselect: ids })
     if (step.role === 'attendance') return setModal({ kind: 'attendance', date: step.key.slice(0, 10) })
-    if (!stepSkills(doc, stepItem(step)).length) { setNotice('No points are set for this step – add them in the lesson plan'); return }
     setModal({ kind: 'points', step, preselect: ids })
   }
 
@@ -505,7 +504,7 @@ export default function Classroom() {
           const generalSkills = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])].filter((k) => !['late', 'quizlet', 'hw_done', 'no_hw', 'perfect_hw', 'extra_hw'].includes(k.key))
           const here = doc.students.filter((s) => doc.attendance?.[date]?.[s.id] !== 'absent').map((s) => s.id)
           return (
-            <PointsWizard key="points" doc={doc} skills={step ? stepSkills(doc, item) : generalSkills} stepTitle={step ? step.title : 'Points for any task'} presentIds={here} preselect={modal.preselect || []}
+            <PointsWizard key="points" doc={doc} skills={step && stepSkills(doc, item).length ? stepSkills(doc, item) : generalSkills} stepTitle={step ? step.title : 'Points for any task'} presentIds={here} preselect={modal.preselect || []}
               units={item?.org === 'pairs' ? (doc.deskmates || []).map((ids, i) => ({ id: `d${i}`, label: `Desk ${i + 1}`, ids }))
                 : item?.org === 'groups' ? groupsToday.map((g) => ({ id: g.id, label: g.name, ids: g.ids })) : null}
               unitLabel={item?.org === 'pairs' ? 'pair' : 'group'}
