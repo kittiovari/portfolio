@@ -453,13 +453,19 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
 export function useStudentWork(cls, enabled = true) {
   const [work, setWork] = useState(null)
   const [events, setEvents] = useState(null) // a beadásokból / beváltásokból képzett pont-események
+  const lastSig = useRef('')
   const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/studentwork/${cls}`, { credentials: 'same-origin', cache: 'no-store' })
       if (!res.ok) throw new Error(res.status)
-      const d = await res.json()
-      setWork(d.work || {})
-      setEvents(d.events || [])
+      const txt = await res.text()
+      const d = JSON.parse(txt)
+      // a háttérben időnként frissítünk (postafiók): ha nem változott semmi, nem renderelünk újra (a lejátszás ne akadozzon)
+      if (txt !== lastSig.current) {
+        lastSig.current = txt
+        setWork(d.work || {})
+        setEvents(d.events || [])
+      }
       return d
     } catch { return null }
   }, [cls])
