@@ -615,6 +615,9 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
   const toggle = (id) => setWho((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
   const pos = skills.filter((k) => k.value > 0)
   const neg = skills.filter((k) => k.value < 0)
+  // „Kiváló megoldások – összesítve”: a hibátlan megoldások a végén összeszámolva, diákonként eltérő darabszámmal
+  const isPerfect = (k) => k.key === 'perfect_task' || /perfect (class task|solution)|hibátlan órai/i.test(k.name || '')
+  const perfect = skills.find(isPerfect) || skillByKey(doc, 'perfect_task') || { id: 'perfect-task', name: 'Perfect solution', icon: '🎯', value: 1 }
 
   return (
     <Sheet title="Give points" onClose={onClose} className="cr-hwwiz cr-ptwiz">
@@ -627,7 +630,12 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
         <>
           <p className="cr-hwwiz__q">What for?</p>
           <div className="cr-skills cr-skills--sm">
-            {[...pos, ...neg].map((k) => (
+            <button className="cr-skill cr-skill--sum" onClick={() => { setSkill(perfect); setTallyOn(true) }} title="Count each student's excellent solutions, then enter the totals">
+              <span className="cr-skill__val">Σ</span>
+              <span className="cr-skill__icon"><SkillArt skill={perfect} className="cr-art cr-art--lg" /></span>
+              <span className="cr-skill__name">Excellent solutions – add up</span>
+            </button>
+            {[...pos, ...neg].filter((k) => k.id !== perfect.id).map((k) => (
               <button key={k.id} className="cr-skill" onClick={() => setSkill(k)}>
                 <span className={`cr-skill__val ${k.value < 0 ? 'is-neg' : ''}`}>{k.value > 0 ? `+${k.value}` : k.value}</span>
                 <span className="cr-skill__icon"><SkillArt skill={k} className="cr-art cr-art--lg" /></span>

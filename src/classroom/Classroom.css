@@ -2773,3 +2773,5 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-tallybtn { margin-left: auto; }
 .cr-tallybtn.is-on { background: var(--ink); color: #fff; }
 .cr-hwwiz__quick .cr-tallybtn + .cr-times { margin-left: 0.4rem; }
+.cr-skill--sum { border-color: rgba(63, 125, 78, 0.45); background: rgba(63, 125, 78, 0.06); }
+.cr-skill--sum .cr-skill__val { font-size: 1.25rem; line-height: 1; }
