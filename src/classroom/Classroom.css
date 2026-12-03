@@ -2795,3 +2795,7 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 
 /* a „Tests & quizzes” cím egy sorban */
 .cr-testcard h3 { white-space: nowrap; }
+
+/* szorgalmi kártya: akik órán megcsinálták */
+.cr-xtdone { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0; font-size: 0.85rem; color: #6B5A69; }
+.cr-xtdone .cr-qpick { cursor: default; background: #8A6BBE; border-color: #8A6BBE; color: #fff; }

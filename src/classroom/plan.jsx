@@ -1377,6 +1377,15 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
         {t.it.activity && <RichText text={t.it.activity} className="cr-xtpanel__text" />}
         {t.it.resources?.length > 0 && <div className="cr-tcard__res">{t.it.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
         {assigning === t.id && post && work && <ExtraAssign doc={doc} t={t} work={work} post={post} />}
+        {/* lezárt hozzárendelés: akik órán / papíron megcsinálták, a kártyán is látszanak */}
+        {assigning !== t.id && (() => {
+          const done = sortStudents(doc.students).filter((s) => { const sb = work?.[s.id]?.subs?.[t.id]; return sb && sb.paper && sb.subOk !== false })
+          return done.length > 0 && (
+            <p className="cr-xtdone"><span>In class:</span>
+              {done.map((s) => <span key={s.id} className="cr-qpick is-on"><Avatar a={s.avatar} /><span>{nameOf(s)}</span></span>)}
+            </p>
+          )
+        })()}
         <div className="cr-xtpanel__actions">
           <small>{t.it.xt?.items?.length ? `${t.it.xt.items.length} answers in the key` : 'No answer key yet'}</small>
           <span className="cr-spacer" />
