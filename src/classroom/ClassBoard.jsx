@@ -17,6 +17,7 @@ import { Passport } from './passport.jsx'
 import { PrivilegeShop } from './privmenu.jsx'
 import { StudentMessages, unreadFromTeacher } from './inbox.jsx'
 import { levelIndex, positiveTotal } from './levels.js'
+import { ErrorState } from './ErrorState.jsx'
 import './Classroom.css'
 
 /*
@@ -52,24 +53,29 @@ export default function ClassBoard({ cls }) {
   const [meTab, setMeTab] = useState('report') // a saját lap fülei: report | passport | privileges
   const [archiveOpen, setArchiveOpen] = useState(false) // „Extra work archive” ablak
 
+  const [tick, setTick] = useState(0) // „Try again” → újratöltés
   useEffect(() => {
     let alive = true
-    const load = async () => {
+    // átmeneti hibánál csendben még kétszer újrapróbálja, csak utána mutatja a hibaképernyőt
+    const load = async (tries = 2) => {
       if (document.hidden) return
       try {
         const res = await fetch(`/api/classview/${cls}`, { credentials: 'same-origin', cache: 'no-store' })
+        if (res.status === 401) { if (alive) setError('locked'); return }
         if (!res.ok) throw new Error(res.status)
         const d = await res.json()
         if (alive) { setData(d); setError(false) }
       } catch {
-        if (alive) setError(true)
+        if (!alive) return
+        if (tries > 0) { setTimeout(() => alive && load(tries - 1), tries === 2 ? 800 : 2500); return }
+        setError('error')
       }
     }
     load()
     const id = setInterval(load, 60000)
     document.addEventListener('visibilitychange', load)
     return () => { alive = false; clearInterval(id); document.removeEventListener('visibilitychange', load) }
-  }, [cls])
+  }, [cls, tick])
 
   // a böngészőfülön megjegyzett kóddal (csak erre a munkamenetre) újra betölti a saját riportot
   useEffect(() => {
@@ -89,7 +95,7 @@ export default function ClassBoard({ cls }) {
     ...publicDoc, students: data.students.filter((s) => s.id === me.id), events: me.events, resets: { [me.id]: me.resets || {} },
   }), [publicDoc, me, data])
 
-  if (!data) return error ? <p className="cr-hint">Couldn't load the class page right now. Please try again later.</p> : <div className="cr-skeleton" />
+  if (!data) return error ? <ErrorState kind={error === 'locked' ? 'locked' : 'error'} onRetry={() => { setError(false); setTick((n) => n + 1) }} loginHref={`/nyelvoktatas/${cls}`} /> : <div className="cr-skeleton" />
 
   const students = sortStudents(data.students)
   // diák avatarja: a saját kódjával nyílik a saját riportja

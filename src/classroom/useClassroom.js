@@ -36,7 +36,8 @@ export function useClassroom(cls) {
     }, 600)
   }, [])
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (tries = 2) => {
+    if (typeof tries !== 'number') tries = 2 // gombról hívva az esemény jön paraméterként
     setStatus('loading')
     setLoadError('')
     try {
@@ -63,8 +64,10 @@ export function useClassroom(cls) {
         timer.current = setTimeout(() => saveRef.current?.(), 600)
       }
     } catch (e) {
+      // átmeneti hiba: csendben még kétszer újrapróbálja, csak utána mutatja a hibaképernyőt
+      if (tries > 0) { await new Promise((r) => setTimeout(r, tries === 2 ? 800 : 2500)); return load(tries - 1) }
       console.error('Class load failed', e)
-      setLoadError(String(e?.message || e).slice(0, 120))
+      setLoadError(String(e?.message || e).slice(0, 160))
       setStatus('error')
     }
   }, [cls, saveSchool])

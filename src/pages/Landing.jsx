@@ -6,7 +6,7 @@ import { areaArt } from '../components/AreaIllustrations.jsx'
 import PasswordModal from '../components/PasswordModal.jsx'
 import {
   areaPath, LANGUAGE_PROFILES, isLanguageArea, isUnlocked, unlockedLanguageAreas,
-  refreshSession, onSessionChange,
+  refreshSession, onSessionChange, loadClasses,
 } from '../lib/unlock.js'
 import '../components/Hero.css'
 import './Landing.css'
@@ -51,6 +51,7 @@ function Landing({ gateArea = null, onUnlock }) {
   useEffect(() => {
     const off = onSessionChange(rerender)
     if (!gateArea) refreshSession()
+    else loadClasses() // a profilválasztóban az osztályok aktuális neve
     return off
   }, [gateArea])
 

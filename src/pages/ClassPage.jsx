@@ -1,8 +1,8 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import { profileArt, classArt } from '../components/AreaIllustrations.jsx'
-import { LANGUAGE_PROFILES } from '../lib/unlock.js'
+import { LANGUAGE_PROFILES, onSessionChange, loadClasses } from '../lib/unlock.js'
 import '../components/Hero.css'
 import './Landing.css'
 
@@ -17,7 +17,10 @@ const ClassBoard = lazy(() => import('../classroom/ClassBoard.jsx'))
 function ClassPage({ id }) {
   const { language, setLanguage } = useLanguage()
   const t = useTranslation()
-  const title = t.topics.classes?.[id]?.title ?? LANGUAGE_PROFILES.find((p) => p.id === id)?.label ?? id.toUpperCase()
+  // a cím az osztály tanár által megadott neve (szerver-nyilvántartás); csak ha az nem jött meg, az alapértelmezett
+  const [, rerender] = useState(0)
+  useEffect(() => { const off = onSessionChange(() => rerender((n) => n + 1)); loadClasses(); return off }, [])
+  const title = LANGUAGE_PROFILES.find((p) => p.id === id)?.label ?? t.topics.classes?.[id]?.title ?? id.toUpperCase()
   const Art = classArt(`language-${id}`)
   const TeacherArt = profileArt.teacher
   // a böngészőfül címe a csoport neve (nem a portfólió címe)

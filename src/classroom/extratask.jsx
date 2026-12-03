@@ -59,6 +59,16 @@ export function ExtraTaskSetup({ item, onChange, cls = '' }) {
       try { const r = await uploadFile(cls, f); set((x) => ({ sres: [...(x.sres || []), r].slice(0, 6) })) } catch (e) { setErr(e.message) } finally { setBusy((n) => n - 1) }
     }
   }
+  // képernyőkép beillesztése (Ctrl+V) a megoldás mezőbe: a vágólap képei fájlként töltődnek fel
+  const pasteSol = (e) => {
+    if (!cls) return
+    const imgs = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'))
+    if (!imgs.length) return
+    e.preventDefault()
+    const z = (n) => String(n).padStart(2, '0'), d = new Date()
+    const stamp = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}.${z(d.getSeconds())}`
+    addSolFiles(imgs.slice(0, 6 - (xt.sres || []).length).map((f, i) => new File([f], `Screenshot ${stamp}${imgs.length > 1 ? ` (${i + 1})` : ''}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type })))
+  }
   const set = (patch) => onChange((it) => {
     const cur = xtOf(it)
     const next = { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch) }
@@ -75,8 +85,8 @@ export function ExtraTaskSetup({ item, onChange, cls = '' }) {
       {!showKey && (
         <>
           <h4><Art name="perfect_hw" className="cr-art cr-art--xs" /> Solution <small>students see it after they hand in</small></h4>
-          <textarea rows={3} value={xt.solution || ''} onChange={(e) => set({ solution: e.target.value })} maxLength={4000} placeholder="Type the solution here – or attach it as a PDF / photo below" aria-label="Solution" />
-          <div className="cr-xteditor__files">
+          <textarea rows={3} value={xt.solution || ''} onChange={(e) => set({ solution: e.target.value })} onPaste={pasteSol} maxLength={4000} placeholder="Type the solution here, paste a screenshot (Ctrl+V) – or attach a PDF / photo below" aria-label="Solution" />
+          <div className="cr-xteditor__files" onPaste={pasteSol}>
             {(xt.sres || []).map((r) => <Resource key={r.id} r={r} cls={cls} onRemove={() => set((x) => ({ sres: (x.sres || []).filter((y) => y.id !== r.id) }))} />)}
             {cls && <button type="button" className="cr-btn cr-btn--sm" onClick={() => solFile.current?.click()} disabled={busy > 0 || (xt.sres || []).length >= 6}><Art name="clip" className="cr-art cr-art--xs" />{busy ? 'Uploading…' : 'Add files'}</button>}
             <input ref={solFile} type="file" multiple hidden accept=".pdf,image/*" onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) addSolFiles(f) }} />
