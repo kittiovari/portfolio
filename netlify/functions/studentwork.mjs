@@ -7,6 +7,7 @@
 //   GET  /api/studentwork/:cls?photo=<id>                      – tanár: egy beadott fotó
 //   POST /api/studentwork/:cls  { action: 'mark', sid, task, subOk?, flaw?, marks?, checked? } – tanár
 //   POST /api/studentwork/:cls  { action: 'decide', sid, req, approve }                         – tanár
+//   POST /api/studentwork/:cls  { action: 'purge', sid, task }   – tanár: a beadás végleges törlése (fotókkal, lépésekkel)
 //   POST /api/studentwork/:cls  { code, id, action: 'msg', text } | { action: 'msgread' }       – diák: privát üzenet a tanárnak / a válaszok olvasottra
 //   POST /api/studentwork/:cls  { action: 'reply', sid, text } | { action: 'tread', sid } | { action: 'mdel', sid, mid } – tanár: válasz / olvasottra / törlés
 // Minden diákadat titkosítva, diákonként külön blobban (classroomStore: work-<cls>-<id>).
@@ -64,7 +65,7 @@ export default async (req, context) => {
     try { body = JSON.parse(raw.toString('utf8')) } catch { return json(400, { error: 'body' }) }
 
     // ── tanár: javítás / jóváhagyás ──
-    if (['mark', 'decide', 'reply', 'tread', 'mdel', 'paper', 'accept', 'reject'].includes(body?.action)) {
+    if (['mark', 'decide', 'reply', 'tread', 'mdel', 'paper', 'accept', 'reject', 'purge'].includes(body?.action)) {
       if (!teacher) return json(401, { error: 'locked' })
       const sid = String(body.sid || '')
       if (!STUDENT_ID.test(sid)) return json(400, { error: 'student' })
@@ -101,6 +102,13 @@ export default async (req, context) => {
           for (const p of sub.photos || []) await deletePhoto(cls, p).catch(() => {})
           Object.assign(sub, { photos: [], ps: {}, checked: true, subOk: body.action === 'accept', pdel: now, upd: now })
         }
+      } else if (body.action === 'purge') {
+        // végleges törlés: a beadás, a fotói és a belőle képzett pontok/lépések is eltűnnek
+        const taskId = String(body.task || '')
+        const sub = w.subs[taskId]
+        if (!sub) return json(404, { error: 'task' })
+        for (const p of sub.photos || []) await deletePhoto(cls, p).catch(() => {})
+        delete w.subs[taskId]
       } else if (body.action === 'reply') {
         const text = cleanMsg(body.text)
         if (!text) return json(400, { error: 'text' })
