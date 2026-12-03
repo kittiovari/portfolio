@@ -38,7 +38,7 @@
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
       font-src 'self' https://fonts.gstatic.com;
       img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org https://fulbevalo.vercel.app https://gombarat.hu https://i.ytimg.com https://i.scdn.co;
-      frame-src 'self' https://www.youtube-nocookie.com https://open.spotify.com https://sdk.scdn.co https://player.vimeo.com https://w.soundcloud.com;
+      frame-src 'self' https://www.youtube-nocookie.com https://open.spotify.com https://sdk.scdn.co https://player.vimeo.com https://w.soundcloud.com https://quizlet.com;
       connect-src 'self' https://api.spotify.com https://accounts.spotify.com https://*.spotify.com wss://*.spotify.com https://*.scdn.co https://*.spotifycdn.com https://api.languagetool.org;
       media-src 'self' blob: data: https://*.scdn.co https://*.spotifycdn.com;
       worker-src 'self' blob:;
