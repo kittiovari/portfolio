@@ -17,7 +17,6 @@ import {
   ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, nameOf, sortStudents,
 } from './model.js'
 import Avatar from './Avatar.jsx'
-import { Footprint } from './passport.jsx'
 
 /*
   Óraterv – osztályonként, naponként (előre több alkalomra is).
@@ -1313,7 +1312,6 @@ const todayIso = () => dayKey()
 function ExtraAssign({ doc, t, work, post }) {
   const [busy, setBusy] = useState(null)
   const [err, setErr] = useState('')
-  const steps = Math.max(1, Math.min(5, Math.round(Number(t.it.xt?.steps) || 1)))
   const subOf = (sid) => work?.[sid]?.subs?.[t.id]
   // digitálisan beadta (fotó / válaszok) → azt a javító nézetben kezeled, itt csak jelezzük
   const digital = (sub) => sub && !sub.draft && !sub.paper
@@ -1324,10 +1322,9 @@ function ExtraAssign({ doc, t, work, post }) {
     setBusy(s.id); setErr('')
     try { await post({ action: given(sub) ? 'reject' : 'paper', sid: s.id, task: t.id }) } catch { setErr('Could not save – try again.') } finally { setBusy(null) }
   }
-  const n = doc.students.filter((s) => given(subOf(s.id))).length
   return (
     <div className="cr-xtassign">
-      <p className="cr-xtassign__q">Done in class / on paper? Tick the students – each gets {steps} step{steps === 1 ? '' : 's'} <span className="cr-feet" aria-hidden="true">{Array.from({ length: steps }, (_, k) => <Footprint key={k} on right={k % 2 === 1} />)}</span> in the passport.{n ? <b> {n} ticked</b> : null}</p>
+      <p className="cr-xtassign__q">In class?</p>
       {err && <p className="cr-codeform__err" role="alert">{err}</p>}
       <div className="cr-xtassign__grid" role="group" aria-label="Students who did this extra task">
         {sortStudents(doc.students).map((s) => {
