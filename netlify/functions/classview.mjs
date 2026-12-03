@@ -147,7 +147,8 @@ export default async (req, context) => {
     }, { Vary: 'Cookie' })
   } catch (err) {
     console.error('classview failed', cls, err?.message)
-    return json(500, { error: 'store' })
+    // rövid ok (diákadat nélkül), hogy a hiba a böngészőből is látható legyen
+    return json(500, { error: 'store', reason: String(err?.message || err).slice(0, 160) })
   }
 }
 
