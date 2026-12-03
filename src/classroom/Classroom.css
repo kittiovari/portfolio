@@ -2841,12 +2841,16 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 /* Szorgalmik + dolgozatok + Quizlet egy sorban (széles képernyőn) */
 /* három egyforma szélességű oszlop: szorgalmi | dolgozatok | Quizlet (több szorgalmi az oszlopon belül görgethető) */
 @media (min-width: 1000px) {
-  .cr-hwrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: end; margin-top: 1.4rem; }
-  .cr-hwrow > .cr-extras { min-width: 0; margin-top: 0; }
+  /* két sor: felül csak az „Extra tasks” fejléc, alatta a három kártya egy magasságban, felül-alul egy vonalban */
+  .cr-hwrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1rem; align-items: stretch; margin-top: 1.4rem; }
+  .cr-hwrow > .cr-extras, .cr-hwrow > .cr-board__info--qt { display: contents; }
+  .cr-hwrow > .cr-extras > .cr-extras__head { grid-column: 1 / -1; grid-row: 1; }
+  .cr-hwrow > .cr-extras > :not(.cr-extras__head) { grid-column: 1; grid-row: 2; min-width: 0; }
+  .cr-hwrow > .cr-extras .cr-timeline__track { height: 100%; box-sizing: border-box; padding-left: 0; padding-right: 0; }
   .cr-hwrow > .cr-extras .cr-timeline__track .cr-tcard { flex: 0 0 88%; }
   .cr-hwrow > .cr-extras .cr-timeline__track .cr-tcard:only-child { flex-basis: 100%; }
-  .cr-hwrow > .cr-board__info--qt { display: contents; }
-  .cr-hwrow > .cr-board__info--qt > * { min-width: 0; margin-bottom: 0.9rem; }
+  .cr-hwrow:has(> .cr-extras) > .cr-board__info--qt > * { grid-row: 2; margin: 0.7rem 0 0.9rem; }
+  .cr-hwrow > .cr-board__info--qt > * { min-width: 0; }
 }
 
 /* Instructions: eltávolítás gomb a fejlécben; a hozzáadás gomb a leírás nélküli feladattípusoknál */

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
+import { useTranslation } from '../i18n/LanguageContext.jsx'
 import { profileArt, classArt } from '../components/AreaIllustrations.jsx'
 import { LANGUAGE_PROFILES, onSessionChange, loadClasses, classSlugOf } from '../lib/unlock.js'
 import '../components/Hero.css'
@@ -15,7 +15,6 @@ const ClassBoard = lazy(() => import('../classroom/ClassBoard.jsx'))
 // Alatta a tanári Osztályterem csak olvasható nézete: pozitív pontok,
 // csoportok, mai napirend, utasítások (a szerver szűri).
 function ClassPage({ id }) {
-  const { language, setLanguage } = useLanguage()
   const t = useTranslation()
   // a cím az osztály tanár által megadott neve (szerver-nyilvántartás); csak ha az nem jött meg, az alapértelmezett
   const [, rerender] = useState(0)
@@ -47,11 +46,6 @@ function ClassPage({ id }) {
               {TeacherArt && <span className="class-teacher-link__icon pw-profile__circle--teacher" aria-hidden="true"><TeacherArt /></span>}
               Teacher view
             </Link>
-            <div className="hero-controls">
-              <button className={`hc-lang ${language === 'hu' ? 'hc-lang--active' : ''}`} onClick={() => setLanguage('hu')}>HU</button>
-              <span className="hc-divider" />
-              <button className={`hc-lang ${language === 'en' ? 'hc-lang--active' : ''}`} onClick={() => setLanguage('en')}>EN</button>
-            </div>
           </div>
         </header>
         <Suspense fallback={<div className="cr-skeleton" />}>
