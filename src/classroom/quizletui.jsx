@@ -98,7 +98,7 @@ export function QuizletSettings({ doc, update }) {
             <input type="date" value={last?.at ? dayKey(new Date(last.at)) : ''} onChange={(e) => setLast({ at: e.target.value ? new Date(`${e.target.value}T12:00`).getTime() : null })} />
           </label>
         </div>
-        <label className="cr-field"><span>Link to this set <small className="cr-muted">(optional – students see the flashcards right on the class page)</small></span>
+        <label className="cr-field"><span>Link to this set <small className="cr-muted">(optional)</small></span>
           <input type="url" value={last?.url || ''} placeholder="https://quizlet.com/…" onChange={(e) => setLast({ url: e.target.value.trim() })} />
         </label>
         <TurnPicker doc={doc} start={cur} label={two ? 'These two weeks' : 'This week'} per={per} exclude={q.turns?.[nextTurnStart(q, cur)] || []} onSet={(ids) => setTurn(cur, ids)} />
@@ -164,14 +164,25 @@ export function TestsSettings({ doc, update }) {
 }
 
 // ── Diákoldal ──
-// Quizlet-szett azonosítója a linkből (pl. quizlet.com/hu/123456789/unit-2-flash-cards/) – osztály-linknél null
-const quizletSetId = (u) => { const m = /^https:\/\/(?:www\.)?quizlet\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(\d{4,})(?:[/?#]|$)/i.exec(u || ''); return m ? m[1] : null }
+// a Quizlet hivatalos appja (Google Play / App Store)
+const QUIZLET_APPS = [
+  { id: 'android', label: 'Android', href: 'https://play.google.com/store/apps/details?id=com.quizlet.quizletandroid' },
+  { id: 'ios', label: 'iPhone / iPad', href: 'https://apps.apple.com/app/quizlet-ai-powered-flashcards/id546473125' },
+]
+const StoreIcon = ({ id }) => (id === 'android' ? (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 11a7 7 0 0 1 14 0v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /><path d="M8 4.5 9.3 6.6M16 4.5l-1.3 2.1" /><circle cx="9.5" cy="10.5" r=".6" fill="currentColor" /><circle cx="14.5" cy="10.5" r=".6" fill="currentColor" />
+  </svg>
+) : (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" />
+  </svg>
+))
 // data: a classview válasza (students, lessons, quizlet, tests, vocabQuiz)
 export function StudentQuizletCard({ data }) {
   const q = data.quizlet
   if (!q) return null
   const helpers = (q.helpers || []).map((id) => data.students.find((s) => s.id === id)).filter(Boolean)
-  const setId = quizletSetId(q.lastSetUrl) || quizletSetId(q.url)
   return (
     <div className="cr-board__card cr-qcard">
       <h3><Art name="quizlet" className="cr-art cr-art--lg" />Quizlet <small>vocabulary practice</small></h3>
@@ -186,13 +197,10 @@ export function StudentQuizletCard({ data }) {
         <p className="cr-qcard__last">Newest word set: {q.lastSetTitle ? (q.lastSetUrl ? <a href={q.lastSetUrl} target="_blank" rel="noopener noreferrer"><b>{q.lastSetTitle}</b></a> : <b>{q.lastSetTitle}</b>) : null}
           {q.lastSet ? <>{q.lastSetTitle ? ' · ' : ''}<b>{new Date(q.lastSet).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b></> : null}</p>
       )}
-      {/* a legújabb szett előnézete: a Quizlet saját beágyazott kártyái (csak szett-linknél – osztály-linknél nincs ilyen) */}
-      {setId && (
-        <div className="cr-qcard__embed">
-          <iframe src={`https://quizlet.com/${setId}/flashcards/embed?i=1&x=1jj1`} title={`Quizlet flashcards${q.lastSetTitle ? ` – ${q.lastSetTitle}` : ''}`} loading="lazy" allowFullScreen />
-        </div>
-      )}
       {q.url && <a className="cr-btn cr-btn--primary cr-qcard__go" href={q.url} target="_blank" rel="noopener noreferrer">Open Quizlet<Icon.next /></a>}
+      <p className="cr-qcard__apps"><span>Get the app:</span>
+        {QUIZLET_APPS.map((a) => <a key={a.id} className="cr-btn cr-btn--sm" href={a.href} target="_blank" rel="noopener noreferrer"><StoreIcon id={a.id} />{a.label}</a>)}
+      </p>
     </div>
   )
 }
