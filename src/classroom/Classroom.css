@@ -2842,3 +2842,10 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
   .cr-hwrow > .cr-board__info--qt { flex: 1 1 0; min-width: 0; display: flex; gap: 1rem; margin: 0 0 0.9rem; }
   .cr-hwrow > .cr-board__info--qt > * { flex: 1 1 0; min-width: 0; }
 }
+
+/* Instructions: eltávolítás gomb a fejlécben; a hozzáadás gomb a leírás nélküli feladattípusoknál */
+.cr-steps__remove { width: 30px; height: 30px; opacity: 0.75; }
+.cr-steps__remove svg { width: 16px; height: 16px; }
+.cr-steps__remove.is-first { margin-left: auto; }
+.cr-steps__remove:hover { opacity: 1; background: rgba(36, 20, 34, 0.06); color: var(--ink); }
+.cr-stepsadd { margin-top: 0.4rem; }

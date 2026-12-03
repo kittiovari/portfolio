@@ -21,7 +21,7 @@ const BLANK = '__blank'
 const modeOf = (s) => s.mode || (s.pairs ? 'pairs' : '')
 export const hasSteps = (it) => (it?.steps || []).some((s) => (s.text || '').trim())
 
-export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = false }) {
+export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = false, onRemove = null }) {
   const steps = item.steps || []
   const [preview, setPreview] = useState(false)
   // összecsukható: ha már vannak lépések, alapból csukva (rövid összegzéssel), üresen nyitva
@@ -57,6 +57,10 @@ export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = fa
         {doc && (
           <button type="button" className="cr-step__ic cr-steps__preview" onClick={() => setPreview(true)} disabled={!hasSteps(item)}
             aria-label="Preview the instructions" title={hasSteps(item) ? 'Preview – how it looks on the board' : 'Write an instruction to preview it'}><Icon.eye /></button>
+        )}
+        {/* a blokk eltávolítása (ha mégsem kell instrukció ehhez a feladathoz) */}
+        {onRemove && (
+          <button type="button" className={`cr-step__ic cr-steps__remove ${doc ? '' : 'is-first'}`} onClick={onRemove} aria-label="Remove the instructions" title="Remove the instructions"><Icon.close /></button>
         )}
       </div>}
       {preview && doc && <StepsRun doc={doc} item={{ ...item, stepMusic: null }} title="Preview" onClose={() => setPreview(false)} withMusic={false} />}

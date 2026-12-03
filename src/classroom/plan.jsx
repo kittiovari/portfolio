@@ -532,6 +532,19 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
   const [linkForm, setLinkForm] = useState(null)
   // Instructions: csak ha van tartalma, vagy a leírás alján a gombbal hozzáadják
   const [stepsOn, setStepsOn] = useState(false)
+  // Instructions minden feladattípusnál opcionális: csak ha van tartalma, vagy gombbal hozzáadták; eltávolítható
+  const showSteps = stepsOn || hasSteps(item)
+  const removeSteps = () => {
+    if (hasSteps(item) && !window.confirm('Remove the instructions from this task?')) return
+    onChange({ steps: [], stepMusic: null })
+    setStepsOn(false)
+  }
+  const stepsBtn = !showSteps && (
+    <button type="button" className="cr-compose__btn" onClick={() => setStepsOn(true)} title="Step-by-step instructions on the board, with optional timers"><Icon.list className="cr-art cr-art--sm" />Instructions</button>
+  )
+  const stepsBlock = showSteps
+    ? <StepsEditor item={item} onChange={onChange} doc={doc} defaultOpen={!hasSteps(item)} onRemove={removeSteps} />
+    : <div className="cr-stepsadd">{stepsBtn}</div>
   const [over, setOver] = useState(false)
   const role = item.role
   const locked = role === 'hwreview' && Boolean(review) // az előző óra házijából jön
@@ -636,13 +649,13 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
             </div>
           ))}
           <OrgPicker item={item} onChange={onChange} />
-          <StepsEditor item={item} onChange={onChange} doc={doc} />
+          {stepsBlock}
         </div>
       )}
 
       {open && role === 'reflection' && (
         <div className="cr-prow__details">
-          <StepsEditor item={item} onChange={onChange} doc={doc} />
+          {stepsBlock}
         </div>
       )}
 
@@ -671,9 +684,7 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
               <div className="cr-compose__bar">
                 <button className="cr-compose__btn" onClick={() => setLinkForm({ url: '', name: '' })} title="Add a link"><Art name="link" className="cr-art cr-art--sm" />Link</button>
                 <button className="cr-compose__btn" onClick={() => fileRef.current?.click()} title="Attach a file, image or audio – or drop / paste it here"><Art name="clip" className="cr-art cr-art--sm" />File</button>
-                {role !== 'extra' && !stepsOn && !hasSteps(item) && (
-                  <button className="cr-compose__btn" onClick={() => setStepsOn(true)} title="Step-by-step instructions on the board, with optional timers"><Icon.list className="cr-art cr-art--sm" />Instructions</button>
-                )}
+                {role !== 'extra' && stepsBtn}
                 <input ref={fileRef} type="file" multiple hidden
                   accept="image/*,audio/*,video/mp4,video/webm,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.txt,.zip"
                   onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) onFiles(f) }} />
@@ -682,7 +693,7 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
           </div>
           {role === 'extra' && <ExtraTaskSetup item={item} cls={cls} onChange={onChange} />}
           {/* lépésenkénti instrukciók – minden feladattípusnál (a jelenlét és a szorgalmi kivételével) */}
-          {role !== 'extra' && (stepsOn || hasSteps(item)) && <StepsEditor item={item} onChange={onChange} doc={doc} defaultOpen={stepsOn} />}
+          {role !== 'extra' && showSteps && stepsBlock}
           {!isHomeworkItem(item) && role !== 'extra' && (
             <label className="cr-pfield">
               <input value={item.equipment || ''} placeholder="Equipment: coursebook, worksheet, speakers…" onChange={(e) => onChange({ equipment: e.target.value })} aria-label="Equipment" />
