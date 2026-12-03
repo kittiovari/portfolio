@@ -12,7 +12,7 @@ import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
 import { StepsEditor, hasSteps } from './steps.jsx'
 import { QuizletSettings, TestsSettings } from './quizletui.jsx'
-import { helpersOn, quizletOn, testsOnLesson } from './quizlet.js'
+import { helpersOn, quizletOn, testsOnLesson, testKindLabel } from './quizlet.js'
 import {
   ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas,
 } from './model.js'
@@ -1080,7 +1080,8 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const isPlanned = key && planned.includes(key)
   const prevHw = key ? previousHomework(doc, key) : null
   const filled = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
-  const items = plan.items.filter((it) => !(it.role === 'hwreview' && !prevHw && !it.forced) && it.role !== 'extra')
+  // a szorgalmi is a timeline-on: ha órán bemutatja, innen adható rá Extra homework pont
+  const items = plan.items.filter((it) => !(it.role === 'hwreview' && !prevHw && !it.forced))
   const boardHwNo = homeworkNumbers(items)
   const nav = useTrackNav(track)
   const { time } = key ? splitKey(key) : {}
@@ -1140,7 +1141,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
         const tl = testsOnLesson(doc, key, lessonTimeline(doc))
         return tl.length > 0 && (
           <div className="cr-lboard__tests" role="note">
-            {tl.map((t, i) => <span key={i} className={`is-${t.kind}`}><Art name={t.kind === 'vocab' ? 'vocabulary' : 'perfect_task'} className="cr-art cr-art--xs" />{t.rule ? t.title : `${t.kind === 'vocab' ? 'Vocabulary quiz' : t.kind === 'other' ? 'Note' : 'Test'}${t.title ? `: ${t.title}` : ''}`}</span>)}
+            {tl.map((t, i) => <span key={i} className={`is-${t.kind}`}><Art name={t.kind === 'vocab' ? 'vocabulary' : 'perfect_task'} className="cr-art cr-art--xs" />{t.rule ? t.title : `${t.kind === 'other' ? 'Note' : testKindLabel(t.kind)}${t.title ? `: ${t.title}` : ''}`}</span>)}
           </div>
         )
       })()}
@@ -1180,15 +1181,15 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
               const sel = active?.key === key && active?.itemId === it.id
               return (
                 <BoardCard key={it.id} id={it.id} className={`cr-tcard cr-lcard ${sel ? 'is-selected' : ''} ${it.moved ? 'is-moved' : ''}`} style={{ '--tg': tags[0]?.color || '#C9B8C6' }}>
-                  <button className="cr-lcard__btn" onClick={() => { if (!isHomeworkItem(it) && it.role !== 'extra') onSelect(sel ? null : { key, itemId: it.id, title, role: it.role || null }) }} aria-pressed={sel}>
+                  <button className="cr-lcard__btn" onClick={() => { if (!isHomeworkItem(it)) onSelect(sel ? null : { key, itemId: it.id, title, role: it.role || null }) }} aria-pressed={sel}>
                     <span className="cr-tcard__badge"><Art name={stepArt(it)} className="cr-art" /></span>
                     {/* nagy sorszám a kártya bal felső sarkában, félig kilógva */}
                     <span className="cr-lcard__no" aria-hidden="true">{i + 1}</span>
-                    <span className="cr-tcard__kind"><span className="sr-only">Step {i + 1} · </span>{start && Number(it.minutes) > 0 ? `${start}–${addMinutes(start, Number(it.minutes))} · ` : ''}{it.minutes} min</span>
+                    <span className="cr-tcard__kind"><span className="sr-only">Step {i + 1} · </span>{start && Number(it.minutes) > 0 ? `${start}–${addMinutes(start, Number(it.minutes))} · ` : ''}{it.role === 'extra' && !Number(it.minutes) ? 'Optional' : `${it.minutes} min`}</span>
                     {tags.length > 0 && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
                     <b className="cr-tcard__title">{title}</b>
                     {it.from && <small className="cr-lcard__from">↪ from {lessonLabel(it.from, undefined, doc)}</small>}
-                    {!isHomeworkItem(it) && it.role !== 'extra' && <span className={`cr-lcard__pts ${evs.length ? 'has' : ''}`}>
+                    {!isHomeworkItem(it) && <span className={`cr-lcard__pts ${evs.length ? 'has' : ''}`}>
                       {it.role === 'attendance' ? attSummary(doc, splitKey(key).date)
                         : evs.length ? `${sum > 0 ? '+' : ''}${sum} pts · ${kids} student${kids === 1 ? '' : 's'}` : sel ? 'Give points above ↑' : 'No points yet'}
                     </span>}

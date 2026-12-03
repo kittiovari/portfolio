@@ -96,7 +96,9 @@ export default function ClassBoard({ cls }) {
   const openStudent = (s) => (me?.id === s.id ? setOpen({ ids: [s.id], title: fullName(s), student: s }) : setAsking(s))
   const meStudent = me && data.students.find((s) => s.id === me.id)
   const lessons = data.lessons || []
-  const key = lessonKey || data.planKey || lessons[lessons.length - 1]?.key
+  // csak a már elkezdődött órák választhatók; a jövőbeliek (upcoming) csak a házi határidejéhez kellenek
+  const heldLessons = lessons.filter((l) => !l.upcoming)
+  const key = lessonKey || data.planKey || heldLessons[heldLessons.length - 1]?.key
   const lesson = lessons.find((l) => l.key === key)
   // a legutóbbi (ma vagy korábban kiadott) házi és a határideje (a következő óra)
   const isHw = (it) => it.role === 'homework' || (!it.role && it.tags?.includes('homework'))
@@ -146,11 +148,11 @@ export default function ClassBoard({ cls }) {
   return (
     <AvatarThemeContext.Provider value={data.avatarTheme || 'monsters'}>
     <div className="cr cr-board">
-      {lessons.length > 0 && (
+      {heldLessons.length > 0 && (
       <label className="cr-board__pick">
         <span className="sr-only">Lesson</span>
         <select value={key} onChange={(e) => setLessonKey(e.target.value)}>
-          {lessons.map((l) => <option key={l.key} value={l.key}>{lessonLabel(l.key, { weekday: 'short', day: 'numeric', month: 'short' }, publicDoc)}{l.key === data.planKey ? (data.isToday ? ' · today' : ' · next') : ''}</option>)}
+          {heldLessons.map((l) => <option key={l.key} value={l.key}>{lessonLabel(l.key, { weekday: 'short', day: 'numeric', month: 'short' }, publicDoc)}{l.key === data.planKey ? (data.isToday ? ' · today' : ' · latest') : ''}</option>)}
         </select>
       </label>
       )}

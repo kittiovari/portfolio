@@ -1,7 +1,7 @@
 // Quizlet-felelősök és dolgozatok – közös, tiszta logika (a kliens és a szerver is használja)
 //   doc.quizlet = { url, every: 1|2 (hét), per: 1–3 (fő/forduló), start: 'YYYY-MM-DD' (hétfő, a kétheti
-//                   ritmus kezdete), turns: { '<forduló hétfője>': [diák-id-k] }, lastSet: { at, by: [id] } }
-//   doc.tests    = [{ id, date: 'YYYY-MM-DD', kind: 'test' | 'vocab' | 'other', title }]
+//                   ritmus kezdete), turns: { '<forduló hétfője>': [diák-id-k] }, lastSet: { at, by: [id], title, url } }
+//   doc.tests    = [{ id, date: 'YYYY-MM-DD', kind: TEST_KINDS id, title }]
 //   doc.vocabQuiz = { mode: 'off' | 'every' | 'weekly', weekday: 1–5 }  – szódolgozat-rend
 
 const z2 = (n) => String(n).padStart(2, '0')
@@ -50,11 +50,18 @@ export const turnCounts = (doc) => {
 }
 
 // ── Dolgozatok ──
+// a 'test' id a régi általános „Test” – mostantól Unit test (a meglévő adatok így értelmesek maradnak)
 export const TEST_KINDS = [
-  { id: 'test', label: 'Test' },
+  { id: 'placement', label: 'Placement test' },
+  { id: 'test', label: 'Unit test' },
   { id: 'vocab', label: 'Vocabulary quiz' },
+  { id: 'grammar', label: 'Grammar test' },
+  { id: 'writing', label: 'Writing' },
+  { id: 'reading', label: 'Reading' },
+  { id: 'speaking', label: 'Speaking' },
   { id: 'other', label: 'Other' },
 ]
+export const testKindLabel = (k) => TEST_KINDS.find((x) => x.id === k)?.label || 'Test'
 export const WEEKDAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 export const upcomingTests = (doc, today, limit = 8) => (doc?.tests || [])
   .filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.date || '') && t.date >= today)

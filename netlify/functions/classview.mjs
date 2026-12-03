@@ -17,7 +17,14 @@ const dayKey = (d = new Date()) => {
   return `${hu.getFullYear()}-${z(hu.getMonth() + 1)}-${z(hu.getDate())}`
 }
 
-const SKILL_TAG = { R: 'reading', L: 'listening', S: 'speaking', W: 'writing', G: 'grammar', V: 'vocabulary' }
+// most, magyar idő szerint: 'YYYY-MM-DDTHH:MM'
+const nowHU = (d = new Date()) => {
+  const z = (n) => String(n).padStart(2, '0')
+  const hu = new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Budapest' }))
+  return `${hu.getFullYear()}-${z(hu.getMonth() + 1)}-${z(hu.getDate())}T${z(hu.getHours())}:${z(hu.getMinutes())}`
+}
+
+const SKILL_TAG ={ R: 'reading', L: 'listening', S: 'speaking', W: 'writing', G: 'grammar', V: 'vocabulary' }
 const normItem = (it) => (it.aim !== undefined ? it : {
   id: it.id, minutes: it.minutes ?? 5, aim: it.title || it.text || '', activity: it.note || '', org: '', equipment: '',
   tags: [...(it.kind === 'warmup' ? ['warmer'] : it.kind === 'homework' ? ['homework'] : []), ...(it.skills || []).map((x) => SKILL_TAG[x]).filter(Boolean)],
@@ -91,7 +98,11 @@ export default async (req, context) => {
         time: keyTime && pIdx >= 0 && shortDays.includes(date) ? SHORT[pIdx] : keyTime,
         period: pIdx,
         title: String(p.title || ''),
-        items: (p.items || []).map(normItem).filter(keep).map(resolve).map((it) => ({
+        // a Warmerből (fix lépés vagy warmer-címkés feladat) a diákok csak a címet látják – a részletek nem mennek ki
+        items: (p.items || []).map(normItem).filter(keep).map(resolve)
+          .map((it) => (it.role === 'warmer' || it.tags?.includes('warmer') ? { ...it, activity: '', equipment: '', resources: [] } : it))
+          .filter((it) => !(it.role === 'warmer' || it.tags?.includes('warmer')) || (it.aim || '').trim())
+          .map((it) => ({
           id: it.id, role: it.role || undefined, minutes: Number(it.minutes) || 0, aim: it.aim || '', activity: it.activity || '', org: it.org || '', equipment: it.equipment || '',
           tags: it.tags || [], done: Boolean(it.done), resources: (it.resources || []).map(cleanRes),
           // szorgalmi feladat: csak a kérdések száma és típusa – a megoldókulcs SOSEM megy ki
@@ -99,13 +110,18 @@ export default async (req, context) => {
         })),
       }
     }
-    const lessons = keys.map(lessonOf).filter((l) => l.items.length)
-    const next = lessons.find((l) => l.date >= today) || null
+    // A diákok csak a már elkezdődött órák tervét látják; a jövőbeli óráknak csak az időpontja megy ki
+    // (a házi határidejéhez és a szódolgozat-rendhez kell), a tartalma nem.
+    const now = nowHU()
+    const started = (l) => (l.time ? `${l.date}T${l.time}` : l.date) <= now
+    const allLessons = keys.map(lessonOf).filter((l) => l.items.length)
+    const lessons = allLessons.map((l) => (started(l) ? l : { key: l.key, date: l.date, time: l.time, period: l.period, title: '', items: [], upcoming: true }))
+    const next = [...lessons].reverse().find((l) => !l.upcoming) || null
 
     return json(200, {
       students, events, groups, deskmates, skills, lessons,
       calendar: doc.calendar || {}, units: doc.units || [], shortDays,
-      // kompatibilitás: a következő (vagy mai) óra
+      // kompatibilitás: a legutóbbi megtartott (vagy éppen zajló) óra
       plan: next ? { title: next.title, items: next.items } : { title: '', items: [] },
       planKey: next?.key || null, planDate: next?.date || null, planTime: next?.time || null, isToday: next?.date === today,
       directions: doc.directions || [],
@@ -123,7 +139,7 @@ export default async (req, context) => {
       ...(quizletOn(doc) ? (() => {
         const q = doc.quizlet
         const from = turnStart(q, today)
-        return { quizlet: { url: /^https:\/\//.test(q.url || '') ? q.url : '', helpers: helpersOn(doc, today), from, to: turnEnd(q, from), lastSet: q.lastSet?.at || null } }
+        return { quizlet: { url: /^https:\/\//.test(q.url || '') ? q.url : '', helpers: helpersOn(doc, today), from, to: turnEnd(q, from), lastSet: q.lastSet?.at || null, lastSetTitle: String(q.lastSet?.title || '').slice(0, 80), lastSetUrl: /^https:\/\//.test(q.lastSet?.url || '') ? q.lastSet.url : '' } }
       })() : {}),
       tests: upcomingTests(doc, today, 12).map((t) => ({ id: t.id, date: t.date, kind: t.kind || 'test', title: String(t.title || '').slice(0, 80) })),
       vocabQuiz: doc.vocabQuiz?.mode && doc.vocabQuiz.mode !== 'off' ? { mode: doc.vocabQuiz.mode, weekday: Number(doc.vocabQuiz.weekday) || 1 } : null,

@@ -4,7 +4,7 @@ import { Icon } from './ui.jsx'
 import { Art } from './art.jsx'
 import { dayKey, nameOf, sortStudents, uid, lessonLabel } from './model.js'
 import {
-  turnStart, turnEnd, nextTurnStart, suggestHelpers, turnCounts, TEST_KINDS, WEEKDAY_NAMES, upcomingTests, nextVocabQuiz, mondayOf,
+  turnStart, turnEnd, nextTurnStart, suggestHelpers, turnCounts, TEST_KINDS, testKindLabel, WEEKDAY_NAMES, upcomingTests, nextVocabQuiz, mondayOf,
 } from './quizlet.js'
 
 /*
@@ -59,6 +59,11 @@ export function QuizletSettings({ doc, update }) {
     return { ...d, quizlet: { ...dq, start: dq.start || mondayOf(today), turns: { ...(dq.turns || {}), [start]: ids } } }
   })
   const last = q.lastSet
+  // kézi megadás: név/link mellé ma a dátum, ha még nincs
+  const setLast = (patch) => update((d) => {
+    const prev = d.quizlet?.lastSet || {}
+    return { ...d, quizlet: { ...(d.quizlet || {}), lastSet: { ...prev, at: prev.at || Date.now(), ...patch } } }
+  })
   const lastBy = (last?.by || []).map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map(nameOf).join(', ')
   const two = q.every === 2
   return (
@@ -82,9 +87,20 @@ export function QuizletSettings({ doc, update }) {
           </label>
         </div>
         <p className="cr-muted cr-qset__note">
-          The Quizlet Master uploads a new word set to Quizlet. Give the <b>Quizlet Master</b> point on the <b>Attendance</b> card of the lesson – this also shows students the date of the newest set.
-          {last?.at ? <> Newest set: <b>{new Date(last.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b>{lastBy ? ` (${lastBy})` : ''}.</> : null}
+          The Quizlet Master uploads a new word set to Quizlet. Give the <b>Quizlet Master</b> point on the <b>Attendance</b> card of the lesson – this also updates the date of the newest set. You can also set it by hand below.
+          {lastBy ? <> Last uploaded by: <b>{lastBy}</b>.</> : null}
         </p>
+        <div className="cr-qset__row">
+          <label className="cr-field"><span>Newest word set</span>
+            <input value={last?.title || ''} placeholder="e.g. Unit 2" maxLength={80} onChange={(e) => setLast({ title: e.target.value })} />
+          </label>
+          <label className="cr-field"><span>Date</span>
+            <input type="date" value={last?.at ? dayKey(new Date(last.at)) : ''} onChange={(e) => setLast({ at: e.target.value ? new Date(`${e.target.value}T12:00`).getTime() : null })} />
+          </label>
+        </div>
+        <label className="cr-field"><span>Link to this set <small className="cr-muted">(optional)</small></span>
+          <input type="url" value={last?.url || ''} placeholder="https://quizlet.com/…" onChange={(e) => setLast({ url: e.target.value.trim() })} />
+        </label>
         <TurnPicker doc={doc} start={cur} label={two ? 'These two weeks' : 'This week'} per={per} exclude={q.turns?.[nextTurnStart(q, cur)] || []} onSet={(ids) => setTurn(cur, ids)} />
         <TurnPicker doc={doc} start={nxt} label={two ? 'Next two weeks' : 'Next week'} per={per} exclude={q.turns?.[cur] || []} onSet={(ids) => setTurn(nxt, ids)} />
       </div>
@@ -163,7 +179,8 @@ export function StudentQuizletCard({ data }) {
             {q.from && <small>{fmtDay(q.from)} – {fmtDay(q.to)}</small>}</span>
         </p>
       )}
-      <p className="cr-qcard__last">{q.lastSet ? <>Newest word set: <b>{new Date(q.lastSet).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b></> : 'No new word set yet.'}</p>
+      <p className="cr-qcard__last">{q.lastSet || q.lastSetTitle ? <>Newest word set: {q.lastSetTitle ? (q.lastSetUrl ? <a href={q.lastSetUrl} target="_blank" rel="noopener noreferrer"><b>{q.lastSetTitle}</b></a> : <b>{q.lastSetTitle}</b>) : null}
+        {q.lastSet ? <>{q.lastSetTitle ? ' · ' : ''}<b>{new Date(q.lastSet).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b></> : null}</> : 'No new word set yet.'}</p>
       {q.url && <a className="cr-btn cr-btn--primary cr-qcard__go" href={q.url} target="_blank" rel="noopener noreferrer">Open Quizlet<Icon.next /></a>}
     </div>
   )
@@ -175,7 +192,7 @@ export function StudentTestsCard({ data }) {
   const vq = nextVocabQuiz(data.vocabQuiz, keys, today)
   const list = upcomingTests({ tests: data.tests }, today, 6)
   if (!list.length && !vq && data.vocabQuiz?.mode !== 'every') return null
-  const kindLabel = (k) => TEST_KINDS.find((x) => x.id === k)?.label || 'Test'
+  const kindLabel = testKindLabel
   return (
     <div className="cr-board__card cr-testcard">
       <h3><Art name="perfect_task" className="cr-art cr-art--lg" />Tests &amp; quizzes <small>important dates</small></h3>

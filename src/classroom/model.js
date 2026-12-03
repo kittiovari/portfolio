@@ -199,7 +199,7 @@ export const FIXED = {
   warmer: { minutes: 5, aim: '', org: 'frontal', tags: ['warmer'] },
   hwreview: { minutes: 5, aim: '', org: 'frontal', tags: ['hwreview'], auto: 'hwreview' },
   homework: { minutes: 3, aim: '', org: 'frontal', tags: ['homework'] },
-  // szorgalmi feladat: opcionális, nem vesz el időt az órából, nem pontozható
+  // szorgalmi feladat: opcionális, nem vesz el időt az órából; ha órán bemutatja, Extra homework pont adható rá
   extra: { minutes: 0, aim: '', org: 'individual', tags: ['extra'] },
   reflection: { minutes: 2, aim: 'Self-reflection & Overall evaluation', org: 'individual', tags: ['reflection'] },
 }
@@ -350,7 +350,9 @@ export const skillByKey = (doc, key) => [...(doc.skills?.positive || []), ...(do
 
 // Az adott lépésnél adható pontok (a munkaforma szerint; Future homeworknél nincs)
 export function stepSkills(doc, item) {
-  if (!item || isHomeworkItem(item) || item.role === 'extra' || item.role === 'attendance' || item.role === 'hwreview') return []
+  // szorgalmi: ha órán bemutatja, Extra homework pont adható a kijelölt diákoknak
+  if (item?.role === 'extra') return [skillByKey(doc, 'extra_hw')].filter(Boolean)
+  if (!item || isHomeworkItem(item) || item.role === 'attendance' || item.role === 'hwreview') return []
   const rule = item.role === 'reflection' ? 'reflection' : item.org
   return ruleSkills(doc, rule)
 }

@@ -344,7 +344,12 @@ export default function Classroom() {
               const names = ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
               award(ids, skill, names, step)
               // az új szókészlet dátuma (a diákoldalon látszik)
-              update((d) => ({ ...d, quizlet: { ...(d.quizlet || {}), lastSet: { at: Date.now(), by: ids } } }))
+              // ha ma már megadtad a szett nevét/linkjét, megmarad; különben új szett → név nélkül
+              update((d) => {
+                const prev = d.quizlet?.lastSet
+                const keep = prev?.at && new Date(prev.at).toDateString() === new Date().toDateString()
+                return { ...d, quizlet: { ...(d.quizlet || {}), lastSet: { at: Date.now(), by: ids, ...(keep ? { title: prev.title || '', url: prev.url || '' } : {}) } } }
+              })
             }}
             onEdit={(k, itemId) => setModal({ kind: 'tool', id: 'today', key: k, open: itemId || null })} onOpenSettings={() => setModal({ kind: 'settings' })} />
         )}
