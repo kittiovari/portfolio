@@ -33,17 +33,14 @@ export async function isClass(c) {
 }
 
 let storePromise = null
+// A tároló-objektumot NEM tartjuk meg a kérések között: a hozzáférési tokenje a hívás
+// környezetéből jön és lejár – a „meleg” példány a régi tokennel „Token expired” hibát adott.
+// Csak a modul betöltését gyorsítótárazzuk; a getStore minden kérésnél friss.
 async function getStoreSafe() {
-  if (!storePromise) {
-    storePromise = import('@netlify/blobs')
-      .then(({ getStore }) => getStore({ name: 'classroom', consistency: 'strong' }))
-      .catch(() => null)
-  }
-  // egy átmeneti hiba ne ragadjon be: ha most nem sikerült, a következő hívás újrapróbálja
-  // (különben a „meleg” függvény-példány minden kérésre „store” hibát adna)
-  const store = await storePromise.catch(() => null)
-  if (!store) storePromise = null
-  return store
+  if (!storePromise) storePromise = import('@netlify/blobs').catch(() => { storePromise = null; return null })
+  const mod = await storePromise
+  if (!mod) return null
+  try { return mod.getStore({ name: 'classroom', consistency: 'strong' }) } catch { return null }
 }
 
 const DEV_DIR = path.resolve(process.cwd(), '.netlify', 'classroom-dev')
