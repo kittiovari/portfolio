@@ -2861,3 +2861,7 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-steps__remove.is-first { margin-left: auto; }
 .cr-steps__remove:hover { opacity: 1; background: rgba(36, 20, 34, 0.06); color: var(--ink); }
 .cr-stepsadd { margin-top: 0.4rem; }
+
+/* a szorgalmi kártya címe („Extra 1”) ugyanolyan, mint a Tests & quizzes és a Quizlet kártya címe */
+.cr-xcard .cr-xcard__kind { display: flex; align-items: center; gap: 0.4rem; font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.cr-xcard__action { justify-content: flex-end; }
