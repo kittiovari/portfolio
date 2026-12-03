@@ -530,6 +530,8 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
   // az instrukciók összideje a feladat legkisebb perce
   const stepsMin = Math.ceil((item.steps || []).filter((x) => (x.text || '').trim()).reduce((a, x) => a + (Number(x.min) || 0), 0))
   const [linkForm, setLinkForm] = useState(null)
+  // Instructions: csak ha van tartalma, vagy a leírás alján a gombbal hozzáadják
+  const [stepsOn, setStepsOn] = useState(false)
   const [over, setOver] = useState(false)
   const role = item.role
   const locked = role === 'hwreview' && Boolean(review) // az előző óra házijából jön
@@ -669,6 +671,9 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
               <div className="cr-compose__bar">
                 <button className="cr-compose__btn" onClick={() => setLinkForm({ url: '', name: '' })} title="Add a link"><Art name="link" className="cr-art cr-art--sm" />Link</button>
                 <button className="cr-compose__btn" onClick={() => fileRef.current?.click()} title="Attach a file, image or audio – or drop / paste it here"><Art name="clip" className="cr-art cr-art--sm" />File</button>
+                {role !== 'extra' && !stepsOn && !hasSteps(item) && (
+                  <button className="cr-compose__btn" onClick={() => setStepsOn(true)} title="Step-by-step instructions on the board, with optional timers"><Icon.list className="cr-art cr-art--sm" />Instructions</button>
+                )}
                 <input ref={fileRef} type="file" multiple hidden
                   accept="image/*,audio/*,video/mp4,video/webm,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.txt,.zip"
                   onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) onFiles(f) }} />
@@ -677,7 +682,7 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
           </div>
           {role === 'extra' && <ExtraTaskSetup item={item} cls={cls} onChange={onChange} />}
           {/* lépésenkénti instrukciók – minden feladattípusnál (a jelenlét és a szorgalmi kivételével) */}
-          {role !== 'extra' && <StepsEditor item={item} onChange={onChange} doc={doc} />}
+          {role !== 'extra' && (stepsOn || hasSteps(item)) && <StepsEditor item={item} onChange={onChange} doc={doc} defaultOpen={stepsOn} />}
           {!isHomeworkItem(item) && role !== 'extra' && (
             <label className="cr-pfield">
               <input value={item.equipment || ''} placeholder="Equipment: coursebook, worksheet, speakers…" onChange={(e) => onChange({ equipment: e.target.value })} aria-label="Equipment" />
