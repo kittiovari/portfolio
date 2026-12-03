@@ -2787,6 +2787,8 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-xtassign__grid .cr-qpick.is-digital.is-on small { color: #6B5A69; }
 .cr-xtassign__grid .cr-qpick.is-digital { opacity: 0.7; cursor: default; }
 
-/* Quizlet: a hivatalos app letöltése */
-.cr-qcard__apps { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.8rem 0 0; font-size: 0.85rem; color: #6B5A69; }
-.cr-qcard__apps .cr-btn { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; }
+/* Quizlet: a hivatalos app letöltése – kis ikongombok a cím mellett */
+.cr-qcard__apps { display: inline-flex; gap: 0.3rem; margin-left: 0.5rem; }
+.cr-qcard__apps .cr-iconbtn { width: 32px; height: 32px; color: #3E7C70; background: #fff; border: 1px solid rgba(62, 124, 112, 0.3); text-decoration: none; }
+.cr-qcard__apps .cr-iconbtn svg { width: 17px; height: 17px; }
+.cr-qcard__apps .cr-iconbtn:hover { background: #E3F0EC; }

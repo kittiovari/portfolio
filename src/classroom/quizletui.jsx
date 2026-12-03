@@ -4,7 +4,7 @@ import { Icon } from './ui.jsx'
 import { Art } from './art.jsx'
 import { dayKey, nameOf, sortStudents, uid, lessonLabel } from './model.js'
 import {
-  turnStart, turnEnd, nextTurnStart, suggestHelpers, turnCounts, TEST_KINDS, testKindLabel, WEEKDAY_NAMES, upcomingTests, nextVocabQuiz, mondayOf,
+  turnStart, turnEnd, nextTurnStart, suggestHelpers, turnCounts, TEST_KINDS, testKindLabel, WEEKDAY_NAMES, lessonsOnDay, testLesson, upcomingTests, nextVocabQuiz, mondayOf,
 } from './quizlet.js'
 
 /*
@@ -149,6 +149,11 @@ export function TestsSettings({ doc, update }) {
               <select value={t.kind || 'test'} onChange={(e) => setTest(t.id, { kind: e.target.value })} aria-label="Type">
                 {TEST_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
               </select>
+              {lessonsOnDay(doc, t.date).length > 1 && (
+                <select value={testLesson(doc, t)?.period ?? ''} onChange={(e) => setTest(t.id, { period: Number(e.target.value) })} aria-label="Lesson">
+                  {lessonsOnDay(doc, t.date).map((l) => <option key={l.period} value={l.period}>{l.period}. · {l.time}</option>)}
+                </select>
+              )}
               <input value={t.title || ''} placeholder="Topic, e.g. Unit 3 – Past simple" maxLength={80} onChange={(e) => setTest(t.id, { title: e.target.value })} aria-label="Topic" />
               <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => remove(t.id)} aria-label="Delete test"><Icon.trash /></button>
             </li>
@@ -169,13 +174,14 @@ const QUIZLET_APPS = [
   { id: 'android', label: 'Android', href: 'https://play.google.com/store/apps/details?id=com.quizlet.quizletandroid' },
   { id: 'ios', label: 'iPhone / iPad', href: 'https://apps.apple.com/app/quizlet-ai-powered-flashcards/id546473125' },
 ]
+// saját, egyszerű jelek: Google Play (lejátszás-háromszög) és App Store (alma)
 const StoreIcon = ({ id }) => (id === 'android' ? (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 11a7 7 0 0 1 14 0v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /><path d="M8 4.5 9.3 6.6M16 4.5l-1.3 2.1" /><circle cx="9.5" cy="10.5" r=".6" fill="currentColor" /><circle cx="14.5" cy="10.5" r=".6" fill="currentColor" />
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 3.8v16.4a.8.8 0 0 0 1.2.7l13.4-8.2a.8.8 0 0 0 0-1.4L7.2 3.1A.8.8 0 0 0 6 3.8z" /><path d="M6.3 3.4 15 12l-8.7 8.6" />
   </svg>
 ) : (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" />
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M16.2 8.3c-1.4-.9-2.8-.4-4.2.2-1.4-.6-2.8-1.1-4.2-.2-2.4 1.5-2.3 5.6-.6 8.7 1 1.9 2.4 3.6 3.6 3.3.5-.1.8-.4 1.2-.4s.7.3 1.2.4c1.2.3 2.6-1.4 3.6-3.3.6-1 .9-2 1.1-2.9-1.5-.7-2.3-2.4-1.7-4 .1-.6 0-1.3 0-1.8z" /><path d="M12 8.4c0-2 1-3.6 2.8-4.2" />
   </svg>
 ))
 // data: a classview válasza (students, lessons, quizlet, tests, vocabQuiz)
@@ -185,7 +191,12 @@ export function StudentQuizletCard({ data }) {
   const helpers = (q.helpers || []).map((id) => data.students.find((s) => s.id === id)).filter(Boolean)
   return (
     <div className="cr-board__card cr-qcard">
-      <h3><Art name="quizlet" className="cr-art cr-art--lg" />Quizlet <small>vocabulary practice</small></h3>
+      <h3><Art name="quizlet" className="cr-art cr-art--lg" />Quizlet
+        {/* az app letöltése: kis ikongombok a cím mellett (nem nő tőle a kártya) */}
+        <span className="cr-qcard__apps">
+          {QUIZLET_APPS.map((a) => <a key={a.id} className="cr-iconbtn cr-iconbtn--sm" href={a.href} target="_blank" rel="noopener noreferrer" aria-label={`Get the Quizlet app – ${a.label}`} title={`Get the Quizlet app – ${a.label}`}><StoreIcon id={a.id} /></a>)}
+        </span>
+      </h3>
       {helpers.length > 0 && (
         <p className="cr-qcard__who">
           <span className="cr-qcard__avs">{helpers.map((s) => <Avatar key={s.id} a={s.avatar} />)}</span>
@@ -198,9 +209,6 @@ export function StudentQuizletCard({ data }) {
           {q.lastSet ? <>{q.lastSetTitle ? ' · ' : ''}<b>{new Date(q.lastSet).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b></> : null}</p>
       )}
       {q.url && <a className="cr-btn cr-btn--primary cr-qcard__go" href={q.url} target="_blank" rel="noopener noreferrer">Open Quizlet<Icon.next /></a>}
-      <p className="cr-qcard__apps"><span>Get the app:</span>
-        {QUIZLET_APPS.map((a) => <a key={a.id} className="cr-btn cr-btn--sm" href={a.href} target="_blank" rel="noopener noreferrer"><StoreIcon id={a.id} />{a.label}</a>)}
-      </p>
     </div>
   )
 }
@@ -222,7 +230,7 @@ export function StudentTestsCard({ data }) {
           {list.map((t) => (
             <li key={t.id} className={`is-${t.kind || 'test'}`}>
               <span className="cr-testcard__date"><b>{new Date(`${t.date}T12:00`).getDate()}</b><small>{new Date(`${t.date}T12:00`).toLocaleDateString('en-GB', { month: 'short' })}</small></span>
-              <span><b>{kindLabel(t.kind)}</b>{t.title ? ` – ${t.title}` : ''}<small>{fmtDay(t.date, { weekday: 'long' })}</small></span>
+              <span><b>{kindLabel(t.kind)}</b>{t.title ? ` – ${t.title}` : ''}<small>{fmtDay(t.date, { weekday: 'long' })}{t.time ? ` · ${t.period}. · ${t.time}` : ''}</small></span>
             </li>
           ))}
         </ul>

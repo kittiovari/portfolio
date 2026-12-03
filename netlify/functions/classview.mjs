@@ -8,7 +8,7 @@ import { hasSession, json } from '../lib/security.mjs'
 import { isClass, loadClass, withSchool, loadAvatars, mergeAvatars, loadRegistry } from '../lib/classroomStore.mjs'
 import { cleanXt } from '../lib/studentWork.mjs'
 import { privilegesOf } from '../lib/privileges.mjs'
-import { quizletOn, turnStart, turnEnd, helpersOn, upcomingTests } from '../../src/classroom/quizlet.js'
+import { quizletOn, turnStart, turnEnd, helpersOn, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
 
 const dayKey = (d = new Date()) => {
   const z = (n) => String(n).padStart(2, '0')
@@ -142,7 +142,7 @@ export default async (req, context) => {
         const from = turnStart(q, today)
         return { quizlet: { url: /^https:\/\//.test(q.url || '') ? q.url : '', helpers: helpersOn(doc, today), from, to: turnEnd(q, from), lastSet: q.lastSet?.at || null, lastSetTitle: String(q.lastSet?.title || '').slice(0, 80), lastSetUrl: /^https:\/\//.test(q.lastSet?.url || '') ? q.lastSet.url : '' } }
       })() : {}),
-      tests: upcomingTests(doc, today, 12).map((t) => ({ id: t.id, date: t.date, kind: t.kind || 'test', title: String(t.title || '').slice(0, 80) })),
+      tests: upcomingTests(doc, today, 12).map((t) => { const l = testLesson(doc, t); return { id: t.id, date: t.date, kind: t.kind || 'test', title: String(t.title || '').slice(0, 80), ...(l ? { period: l.period, time: l.time } : {}) } }),
       vocabQuiz: doc.vocabQuiz?.mode && doc.vocabQuiz.mode !== 'off' ? { mode: doc.vocabQuiz.mode, weekday: Number(doc.vocabQuiz.weekday) || 1 } : null,
     }, { Vary: 'Cookie' })
   } catch (err) {
