@@ -106,7 +106,8 @@ export default async (req, context) => {
           id: it.id, role: it.role || undefined, minutes: Number(it.minutes) || 0, aim: it.aim || '', activity: it.activity || '', org: it.org || '', equipment: it.equipment || '',
           tags: it.tags || [], done: Boolean(it.done), resources: (it.resources || []).map(cleanRes),
           // szorgalmi feladat: csak a kérdések száma és típusa – a megoldókulcs SOSEM megy ki
-          ...(it.role === 'extra' && it.xt ? { task: taskMeta(it.xt) } : {}),
+          // megoldókulcs nélküli (csak fotós / órán bemutatható) szorgalmi is kimegy
+          ...(it.role === 'extra' ? { task: taskMeta(it.xt) } : {}),
         })),
       }
     }
@@ -129,7 +130,7 @@ export default async (req, context) => {
       label: (await loadRegistry()).find((c) => c.id === cls)?.label || cls.toUpperCase(),
       // önálló szorgalmik (a tanári szekcióból) – csak a határidőn belüliek; a kulcs sosem megy ki
       // az összes (aktuális + archív) önálló szorgalmi; az aktualitást a task.current jelzi
-      extraTasks: (doc.extras || []).filter((e) => e.xt).map((e) => ({
+      extraTasks: (doc.extras || []).filter((e) => (e.aim || '').trim() || e.xt).map((e) => ({
         id: e.id, role: 'extra', aim: e.aim || '', activity: e.activity || '', at: e.at || 0,
         resources: (e.resources || []).map(cleanRes), task: taskMeta(e.xt),
       })),
