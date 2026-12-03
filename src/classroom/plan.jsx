@@ -676,8 +676,8 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
             )}
           </div>
           {role === 'extra' && <ExtraTaskSetup item={item} cls={cls} onChange={onChange} />}
-          {/* lépésenkénti instrukciók – minden feladattípusnál (a jelenlét kivételével) */}
-          <StepsEditor item={item} onChange={onChange} doc={doc} />
+          {/* lépésenkénti instrukciók – minden feladattípusnál (a jelenlét és a szorgalmi kivételével) */}
+          {role !== 'extra' && <StepsEditor item={item} onChange={onChange} doc={doc} />}
           {!isHomeworkItem(item) && role !== 'extra' && (
             <label className="cr-pfield">
               <input value={item.equipment || ''} placeholder="Equipment: coursebook, worksheet, speakers…" onChange={(e) => onChange({ equipment: e.target.value })} aria-label="Equipment" />
