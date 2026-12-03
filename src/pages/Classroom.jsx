@@ -19,7 +19,7 @@ import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.js
 import { classArt } from '../components/AreaIllustrations.jsx'
 import SeasonScene from '../classroom/SeasonScene.jsx'
 import Deskmates from '../classroom/Deskmates.jsx'
-import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor } from '../classroom/extratask.jsx'
+import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor, taskIdOf } from '../classroom/extratask.jsx'
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import Podium, { TrophyIcon } from '../classroom/podium.jsx'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
@@ -508,13 +508,28 @@ export default function Classroom() {
           // feladat nélkül: az általános pontkategóriák (a jelenlét / házi automatikus tételei nélkül)
           const generalSkills = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])].filter((k) => !['late', 'quizlet', 'hw_done', 'no_hw', 'perfect_hw', 'extra_hw'].includes(k.key))
           const here = doc.students.filter((s) => doc.attendance?.[date]?.[s.id] !== 'absent').map((s) => s.id)
+          // szorgalmi, órán bemutatva: ugyanaz, mint a „On paper ✓” – lábnyom az útlevélbe + a beadás pontja
+          // (csak ha a szorgalmi el van mentve az óratervben; különben marad az Extra homework pont)
+          const xtStored = item?.role === 'extra' && (doc.plans?.[step.key]?.items || []).some((x) => x.id === item.id && x.role === 'extra')
+          const xtSteps = Math.max(1, Math.min(5, Math.round(Number(item?.xt?.steps) || 1)))
+          const xtSkill = xtStored ? { id: 'xt-presented', key: 'xt-presented', name: `Extra task presented · ${xtSteps} step${xtSteps === 1 ? '' : 's'} in the passport`, icon: 'art:extra_hw', value: Number(item.xt?.px) || 0 } : null
           return (
-            <PointsWizard key="points" doc={doc} skills={step && stepSkills(doc, item).length ? stepSkills(doc, item) : generalSkills} stepTitle={step ? step.title : 'Points for any task'} presentIds={here} preselect={modal.preselect || []}
+            <PointsWizard key="points" doc={doc} skills={xtSkill ? [xtSkill] : step && stepSkills(doc, item).length ? stepSkills(doc, item) : generalSkills} stepTitle={step ? step.title : 'Points for any task'} presentIds={here} preselect={modal.preselect || []}
               units={item?.org === 'pairs' ? (doc.deskmates || []).map((ids, i) => ({ id: `d${i}`, label: `Desk ${i + 1}`, ids }))
                 : item?.org === 'groups' ? groupsToday.map((g) => ({ id: g.id, label: g.name, ids: g.ids })) : null}
               unitLabel={item?.org === 'pairs' ? 'pair' : 'group'}
               onClose={closeModal}
-              onSave={(skill, ids, counts) => { award(ids, skill, `${ids.length} student${ids.length === 1 ? '' : 's'}`, null, counts); closeModal() }} />
+              onSave={async (skill, ids, counts) => {
+                if (skill.id !== 'xt-presented') { award(ids, skill, `${ids.length} student${ids.length === 1 ? '' : 's'}`, null, counts); closeModal(); return }
+                closeModal()
+                const task = taskIdOf(step.key, item.id)
+                const ok = []
+                for (const sid of ids.filter((id) => !absent(id))) {
+                  try { await studentWork.post({ action: 'paper', sid, task }); ok.push(sid) } catch { /* lent jelezzük */ }
+                }
+                if (ok.length) play('positive')
+                setNotice(ok.length === ids.length ? `Steps added to the passport: ${ok.length} student${ok.length === 1 ? '' : 's'}` : `Could not save for ${ids.length - ok.length} student(s) – try again`)
+              }} />
           )
         })()}
         {modal?.kind === 'attendance' && (
