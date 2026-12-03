@@ -170,13 +170,7 @@ export default function ClassBoard({ cls }) {
           </div>
         </div>
       )}
-      {/* fontos dátumok (dolgozatok) és a Quizlet – a felelős neve, a legújabb szókészlet */}
-      {(data.quizlet || data.tests?.length > 0 || data.vocabQuiz) && (
-        <div className="cr-board__info cr-board__info--hw cr-board__info--qt">
-          <StudentTestsCard data={data} />
-          <StudentQuizletCard data={data} />
-        </div>
-      )}
+      {/* szorgalmik közvetlenül a házi alatt: az aktuálisak elöl, a régebbiek az archívumban */}
       {allExtras.length > 0 && (
         <div className="cr-timeline cr-extras">
           <div className="cr-timeline__head cr-extras__head">
@@ -189,6 +183,13 @@ export default function ClassBoard({ cls }) {
           {openExtras.length > 0
             ? <ExtraCards extras={openExtras} me={me} cls={cls} openTask={openTask} />
             : <p className="cr-muted">No current extra task right now – older ones are in the archive.</p>}
+        </div>
+      )}
+      {/* fontos dátumok (dolgozatok) és a Quizlet – a felelős neve, a legújabb szókészlet */}
+      {(data.quizlet || data.tests?.length > 0 || data.vocabQuiz) && (
+        <div className="cr-board__info cr-board__info--hw cr-board__info--qt">
+          <StudentTestsCard data={data} />
+          <StudentQuizletCard data={data} />
         </div>
       )}
       {archiveOpen && (

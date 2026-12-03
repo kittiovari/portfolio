@@ -354,7 +354,7 @@ export function ExtraTaskSheet({ cls, code, me, item, taskId, sub: initial, onSa
           <div className={`cr-xtstatus ${sub.checked ? 'is-checked' : ''}`} role="status">
             <Art name="extra_hw" className="cr-art cr-art--md" />
             <span>
-              <b>{sub.draft ? 'Not handed in yet' : sub.paper ? 'Handed in on paper' : sub.checked ? (sub.subOk ? 'Accepted by your teacher' : 'Not accepted this time') : 'Handed in'}</b>
+              <b>{sub.draft ? 'Not handed in yet' : sub.paper && sub.subOk !== false ? 'Done in class / on paper' : sub.checked ? (sub.subOk ? 'Accepted by your teacher' : 'Not accepted this time') : 'Handed in'}</b>
               <small>
                 {sub.draft ? 'Add photos of your work, then press Hand in.'
                   : <>{sub.subOk !== false ? `+${t.steps || 1} step${(t.steps || 1) === 1 ? '' : 's'} in your passport` : 'no steps for this one'}{!sub.checked && !locked && ' · you can still add photos'}</>}
