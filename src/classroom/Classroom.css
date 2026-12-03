@@ -2775,3 +2775,27 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-hwwiz__quick .cr-tallybtn + .cr-times { margin-left: 0.4rem; }
 .cr-skill--sum { border-color: rgba(63, 125, 78, 0.45); background: rgba(63, 125, 78, 0.06); }
 .cr-skill--sum .cr-skill__val { font-size: 1.25rem; line-height: 1; }
+
+/* szorgalmi: diákok hozzárendelése (órán bemutatta / papíron) → lépés az útlevélbe */
+.cr-xtassign { padding: 0.7rem 0.75rem; border-radius: 14px; background: #F6F1FC; border: 1px dashed #8A6BBE; }
+.cr-xtassign__q { margin: 0 0 0.55rem; font-size: 0.88rem; }
+.cr-xtassign__q .cr-feet { display: inline-flex; gap: 2px; vertical-align: middle; }
+.cr-xtassign__q b { color: #5E3F8F; }
+.cr-xtassign__grid { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.cr-xtassign__grid .cr-qpick.is-on { border-color: #8A6BBE; background: #8A6BBE; color: #fff; }
+.cr-xtassign__grid .cr-qpick.is-digital.is-on { background: #EDE4F8; color: #3B2A55; }
+.cr-xtassign__grid .cr-qpick.is-digital.is-on small { color: #6B5A69; }
+.cr-xtassign__grid .cr-qpick.is-digital { opacity: 0.7; cursor: default; }
+
+/* Quizlet: a hivatalos app letöltése – kis ikongombok a cím mellett */
+.cr-qcard__apps { display: inline-flex; gap: 0.3rem; margin-left: 0.5rem; }
+.cr-qcard__apps .cr-iconbtn { width: 32px; height: 32px; color: #3E7C70; background: #fff; border: 1px solid rgba(62, 124, 112, 0.3); text-decoration: none; }
+.cr-qcard__apps .cr-iconbtn svg { width: 17px; height: 17px; }
+.cr-qcard__apps .cr-iconbtn:hover { background: #E3F0EC; }
+
+/* a „Tests & quizzes” cím egy sorban */
+.cr-testcard h3 { white-space: nowrap; }
+
+/* szorgalmi kártya: akik órán megcsinálták */
+.cr-xtdone { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0; font-size: 0.85rem; color: #6B5A69; }
+.cr-xtdone .cr-qpick { cursor: default; background: #8A6BBE; border-color: #8A6BBE; color: #fff; }

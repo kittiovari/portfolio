@@ -12,10 +12,11 @@ import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
 import { StepsEditor, hasSteps } from './steps.jsx'
 import { QuizletSettings, TestsSettings } from './quizletui.jsx'
-import { helpersOn, quizletOn, testsOnLesson } from './quizlet.js'
+import { helpersOn, quizletOn, testsOnLesson, testKindLabel } from './quizlet.js'
 import {
-  ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas,
+  ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, nameOf, sortStudents,
 } from './model.js'
+import Avatar from './Avatar.jsx'
 
 /*
   Óraterv – osztályonként, naponként (előre több alkalomra is).
@@ -1080,6 +1081,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const isPlanned = key && planned.includes(key)
   const prevHw = key ? previousHomework(doc, key) : null
   const filled = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
+  // a szorgalmi nem az óra része (több órán át beadható): az avatarok alatti Extra tasks panelen kezeljük
   const items = plan.items.filter((it) => !(it.role === 'hwreview' && !prevHw && !it.forced) && it.role !== 'extra')
   const boardHwNo = homeworkNumbers(items)
   const nav = useTrackNav(track)
@@ -1140,7 +1142,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
         const tl = testsOnLesson(doc, key, lessonTimeline(doc))
         return tl.length > 0 && (
           <div className="cr-lboard__tests" role="note">
-            {tl.map((t, i) => <span key={i} className={`is-${t.kind}`}><Art name={t.kind === 'vocab' ? 'vocabulary' : 'perfect_task'} className="cr-art cr-art--xs" />{t.rule ? t.title : `${t.kind === 'vocab' ? 'Vocabulary quiz' : t.kind === 'other' ? 'Note' : 'Test'}${t.title ? `: ${t.title}` : ''}`}</span>)}
+            {tl.map((t, i) => <span key={i} className={`is-${t.kind}`}><Art name={t.kind === 'vocab' ? 'vocabulary' : 'perfect_task'} className="cr-art cr-art--xs" />{t.rule ? t.title : `${t.kind === 'other' ? 'Note' : testKindLabel(t.kind)}${t.title ? `: ${t.title}` : ''}`}</span>)}
           </div>
         )
       })()}
@@ -1305,8 +1307,45 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
 // ── Szorgalmi feladatok: dedikált hely a tanári nézetben, a diákok (avatarok) alatt ──
 // Az összes kiírt szorgalmi feladat: a még nyitottak elöl, a lezártak (határidő után) összecsukva.
 const todayIso = () => dayKey()
-export function ExtraTasksPanel({ doc, cls, work = null, update, onEdit, onReviewExtra, onNewExtra, onEditExtra, onRunSteps }) {
+// Órán bemutatta / papíron hozta: a tanár itt rendeli hozzá a diákokat → lépés az útlevélbe (mint a fotós elfogadás).
+// Ugyanaz a „paper” beadás, mint a javító nézet „On paper ✓” gombja; újra kattintva visszavonható.
+function ExtraAssign({ doc, t, work, post }) {
+  const [busy, setBusy] = useState(null)
+  const [err, setErr] = useState('')
+  const subOf = (sid) => work?.[sid]?.subs?.[t.id]
+  // digitálisan beadta (fotó / válaszok) → azt a javító nézetben kezeled, itt csak jelezzük
+  const digital = (sub) => sub && !sub.draft && !sub.paper
+  const given = (sub) => sub && sub.paper && sub.subOk !== false
+  const flip = async (s) => {
+    const sub = subOf(s.id)
+    if (digital(sub)) return
+    setBusy(s.id); setErr('')
+    try { await post({ action: given(sub) ? 'reject' : 'paper', sid: s.id, task: t.id }) } catch { setErr('Could not save – try again.') } finally { setBusy(null) }
+  }
+  return (
+    <div className="cr-xtassign">
+      <p className="cr-xtassign__q">In class?</p>
+      {err && <p className="cr-codeform__err" role="alert">{err}</p>}
+      <div className="cr-xtassign__grid" role="group" aria-label="Students who did this extra task">
+        {sortStudents(doc.students).map((s) => {
+          const sub = subOf(s.id)
+          const on = given(sub), dig = digital(sub)
+          return (
+            <button key={s.id} type="button" className={`cr-qpick ${on || (dig && sub.subOk !== false) ? 'is-on' : ''} ${dig ? 'is-digital' : ''}`} aria-pressed={on} disabled={busy === s.id || dig}
+              title={dig ? (sub.checked ? 'Handed in online – see the inbox' : 'Handed in online – check it in the inbox') : on ? 'Ticked – click to undo' : 'Did it – gives the steps'}
+              onClick={() => flip(s)}>
+              <Avatar a={s.avatar} /><span>{nameOf(s)}</span>{dig ? <small>online</small> : on ? <small>✓</small> : null}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, onEdit, onReviewExtra, onNewExtra, onEditExtra, onRunSteps }) {
   const [showOld, setShowOld] = useState(false)
+  const [assigning, setAssigning] = useState(null) // melyik szorgalminál nyitott a diák-hozzárendelés
   const has = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
   // az óratervek szorgalmijai + az önálló (szekcióból kiírt) szorgalmik; a legújabb elöl
   const fromPlans = plannedKeys(doc).flatMap((key) => {
@@ -1337,9 +1376,25 @@ export function ExtraTasksPanel({ doc, cls, work = null, update, onEdit, onRevie
         </div>
         {t.it.activity && <RichText text={t.it.activity} className="cr-xtpanel__text" />}
         {t.it.resources?.length > 0 && <div className="cr-tcard__res">{t.it.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
+        {assigning === t.id && post && work && <ExtraAssign doc={doc} t={t} work={work} post={post} />}
+        {/* lezárt hozzárendelés: akik órán / papíron megcsinálták, a kártyán is látszanak */}
+        {assigning !== t.id && (() => {
+          const done = sortStudents(doc.students).filter((s) => { const sb = work?.[s.id]?.subs?.[t.id]; return sb && sb.paper && sb.subOk !== false })
+          return done.length > 0 && (
+            <p className="cr-xtdone"><span>In class:</span>
+              {done.map((s) => <span key={s.id} className="cr-qpick is-on"><Avatar a={s.avatar} /><span>{nameOf(s)}</span></span>)}
+            </p>
+          )
+        })()}
         <div className="cr-xtpanel__actions">
           <small>{t.it.xt?.items?.length ? `${t.it.xt.items.length} answers in the key` : 'No answer key yet'}</small>
           <span className="cr-spacer" />
+          {post && work && (
+            <button type="button" className={`cr-btn cr-btn--sm ${assigning === t.id ? 'is-on' : ''}`} aria-expanded={assigning === t.id} onClick={() => setAssigning(assigning === t.id ? null : t.id)}
+              title="Done in class or on paper – tick the students, they get the steps">
+              <Icon.check />{assigning === t.id ? 'Done' : 'Students'}
+            </button>
+          )}
           {hasSteps(t.it) && <button type="button" className="cr-iconbtn" onClick={() => onRunSteps?.({ item: t.it, title: t.it.aim || 'Extra task' })} aria-label="Instructions" title="Instructions"><Icon.play /></button>}
           {update && (
             <button type="button" className="cr-iconbtn" onClick={() => setCurrent(t, closed(t))}
@@ -1360,7 +1415,7 @@ export function ExtraTasksPanel({ doc, cls, work = null, update, onEdit, onRevie
   return (
     <section className="cr-xtpanel" aria-label="Extra tasks">
       <div className="cr-xtpanel__top">
-        <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra tasks <small>optional homework</small></h3>
+        <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra tasks</h3>
         <span className="cr-spacer" />
         {onNewExtra && <button className="cr-btn cr-btn--primary cr-xtpanel__new" onClick={onNewExtra}><Icon.plus />New extra task</button>}
       </div>

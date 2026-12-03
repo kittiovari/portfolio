@@ -199,7 +199,7 @@ export const FIXED = {
   warmer: { minutes: 5, aim: '', org: 'frontal', tags: ['warmer'] },
   hwreview: { minutes: 5, aim: '', org: 'frontal', tags: ['hwreview'], auto: 'hwreview' },
   homework: { minutes: 3, aim: '', org: 'frontal', tags: ['homework'] },
-  // szorgalmi feladat: opcionális, nem vesz el időt az órából, nem pontozható
+  // szorgalmi feladat: opcionális, nem vesz el időt az órából; az Extra tasks panelen kezeljük (ott rendelhetők hozzá diákok)
   extra: { minutes: 0, aim: '', org: 'individual', tags: ['extra'] },
   reflection: { minutes: 2, aim: 'Self-reflection & Overall evaluation', org: 'individual', tags: ['reflection'] },
 }

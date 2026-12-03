@@ -39,11 +39,11 @@ async function getStoreSafe() {
       .then(({ getStore }) => getStore({ name: 'classroom', consistency: 'strong' }))
       .catch(() => null)
   }
-  try {
-    return await storePromise
-  } catch {
-    return null
-  }
+  // egy átmeneti hiba ne ragadjon be: ha most nem sikerült, a következő hívás újrapróbálja
+  // (különben a „meleg” függvény-példány minden kérésre „store” hibát adna)
+  const store = await storePromise.catch(() => null)
+  if (!store) storePromise = null
+  return store
 }
 
 const DEV_DIR = path.resolve(process.cwd(), '.netlify', 'classroom-dev')
