@@ -1415,7 +1415,7 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
   return (
     <section className="cr-xtpanel" aria-label="Extra tasks">
       <div className="cr-xtpanel__top">
-        <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra tasks <small>optional homework</small></h3>
+        <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra tasks</h3>
         <span className="cr-spacer" />
         {onNewExtra && <button className="cr-btn cr-btn--primary cr-xtpanel__new" onClick={onNewExtra}><Icon.plus />New extra task</button>}
       </div>
