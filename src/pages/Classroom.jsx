@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar, { AvatarThemeContext, ClassAvatar } from '../classroom/Avatar.jsx'
 import { Icon, play, isMuted, setMuted } from '../classroom/ui.jsx'
+import { ErrorState } from '../classroom/ErrorState.jsx'
 import { TargetModal, AddStudents, GroupEditor, HomeworkWizard, AttendanceWizard, PointsWizard } from '../classroom/StudentModal.jsx'
 import {
   Toolkit, RandomTool, GroupMakerTool,
@@ -280,9 +281,8 @@ export default function Classroom() {
       <div className="cr">
         {header}
         <main className="cr-main" aria-busy={status === 'loading'}>
-          {status === 'locked'
-            ? <p className="cr-hint">Your session has expired. <a href={`/classroom/${cls}`}>Reload the page</a> and enter the password again.</p>
-            : status === 'error' ? <p className="cr-hint">Couldn't load the data{loadError ? <> <small className="cr-muted">({loadError})</small></> : ''}. <button className="cr-link" onClick={() => window.location.reload()}>Try again</button></p>
+          {status === 'locked' || status === 'error'
+            ? <ErrorState kind={status === 'locked' ? 'locked' : 'error'} onRetry={reload} details={loadError} loginHref={`/classroom/${cls}`} />
             : <div className="cr-skeleton" />}
         </main>
       </div>

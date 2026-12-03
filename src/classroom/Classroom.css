@@ -2799,3 +2799,37 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 /* szorgalmi kártya: akik órán megcsinálták */
 .cr-xtdone { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0; font-size: 0.85rem; color: #6B5A69; }
 .cr-xtdone .cr-qpick { cursor: default; background: #8A6BBE; border-color: #8A6BBE; color: #fff; }
+
+/* ── Közös hibaképernyő: az osztály avatar-szörnyecskéje, finom animációval ── */
+.cr-errstate { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.35rem; max-width: 26rem; margin: 2.5rem auto; padding: 2rem 1.5rem 1.6rem; border: 1px solid var(--line, rgba(36, 20, 34, 0.1)); border-radius: 22px; background: var(--card, #FBF8F4); color: var(--ink, #241422); }
+.cr-errstate__title { margin: 0.6rem 0 0; font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+.cr-errstate__text { margin: 0; color: var(--muted, #6B5A69); font-size: 0.92rem; line-height: 1.5; }
+.cr-errstate__actions { margin-top: 0.9rem; }
+.cr-errstate__actions a.cr-btn { text-decoration: none; }
+.cr-errstate__details { margin-top: 0.8rem; font-size: 0.78rem; color: var(--muted, #6B5A69); }
+.cr-errstate__details summary { cursor: pointer; }
+.cr-errstate__details code { display: block; margin-top: 0.4rem; padding: 0.45rem 0.6rem; border-radius: 8px; background: rgba(36, 20, 34, 0.05); word-break: break-word; text-align: left; }
+
+.cr-errart { position: relative; width: 150px; height: 128px; }
+.cr-errart__mon { position: absolute; left: 22px; top: 4px; width: 92px; height: 104px; animation: cr-err-bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.cr-errart__mon .cr-avatar { width: 100%; height: 100%; }
+.cr-errart__prop { position: absolute; right: 0; bottom: 14px; width: 46px; height: 46px; overflow: visible; fill: none; stroke: var(--ink, #241422); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cr-errart__fill { fill: #F7C873; }
+.cr-errart__hole { fill: var(--card, #FBF8F4); }
+.cr-errart__cable { stroke-width: 2.6; }
+.cr-errart__spark { stroke: #E0B33A; animation: cr-err-blink 1.6s ease-in-out infinite; }
+.cr-errart__faded { opacity: 0.3; }
+.cr-errart__dot { fill: var(--ink, #241422); stroke: none; }
+.cr-errart__strike { stroke: var(--neg, #B4443B); }
+.cr-errart__prop--error { animation: cr-err-wiggle 2.4s ease-in-out infinite; transform-origin: 20% 80%; }
+.cr-errart__prop--locked { animation: cr-err-key 3.2s ease-in-out infinite; transform-origin: 30% 50%; }
+.cr-errart__prop--offline { animation: cr-err-fade 2.4s ease-in-out infinite; }
+
+@keyframes cr-err-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes cr-err-blink { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+@keyframes cr-err-wiggle { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-9deg); } 86% { transform: rotate(6deg); } }
+@keyframes cr-err-key { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-14deg); } 80% { transform: rotate(10deg); } }
+@keyframes cr-err-fade { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  .cr-errart__mon, .cr-errart__prop, .cr-errart__spark { animation: none; }
+}
