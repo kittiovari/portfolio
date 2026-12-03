@@ -176,7 +176,9 @@ export default function ClassBoard({ cls }) {
           </div>
         </div>
       )}
-      {/* szorgalmik közvetlenül a házi alatt: az aktuálisak elöl, a régebbiek az archívumban */}
+      {/* szorgalmik közvetlenül a házi alatt: az aktuálisak elöl, a régebbiek az archívumban;
+          széles képernyőn egy sorban a dolgozatokkal és a Quizlettel */}
+      <div className="cr-hwrow">
       {allExtras.length > 0 && (
         <div className="cr-timeline cr-extras">
           <div className="cr-timeline__head cr-extras__head">
@@ -198,6 +200,7 @@ export default function ClassBoard({ cls }) {
           <StudentQuizletCard data={data} />
         </div>
       )}
+      </div>
       {archiveOpen && (
         <Sheet title="Extra work archive" onClose={() => setArchiveOpen(false)} wide className="cr-xarchive">
           <p className="cr-hint">Older extra tasks. You can open and hand them in any time during the year.</p>

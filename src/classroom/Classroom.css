@@ -2833,3 +2833,12 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 @media (prefers-reduced-motion: reduce) {
   .cr-errart__mon, .cr-errart__prop, .cr-errart__spark { animation: none; }
 }
+
+/* Szorgalmik + dolgozatok + Quizlet egy sorban (széles képernyőn) */
+@media (min-width: 1000px) {
+  .cr-hwrow { display: flex; gap: 1rem; align-items: flex-end; margin-top: 1.4rem; }
+  .cr-hwrow > .cr-extras { flex: 0 1 auto; max-width: 50%; min-width: 0; margin-top: 0; }
+  .cr-hwrow > .cr-extras .cr-timeline__track .cr-tcard { flex: 0 0 260px; }
+  .cr-hwrow > .cr-board__info--qt { flex: 1 1 0; min-width: 0; display: flex; gap: 1rem; margin: 0 0 0.9rem; }
+  .cr-hwrow > .cr-board__info--qt > * { flex: 1 1 0; min-width: 0; }
+}
