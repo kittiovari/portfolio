@@ -29,7 +29,13 @@ export const classIdOf = (p) => {
   const g = groups()
   return (g.find((c) => c.id === p) || g.find((c) => c.slug === p) || g.find((c) => c.alias === p))?.id || p
 }
-export const classSlugOf = (id) => groups().find((c) => c.id === id)?.slug || id
+// a fő cím a csoport megjelenített nevéből képzett álnév (pl. ifonkupiz); ha az ütközne egy másik
+// csoport címével, az URL-név (nyek9b). A régi címek (9b, nyek9b) ide irányítanak.
+export const classSlugOf = (id) => {
+  const c = groups().find((x) => x.id === id)
+  if (!c) return id
+  return c.alias && classIdOf(c.alias) === id ? c.alias : c.slug || id
+}
 let classesPromise = null
 // az osztálylista egyszeri betöltése (a címek feloldásához; hiba esetén az alap lista marad)
 export const classesReady = () => (classesPromise ||= loadClasses())
