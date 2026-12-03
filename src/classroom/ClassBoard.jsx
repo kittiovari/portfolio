@@ -382,8 +382,13 @@ function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
       )}
       <b className="cr-tcard__title">{h.aim || 'Extra task'}</b>
       {h.activity && <RichText text={h.activity} className="cr-tcard__note cr-xcard__note" />}
-      {h.resources?.length > 0 && <div className="cr-tcard__res">{h.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
+      {/* a csatolmányok a feladat ablakában nyílnak meg – a kártyán csak egy kis jelzés (alacsony kártya) */}
       <div className="cr-xcard__action">
+        {h.resources?.length > 0 && (
+          <button type="button" className="cr-xcard__files" onClick={() => openTask({ item: h, taskId })} title="Open the task to see the attachments">
+            <Art name="clip" className="cr-art cr-art--xs" />{h.resources.length} file{h.resources.length === 1 ? '' : 's'}
+          </button>
+        )}
         <button className="cr-btn cr-btn--primary cr-btn--sm" onClick={() => openTask({ item: h, taskId })}>
           {photo ? (mine ? 'My work' : 'Hand in') : (mine ? 'My answers' : 'Answer')}
         </button>
