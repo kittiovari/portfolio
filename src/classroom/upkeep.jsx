@@ -212,7 +212,7 @@ export function AccessPanel({ cls, meta, onChanged }) {
     <>
       <h3 className="cr-settings__h">Class page access</h3>
       <div className="cr-upkeep">
-        <p className="cr-muted">Students open <b>kittipedia.hu/nyelvoktatas/{cur}</b> with the class password, then their own report with their personal code.</p>
+        <p className="cr-muted">Students open <b>kittipedia.hu/nyelvoktatas/{meta?.alias || cur}</b> with the class password, then their own report with their personal code. The address follows the class name; the permanent address below always works too.</p>
         <div className="cr-upkeep__row">
           <input className="cr-upkeep__input" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={24} aria-label="Class name" />
           <button className="cr-btn cr-btn--sm" disabled={!label.trim() || label === meta?.label} onClick={() => patch({ label: label.trim() }, 'Name saved.')}>Rename</button>
@@ -223,7 +223,7 @@ export function AccessPanel({ cls, meta, onChanged }) {
           <input className="cr-upkeep__input" value={urlName} onChange={(e) => setUrlName(urlSlug(e.target.value))} aria-label="Class page address" spellCheck="false" autoComplete="off" />
           <button className="cr-btn cr-btn--sm" disabled={!urlOk} onClick={() => patch({ slug: urlName }, 'Address saved – old links still work.')}>Save address</button>
         </div>
-        {meta?.alias && meta.alias !== cur && <p className="cr-muted cr-upkeep__alias">Also works: kittipedia.hu/nyelvoktatas/{meta.alias} (from the class name)</p>}
+        <p className="cr-muted cr-upkeep__alias">Permanent address – stays the same when you rename the class.</p>
         <div className="cr-upkeep__row">
           <input className="cr-upkeep__input" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New student password (min. 6)" autoComplete="off" spellCheck="false" aria-label="New student password" />
           <button className="cr-btn cr-btn--sm" disabled={pw.trim().length < 6} onClick={() => { patch({ password: pw }, 'Password changed – tell the class.'); setPw('') }}>Set password</button>
