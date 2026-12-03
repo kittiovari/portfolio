@@ -2792,3 +2792,6 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-qcard__apps .cr-iconbtn { width: 32px; height: 32px; color: #3E7C70; background: #fff; border: 1px solid rgba(62, 124, 112, 0.3); text-decoration: none; }
 .cr-qcard__apps .cr-iconbtn svg { width: 17px; height: 17px; }
 .cr-qcard__apps .cr-iconbtn:hover { background: #E3F0EC; }
+
+/* a „Tests & quizzes” cím egy sorban */
+.cr-testcard h3 { white-space: nowrap; }

@@ -222,7 +222,7 @@ export function StudentTestsCard({ data }) {
   const kindLabel = testKindLabel
   return (
     <div className="cr-board__card cr-testcard">
-      <h3><Art name="perfect_task" className="cr-art cr-art--lg" />Tests &amp; quizzes <small>important dates</small></h3>
+      <h3><Art name="perfect_task" className="cr-art cr-art--lg" />Tests &amp; quizzes</h3>
       {data.vocabQuiz?.mode === 'every' && <p className="cr-testcard__rule"><b>Vocabulary quiz</b> at the start of every lesson{vq ? ` · next: ${lessonLabel(vq, { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}</p>}
       {data.vocabQuiz?.mode === 'weekly' && vq && <p className="cr-testcard__rule"><b>Weekly vocabulary quiz</b> · next: {lessonLabel(vq, { weekday: 'long', day: 'numeric', month: 'long' })}</p>}
       {list.length > 0 && (
