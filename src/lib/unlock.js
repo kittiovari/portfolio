@@ -12,16 +12,27 @@ export const AREAS = {
 }
 
 // Egy terület oldala (a nyelvi csoportoké dinamikus: /nyelvoktatas/<id>)
-export const areaPath = (area) => AREAS[area]?.path || (area?.startsWith('language-') ? `/nyelvoktatas/${area.slice(9)}` : '/')
+export const areaPath = (area) => (area?.startsWith('language-') ? `/nyelvoktatas/${classSlugOf(area.slice(9))}` : AREAS[area]?.path || '/')
 
 // A Nyelvoktatás csempe mögötti csoportok (profilválasztó a jelszómodalban).
 // Az alap lista a 9b/9d; a többit a szerver osztálynyilvántartása adja (loadClasses).
 export const LANGUAGE_PROFILES = [
-  { area: 'language-9b', id: '9b', label: 'NYEK9B' },
-  { area: 'language-9d', id: '9d', label: 'NYEK9D' },
+  { area: 'language-9b', id: '9b', label: 'NYEK9B', slug: 'nyek9b', alias: 'nyek9b' },
+  { area: 'language-9d', id: '9d', label: 'NYEK9D', slug: 'nyek9d', alias: 'nyek9d' },
   // Tanári belépés ugyanitt (külön tanári jelszóval) → Osztályterem
   { area: 'teacher', id: 'tanar', label: 'Teacher' },
 ]
+// A csoport címe (URL-név, pl. nyek9b) ↔ az adatok kulcsa (id, pl. 9b). A címben az id, az URL-név
+// és a megjelenített névből képzett alias (pl. ifonkupiz) is elfogadott; a fő cím az URL-név.
+const groups = () => LANGUAGE_PROFILES.filter((p) => p.area.startsWith('language-'))
+export const classIdOf = (p) => {
+  const g = groups()
+  return (g.find((c) => c.id === p) || g.find((c) => c.slug === p) || g.find((c) => c.alias === p))?.id || p
+}
+export const classSlugOf = (id) => groups().find((c) => c.id === id)?.slug || id
+let classesPromise = null
+// az osztálylista egyszeri betöltése (a címek feloldásához; hiba esetén az alap lista marad)
+export const classesReady = () => (classesPromise ||= loadClasses())
 export const isLanguageArea = (area) => area === 'language' || area.startsWith('language-')
 export const unlockedLanguageAreas = () => LANGUAGE_PROFILES.filter((p) => p.area.startsWith('language-') && isUnlocked(p.area)).map((p) => p.area)
 
@@ -48,9 +59,9 @@ export async function loadClasses() {
     if (!res.ok) return
     const { classes = [] } = await res.json()
     const teacher = LANGUAGE_PROFILES.filter((p) => p.area === 'teacher')
-    const groups = classes.filter((c) => !c.archived).map((c) => ({ area: `language-${c.id}`, id: c.id, label: c.label }))
-    if (!groups.length) return
-    LANGUAGE_PROFILES.splice(0, LANGUAGE_PROFILES.length, ...groups, ...teacher)
+    const list = classes.filter((c) => !c.archived).map((c) => ({ area: `language-${c.id}`, id: c.id, label: c.label, slug: c.slug || c.id, alias: c.alias || '' }))
+    if (!list.length) return
+    LANGUAGE_PROFILES.splice(0, LANGUAGE_PROFILES.length, ...list, ...teacher)
     emit()
   } catch { /* marad az alap lista */ }
 }

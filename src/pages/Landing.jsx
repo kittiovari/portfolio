@@ -6,7 +6,7 @@ import { areaArt } from '../components/AreaIllustrations.jsx'
 import PasswordModal from '../components/PasswordModal.jsx'
 import {
   areaPath, LANGUAGE_PROFILES, isLanguageArea, isUnlocked, unlockedLanguageAreas,
-  refreshSession, onSessionChange, loadClasses,
+  refreshSession, onSessionChange, loadClasses, classIdOf,
 } from '../lib/unlock.js'
 import '../components/Hero.css'
 import './Landing.css'
@@ -43,8 +43,8 @@ function Landing({ gateArea = null, onUnlock }) {
   const [pending, setPending] = useState(gateArea)
   // a tanári osztályoldalon (/classroom/9b) a csoport jelszava is elfogadott – az a csoportoldalt nyitja
   const { pathname } = useLocation()
-  const classId = gateArea === 'teacher' ? (pathname.match(/^\/classroom\/([a-z0-9]{1,12})\/?$/i) || [])[1] : null
-  const altArea = classId ? `language-${classId.toLowerCase()}` : null
+  const classParam = gateArea === 'teacher' ? (pathname.match(/^\/classroom\/([a-z0-9]{1,24})\/?$/i) || [])[1] : null
+  const altArea = classParam ? `language-${classIdOf(classParam.toLowerCase())}` : null
 
   // A lakat ikonok állapotát a szervertől kérdezzük (a süti HttpOnly, a JS nem látja)
   const [, rerender] = useReducer((x) => x + 1, 0)

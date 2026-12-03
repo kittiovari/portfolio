@@ -12,7 +12,7 @@ const SpotifyCallback = lazy(() => import('./classroom/session.jsx').then((m) =>
 // A művészetterápiás hóráskönyv is külön csomagban
 const BookOfHours = lazy(() => import('./arttherapy/BookOfHours.jsx'))
 const lazyEl = (el) => <Suspense fallback={<div className="home" aria-busy="true" />}>{el}</Suspense>
-import { areaPath, fetchContent, logoutArea, refreshSession, unlockedLanguageAreas } from './lib/unlock.js'
+import { areaPath, fetchContent, logoutArea, refreshSession, unlockedLanguageAreas, classIdOf, classSlugOf, classesReady } from './lib/unlock.js'
 import { useProtectedContent } from './i18n/LanguageContext.jsx'
 
 // Oldalváltáskor az új oldal tetejére ugrunk; #horgonynál a horgonyhoz.
@@ -33,8 +33,8 @@ function ScrollToTop() {
 */
 const protectedGroup = (pathname) => {
   if (/^\/(classroom|osztalyterem)(\/|$)/.test(pathname)) return 'teacher'
-  const m = pathname.match(/^\/nyelvoktatas\/([a-z0-9]{1,12})(\/|$)/)
-  return m ? `language-${m[1]}` : null
+  const m = pathname.match(/^\/nyelvoktatas\/([a-z0-9]{1,24})(\/|$)/)
+  return m ? `language-${classIdOf(m[1])}` : null
 }
 function SessionGuard() {
   const { pathname } = useLocation()
@@ -119,10 +119,31 @@ function OldClassroom() {
   return <Navigate to={`/classroom/${cls}`} replace />
 }
 
+// A címben a csoport URL-neve (nyek9b), régi azonosítója (9b) vagy névből képzett aliasa (ifonkupiz)
+// állhat: feloldjuk az adatkulcsra (id), és a fő címre (URL-név) irányítunk át.
+function useClassParam(param) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => { let alive = true; classesReady().then(() => { if (alive) setReady(true) }); return () => { alive = false } }, [])
+  if (!ready) return null
+  const id = classIdOf(param)
+  return { id, slug: classSlugOf(id) }
+}
 function ClassRoute() {
-  const { id = '' } = useParams()
-  if (!/^[a-z0-9]{1,12}$/.test(id)) return <Navigate to="/nyelvoktatas" replace />
-  return <Gated area={`language-${id}`} key={`language-${id}`}><ClassPage id={id} /></Gated>
+  const { id: param = '' } = useParams()
+  const { hash } = useLocation()
+  const c = useClassParam(param)
+  if (!/^[a-z0-9]{1,24}$/.test(param)) return <Navigate to="/nyelvoktatas" replace />
+  if (!c) return <div className="home" aria-busy="true" />
+  if (c.slug !== param) return <Navigate to={`/nyelvoktatas/${c.slug}${hash}`} replace />
+  return <Gated area={`language-${c.id}`} key={`language-${c.id}`}><ClassPage id={c.id} /></Gated>
+}
+function TeacherClassRoute() {
+  const { cls: param = '' } = useParams()
+  const { hash } = useLocation()
+  const c = useClassParam(param)
+  if (!c) return <div className="home" aria-busy="true" />
+  if (c.slug !== param) return <Navigate to={`/classroom/${c.slug}${hash}`} replace />
+  return lazyEl(<Classroom clsId={c.id} />)
 }
 
 function App() {
@@ -140,7 +161,7 @@ function App() {
         {/* Tanári Osztályterem (pontozás, jelenlét, órai eszközök) – külön tanári jelszóval */}
         <Route path="/classroom" element={<Gated area="teacher" key="teacher">{lazyEl(<ClassroomIndex />)}</Gated>} />
         <Route path="/osztalyterem/spotify" element={lazyEl(<SpotifyCallback />)} />
-        <Route path="/classroom/:cls" element={<Gated area="teacher" key="teacher">{lazyEl(<Classroom />)}</Gated>} />
+        <Route path="/classroom/:cls" element={<Gated area="teacher" key="teacher"><TeacherClassRoute /></Gated>} />
         <Route path="/cv" element={<CV />} />
         {/* Rövid / alternatív címek */}
         <Route path="/osztalyterem" element={<Navigate to="/classroom" replace />} />

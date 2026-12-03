@@ -107,7 +107,7 @@ function PasswordModal({ area, title, profiles = null, initialProfile = null, on
 
   const prompt = profiles
     ? (selectedProfile
-      ? (selectedProfile.area === 'teacher' ? t.gate.promptTeacher : t.gate.promptFor.replace('{name}', selectedProfile.label))
+      ? (selectedProfile.area === 'teacher' ? t.gate.promptTeacher : t.gate.promptFor.replace('a {name}', `${/^[aáeéiíoóöőuúüű]/i.test(selectedProfile.label) ? 'az' : 'a'} {name}`).replace('{name}', selectedProfile.label))
       : t.gate.choose)
     : t.gate.prompt
 
