@@ -46,13 +46,15 @@ export function ClassroomIndex() {
   return <Navigate to={`/classroom/${last}`} replace />
 }
 
-export default function Classroom() {
-  const { cls } = useParams()
+export default function Classroom({ clsId = null }) {
+  // a címben az URL-név áll (nyek9b); az adatok kulcsa (cls) az id (9b) – az útvonal oldja fel
+  const { cls: param } = useParams()
+  const cls = clsId || param
   const navigate = useNavigate()
   const { list: classList, refresh: refreshClasses, loaded: classesLoaded } = useClassList()
   const meta = classList.find((c) => c.id === cls)
   // ismeretlen (pl. törölt) osztály → az első
-  useEffect(() => { if (classesLoaded && !meta && classList[0]) navigate(`/classroom/${classList[0].id}`, { replace: true }) }, [classesLoaded, meta]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (classesLoaded && !meta && classList[0]) navigate(`/classroom/${classList[0].slug || classList[0].id}`, { replace: true }) }, [classesLoaded, meta]) // eslint-disable-line react-hooks/exhaustive-deps
   const { doc, status, update, retry, reload, loadError } = useClassroom(meta ? cls : '9b')
   // az archivált tanévek eseményei is a riportokba kerülnek (tanéveken átívelő kép)
   const archives = useArchives(meta ? cls : '9b', doc?.previousYears || [])
@@ -209,7 +211,7 @@ export default function Classroom() {
             return (
               <button key={c.id} role="tab" aria-selected={c.id === cls}
                 className={`cr-class ${c.id === cls ? 'is-active' : ''}`}
-                onClick={() => { if (c.id === cls && !classesOpen && window.matchMedia('(max-width: 720px)').matches) { setClassesOpen(true); return } setClassesOpen(false); if (c.id !== cls) navigate(`/classroom/${c.id}`) }}>
+                onClick={() => { if (c.id === cls && !classesOpen && window.matchMedia('(max-width: 720px)').matches) { setClassesOpen(true); return } setClassesOpen(false); if (c.id !== cls) navigate(`/classroom/${c.slug || c.id}`) }}>
                 <span className={`cr-class__badge pw-profile__circle--${c.area}`}>{Art && <Art />}</span>
                 {c.label}
                 {c.id === cls && doc && <small className="cr-class__count" title={`${doc.students.length} students in ${c.label}`} aria-label={`${doc.students.length} students`}><Icon.people />{doc.students.length}</small>}
@@ -250,7 +252,7 @@ export default function Classroom() {
             </button>
           )}
           {doc && (
-            <a className="cr-iconbtn" href={`/nyelvoktatas/${cls}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
+            <a className="cr-iconbtn" href={`/nyelvoktatas/${meta?.slug || cls}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
               <Icon.eye /><span className="cr-more__label">Student view</span>
             </a>
           )}

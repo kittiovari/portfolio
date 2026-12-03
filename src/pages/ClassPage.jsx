@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import { profileArt, classArt } from '../components/AreaIllustrations.jsx'
-import { LANGUAGE_PROFILES, onSessionChange, loadClasses } from '../lib/unlock.js'
+import { LANGUAGE_PROFILES, onSessionChange, loadClasses, classSlugOf } from '../lib/unlock.js'
 import '../components/Hero.css'
 import './Landing.css'
 
@@ -43,7 +43,7 @@ function ClassPage({ id }) {
           </div>
           <div className="class-header__right">
             {/* Tanári belépés: az Osztályterembe (külön tanári jelszó) */}
-            <Link to={`/classroom/${id}`} className="class-teacher-link" title="Teacher view (Classroom)">
+            <Link to={`/classroom/${classSlugOf(id)}`} className="class-teacher-link" title="Teacher view (Classroom)">
               {TeacherArt && <span className="class-teacher-link__icon pw-profile__circle--teacher" aria-hidden="true"><TeacherArt /></span>}
               Teacher view
             </Link>

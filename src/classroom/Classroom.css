@@ -2833,3 +2833,8 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 @media (prefers-reduced-motion: reduce) {
   .cr-errart__mon, .cr-errart__prop, .cr-errart__spark { animation: none; }
 }
+
+/* Osztály címe (URL-név) a beállításokban */
+.cr-upkeep__url { align-items: center; }
+.cr-upkeep__prefix { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+.cr-upkeep__alias { margin-top: -0.2rem; font-size: 0.8rem; }
