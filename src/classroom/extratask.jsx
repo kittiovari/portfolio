@@ -80,13 +80,23 @@ export function ExtraTaskSetup({ item, onChange, cls = '' }) {
     if (lines.length) set((x) => ({ items: [...x.items, ...lines.slice(0, 60 - x.items.length).map((a) => ({ id: uid(), a: /^\?+$|^open$/i.test(a) ? '' : a, open: /^\?+$|^open$/i.test(a) }))] }))
     setBulk(null)
   }
+  // a beillesztés / behúzás itt NEM buborékol fel a feladat dobozáig (különben a leíráshoz is feltöltődne)
+  const dropSol = (e) => {
+    e.stopPropagation()
+    if (showKey || !cls || !e.dataTransfer?.files?.length) return
+    e.preventDefault()
+    addSolFiles([...e.dataTransfer.files].filter((f) => f.type.startsWith('image/') || f.type === 'application/pdf').slice(0, 6 - (xt.sres || []).length))
+  }
   return (
-    <div className="cr-xtset">
+    <div className="cr-xtset"
+      onPaste={(e) => { e.stopPropagation(); if (!showKey) pasteSol(e) }}
+      onDragOver={(e) => { e.stopPropagation(); if (!showKey && cls && e.dataTransfer?.types?.includes('Files')) e.preventDefault() }}
+      onDrop={dropSol}>
       {!showKey && (
         <>
           <h4><Art name="perfect_hw" className="cr-art cr-art--xs" /> Solution <small>students see it after they hand in</small></h4>
-          <textarea rows={3} value={xt.solution || ''} onChange={(e) => set({ solution: e.target.value })} onPaste={pasteSol} maxLength={4000} placeholder="Type the solution here, paste a screenshot (Ctrl+V) – or attach a PDF / photo below" aria-label="Solution" />
-          <div className="cr-xteditor__files" onPaste={pasteSol}>
+          <textarea rows={3} value={xt.solution || ''} onChange={(e) => set({ solution: e.target.value })} maxLength={4000} placeholder="Type the solution here, paste a screenshot (Ctrl+V) – or attach a PDF / photo below" aria-label="Solution" />
+          <div className="cr-xteditor__files">
             {(xt.sres || []).map((r) => <Resource key={r.id} r={r} cls={cls} onRemove={() => set((x) => ({ sres: (x.sres || []).filter((y) => y.id !== r.id) }))} />)}
             {cls && <button type="button" className="cr-btn cr-btn--sm" onClick={() => solFile.current?.click()} disabled={busy > 0 || (xt.sres || []).length >= 6}><Art name="clip" className="cr-art cr-art--xs" />{busy ? 'Uploading…' : 'Add files'}</button>}
             <input ref={solFile} type="file" multiple hidden accept=".pdf,image/*" onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) addSolFiles(f) }} />
