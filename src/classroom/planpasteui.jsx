@@ -62,6 +62,9 @@ export function PlanPaste({ plan, length, onApply, onClose }) {
               </li>
             ))}
           </ol>
+          {parsed.checks?.length > 0 && (
+            <p className="cr-plancopy__warn">Check before the lesson (left out of the students' text): {parsed.checks.join(' · ')}</p>
+          )}
           {replacing && <p className={total > length ? 'cr-plancopy__warn' : 'cr-plancopy__note'}>{total} / {length} min{total > length ? ' – longer than the lesson' : ''}</p>}
           <div className="cr-plancopy__row">
             <button type="button" className="cr-btn cr-btn--sm cr-btn--primary" onClick={apply}>
@@ -80,6 +83,7 @@ export function PlanPaste({ plan, length, onApply, onClose }) {
 function labelOf(p) {
   if (p.role === 'homework') return p.aim ? `Homework: ${p.aim}` : ROLE_LABELS.homework
   if (p.role === 'warmer' && p.aim) return `Warmer: ${p.aim}`
+  if (p.role === 'extra' && p.aim) return `Extra task: ${p.aim}`
   if (p.role) return ROLE_LABELS[p.role]
   return p.aim || 'Task'
 }

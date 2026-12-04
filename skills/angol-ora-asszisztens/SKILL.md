@@ -22,7 +22,8 @@ Három mód van. Válaszd ki a kérésből, melyik kell:
 ## Közös szabályok (mindhárom módnál)
 
 1. **Csak a könyvből.** Oldalszámot, feladatszámot, szöveg- és feladatcímet, kiemelt szavakat a feltöltött
-   könyvekből vegyél, ne emlékezetből. Ha valamit nem találsz, ne találd ki: írd oda `[ellenőrizd: …]`.
+   könyvekből vegyél, ne emlékezetből. Ha valamit nem találsz, ne találd ki: a hiányzó adatot ne a diákoknak szóló szövegbe írd, hanem a kódblokk utáni magyar
+   megjegyzésbe (`Ellenőrizd: …`). A diákszövegben legfeljebb `[ellenőrizd]` jelölő maradhat, azt a beillesztés kiszedi.
 2. **SB / WB pontosan.** Mindig jelöld, melyik könyv: „Student's Book p. 29” / „Workbook p. 18”.
 3. **A feladat utasítását a könyv szerint**, de rövidítve és diáknyelven írd (ne másold szó szerint
    a hosszú rubrikát).
@@ -100,7 +101,8 @@ n-1. Next homework – 3'
 n. Overall evaluation – 3'
    Activity: <1 konkrét reflexiós kérdés vagy exit ticket az óra céljáról>
 
-Extra task (ha valaki hamarabb kész): <WB-feladat vagy a TB extra ötlete>
+Extra task – <rövid, kedvcsináló cím>
+   Activity: <diáknak szóló utasítás: mit, hol, mennyit, mikorra>
 ```
 
 - Az `Org` és `Tags` értékeit csak a fenti listákból válaszd (ezek az alkalmazás címkéi).
@@ -115,6 +117,13 @@ Extra task (ha valaki hamarabb kész): <WB-feladat vagy a TB extra ötlete>
   az `Answers:` sorba kerüljön, tanári tipp a `Teacher:` sorba – ezeket a beillesztés kihagyja.
 - Középen 3–5 feladat legyen; váltakozzon a munkaforma, és legyen legalább egy beszédes (speaking) rész.
 - Ha a lecke túl sok egy órára, jelezd, mi csússzon a következő órára („Következő órára marad: Ex 8–9”).
+- **Extra task = szorgalmi, otthon, órán kívül** (nem a hamarabb végzőknek szóló órai feladat). Az óra
+  célját terjeszti ki vagy gyakoroltatja, **plusz erőfeszítést** kér, és egyedül, otthon, segítség nélkül
+  megoldható (páros/csoportos játék, kocka, hanganyag nélkül, ha az nem érhető el otthon). Lehet
+  **szórakoztató** (pl. rövid videó/podcast saját témáról, képregény, kvíz készítése a társaknak) vagy
+  **pragmatikus** (pl. WB-feladatsor, 80–100 szavas írás az óra nyelvi anyagával, saját szólista Quizletben).
+  A cím a diákoknak szól (pl. `Extra task – Your dream school event`); a leírás konkrét: mit adnak be és milyen
+  formában (füzet, fotó, link). Időtartam ne legyen benne.
 - A kódblokk **után**, azon kívül, egy magyar sor Kittinek: mit érdemes előkészíteni (hanganyag száma, kártyák, kivetítés).
 
 ---
