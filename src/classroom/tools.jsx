@@ -189,13 +189,15 @@ export function GroupMakerTool({ doc, update, onClose, onBack, initialSize = nul
         <div className="cr-controls cr-controls--pills">
           <button className="cr-pillbtn" onClick={() => make(split)}><Icon.shuffle />Reshuffle</button>
           <button className="cr-pillbtn" onClick={saveAsGroups}><Icon.check />Save as groups</button>
-          <button className="cr-pillbtn" onClick={() => setView('size')}><Icon.back />Number of groups</button>
+          <button className="cr-pillbtn" onClick={() => setView('avoid')}><Icon.people />Keep apart{doc.avoid.length ? ` (${doc.avoid.length})` : ''}</button>
+          {!pairs && <button className="cr-pillbtn" onClick={() => setView('size')}><Icon.back />Number of groups</button>}
         </div>
       </FullScreen>
     )
   }
 
-  if (view === 'avoid') return <AvoidPairs doc={doc} update={update} color={t.color} onBack={() => setView('size')} onClose={onClose} />
+  // a beosztásból megnyitva visszafelé az új szabályok szerint újrasorsol
+  if (view === 'avoid') return <AvoidPairs doc={doc} update={update} color={t.color} onBack={() => (groups ? make(split) : setView('size'))} onClose={onClose} />
 
   return (
     <Sheet title={t.label} color={t.color} icon={<t.icon />} onClose={onClose} onBack={onBack}>

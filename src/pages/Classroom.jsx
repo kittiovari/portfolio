@@ -125,6 +125,11 @@ export default function Classroom({ clsId = null }) {
   }, [activeStep?.key, activeStep?.itemId]) // eslint-disable-line react-hooks/exhaustive-deps
   // kijelölt feladat → a diáknézet a munkaformát követi (pár → Pairs, csoport → Groups)
   const stepOrgNow = activeStep && doc ? (withSkeleton(getPlan(doc, activeStep.key)).items.find((x) => x.id === activeStep.itemId)?.org || '') : ''
+  // feladat kijelölésekor a munkaformához illő nézet az elsődleges (pár/csoport → a beosztás, egyéb → a diáklista);
+  // a fülekkel bármikor átváltható, és kijelölés nélkül a legutóbbi nézet marad
+  useEffect(() => {
+    if (activeStep && stepOrgNow) setView(stepOrgNow === 'pairs' || stepOrgNow === 'groups' ? 'groups' : 'students')
+  }, [activeStep?.key, activeStep?.itemId]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!toast) return
     const id = setTimeout(() => setToast(null), 2200)
@@ -420,12 +425,12 @@ export default function Classroom({ clsId = null }) {
           </div>
         ) : activeStep ? (
           <p className="cr-formlabel"><OrgIcon id={stepOrgNow || 'frontal'} /><span><b>{activeStep.title}</b> · {stepOrgNow === 'pairs' ? 'pair work – tap a pair or a student' : stepOrgNow === 'groups' ? 'group work – tap a group or a student' : stepOrgNow === 'individual' ? 'individual work – tap a student' : 'tap a student or the class'}</span></p>
-        ) : (
+        ) : null}
+        {/* a saját avatarlista mindig elérhető; a párok/csoportok fül a mentett beosztást mutatja */}
           <div className="cr-seg" role="tablist" aria-label="View">
             <button role="tab" aria-selected={view === 'students'} className={view === 'students' ? 'is-active' : ''} onClick={() => setView('students')}>Students</button>
             <button role="tab" aria-selected={view === 'groups'} className={view === 'groups' ? 'is-active' : ''} onClick={() => setView('groups')}>{pairsSaved ? 'Pairs' : 'Groups'}</button>
           </div>
-        )}
         {mode === 'attendance' && <p className="cr-modehint">Attendance – tap a student: present → absent → late → left early</p>}
         {mode === 'select' && <p className="cr-modehint">Select who gets points ({selected.size})</p>}
       </div>
