@@ -40,7 +40,10 @@ const tagsOf = (s) => TAG_RX.filter(([, rx]) => rx.test(s)).map(([id]) => id)
 // „2. Warmer – 5'” / „Reading: Neighbours online – 12 min” / „Warmer – 5'” (szám nélkül csak fix lépésnél)
 // elfogadott változatok: „2. Warmer – 5'”, „2) Warmer (5 min)”, „Step 2: Warmer · 5'”, „Warmer: 5 perc”
 const HEAD = /^\s*(?:step\s*)?(?:(\d{1,2})[.):]\s*)?(.+?)\s*(?:[–—\-·:|,]\s*\(?|\()\s*(\d{1,3})\s*(?:['’′]|perc|min(?:ute)?s?\.?)\s*\)?\s*$/i
-const EXTRA = /^\s*extra task\b[^:]*:\s*(.*)$/i
+// „Extra task: <szöveg>” (régi forma) vagy „Extra task – <cím>” + Activity sor; zárójeles megjegyzés elhagyható
+const EXTRA = /^\s*extra task\b(?:\s*\([^)]*\))?\s*(?:([:–—-])\s*(.*))?$/i
+// Claude ellenőrizendő jelölései („[ellenőrizd: WB p. 27]”) – a diákok nem láthatják, Kittinek külön jelezzük
+const CHECK = /\s*\[(?:ellenőrizd|check)\b[^\]]*\]/gi
 // a munkaforma többféle néven érkezhet: Org, Organisation (form), Interaction, Grouping, Work form, Mode, Munkaforma
 const FIELD = /^\s*[-*•]?\s*(aim|activity|org|organi[sz]ation(?:\s*form)?|interaction(?:\s*pattern)?|grouping|work(?:ing)?\s*(?:form|mode)|mode|munkaforma|tags?|skills?|answers?|key|teacher(?:'s)?(?: notes?)?|notes?|equipment|materials?|why|how|board(?:\/prompt)?|prompt)\s*(?::|\s[–—]\s)\s*(.*)$/i
 const FIELD_OF = {
@@ -80,6 +83,14 @@ export function parsePastedPlan(raw) {
   const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n')
     .filter((l) => !/^\s*```/.test(l))
     .map(clean)
+  const checks = []
+  for (let i = 0; i < lines.length; i++) {
+    lines[i] = lines[i].replace(CHECK, (m) => {
+      const t = m.trim().slice(1, -1).replace(/^(ellenőrizd|check)\s*:?\s*/i, '').trim()
+      if (t) checks.push(t)
+      return ''
+    })
+  }
   const steps = []
   let title = ''
   let cur = null
@@ -101,7 +112,8 @@ export function parsePastedPlan(raw) {
     if (x && started) {
       cur = { role: 'extra', title: '', minutes: 0, org: 'individual', tags: [] }
       steps.push(cur); field = 'activity'
-      if (x[1].trim()) buf().activity.push(x[1].trim())
+      const v = (x[2] || '').trim()
+      if (v) (x[1] === ':' ? buf().activity : buf().aim).push(v)
       continue
     }
     if (!started) {
@@ -146,12 +158,12 @@ export function parsePastedPlan(raw) {
     const text = lines.join('\n')
     if (/^\s*homework\b.*\bfor\b/im.test(text) || /^\s*[-*•]\s*ex(ercise)?\s*\d/im.test(text)) {
       const hw = homeworkFromText(lines)
-      if (hw.activity || hw.aim) return { title: '', items: [{ role: 'homework', aim: hw.aim, activity: hw.activity, minutes: null, org: '', tags: [], equipment: '' }], kind: 'homework' }
+      if (hw.activity || hw.aim) return { title: '', items: [{ role: 'homework', aim: hw.aim, activity: hw.activity, minutes: null, org: '', tags: [], equipment: '' }], kind: 'homework', checks }
     }
-    return { title: '', items: [], kind: 'empty' }
+    return { title: '', items: [], kind: 'empty', checks }
   }
   const own = items.filter((it) => !it.role).length
-  return { title, items, kind: own > 0 || items.length >= 3 ? 'plan' : 'steps' }
+  return { title, items, kind: own > 0 || items.length >= 3 ? 'plan' : 'steps', checks }
 }
 
 const hasContent = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length)
