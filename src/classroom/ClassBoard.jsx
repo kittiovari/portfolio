@@ -182,13 +182,13 @@ export default function ClassBoard({ cls }) {
       <div className="cr-hwrow">
       {allExtras.length > 0 && (
         <div className="cr-timeline cr-extras">
-          <div className="cr-timeline__head cr-extras__head">
-            <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra tasks <small className="cr-extras__opt">optional</small></h3>
-            <span className="cr-spacer" />
-            {archivedExtras.length > 0 && (
-              <button type="button" className="cr-btn cr-btn--sm" onClick={() => setArchiveOpen(true)} title="Older extra tasks – you can still open and hand them in"><ArchiveIcon className="cr-bankicon cr-bankicon--sm" />Archive ({archivedExtras.length})</button>
-            )}
-          </div>
+          {/* nincs blokkcím; az archívum gombja csak akkor jelenik meg, ha van archivált szorgalmi */}
+          {archivedExtras.length > 0 && (
+            <div className="cr-timeline__head cr-extras__head">
+              <span className="cr-spacer" />
+              <button type="button" className="cr-btn cr-btn--sm" onClick={() => setArchiveOpen(true)} title="Older extra tasks – you can still open and hand them in"><ArchiveIcon className="cr-bankicon cr-bankicon--sm" />Extra work archive ({archivedExtras.length})</button>
+            </div>
+          )}
           {openExtras.length > 0
             ? <ExtraCards extras={openExtras} me={me} cls={cls} openTask={openTask} />
             : <p className="cr-muted">No current extra task right now – older ones are in the archive.</p>}
@@ -368,24 +368,29 @@ function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
   return (
     <li className={`cr-tcard cr-xcard ${mine ? 'is-done' : ''}`} style={{ '--tg': EXTRA_COLOR }}>
       <span className="cr-tcard__badge"><Art name="extra_hw" className="cr-art" /></span>
-      <span className="cr-tcard__kind">
+      <span className="cr-tcard__kind cr-xcard__kind">
         Extra {n + 1}
         <span className="cr-feet" role="img" aria-label={`${steps} step${steps === 1 ? '' : 's'} on your passport journey`} title={`Worth ${steps} step${steps === 1 ? '' : 's'} in your passport`}>
           {Array.from({ length: steps }, (_, k) => <Footprint key={k} on right={k % 2 === 1} />)}
         </span>
         {h.task?.current === false ? ' · archive' : ''}{mine ? ' · handed in ✓' : ''}
       </span>
-      {(skills.length > 0 || h.task?.topic) && (
+      {(skills.length > 0 || h.task?.topic || h.task?.current !== false) && (
         <span className="cr-tcard__skills">
+          {h.task?.current !== false && <CurrentTag current />}
           {skills.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label.replace(/ practice$/, '')}</span>)}
           {h.task?.topic && <span className="cr-tag cr-tag--topic" title="Topic">{h.task.topic}</span>}
         </span>
       )}
       <b className="cr-tcard__title">{h.aim || 'Extra task'}</b>
       {h.activity && <RichText text={h.activity} className="cr-tcard__note cr-xcard__note" />}
-      {h.resources?.length > 0 && <div className="cr-tcard__res">{h.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
+      {/* a csatolmányok a feladat ablakában nyílnak meg – a kártyán csak egy kis jelzés (alacsony kártya) */}
       <div className="cr-xcard__action">
-        {h.task?.current !== false && <CurrentTag current />}
+        {h.resources?.length > 0 && (
+          <button type="button" className="cr-xcard__files" onClick={() => openTask({ item: h, taskId })} title="Open the task to see the attachments">
+            <Art name="clip" className="cr-art cr-art--xs" />{h.resources.length} file{h.resources.length === 1 ? '' : 's'}
+          </button>
+        )}
         <button className="cr-btn cr-btn--primary cr-btn--sm" onClick={() => openTask({ item: h, taskId })}>
           {photo ? (mine ? 'My work' : 'Hand in') : (mine ? 'My answers' : 'Answer')}
         </button>
