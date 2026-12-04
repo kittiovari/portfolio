@@ -20,7 +20,6 @@ import { SkillArt } from '../classroom/art.jsx'
 import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.jsx'
 import { classArt } from '../components/AreaIllustrations.jsx'
 import SeasonScene from '../classroom/SeasonScene.jsx'
-import Deskmates from '../classroom/Deskmates.jsx'
 import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor } from '../classroom/extratask.jsx'
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import Podium, { TrophyIcon } from '../classroom/podium.jsx'
@@ -77,7 +76,10 @@ export default function Classroom({ clsId = null }) {
     return () => clearInterval(id)
   }, [doc?.rev !== undefined, studentWork.reload]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [view, setView] = useState('students') // students | groups
+  // students | groups (párok/csoportok) – osztályonként megjegyezve, amíg a munkaforma nem változik
+  const [view, setViewState] = useState(() => { try { return localStorage.getItem(`cr-view-${cls}`) === 'groups' ? 'groups' : 'students' } catch { return 'students' } })
+  const setView = (v) => { setViewState(v); try { localStorage.setItem(`cr-view-${cls}`, v) } catch { /* */ } }
+  useEffect(() => { try { setViewState(localStorage.getItem(`cr-view-${cls}`) === 'groups' ? 'groups' : 'students') } catch { /* */ } }, [cls])
   // mobil fejléc: a „⋯” menü és az osztályválasztó lenyitása (kívülre kattintva zárul)
   const [moreOpen, setMoreOpen] = useState(false)
   const [classesOpen, setClassesOpen] = useState(false)
@@ -103,6 +105,9 @@ export default function Classroom({ clsId = null }) {
   const [muted, setMutedState] = useState(isMuted())
   const [session, setSession] = useState(null) // futó „Időzítő és zene”
   const [activeStep, setActiveStep] = useState(null) // { key, itemId, title } – erre a feladatra mennek a pontok
+  // pontadás a lapon (Give points): kijelölés a párokon / csoportokon / diákokon, majd egy kattintással
+  const [aw, setAw] = useState(null) // { step, skillId, times, given: { unitId: pont } }
+  const unitsRef = useRef(null)
 
   useEffect(() => { try { localStorage.setItem('cr-class', cls) } catch { /* */ } }, [cls])
   // Spotify: ha ezen az eszközön még nincs összekötve, a tanári belépéssel a szerverről átveszi
@@ -113,13 +118,18 @@ export default function Classroom({ clsId = null }) {
     document.title = `${meta?.label || cls.toUpperCase()} · Classroom`
     return () => { document.title = prev }
   }, [meta?.label, cls])
-  useEffect(() => { setMode('normal'); setSelected(new Set()); setModal(null); setActiveStep(null) }, [cls])
+  useEffect(() => { setMode('normal'); setSelected(new Set()); setModal(null); setActiveStep(null); setAw(null) }, [cls])
+  // másik feladat kijelölésekor a pontadás véget ér
+  useEffect(() => {
+    if (mode === 'award' && (!activeStep || !aw || activeStep.key !== aw.step.key || activeStep.itemId !== aw.step.itemId)) { setMode('normal'); setSelected(new Set()); setAw(null) }
+  }, [activeStep?.key, activeStep?.itemId]) // eslint-disable-line react-hooks/exhaustive-deps
   // kijelölt feladat → a diáknézet a munkaformát követi (pár → Pairs, csoport → Groups)
   const stepOrgNow = activeStep && doc ? (withSkeleton(getPlan(doc, activeStep.key)).items.find((x) => x.id === activeStep.itemId)?.org || '') : ''
+  // feladat kijelölésekor a munkaformához illő nézet az elsődleges (pár/csoport → a beosztás, egyéb → a diáklista);
+  // a fülekkel bármikor átváltható, és kijelölés nélkül a legutóbbi nézet marad
   useEffect(() => {
-    if (!activeStep) return
-    setView(stepOrgNow === 'pairs' ? 'pairs' : stepOrgNow === 'groups' ? 'groups' : 'students')
-  }, [activeStep?.key, activeStep?.itemId, stepOrgNow]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (activeStep && stepOrgNow) setView(stepOrgNow === 'pairs' || stepOrgNow === 'groups' ? 'groups' : 'students')
+  }, [activeStep?.key, activeStep?.itemId]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!toast) return
     const id = setTimeout(() => setToast(null), 2200)
@@ -151,7 +161,8 @@ export default function Classroom({ clsId = null }) {
     update((d) => ({ ...d, events: [...d.events, ...evs] }))
     play(skill.value > 0 ? 'positive' : 'negative')
     const one = ids.length === 1 ? doc.students.find((s) => s.id === ids[0]) : null
-    setToast({ key: now, student: one, label: one ? fullName(one) : label, skill, count: ids.length, step: activeStep?.title })
+    const same = counts && ids.every((x) => times(x) === times(ids[0])) ? times(ids[0]) : 1
+    setToast({ key: now, student: one, label: one ? fullName(one) : label, skill: same > 1 ? { ...skill, value: skill.value * same } : skill, count: ids.length, step: activeStep?.title })
     setFloats((f) => [...f, ...ids.map((s) => ({ key: `${now}-${s}`, s, v: skill.value * times(s) }))])
     setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     if (mode === 'select') { setMode('normal'); setSelected(new Set()) }
@@ -174,13 +185,47 @@ export default function Classroom({ clsId = null }) {
     setModal({ kind: 'points', step, preselect: ids })
   }
 
+  // ── Pontadás a lapon: a „Give points” a pár/csoport/diák-blokkhoz görget, ott jelölünk ki ──
+  const picking = mode === 'select' || mode === 'award'
+  const pairsSaved = groupsToday.length > 0 && groupsToday.every((g) => /^pair\b/i.test(g.name || '') || (g.ids || []).length <= 2)
+  const awItem = aw ? stepItem(aw.step) : null
+  const awSkills = awItem ? stepSkills(doc, awItem) : []
+  const awSkill = awSkills.find((k) => k.id === aw?.skillId) || awSkills[0] || null
+  const awPts = awSkill ? awSkill.value * (aw?.times || 1) : 0
+  const sign = (n) => (n > 0 ? `+${n}` : `${n}`)
+  const presentOf = (g) => (g.ids || []).filter((id) => !absent(id) && doc?.students.some((x) => x.id === id))
+  const unitsOn = view === 'groups' ? groupsToday.filter((g) => { const ids = presentOf(g); return ids.length && ids.every((id) => selected.has(id)) }) : []
+  const unitsCover = unitsOn.length > 0 && new Set(unitsOn.flatMap(presentOf)).size === selected.size
+  const awTarget = unitsCover
+    ? (unitsOn.length === 1 ? unitsOn[0].name : `${unitsOn.length} ${pairsSaved ? 'pairs' : 'groups'}`)
+    : `${selected.size} student${selected.size === 1 ? '' : 's'}`
+  const startAward = (step) => {
+    const item = stepItem(step)
+    const skills = item ? stepSkills(doc, item) : []
+    if (!skills.length || step.role === 'hwreview' || step.role === 'attendance') return givePoints([], step)
+    setActiveStep(step)
+    setAw({ step, skillId: (skills.find((k) => k.value > 0) || skills[0]).id, times: 1, given: {} })
+    setSelected(new Set())
+    setMode('award')
+    setTimeout(() => unitsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  }
+  const endAward = () => { setMode('normal'); setSelected(new Set()); setAw(null) }
+  const doAward = () => {
+    const ids = [...selected]
+    if (!ids.length || !awSkill) return
+    const times = aw.times || 1
+    award(ids, awSkill, awTarget, aw.step, times > 1 ? Object.fromEntries(ids.map((id) => [id, times])) : null)
+    setAw((x) => ({ ...x, times: 1, given: { ...x.given, ...Object.fromEntries(unitsOn.map((g) => [g.id, (x.given?.[g.id] || 0) + awPts])) } }))
+    setSelected(new Set())
+  }
+
   // ── Csempe kattintás módtól függően ──
   const onStudent = (s) => {
     if (mode === 'attendance') {
       setDraftAtt((a) => ({ ...a, [s.id]: ATTENDANCE[a[s.id] || 'present'].next }))
     } else if (absent(s.id)) {
       setNotice(`${nameOf(s)} is marked absent – change it in Attendance`)
-    } else if (mode === 'select') {
+    } else if (picking) {
       setSelected((set) => { const n = new Set(set); n.has(s.id) ? n.delete(s.id) : n.add(s.id); return n })
     } else if (activeStep) {
       givePoints([s.id])
@@ -303,14 +348,14 @@ export default function Classroom({ clsId = null }) {
         key={s.id}
         className={`cr-tile ${a === 'absent' ? 'is-absent' : ''} ${sel ? 'is-selected' : ''} ${toast?.student?.id === s.id ? 'is-awarded' : ''}`}
         onClick={() => onStudent(s)}
-        aria-pressed={mode === 'select' ? sel : undefined}
+        aria-pressed={picking ? sel : undefined}
         aria-disabled={mode !== 'attendance' && a === 'absent' ? true : undefined}
         aria-label={`${nameOf(s)} ${s.last}, ${p} point${Math.abs(p) === 1 ? '' : 's'}${a && a !== 'present' ? `, ${ATTENDANCE[a].label}` : ''}`}
       >
         <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
         {mode === 'attendance' ? (
           <span className={`cr-att cr-att--${a || 'present'}`} title={ATTENDANCE[a || 'present'].label}><AttIcon /></span>
-        ) : mode === 'select' ? (
+        ) : picking ? (
           <span className={`cr-tick ${sel ? 'is-on' : ''}`}>{sel && <Icon.check />}</span>
         ) : (
           <span className={`cr-badge ${p < 0 ? 'is-neg' : p === 0 ? 'is-zero' : ''}`}>{p}</span>
@@ -340,10 +385,12 @@ export default function Classroom({ clsId = null }) {
             onMakeGroups={(size, date) => setModal({ kind: 'tool', id: 'groups', size, date, fromBoard: true })}
             onCheckHomework={() => setModal({ kind: 'homework', preselect: [] })}
             onTakeAttendance={(date, key, itemId) => setModal({ kind: 'attendance', date, key, itemId })}
-            onGivePoints={(step) => givePoints([], step)}
+            onGivePoints={startAward}
             work={studentWork.work} onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
             onRunSteps={(x) => setModal({ kind: 'steps', ...x })}
             onPodium={(day) => setModal({ kind: 'podium', day })}
+            // a diáknézet csak a munkaforma átállításakor vált – különben megmarad
+            onOrgChange={(org) => setView(org === 'pairs' || org === 'groups' ? 'groups' : 'students')}
             onOpenQuizlet={() => setModal({ kind: 'settings', tab: 'quizlet' })}
             onQuizlet={({ ids, skill, step }) => {
               const names = ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
@@ -360,16 +407,30 @@ export default function Classroom({ clsId = null }) {
         )}
       </div>
 
-      <div className="cr-subbar">
-        {activeStep ? (
-          <p className="cr-formlabel"><OrgIcon id={stepOrgNow || 'frontal'} /><span><b>{activeStep.title}</b> · {stepOrgNow === 'pairs' ? 'pair work – tap a desk or a student' : stepOrgNow === 'groups' ? 'group work – tap a group or a student' : stepOrgNow === 'individual' ? 'individual work – tap a student' : 'tap a student or the class'}</span></p>
-        ) : (
+      <div className="cr-subbar" ref={unitsRef}>
+        {mode === 'award' && aw ? (
+          <div className="cr-awbar">
+            <p className="cr-formlabel"><OrgIcon id={stepOrgNow || 'frontal'} /><span><b>{aw.step.title}</b> · {view === 'groups' && groupsToday.length ? `tick the ${pairsSaved ? 'pairs' : 'groups'} who get points` : 'tick the students who get points'}</span></p>
+            {awSkills.length > 1 && (
+              <div className="cr-awbar__skills" role="radiogroup" aria-label="What for?">
+                {awSkills.map((k) => (
+                  <button key={k.id} role="radio" aria-checked={awSkill?.id === k.id} className={`cr-awskill ${awSkill?.id === k.id ? 'is-on' : ''}`}
+                    onClick={() => setAw((a) => ({ ...a, skillId: k.id, times: 1 }))}>
+                    <SkillArt skill={k} className="cr-art cr-art--sm" />{k.name}<b className={k.value < 0 ? 'is-neg' : 'is-pos'}>{k.value > 0 ? `+${k.value}` : k.value}</b>
+                  </button>
+                ))}
+              </div>
+            )}
+            <button className="cr-link cr-awbar__more" onClick={() => setModal({ kind: 'points', step: aw.step, preselect: [...selected] })}>Different points for each student…</button>
+          </div>
+        ) : activeStep ? (
+          <p className="cr-formlabel"><OrgIcon id={stepOrgNow || 'frontal'} /><span><b>{activeStep.title}</b> · {stepOrgNow === 'pairs' ? 'pair work – tap a pair or a student' : stepOrgNow === 'groups' ? 'group work – tap a group or a student' : stepOrgNow === 'individual' ? 'individual work – tap a student' : 'tap a student or the class'}</span></p>
+        ) : null}
+        {/* a saját avatarlista mindig elérhető; a párok/csoportok fül a mentett beosztást mutatja */}
           <div className="cr-seg" role="tablist" aria-label="View">
             <button role="tab" aria-selected={view === 'students'} className={view === 'students' ? 'is-active' : ''} onClick={() => setView('students')}>Students</button>
-            <button role="tab" aria-selected={view === 'pairs'} className={view === 'pairs' ? 'is-active' : ''} onClick={() => setView('pairs')}>Pairs</button>
-            <button role="tab" aria-selected={view === 'groups'} className={view === 'groups' ? 'is-active' : ''} onClick={() => setView('groups')}>Groups</button>
+            <button role="tab" aria-selected={view === 'groups'} className={view === 'groups' ? 'is-active' : ''} onClick={() => setView('groups')}>{pairsSaved ? 'Pairs' : 'Groups'}</button>
           </div>
-        )}
         {mode === 'attendance' && <p className="cr-modehint">Attendance – tap a student: present → absent → late → left early</p>}
         {mode === 'select' && <p className="cr-modehint">Select who gets points ({selected.size})</p>}
       </div>
@@ -379,14 +440,14 @@ export default function Classroom({ clsId = null }) {
           <div className="cr-grid">
             <button
               className={`cr-tile cr-tile--class ${mode !== 'normal' ? 'is-dim' : ''}`}
-              onClick={() => mode === 'select'
+              onClick={() => picking
                 ? setSelected(selected.size === presentIds.length ? new Set() : new Set(presentIds))
                 : mode === 'normal' && (activeStep ? givePoints([]) : setModal({ kind: 'target', target: { type: 'class' } }))}
               disabled={mode === 'attendance'}
             >
               <span className="cr-tile__art"><ClassAvatar /></span>
               {mode === 'normal' && <span className={`cr-badge ${classTotal < 0 ? 'is-neg' : ''}`}>{classTotal}</span>}
-              <span className="cr-tile__first">{mode === 'select' ? (selected.size === presentIds.length && presentIds.length ? 'Nobody' : 'Everyone') : 'Class'}</span>
+              <span className="cr-tile__first">{picking ? (selected.size === presentIds.length && presentIds.length ? 'Nobody' : 'Everyone') : 'Class'}</span>
             </button>
             {sortStudents(doc.students).map(studentTile)}
             {mode === 'normal' && (
@@ -396,38 +457,59 @@ export default function Classroom({ clsId = null }) {
               </button>
             )}
           </div>
-        )) : view === 'pairs' ? (
-          <Deskmates doc={doc} update={update} points={points}
-            onGive={(ids) => givePoints(ids)} />
-        ) : (
-          <div className="cr-grid cr-grid--groups">
+        )) : (
+          <div className="cr-desks cr-units">
             {groupsToday.map((g) => {
-              const allMembers = g.ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean)
-              const members = allMembers.filter((s) => !absent(s.id))
+              const allMembers = g.ids.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean)
+              const ids = allMembers.filter((x) => !absent(x.id)).map((x) => x.id)
+              const on = picking && ids.length > 0 && ids.every((id) => selected.has(id))
+              const got = mode === 'award' ? aw?.given?.[g.id] : 0
+              const tap = () => {
+                if (!ids.length) return
+                if (picking) return setSelected((p) => { const n = new Set(p); ids.forEach((id) => (on ? n.delete(id) : n.add(id))); return n })
+                return activeStep ? givePoints(ids) : setModal({ kind: 'target', target: { type: 'multi', ids, title: g.name } })
+              }
               return (
-                <div key={g.id} className="cr-group">
-                  <button className="cr-group__main" onClick={() => members.length && (activeStep ? givePoints(members.map((s) => s.id)) : setModal({ kind: 'target', target: { type: 'multi', ids: members.map((s) => s.id), title: g.name } }))}>
-                    <span className="cr-group__faces">
-                      {allMembers.slice(0, 4).map((s) => <span key={s.id} className={absent(s.id) ? 'cr-group__face is-absent' : 'cr-group__face'}><Avatar a={s.avatar} /></span>)}
-                      {allMembers.length > 4 && <span className="cr-group__more">+{allMembers.length - 4}</span>}
-                    </span>
-                    <span className="cr-group__name">
-                      <b>{g.name}</b>
-                    </span>
-                    <small>{allMembers.map((s) => absent(s.id) ? `${pickName(s, doc.students)} (absent)` : pickName(s, doc.students)).join(', ') || 'empty'}</small>
-                  </button>
-                  <span className="cr-group__actions">
-                    <button className="cr-iconbtn cr-iconbtn--sm" aria-label="Edit group" title="Edit" onClick={() => setModal({ kind: 'group', group: g })}><Icon.pencil /></button>
-                    <button className="cr-iconbtn cr-iconbtn--sm" aria-label="Delete group" title="Delete"
-                      onClick={() => { if (window.confirm(`Delete ${g.name}? Students and their points stay.`)) update((d) => ({ ...d, groups: d.groups.filter((x) => x.id !== g.id) })) }}><Icon.trash /></button>
-                  </span>
+                <div key={g.id} role="button" tabIndex={0} aria-pressed={picking ? on : undefined}
+                  className={`cr-desk cr-unit-card ${on ? 'is-selected' : ''} ${picking ? 'is-picking' : ''}`}
+                  onClick={tap} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap() } }}>
+                  <div className="cr-desk__head">
+                    {picking && <span className={`cr-tick ${on ? 'is-on' : ''}`}>{on && <Icon.check />}</span>}
+                    <b>{g.name}</b>
+                    {got ? <span className={`cr-unit-card__got ${got < 0 ? 'is-neg' : ''}`}>{got > 0 ? `+${got}` : got}</span> : null}
+                    <span className="cr-spacer" />
+                    {!picking && (
+                      <span className="cr-unit-card__actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                        <button className="cr-iconbtn cr-iconbtn--sm" aria-label={`Edit ${g.name}`} title="Edit" onClick={() => setModal({ kind: 'group', group: g })}><Icon.pencil /></button>
+                        <button className="cr-iconbtn cr-iconbtn--sm" aria-label={`Delete ${g.name}`} title="Delete"
+                          onClick={() => { if (window.confirm(`Delete ${g.name}? Students and their points stay.`)) update((d) => ({ ...d, groups: d.groups.filter((x) => x.id !== g.id) })) }}><Icon.trash /></button>
+                      </span>
+                    )}
+                  </div>
+                  <div className="cr-desk__seats">
+                    {allMembers.map((st) => (
+                      <div key={st.id} className={`cr-desk__person ${absent(st.id) ? 'is-absent' : ''}`}>
+                        <Avatar a={st.avatar} />
+                        <span className="cr-name"><small>{st.last || '\u00a0'}</small><b>{nameOf(st)}</b></span>
+                        {absent(st.id) && <small className="cr-unit-card__abs">absent</small>}
+                        <AnimatePresence>
+                          {floats.filter((fl) => fl.s === st.id).map((fl) => (
+                            <motion.span key={fl.key} className={`cr-float ${fl.v < 0 ? 'is-neg' : ''}`}
+                              initial={{ opacity: 0, y: 6, scale: 0.6 }} animate={{ opacity: 1, y: -26, scale: 1 }} exit={{ opacity: 0, y: -40 }}
+                              transition={{ duration: 0.5 }}>{fl.v > 0 ? `+${fl.v}` : fl.v}</motion.span>
+                          ))}
+                        </AnimatePresence>
+                      </div>
+                    ))}
+                    {!allMembers.length && <div className="cr-desk__empty">empty</div>}
+                  </div>
                 </div>
               )
             })}
             {activeStep ? (
-              <button className="cr-tile cr-tile--add cr-group--add" onClick={() => setModal({ kind: 'tool', id: 'groups', size: null, date: today, fromBoard: true })}>
+              <button className="cr-tile cr-tile--add cr-group--add" onClick={() => setModal({ kind: 'tool', id: 'groups', size: stepOrgNow === 'pairs' ? 2 : null, date: String(activeStep.key || today).slice(0, 10), fromBoard: true })}>
                 <span className="cr-tile__plus"><Icon.shuffle /></span>
-                <span className="cr-tile__first">{groupsToday.length ? 'Make new groups' : 'Make groups'}</span>
+                <span className="cr-tile__first">{`${groupsToday.length ? 'Make new' : 'Make'} ${stepOrgNow === 'pairs' ? 'pairs' : 'groups'}`}</span>
                 {groupsToday.length > 0 && <small className="cr-muted">or keep these from last time</small>}
               </button>
             ) : (
@@ -482,6 +564,20 @@ export default function Classroom({ clsId = null }) {
             <button className="cr-dockbtn cr-dockbtn--primary" onClick={saveAttendance}><Icon.check />Save attendance</button>
           </>
         )}
+        {mode === 'award' && aw && (
+          <>
+            <span className="cr-awpts" title="Points for each selected student">
+              <button type="button" className="cr-iconbtn" aria-label="Fewer points" disabled={(aw.times || 1) <= 1} onClick={() => setAw((x) => ({ ...x, times: Math.max(1, (x.times || 1) - 1) }))}>−</button>
+              <b className={awPts < 0 ? 'is-neg' : 'is-pos'}>{sign(awPts)}</b>
+              <button type="button" className="cr-iconbtn" aria-label="More points" onClick={() => setAw((x) => ({ ...x, times: Math.min(20, (x.times || 1) + 1) }))}>+</button>
+            </span>
+            <span className="cr-spacer" />
+            <button className="cr-dockbtn cr-dockbtn--flat" onClick={endAward}>Done</button>
+            <button className="cr-dockbtn cr-dockbtn--primary" disabled={!selected.size || !awSkill} onClick={doAward}>
+              <Icon.plus />{selected.size ? `Add ${sign(awPts)} to ${awTarget}` : `Add ${sign(awPts)}`}
+            </button>
+          </>
+        )}
         {mode === 'select' && (
           <>
             <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => setSelected(new Set(presentIds))}>Everyone</button>
@@ -519,12 +615,7 @@ export default function Classroom({ clsId = null }) {
                 // a mentett csoportok/párok („Save as groups”) és a padtársak – a munkaformához illő elöl
                 const saved = groupsToday.filter((g) => (g.ids || []).length).map((g) => ({ id: g.id, label: g.name, ids: g.ids }))
                 const pairsSaved = saved.length > 0 && saved.every((g) => g.ids.length <= 2)
-                const desks = (doc.deskmates || []).filter((ids) => ids?.length).map((ids, i) => ({ id: `d${i}`, label: `Desk ${i + 1}`, ids }))
-                const list = [
-                  saved.length ? { id: 'groups', label: pairsSaved ? 'Pairs' : 'Groups', units: saved } : null,
-                  desks.length ? { id: 'desks', label: 'Desk pairs', units: desks } : null,
-                ].filter(Boolean)
-                return item?.org === 'pairs' && !pairsSaved ? list.reverse() : list
+                return saved.length ? [{ id: 'groups', label: pairsSaved ? 'Pairs' : 'Groups', units: saved }] : []
               })()}
               onAward={(skill, ids, label, counts) => award(ids, skill, label, step || null, counts)}
               onClose={closeModal}
