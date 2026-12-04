@@ -201,16 +201,16 @@ export function GroupMakerTool({ doc, update, onClose, onBack, initialSize = nul
     <Sheet title={t.label} color={t.color} icon={<t.icon />} onClose={onClose} onBack={onBack}>
       <h3 className="cr-q">How many groups?</h3>
       <div className="cr-presets">
-        {[2, 3, 4, 5, 6, 7, 8].filter((n) => n <= Math.max(2, Math.floor(present.length / 2))).map((n) => {
+        {/* párokat a Pairing eszköz készít – itt legalább 3 fős csoportok */}
+        {[2, 3, 4, 5, 6, 7, 8].filter((n) => n <= Math.max(2, Math.floor(present.length / 3))).map((n) => {
           const lo = Math.floor(present.length / n)
           const hi = Math.ceil(present.length / n)
           return (
-            <button key={n} className="cr-preset" onClick={() => make({ by: 'count', n })} disabled={present.length < 2}>
+            <button key={n} className="cr-preset" onClick={() => make({ by: 'count', n })} disabled={present.length < 3}>
               {n}<small className="cr-preset__sub">{lo === hi ? lo : `${lo}–${hi}`} each</small>
             </button>
           )
         })}
-        <button className="cr-preset" onClick={() => make({ by: 'size', n: 2 })} disabled={present.length < 2}>Pairs<small className="cr-preset__sub">2 each</small></button>
       </div>
       <p className="cr-hint">{present.length} student{present.length === 1 ? '' : 's'} present{doc.avoid.length ? ` · ${doc.avoid.length} pair${doc.avoid.length === 1 ? '' : 's'} kept apart` : ''}</p>
       <button className="cr-link cr-link--center" onClick={() => setView('avoid')}>Keep apart <Icon.next /></button>
