@@ -78,7 +78,8 @@ export function PlanCopy({ cls, plan, fromKey, doc = null, update = null, onClos
   const timeline = tgt ? lessonTimeline(tgt.view) : []
   const hasSchedule = Boolean(tgt?.view.schedule?.length)
   const nextKey = tgt ? nextLessonKey(tgt.view) : null
-  const upcoming = timeline.filter((k) => (!nextKey || k >= nextKey) && !(same(to) && k === fromKey))
+  // a tanév bármelyik órája választható – korábbi (már megtartott) óra is, pl. pótláshoz vagy utólagos rögzítéshez
+  const upcoming = timeline.filter((k) => !(same(to) && k === fromKey))
   const existing = tgt && toKey ? tgt.view.plans?.[toKey] : null
   const hasContent = (p) => Boolean(p?.title?.trim() || (p?.items || []).some((it) => (it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length))
   const label = (c) => (c?.label || c?.id)
@@ -87,7 +88,7 @@ export function PlanCopy({ cls, plan, fromKey, doc = null, update = null, onClos
   const copy = async () => {
     if (!tgt || !toKey || busy) return
     if (same(to) && toKey === fromKey) return
-    if (hasContent(existing) && !window.confirm(`${toLabel} already has a plan for ${lessonLabel(toKey)}. Replace it?`)) return
+    if (hasContent(existing) && !window.confirm(`${toLabel} already has a plan for ${lessonLabel(toKey)}. Replace it?${toKey < (nextKey || '') ? ' (Points already given in that lesson stay in the reports.)' : ''}`)) return
     setBusy(true); setMsg(null)
     try {
       if (same(to) && update) {

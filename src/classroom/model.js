@@ -175,7 +175,7 @@ export const TAGS = [
   { id: 'vocabulary', label: 'Vocabulary practice', color: '#8F5A9E' },
   { id: 'homework', label: 'Next homework', color: '#3F6E9A' },
   { id: 'extra', label: 'Extra task', color: '#8A6BBE' },
-  { id: 'reflection', label: 'Self-reflection & Overall evaluation', color: '#6B5A69' },
+  { id: 'reflection', label: 'Overall evaluation', color: '#6B5A69' },
 ]
 export const tagOf = (id) => TAGS.find((t) => t.id === id)
 // A saját (középső) feladatoknál választható címkék – a fix lépések címkéi nélkül
@@ -201,7 +201,7 @@ export const FIXED = {
   homework: { minutes: 3, aim: '', org: 'frontal', tags: ['homework'] },
   // szorgalmi feladat: opcionális, nem vesz el időt az órából; az Extra tasks panelen kezeljük (ott rendelhetők hozzá diákok)
   extra: { minutes: 0, aim: '', org: 'individual', tags: ['extra'] },
-  reflection: { minutes: 2, aim: 'Self-reflection & Overall evaluation', org: 'individual', tags: ['reflection'] },
+  reflection: { minutes: 2, aim: 'Overall evaluation', org: 'individual', tags: ['reflection'] },
 }
 const fixedItem = (role) => ({ id: `fixed-${role}`, role, activity: '', equipment: '', resources: [], done: false, ...FIXED[role] })
 export const reflectionItem = () => fixedItem('reflection')
@@ -224,7 +224,7 @@ export function withSkeleton(plan) {
   tag('attendance')
   tag('warmer', (it, j) => j === 0 && it.tags?.length === 1 && it.tags[0] === 'warmer')
   tag('hwreview', (it) => it.auto === 'hwreview')
-  tag('reflection', (it) => it.tags?.includes('reflection') && /self-reflection/i.test(it.aim || ''))
+  tag('reflection', (it) => it.tags?.includes('reflection') && /self-reflection|overall evaluation/i.test(it.aim || ''))
   tag('homework')
   tag('extra')
   items = items.filter((it) => !(it.role && drop.has(it.role)))
@@ -242,11 +242,11 @@ export function withSkeleton(plan) {
     items.splice(at, 0, fixedItem(role))
   }
   items = items.map((it) => (it.role === 'hwreview' ? { ...it, auto: 'hwreview' }
-    // a korábbi „Self-reflection” cím frissítése
-    : it.role === 'reflection' && it.aim === 'Self-reflection' ? { ...it, aim: 'Self-reflection & Overall evaluation' } : it))
+    // a korábbi „Self-reflection” / „Self-reflection & Overall evaluation” cím frissítése
+    : it.role === 'reflection' && /^self-reflection( & overall evaluation)?$/i.test((it.aim || '').trim()) ? { ...it, aim: 'Overall evaluation' } : it))
   return { ...plan, items }
 }
-export const ROLE_LABELS = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Self-reflection & Overall evaluation' }
+export const ROLE_LABELS = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Overall evaluation' }
 export const isFixed = (it) => Boolean(it.role)
 // házi feladat: a fix „Next homework” lépés vagy bármelyik további, házinak jelölt lépés
 // (egy órán több is lehet, bárhol az óra menetében – a diákoldalon egy blokkban látszanak)
@@ -306,7 +306,7 @@ export function ruleSkills(doc, ctx) {
 export const ruleHas = (doc, ctx, key) => ruleSkills(doc, ctx).some((k) => k.key === key)
 export const RULE_LABELS = {
   frontal: 'Frontal work', individual: 'Individual work', pairs: 'Pair work', groups: 'Group work',
-  reflection: 'Self-reflection & Overall evaluation', hwreview: 'Homework review', attendance: 'Attendance',
+  reflection: 'Overall evaluation', hwreview: 'Homework review', attendance: 'Attendance',
 }
 // Követett viselkedések (statisztika és E-Kréta-küszöbök)
 export const TRACKED = ['passivity', 'disruptive', 'extra_hw', 'active', 'late', 'no_hw', 'missing_eq']
