@@ -1154,6 +1154,15 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
           ) : (
             <b className="cr-lboard__none">No lessons yet</b>
           )}
+          {/* dolgozat / szódolgozat ezen az órán – a választó alatt, vele egy vonalban */}
+          {key && (() => {
+            const tl = testsOnLesson(doc, key, lessonTimeline(doc))
+            return tl.length > 0 && (
+              <div className="cr-lboard__tests" role="note">
+                {tl.map((t, i) => <span key={i} className={`is-${t.kind}`}><Art name={t.kind === 'vocab' ? 'vocabulary' : 'perfect_task'} className="cr-art cr-art--xs" />{t.rule ? t.title : `${t.kind === 'other' ? 'Note' : testKindLabel(t.kind)}${t.title ? `: ${t.title}` : ''}`}</span>)}
+              </div>
+            )
+          })()}
         </div>
         {/* műveletek: ikonos gombok (a név a súgóban / képernyőolvasónak) */}
         <span className="cr-lboard__tools" role="group" aria-label="Lesson plan actions">
@@ -1173,15 +1182,6 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
       </div>
       {stepEdit && <PlanEditorBody key={stepEdit} doc={doc} update={update} cls={cls} initialKey={key} stepId={stepEdit} onClose={() => setStepEdit(null)} onBack={() => { setStepEdit(null); onEdit(key) }} />}
       {bankOpen && <BankSheet doc={doc} update={update} lessonKey={key} onClose={() => setBankOpen(false)} />}
-      {/* dolgozat / szódolgozat ezen az órán */}
-      {key && (() => {
-        const tl = testsOnLesson(doc, key, lessonTimeline(doc))
-        return tl.length > 0 && (
-          <div className="cr-lboard__tests" role="note">
-            {tl.map((t, i) => <span key={i} className={`is-${t.kind}`}><Art name={t.kind === 'vocab' ? 'vocabulary' : 'perfect_task'} className="cr-art cr-art--xs" />{t.rule ? t.title : `${t.kind === 'other' ? 'Note' : testKindLabel(t.kind)}${t.title ? `: ${t.title}` : ''}`}</span>)}
-          </div>
-        )
-      })()}
       {kreta && key && <KretaSheet doc={doc} cls={cls} lessonKey={key} onClose={() => setKreta(false)} />}
       {undo && (
         <div className="cr-undo" role="status">
