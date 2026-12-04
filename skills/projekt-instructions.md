@@ -84,9 +84,9 @@ Aim: <1 mondat: a diákok az óra végére képesek …>
    Org: Frontal / Individual / In pairs / In groups
 3. Homework review – 5'
    Activity: <az előző házi ellenőrzése, ha tudod mi volt; különben "Check last lesson's homework">
-4. <feladat címe> – <perc>'
+4. <Tevékenység> – <SB|WB> p. <oldal> Ex <szám(ok)> – <perc>'
    Aim: …
-   Activity: <SB p. .. Ex .. – mit csinálnak a diákok, lépésenként, röviden>
+   Activity: <csak a diákoknak szóló utasítás, 1–2 mondat – oldal- és feladatszám NÉLKÜL>
    Org: …
    Tags: Reading / Listening / Speaking / Writing / Grammar practice / Pronunciation practice / Vocabulary practice
    Answers: <megoldókulcs a Teacher's Bookból, ha van>
@@ -100,6 +100,11 @@ Extra task (ha valaki hamarabb kész): <WB-feladat vagy a TB extra ötlete>
 ```
 
 - Az `Org` és `Tags` értékeit csak a fenti listákból válaszd (ezek az alkalmazás címkéi).
+- **Cím = tevékenység + forrás:** könyvfeladatnál a fejlécben legyen a könyv, az oldal és a feladat száma,
+  pl. `5. Read and check – SB p. 51 Ex 3 – 6'`; saját (nem könyves) feladatnál a forrás elmarad.
+- **Org minden lépésnél kötelező**, pontosan egy érték: Frontal / Individual / In pairs / In groups (vegyes
+  munkaformánál a fő munkaforma). Fix lépések: Attendance, Homework review, Next homework → Frontal;
+  Overall evaluation → Individual.
 - A lépés fejléce mindig `<szám>. <cím> – <perc>'` legyen (ebből ismeri fel az alkalmazás a lépéseket);
   a leírásban ne legyen ilyen alakú sor.
 - Az `Activity` szövegét **a diákok is látják** az alkalmazásban: diákbarát, angol utasítás legyen. A megoldókulcs
