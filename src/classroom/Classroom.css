@@ -1889,7 +1889,16 @@ svg.cr-art.cr-art--toast { width: 64px; height: 64px; }
 .cr-delclass { padding: 0.8rem 0.9rem; border: 1.5px solid rgba(180, 68, 59, 0.35); border-radius: 14px; background: rgba(180, 68, 59, 0.04); }
 
 /* ── Óraterv másolása másik osztályhoz ── */
-.cr-plan__copybar { display: flex; justify-content: flex-end; margin: 0 0 0.4rem; }
+.cr-plan__copybar { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.4rem; }
+.cr-planpaste__icon { width: 1.05em; height: 1.05em; }
+.cr-planpaste__text { width: 100%; box-sizing: border-box; resize: vertical; min-height: 5.5rem; padding: 0.6rem 0.75rem; border-radius: 12px; border: 1px solid rgba(36, 20, 34, 0.18); background: #fff; font: inherit; font-size: 0.9rem; line-height: 1.45; color: var(--ink); }
+.cr-planpaste__text:focus { outline: 2px solid rgba(224, 179, 58, 0.7); outline-offset: 1px; }
+.cr-planpaste__title { margin: 0; font-weight: 700; }
+.cr-planpaste__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
+.cr-planpaste__list li { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.55rem; border-radius: 10px; background: #fff; font-size: 0.88rem; }
+.cr-planpaste__dot { flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+.cr-planpaste__name { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-planpaste__meta { flex: none; color: var(--muted); font-size: 0.8rem; }
 .cr-plancopy { display: grid; gap: 0.6rem; margin: 0 0 0.8rem; padding: 0.8rem 0.9rem; border-radius: 16px; background: #FBF4DC; border: 1px solid rgba(224, 179, 58, 0.45); }
 .cr-plancopy__head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .cr-plancopy__classes { display: flex; flex-wrap: wrap; gap: 0.4rem; }

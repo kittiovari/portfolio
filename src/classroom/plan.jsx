@@ -7,6 +7,7 @@ import { KretaSheet } from './kreta.jsx'
 import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.jsx'
 import { ExtraTaskSetup, taskIdOf, isCurrent, CurrentTag } from './extratask.jsx'
 import { PlanCopy } from './plancopy.jsx'
+import { PlanPaste, PasteIcon } from './planpasteui.jsx'
 import { BankPicker, BankSheet, BankIcon, ArchiveIcon, SleepIcon, TrayIcon } from './bank.jsx'
 import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './timetable.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
@@ -186,6 +187,7 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
   const [busy, setBusy] = useState(0)
   const [error, setError] = useState('')
   const [copying, setCopying] = useState(false)
+  const [pasting, setPasting] = useState(false)
   const plan = withSkeleton(getPlan(doc, key))
   const { date, time } = splitKey(key)
   const prevHw = previousHomework(doc, key)
@@ -376,8 +378,11 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
 
       {copying ? (
         <PlanCopy key={key} cls={cls} plan={plan} fromKey={key} doc={doc} update={update} onClose={() => setCopying(false)} />
+      ) : pasting ? (
+        <PlanPaste key={key} plan={plan} length={length} onApply={(fn) => { setOpen(null); setPlan(fn) }} onClose={() => setPasting(false)} />
       ) : (
         <div className="cr-plan__copybar">
+          <button type="button" className="cr-btn cr-btn--sm" onClick={() => setPasting(true)} title="Paste a lesson plan, a warmer or a homework text generated in Claude"><PasteIcon className="cr-planpaste__icon" />Paste from Claude</button>
           <button type="button" className="cr-btn cr-btn--sm" onClick={() => setCopying(true)}><Art name="copy" className="cr-art cr-art--xs" />Copy plan</button>
         </div>
       )}
