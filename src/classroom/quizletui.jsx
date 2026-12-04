@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { Icon } from './ui.jsx'
 import { Art } from './art.jsx'
-import { dayKey, nameOf, sortStudents, uid, lessonLabel } from './model.js'
+import { dayKey, nameOf, sortStudents, uid, lessonLabel, periodLabel } from './model.js'
 import {
   unitsSorted, unitOn, helpersOf, unitEntry, suggestHelpers, turnCounts, TEST_KINDS, testKindLabel, WEEKDAY_NAMES, lessonsOnDay, testLesson, upcomingTests, nextVocabQuiz,
 } from './quizlet.js'
@@ -149,7 +149,7 @@ export function TestsSettings({ doc, update }) {
               </select>
               {lessonsOnDay(doc, t.date).length > 1 && (
                 <select value={testLesson(doc, t)?.period ?? ''} onChange={(e) => setTest(t.id, { period: Number(e.target.value) })} aria-label="Lesson">
-                  {lessonsOnDay(doc, t.date).map((l) => <option key={l.period} value={l.period}>{l.period}. · {l.time}</option>)}
+                  {lessonsOnDay(doc, t.date).map((l) => <option key={l.period} value={l.period}>{l.time} · {periodLabel(l.period)}</option>)}
                 </select>
               )}
               <input value={t.title || ''} placeholder="Topic, e.g. Unit 3 – Past simple" maxLength={80} onChange={(e) => setTest(t.id, { title: e.target.value })} aria-label="Topic" />
@@ -229,7 +229,7 @@ export function StudentTestsCard({ data }) {
           {list.map((t) => (
             <li key={t.id} className={`is-${t.kind || 'test'}`}>
               <span className="cr-testcard__date"><b>{new Date(`${t.date}T12:00`).getDate()}</b><small>{new Date(`${t.date}T12:00`).toLocaleDateString('en-GB', { month: 'short' })}</small></span>
-              <span><b>{kindLabel(t.kind)}</b>{t.title ? ` – ${t.title}` : ''}<small>{fmtDay(t.date, { weekday: 'long' })}{t.time ? ` · ${t.period}. · ${t.time}` : ''}</small></span>
+              <span><b>{kindLabel(t.kind)}</b>{t.title ? ` – ${t.title}` : ''}<small>{fmtDay(t.date, { weekday: 'long' })}{t.time ? ` · ${t.time} · ${periodLabel(t.period)}` : ''}</small></span>
             </li>
           ))}
         </ul>
