@@ -42,6 +42,9 @@ const tagsOf = (s) => TAG_RX.filter(([, rx]) => rx.test(s)).map(([id]) => id)
 const HEAD = /^\s*(?:step\s*)?(?:(\d{1,2})[.):]\s*)?(.+?)\s*(?:[–—\-·:|,]\s*\(?|\()\s*(\d{1,3})\s*(?:['’′]|perc|min(?:ute)?s?\.?)\s*\)?\s*$/i
 // „Extra task: <szöveg>” (régi forma) vagy „Extra task – <cím>” + Activity sor; zárójeles megjegyzés elhagyható
 const EXTRA = /^\s*extra task\b(?:\s*\([^)]*\))?\s*(?:([:–—-])\s*(.*))?$/i
+// forrás a cím helyett a leírás elején: „Student's Book p. 51 Ex 1–2.” / „WB p. 46, Ex 3:” / „SB p. 51 –”
+const SRC_LEAD = /^\s*(student'?s book|workbook|sb|wb)\s*,?\s*p(?:age|\.)?\s*(\d+(?:\s*[–-]\s*\d+)?)\s*,?\s*(ex(?:ercises?|\.)?\s*\d+(?:\s*(?:[–\-,&]|and)\s*\d+)*)?\s*(?:[.:–—-]\s*|$)/i
+const SRC_IN_TITLE = /\b(SB|WB|student'?s book|workbook)\b|\bp\.\s*\d/i
 // Claude ellenőrizendő jelölései („[ellenőrizd: WB p. 27]”) – a diákok nem láthatják, Kittinek külön jelezzük
 const CHECK = /\s*\[(?:ellenőrizd|check)\b[^\]]*\]/gi
 // a munkaforma többféle néven érkezhet: Org, Organisation (form), Interaction, Grouping, Work form, Mode, Munkaforma
@@ -147,6 +150,16 @@ export function parsePastedPlan(raw) {
     }
     // saját feladatnál a fejléc a cím; fix lépésnél a fejléc csak a szerep neve
     if (!s.role) aim = s.title.replace(/^task\s*\d*\s*[:–-]\s*/i, '') || aim
+    // ha a forrás nem a fejlécben, hanem a leírás elején áll („Student's Book p. 51 Ex 3. Read …”),
+    // átkerül a címbe („Read and check – SB p. 51 Ex 3”), a diákszövegből pedig kimarad
+    if (!s.role && aim && !SRC_IN_TITLE.test(aim)) {
+      const m = activity.match(SRC_LEAD)
+      if (m) {
+        const book = /^w/i.test(m[1]) ? 'WB' : 'SB'
+        aim = `${aim} – ${book} p. ${m[2]}${m[3] ? ` ${m[3].replace(/^ex(?:ercises?|\.)?\s*/i, 'Ex ').trim()}` : ''}`
+        activity = activity.slice(m[0].length).replace(/^\s+/, '')
+      }
+    }
     return {
       role: s.role, aim, activity, minutes: s.minutes,
       org: s.org, tags: s.role ? [] : s.tags, equipment: l.equipment.join(' ').trim(),
