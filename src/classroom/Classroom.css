@@ -2935,3 +2935,37 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
   .cr-spodium__col.is-p2 .cr-spodium__block { height: 54px; }
   .cr-spodium__col.is-p3 .cr-spodium__block { height: 40px; }
 }
+
+/* ── Párok / csoportok az avatarblokkban (Make pairs / groups) + pontadás kijelöléssel ── */
+.cr-subbar { scroll-margin-top: 76px; }
+.cr-units { margin-bottom: 1rem; }
+.cr-unit-card { position: relative; cursor: pointer; text-align: left; }
+.cr-unit-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -20px rgba(36, 20, 34, 0.5); }
+.cr-unit-card:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+.cr-unit-card .cr-desk__person { cursor: inherit; position: relative; }
+.cr-unit-card .cr-desk__person:hover { border-color: transparent; }
+.cr-unit-card .cr-desk__person.is-absent { opacity: 0.45; filter: grayscale(1); }
+.cr-unit-card__abs { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.cr-unit-card__actions { display: flex; gap: 0.1rem; }
+.cr-unit-card__got { padding: 0.1rem 0.5rem; border-radius: 999px; background: #E3F2E1; color: #2F6B2A; font-weight: 700; font-size: 0.8rem; }
+.cr-unit-card__got.is-neg { background: #FBE3E0; color: #B4443B; }
+.cr-unit-card .cr-tick { position: static; width: 24px; height: 24px; flex: none; }
+.cr-unit-card.is-picking:not(.is-selected) { opacity: 0.85; }
+.cr-unit-card.is-selected, .cr-unit-card.is-selected:hover { opacity: 1; box-shadow: 0 0 0 2.5px var(--ink), 0 14px 30px -20px rgba(36, 20, 34, 0.5); background: #fff; }
+
+.cr-awbar { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; width: 100%; }
+.cr-awbar__skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+.cr-awskill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem 0.35rem 0.45rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+.cr-awskill b { font-weight: 800; }
+.cr-awskill b.is-pos { color: #2F6B2A; }
+.cr-awskill b.is-neg { color: #B4443B; }
+.cr-awskill.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.cr-awskill.is-on b { color: #fff; }
+.cr-awbar__more { font-size: 0.85rem; }
+.cr-board .cr-subbar:has(.cr-awbar) { justify-content: center; }
+
+.cr--award .cr-dock { width: min(900px, calc(100vw - 24px)); }
+.cr-awpts { display: inline-flex; align-items: center; gap: 0.35rem; padding-left: 0.4rem; }
+.cr-awpts b { min-width: 2.6rem; text-align: center; font-size: 1.15rem; font-weight: 800; }
+.cr-awpts b.is-pos { color: #2F6B2A; }
+.cr-awpts b.is-neg { color: #B4443B; }

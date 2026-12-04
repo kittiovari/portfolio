@@ -1078,7 +1078,7 @@ function LessonProgress({ doc, lessonKey, segs }) {
   )
 }
 
-export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onPodium }) {
+export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onPodium, onOrgChange }) {
   const today = dayKey()
   const nowKey = nextLessonKey(doc)
   const planned = plannedKeys(doc)
@@ -1132,7 +1132,13 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
     let i = 0
     return { ...d, plans: { ...(d.plans || {}), [key]: { ...p, items: p.items.map((x) => (set.has(x.id) ? byId[ids[i++]] : x)) } } }
   })
-  const setOrg = (itemId, org) => update((d) => {
+  const setOrg = (itemId, org) => {
+    // a lenti avatarblokk a most beállított munkaformát követi (és meg is tartja)
+    const cur = withSkeleton(getPlan(doc, key)).items.find((x) => x.id === itemId)
+    if (cur && cur.org !== org) onOrgChange?.(org) // a kikapcsolás (ugyanarra kattintva) nem vált nézetet
+    setOrgIn(itemId, org)
+  }
+  const setOrgIn = (itemId, org) => update((d) => {
     const p = withSkeleton(getPlan(d, key))
     return { ...d, plans: { ...(d.plans || {}), [key]: { ...p, items: p.items.map((x) => (x.id === itemId ? { ...x, org: x.org === org ? '' : org } : x)) } } }
   })
