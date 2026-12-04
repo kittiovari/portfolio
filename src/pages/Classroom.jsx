@@ -343,6 +343,7 @@ export default function Classroom({ clsId = null }) {
             onGivePoints={(step) => givePoints([], step)}
             work={studentWork.work} onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
             onRunSteps={(x) => setModal({ kind: 'steps', ...x })}
+            onPodium={(day) => setModal({ kind: 'podium', day })}
             onOpenQuizlet={() => setModal({ kind: 'settings', tab: 'quizlet' })}
             onQuizlet={({ ids, skill, step }) => {
               const names = ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
@@ -574,11 +575,11 @@ export default function Classroom({ clsId = null }) {
               const list = withSkeleton(getPlan(doc, modal.key)).items.filter((x) => !x.moved && hasSteps(x))
               const n = list[list.findIndex((x) => x.id === modal.item.id) + 1]
               if (!n) return null
-              const t = n.aim || ({ warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', reflection: 'Self-reflection & Overall evaluation' })[n.role] || 'Task'
+              const t = n.aim || ({ warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', reflection: 'Overall evaluation' })[n.role] || 'Task'
               return { title: t, onGo: () => setModal({ kind: 'steps', item: n, title: t, key: modal.key }) }
             })()} />
         )}
-        {modal?.kind === 'podium' && <Podium key="podium" doc={doc} onClose={closeModal} />}
+        {modal?.kind === 'podium' && <Podium key="podium" doc={doc} day={modal.day} onClose={closeModal} />}
         {modal?.kind === 'notes' && <QuickNotes key="notes" doc={doc} update={update} onClose={closeModal} context={activeStep?.title || ''} />}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}

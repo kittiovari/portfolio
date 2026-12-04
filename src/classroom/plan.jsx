@@ -7,6 +7,8 @@ import { KretaSheet } from './kreta.jsx'
 import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.jsx'
 import { ExtraTaskSetup, taskIdOf, isCurrent, CurrentTag } from './extratask.jsx'
 import { PlanCopy } from './plancopy.jsx'
+import { PlanPaste, PasteIcon } from './planpasteui.jsx'
+import { TrophyIcon } from './podium.jsx'
 import { BankPicker, BankSheet, BankIcon, ArchiveIcon, SleepIcon, TrayIcon } from './bank.jsx'
 import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './timetable.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
@@ -186,6 +188,7 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
   const [busy, setBusy] = useState(0)
   const [error, setError] = useState('')
   const [copying, setCopying] = useState(false)
+  const [pasting, setPasting] = useState(false)
   const plan = withSkeleton(getPlan(doc, key))
   const { date, time } = splitKey(key)
   const prevHw = previousHomework(doc, key)
@@ -376,8 +379,11 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
 
       {copying ? (
         <PlanCopy key={key} cls={cls} plan={plan} fromKey={key} doc={doc} update={update} onClose={() => setCopying(false)} />
+      ) : pasting ? (
+        <PlanPaste key={key} plan={plan} length={length} onApply={(fn) => { setOpen(null); setPlan(fn) }} onClose={() => setPasting(false)} />
       ) : (
         <div className="cr-plan__copybar">
+          <button type="button" className="cr-btn cr-btn--sm" onClick={() => setPasting(true)} title="Paste a lesson plan, a warmer or a homework text generated in Claude"><PasteIcon className="cr-planpaste__icon" />Paste from Claude</button>
           <button type="button" className="cr-btn cr-btn--sm" onClick={() => setCopying(true)}><Art name="copy" className="cr-art cr-art--xs" />Copy plan</button>
         </div>
       )}
@@ -465,8 +471,15 @@ export function LessonPicker({ value, options, nextKey, planned, onChange, doc =
   // megnyitáskor a kijelölt óra legyen látható (a lista a tanév elejétől indul)
   useEffect(() => {
     if (!open) return
-    const el = ref.current?.querySelector('.cr-lpick__list .is-active')
-    if (el) el.scrollIntoView({ block: 'center' })
+    // csak a lista görög (a scrollIntoView az ablakot / a lapot is elmozdíthatná, és nem mindig ér célba)
+    const raf = requestAnimationFrame(() => {
+      const list = ref.current?.querySelector('.cr-lpick__list')
+      const el = list?.querySelector('.is-active')
+      if (!list || !el) return
+      const top = el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop
+      list.scrollTop = Math.max(0, top - list.clientHeight / 2 + el.offsetHeight / 2)
+    })
+    return () => cancelAnimationFrame(raf)
   }, [open])
   const label = (k) => lessonLabel(k, { weekday: 'long', day: 'numeric', month: 'long' }, doc)
   const labelShort = (k) => lessonLabel(k, { weekday: 'short', day: 'numeric', month: 'short' }, doc)
@@ -511,7 +524,7 @@ export function LessonPicker({ value, options, nextKey, planned, onChange, doc =
   )
 }
 
-const ROLE_LABEL = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Self-reflection & Overall evaluation' }
+const ROLE_LABEL = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Overall evaluation' }
 const roleLabel = (it) => ROLE_LABEL[it.role] || ''
 // A lépés típusának színe (sor háttere, bal csík, idősáv): fix lépésnél a szerepé, házinál a házié,
 // saját feladatnál az első készség-címkéé (Reading, Speaking…), címke nélkül semleges
@@ -956,7 +969,8 @@ export function PlanTimeline({ plan, cls, heading, startTime }) {
           return (
             <li key={it.id} className={`cr-tcard ${it.done ? 'is-done' : ''}`} style={{ '--tg': tags[0]?.color || '#C9B8C6' }}>
               <span className="cr-tcard__badge"><Art name={stepArt(it)} className="cr-art" /></span>
-              <span className="cr-tcard__kind">Step {i + 1} · {start && Number(it.minutes) > 0 ? `${start}–${addMinutes(start, Number(it.minutes))} · ` : ''}{it.minutes} min{it.done && ' · done ✓'}</span>
+              {/* a diákok az időpontot látják, a lépés hosszát (perc) nem */}
+              <span className="cr-tcard__kind">Step {i + 1}{start && Number(it.minutes) > 0 ? ` · ${start}–${addMinutes(start, Number(it.minutes))}` : ''}{it.done && ' · done ✓'}</span>
               {tags.length > 0 && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
               {it.aim && <b className="cr-tcard__title">{it.aim}</b>}
               {it.activity && <RichText text={it.activity} className="cr-tcard__note" />}
@@ -1064,7 +1078,7 @@ function LessonProgress({ doc, lessonKey, segs }) {
   )
 }
 
-export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet }) {
+export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onPodium }) {
   const today = dayKey()
   const nowKey = nextLessonKey(doc)
   const planned = plannedKeys(doc)
@@ -1276,6 +1290,13 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                       onSelect(step)
                       onGivePoints(step)
                     }}>✓ Give points</button>
+                  )}
+                  {/* Overall evaluation: az óra dobogósai (a nap pontjai alapján) */}
+                  {!it.moved && it.role === 'reflection' && onPodium && (
+                    <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" disabled={!doc.students.length}
+                      title="Who collected the most points in this lesson?" onClick={() => onPodium(splitKey(key).date)}>
+                      <TrophyIcon className="cr-lcard__trophy" />Podium
+                    </button>
                   )}
                   {/* a jelenlét és a házi-ellenőrzés gombja magán a kártyán */}
                   {(it.role === 'attendance' || it.role === 'hwreview') && (

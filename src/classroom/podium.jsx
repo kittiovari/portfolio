@@ -53,8 +53,9 @@ export function podiumWins(doc) {
 const MEDAL = { 1: '#F2C14E', 2: '#C9CED6', 3: '#D98A4A' }
 const CONFETTI = ['#E4572E', '#F2C14E', '#4C9F70', '#3E7CB1', '#B65FCF', '#fff']
 
-export default function Podium({ doc, onClose }) {
-  const places = useMemo(() => podiumOf(doc), [doc])
+export default function Podium({ doc, day, onClose }) {
+  // day: az óra napja (az óraterv Overall evaluation lépéséből); alapból a mai nap
+  const places = useMemo(() => podiumOf(doc, day || undefined), [doc, day])
   // teljes képernyő (ha a böngésző engedi) + Esc
   useEffect(() => {
     try { document.documentElement.requestFullscreen?.().catch(() => {}) } catch { /* nem támogatott */ }
