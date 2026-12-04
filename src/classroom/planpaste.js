@@ -117,9 +117,11 @@ export function parsePastedPlan(raw) {
       if (field === 'org') cur.org = orgOf(v) || cur.org
       else if (field === 'tags') cur.tags = [...new Set([...cur.tags, ...tagsOf(v)])]
       else if (field !== 'skip' && v) buf()[field].push(v)
+      // az Org / Tags egysoros: ami utána jön (pl. a házi feladatsorai az „Org: Frontal” alatt), az ismét a leírás
+      if (field === 'org' || field === 'tags') field = 'activity'
       continue
     }
-    if (field && field !== 'skip' && field !== 'org' && field !== 'tags') buf()[field].push(line)
+    if (field && field !== 'skip') buf()[field].push(line)
   }
 
   const items = steps.map((s) => {
