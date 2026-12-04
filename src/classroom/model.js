@@ -79,7 +79,8 @@ export function parseName(line) {
 
 // Keresztnév szerinti ABC-sorrend (magyar ábécé), azonos keresztnévnél vezetéknév szerint
 const coll = new Intl.Collator('hu', { sensitivity: 'base' })
-export const sortStudents = (list) => [...list].sort((a, b) => coll.compare(a.first, b.first) || coll.compare(a.last, b.last))
+// névsor: vezetéknév, azon belül keresztnév (mint a naplóban)
+export const sortStudents = (list) => [...list].sort((a, b) => coll.compare(a.last || '', b.last || '') || coll.compare(a.first || '', b.first || ''))
 
 // Megszólítás: a becenév, ha van, különben a keresztnév (a hivatalos helyeken – E-Kréta, kódlista –
 // a teljes név marad)
