@@ -2074,6 +2074,10 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-qchip button { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
 .cr-qchip button svg { width: 12px; height: 12px; }
 .cr-qturn__pick { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.cr-qturn.is-now { border-color: #3F6E9A; box-shadow: 0 0 0 1px #3F6E9A inset; }
+.cr-qturn__done { font-size: 0.78rem; font-weight: 700; color: #3F7D4E; }
+.cr-qset__per { flex: 0 1 180px !important; }
+.cr-qset__empty { margin: 0; padding: 0.8rem; border-radius: 14px; background: #F3F7FB; font-size: 0.9rem; }
 .cr-qpick { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.5rem 0.15rem 0.2rem; border-radius: 999px; border: 1px solid rgba(36, 20, 34, 0.14); background: #fff; font: inherit; font-size: 0.8rem; cursor: pointer; }
 .cr-qpick .cr-avatar { width: 20px; height: 23px; }
 .cr-qpick small { color: var(--muted); font-size: 0.7rem; }

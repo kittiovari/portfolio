@@ -27,6 +27,7 @@ import Podium, { TrophyIcon } from '../classroom/podium.jsx'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
 import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, ruleHas, pointsBy, sortStudents, uid } from '../classroom/model.js'
+import { unitOn } from '../classroom/quizlet.js'
 import '../components/PasswordModal.css'
 import '../classroom/Classroom.css'
 
@@ -346,12 +347,12 @@ export default function Classroom({ clsId = null }) {
             onQuizlet={({ ids, skill, step }) => {
               const names = ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
               award(ids, skill, names, step)
-              // az új szókészlet dátuma (a diákoldalon látszik)
-              // ha ma már megadtad a szett nevét/linkjét, megmarad; különben új szett → név nélkül
-              update((d) => {
-                const prev = d.quizlet?.lastSet
-                const keep = prev?.at && new Date(prev.at).toDateString() === new Date().toDateString()
-                return { ...d, quizlet: { ...(d.quizlet || {}), lastSet: { at: Date.now(), by: ids, ...(keep ? { title: prev.title || '', url: prev.url || '' } : {}) } } }
+              // a unit szókészlete feltöltve (a diákoldalon ez a legújabb szókészlet dátuma)
+              const u = unitOn(doc, String(step?.key || dayKey()).slice(0, 10))
+              if (u) update((d) => {
+                const dq = d.quizlet || {}
+                const units = dq.units || {}
+                return { ...d, quizlet: { ...dq, units: { ...units, [u.id]: { ...(units[u.id] || {}), at: Date.now() } } } }
               })
             }}
             onEdit={(k, itemId) => setModal({ kind: 'tool', id: 'today', key: k, open: itemId || null })} onOpenSettings={() => setModal({ kind: 'settings' })} />
