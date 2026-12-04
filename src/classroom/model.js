@@ -543,7 +543,10 @@ export function previousHomework(doc, key) {
   return null
 }
 
-// Felirat: dátum · kezdés (· „short”). doc nélkül a kulcsban lévő időt írja ki.
+// Hányadik óra – egyértelműen, hogy ne keveredjen a dátummal: „4th lesson”
+export const periodLabel = (p) => `${p}${p % 100 >= 11 && p % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th'} lesson`
+
+// Felirat: dátum · kezdés · hányadik óra (· „short”). doc nélkül a kulcsban lévő időt írja ki.
 export const lessonLabel = (key, opts = { weekday: 'short', day: 'numeric', month: 'short' }, doc = null) => {
   const { date, time } = splitKey(key)
   const d = parseDate(date).toLocaleDateString('en-GB', opts)
@@ -551,7 +554,7 @@ export const lessonLabel = (key, opts = { weekday: 'short', day: 'numeric', mont
   const p = periodOfTime(time)
   const start = doc ? lessonStart(doc, key) : time
   const short = doc && isShortDay(doc, date) ? ' · short' : ''
-  return `${d} · ${p >= 0 ? `${p}. · ` : ''}${start}${short}`
+  return `${d} · ${start}${p >= 0 ? ` · ${periodLabel(p)}` : ''}${short}`
 }
 
 // ── Jelenlét ──
