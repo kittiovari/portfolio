@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { Icon } from './ui.jsx'
 import { Art, SkillArt, eventArtName } from './art.jsx'
-import { turnEnd } from './quizlet.js'
+import { unitsSorted, helpersOf, unitEntry } from './quizlet.js'
 import { podiumWins, TrophyIcon } from './podium.jsx'
 import { TRACKED, THRESHOLDS, skillByKey, pickName, fullName, lessonLabel, sortStudents } from './model.js'
 
@@ -495,35 +495,31 @@ export function Alerts({ doc, update, ids, all = false }) {
   )
 }
 
-// ── Quizlet-felelősök: ki mikor (forduló = időszak) és melyik témakör (unit) idején ──
-// ids: csak az adott diák(ok) fordulói; from/to: a nézet időszaka (Date) – a forduló kezdő hétfője számít
+// ── Quizlet-felelősök unitonként: melyik unit, mikor, ki, és feltöltötte-e a szókészletet ──
+// ids: csak az adott diák(ok) unitjai; from/to: a nézet időszaka (Date) – a unit kezdete számít
 function QuizletMasters({ doc, ids = null, from = null, to = null }) {
-  const q = doc.quizlet
   const sk = skillByKey(doc, 'quizlet')
   const byId = Object.fromEntries(doc.students.map((s) => [s.id, s]))
-  const units = (doc.units || []).filter((u) => u.from && u.to)
-  const days = (q?.every === 2 ? 14 : 7) * 864e5
-  const turns = Object.entries(q?.turns || {})
-    .map(([start, list]) => ({ start, list: (list || []).filter((id) => byId[id]) }))
-    .filter((t) => t.list.length && (!ids || t.list.some((id) => ids.includes(id))) && (!from || t.start >= iso(from)) && (!to || t.start < iso(to)))
-    .sort((a, b) => (a.start < b.start ? 1 : -1))
-  if (!turns.length) return null
+  const rows = unitsSorted(doc)
+    .map((u) => ({ u, list: helpersOf(doc, u.id) }))
+    .filter(({ u, list }) => list.length && (!ids || list.some((id) => ids.includes(id))) && (!from || !u.from || u.from >= iso(from)) && (!to || !u.from || u.from < iso(to)))
+    .reverse()
+  if (!rows.length) return null
   const quizletEv = sk ? doc.events.filter((e) => e.k === sk.id) : []
-  const range = (start) => `${fmt(parse(start))} – ${fmt(parse(turnEnd(q, start)))}`
   return (
     <div className="cr-qmasters">
       <h4><Art name="quizlet" className="cr-art cr-art--xs" /> Quizlet Masters</h4>
       <ul>
-        {turns.slice(0, 40).map(({ start, list }) => {
-          const unit = units.find((u) => u.from <= start && start <= u.to)
-          const t0 = parse(start).getTime()
-          const given = quizletEv.filter((e) => list.includes(e.s) && e.t >= t0 && e.t < t0 + days)
+        {rows.slice(0, 40).map(({ u, list }) => {
+          const t0 = u.from ? parse(u.from).getTime() : 0
+          const t1 = u.from ? parse(u.to || u.from).getTime() + 864e5 : Infinity
+          const done = unitEntry(doc, u.id).at || quizletEv.some((e) => list.includes(e.s) && e.t >= t0 && e.t < t1)
           return (
-            <li key={start}>
-              <span className="cr-qmasters__when">{range(start)}</span>
-              <span className="cr-qmasters__topic">{unit ? (unit.name || 'Unit') : <i>no unit</i>}</span>
+            <li key={u.id}>
+              <span className="cr-qmasters__when">{u.from ? `${fmt(parse(u.from))} – ${fmt(parse(u.to || u.from))}` : '–'}</span>
+              <span className="cr-qmasters__topic">{u.name || 'Unit'}</span>
               <span className="cr-qmasters__who">{list.map((id) => pickName(byId[id], doc.students)).join(', ')}</span>
-              <span className={`cr-qmasters__set ${given.length ? 'is-done' : ''}`}>{given.length ? '✓ new set' : 'no set yet'}</span>
+              <span className={`cr-qmasters__set ${done ? 'is-done' : ''}`}>{done ? '✓ new set' : 'no set yet'}</span>
             </li>
           )
         })}
