@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Avatar, { ClassAvatar, AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { AvatarEditor } from './StudentModal.jsx'
-import { sortStudents, fullName, lessonLabel, nameOf, tagOf } from './model.js'
+import { sortStudents, fullName, lessonLabel, nameOf, tagOf, pickName } from './model.js'
 import { PlanTimeline, Resource, useTrackNav, TrackArrows } from './plan.jsx'
 import { RichText } from './richtext.jsx'
 import { StudentQuizletCard, StudentTestsCard } from './quizletui.jsx'
@@ -18,6 +18,7 @@ import { PrivilegeShop } from './privmenu.jsx'
 import { StudentMessages, unreadFromTeacher } from './inbox.jsx'
 import { levelIndex, positiveTotal } from './levels.js'
 import { ErrorState } from './ErrorState.jsx'
+import { TrophyIcon } from './podium.jsx'
 import './Classroom.css'
 
 /*
@@ -227,6 +228,7 @@ export default function ClassBoard({ cls }) {
       )}
 
       <div className="cr-main">
+        {data.podium?.places?.length > 0 && <StudentPodium podium={data.podium} students={data.students} doc={publicDoc} />}
         {!students.length ? (
           <p className="cr-hint cr-hint--center">Your class will appear here soon.</p>
         ) : (
@@ -403,5 +405,30 @@ function ExtraCards({ extras, me, cls, openTask }) {
         {extras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={openTask} />)}
       </ol>
     </div>
+  )
+}
+
+// ── A legutóbbi óra dobogósai (az avatarok fölött): 2. – 1. – 3. sorrendben, pontszám nélkül ──
+const PODIUM_MEDAL = { 1: '#F2C14E', 2: '#C9CED6', 3: '#D98A4A' }
+function StudentPodium({ podium, students, doc }) {
+  const byId = Object.fromEntries(students.map((s) => [s.id, s]))
+  const order = [2, 1, 3].map((p) => podium.places.find((x) => x.place === p)).filter(Boolean)
+  return (
+    <section className="cr-spodium" aria-label="Top of the last lesson">
+      <h3 className="cr-spodium__h"><TrophyIcon className="cr-spodium__icon" />Top of the last lesson
+        <small>{lessonLabel(podium.day, { weekday: 'long', day: 'numeric', month: 'long' }, doc)}</small></h3>
+      <div className="cr-spodium__stage">
+        {order.map((pl) => (
+          <div key={pl.place} className={`cr-spodium__col is-p${pl.place}`}>
+            <div className="cr-spodium__who">
+              {pl.ids.map((id) => byId[id]).filter(Boolean).map((s) => (
+                <span key={s.id} className="cr-spodium__one"><span className="cr-spodium__face"><Avatar a={s.avatar} /></span><b>{pickName(s, students)}</b></span>
+              ))}
+            </div>
+            <div className="cr-spodium__block"><span className="cr-spodium__medal" style={{ background: PODIUM_MEDAL[pl.place] }}>{pl.place}</span></div>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }

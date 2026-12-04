@@ -63,6 +63,27 @@ export default async (req, context) => {
     // csoportok csak arra a napra érvényesek, amikor készültek
     const groups = []
     const deskmates = []
+    // a legutóbbi óra dobogósai (a nap legtöbb pontját gyűjtők, holtversenyben közös fokon) – csak a
+    // helyezés és a név megy ki, pontszám nem (a pontokat mindenki csak a saját kódjával látja)
+    const podium = (() => {
+      const byDay = new Map()
+      for (const e of doc.events || []) {
+        if (!ids.has(e.s)) continue
+        const d = dayKey(new Date(e.t))
+        if (d > today) continue
+        const t = byDay.get(d) || {}
+        t[e.s] = (t[e.s] || 0) + (Number(e.v) || 0)
+        byDay.set(d, t)
+      }
+      for (const day of [...byDay.keys()].sort().reverse()) {
+        const groups = new Map()
+        for (const [id, v] of Object.entries(byDay.get(day))) if (v > 0) groups.set(v, [...(groups.get(v) || []), id])
+        if (!groups.size) continue
+        const places = [...groups.entries()].sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, list], i) => ({ place: i + 1, ids: list }))
+        return { day, places }
+      }
+      return null
+    })()
     const skills = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])].map((k) => ({ id: k.id, key: k.key, name: k.name, icon: k.icon, value: k.value }))
 
     // Minden betervezett óra (a tanév idővonala), a házi-ellenőrzés az előző óra házijából
@@ -120,7 +141,7 @@ export default async (req, context) => {
     const next = [...lessons].reverse().find((l) => !l.upcoming) || null
 
     return json(200, {
-      students, events, groups, deskmates, skills, lessons,
+      students, events, groups, deskmates, skills, lessons, podium,
       calendar: doc.calendar || {}, units: doc.units || [], shortDays,
       // kompatibilitás: a legutóbbi megtartott (vagy éppen zajló) óra
       plan: next ? { title: next.title, items: next.items } : { title: '', items: [] },

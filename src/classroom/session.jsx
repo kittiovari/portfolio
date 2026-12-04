@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { Sheet, Icon, play, lockBody, unlockBody } from './ui.jsx'
 import { useCountdown } from './tools.jsx'
 import { fmtTime, dayKey, nameOf } from './model.js'
-import { api, connect, disconnect, finishLogin, getToken, isConfigured, isConnected, isMobile, loadSdk } from './spotify.js'
+import { api, autoConnect, connect, disconnect, finishLogin, getToken, isConfigured, isConnected, isMobile, loadSdk } from './spotify.js'
 
 /*
   „Időzítő és zene” – egy eszköz, három választással:
@@ -231,6 +231,7 @@ function useSdkPlayer(uri, playlist) {
     if (!uri) return
     let alive = true
     let p = null
+    const cleanup = []
     // a lejátszási lista hossza az SDK betöltésével párhuzamosan érkezik (gyorsabb indulás)
     const total = api(`/playlists/${playlist}?fields=tracks.total`).then((i) => i?.tracks?.total || 0).catch(() => 0)
     loadSdk().then((Spotify) => {
@@ -241,19 +242,37 @@ function useSdkPlayer(uri, playlist) {
         volume: savedVolume(),
       })
       player.current = p
+      // a böngésző csak felhasználói mozdulat után enged hangot a lejátszó iframe-jében: a Start
+      // kattintás „aktivációja” még néhány másodpercig él, ezért azonnal feloldjuk; ha mégsem
+      // sikerült, a következő érintés/kattintás bárhol az oldalon feloldja és elindítja
+      const unlock = () => { try { p.activateElement?.() } catch { /* */ } }
+      unlock()
+      const onTouch = () => { unlock(); p.getCurrentState?.().then((cur) => { if (alive && cur?.paused && wantPlay) p.resume() }).catch(() => {}) }
+      let wantPlay = true
+      document.addEventListener('pointerdown', onTouch, true)
+      cleanup.push(() => document.removeEventListener('pointerdown', onTouch, true))
       p.addListener('ready', async ({ device_id: device }) => {
-        try {
-          // véletlen kezdőszám, utána keverés
-          let offset
-          const n = await total
-          if (n > 1) offset = { position: Math.floor(Math.random() * n) }
-          await api(`/me/player/play?device_id=${device}`, { method: 'PUT', body: { context_uri: uri, ...(offset ? { offset } : {}) } })
-          api(`/me/player/shuffle?state=true&device_id=${device}`, { method: 'PUT' }).catch(() => {})
-          if (alive) set({ ready: true, error: null })
-        } catch {
-          if (alive) set({ error: 'play' })
+        unlock()
+        // véletlen kezdőszám, utána keverés
+        let offset
+        const n = await total
+        if (n > 1) offset = { position: Math.floor(Math.random() * n) }
+        // a friss eszköz a Spotify szerverén néha még nem látszik (404/502) – rövid várakozással újrapróbáljuk
+        for (let i = 0; i < 4 && alive; i++) {
+          try {
+            await api(`/me/player/play?device_id=${device}`, { method: 'PUT', body: { context_uri: uri, ...(offset ? { offset } : {}) } })
+            api(`/me/player/shuffle?state=true&device_id=${device}`, { method: 'PUT' }).catch(() => {})
+            if (alive) set({ ready: true, error: null })
+            // ha elindult, de a böngésző mégis szünetelteti: még egyszer folytatjuk
+            setTimeout(() => { p.getCurrentState?.().then((cur) => { if (alive && cur?.paused && wantPlay) { unlock(); p.resume() } }).catch(() => {}) }, 2500)
+            return
+          } catch {
+            await new Promise((r) => setTimeout(r, [600, 1500, 3000][i] || 3000))
+          }
         }
+        if (alive) set({ error: 'play' })
       })
+      p.addListener('player_state_changed', (st2) => { if (st2 && !st2.paused) wantPlay = false })
       p.addListener('player_state_changed', (s) => {
         if (!s || !alive) return
         const t = s.track_window?.current_track
@@ -269,6 +288,7 @@ function useSdkPlayer(uri, playlist) {
     }).catch(() => alive && set({ error: 'sdk' }))
     return () => {
       alive = false
+      cleanup.forEach((f) => f())
       try { p?.disconnect() } catch { /* */ }
       player.current = null
     }
@@ -357,6 +377,18 @@ function useConnectPlayer(uri, playlist) {
 
 // melyik lejátszó: összekötött Spotify-fióknál asztalon a böngésző, mobilon a Spotify-app; különben a beágyazott sáv
 const musicMode = () => (!isConfigured() || !isConnected() ? 'embed' : isMobile() ? 'connect' : 'sdk')
+// ha a Spotify-kapcsolat a szerverről még épp töltődik (az oldal friss), a beágyazott sáv helyett
+// a saját lejátszóra váltunk, amint megjött – a beágyazott sáv magától gyakran nem indul el
+function useMusicMode() {
+  const [mode, setMode] = useState(musicMode)
+  useEffect(() => {
+    if (mode !== 'embed' || !isConfigured()) return
+    let alive = true
+    autoConnect().then((ok) => { if (alive && ok) setMode(musicMode()) }).catch(() => {})
+    return () => { alive = false }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return mode
+}
 
 const SDK_ERRORS = {
   nodevice: 'Open the Spotify app on this phone (or on any device), then tap Try again.',
@@ -404,7 +436,7 @@ function MusicBar({ m }) {
 export function InlineMusic({ channel, doc, hidden = false }) {
   const id = playlistId(linkOf(doc, channel))
   const host = useRef(null)
-  const [mode] = useState(musicMode)
+  const mode = useMusicMode()
   const uri = id ? `spotify:playlist:${id}` : null
   const sdk = useSdkPlayer(mode === 'sdk' ? uri : null, id)
   const cp = useConnectPlayer(mode === 'connect' ? uri : null, id)
@@ -428,7 +460,7 @@ export function SessionPlayer({ session, onMode, onClose }) {
   const id = playlistId(session.link)
   const host = useRef(null)
   // Ha Spotify-fiókkal csatlakozva vagy: saját lejátszó; különben a beágyazott Spotify-sáv
-  const [mode] = useState(musicMode)
+  const mode = useMusicMode()
   const useSdk = mode !== 'embed'
   const uri = id ? `spotify:playlist:${id}` : null
   const sdkP = useSdkPlayer(mode === 'sdk' ? uri : null, id)
