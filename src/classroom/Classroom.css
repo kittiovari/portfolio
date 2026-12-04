@@ -2878,3 +2878,21 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-uaward__pts.is-neg { color: #B4483C; }
 .cr-uaward__done { margin: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; font-size: 0.85rem; font-weight: 700; color: #3F7D4E; }
 .cr-preset__sub { display: block; margin-top: 0.15rem; font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+
+/* Diákoldal: a legutóbbi óra dobogósai az avatarok fölött */
+.cr-spodium { margin: 0 auto 1.2rem; max-width: 640px; padding: 1rem 1.2rem 0; border-radius: 22px; background: #fff; box-shadow: 0 1px 0 rgba(36, 20, 34, 0.06), 0 8px 24px -16px rgba(36, 20, 34, 0.25); overflow: hidden; }
+.cr-spodium__h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.2rem 0.5rem; margin: 0 0 0.8rem; font-family: var(--font-heading); font-size: 1.1rem; text-align: center; }
+.cr-spodium__h small { font-family: var(--font-body, inherit); font-weight: 500; font-size: 0.82rem; color: var(--muted); }
+.cr-spodium__icon { width: 20px; height: 20px; align-self: center; color: #C99A2E; }
+.cr-spodium__stage { display: flex; align-items: flex-end; justify-content: center; gap: 0.5rem; }
+.cr-spodium__col { flex: 1 1 0; max-width: 190px; display: flex; flex-direction: column; align-items: center; }
+.cr-spodium__who { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.5rem; margin-bottom: 0.35rem; }
+.cr-spodium__one { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-width: 0; }
+.cr-spodium__one b { font-size: 0.85rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.cr-spodium__face .cr-avatar { width: 46px; height: 52px; }
+.cr-spodium__col.is-p1 .cr-spodium__face .cr-avatar { width: 58px; height: 65px; }
+.cr-spodium__block { width: 100%; display: grid; place-items: center; border-radius: 12px 12px 0 0; background: #F4EEE7; }
+.cr-spodium__col.is-p1 .cr-spodium__block { height: 64px; background: #F7EBCB; }
+.cr-spodium__col.is-p2 .cr-spodium__block { height: 44px; }
+.cr-spodium__col.is-p3 .cr-spodium__block { height: 30px; }
+.cr-spodium__medal { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-family: var(--font-heading); font-weight: 700; font-size: 0.85rem; color: #3B2A1E; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); }
