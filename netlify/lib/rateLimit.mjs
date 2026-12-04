@@ -11,17 +11,14 @@ const LOCK_MINUTES = 15
 const memory = new Map()
 let storePromise = null
 
+// A tároló-objektumot NEM tartjuk meg a kérések között: a hozzáférési tokenje a hívás
+// környezetéből jön és lejár – a „meleg” példány a régi tokennel „Token expired” hibát adott.
+// Csak a modul betöltését gyorsítótárazzuk; a getStore minden kérésnél friss.
 async function getStoreSafe() {
-  if (!storePromise) {
-    storePromise = import('@netlify/blobs')
-      .then(({ getStore }) => getStore({ name: 'rate-limit', consistency: 'strong' }))
-      .catch(() => null)
-  }
-  try {
-    return await storePromise
-  } catch {
-    return null
-  }
+  if (!storePromise) storePromise = import('@netlify/blobs').catch(() => { storePromise = null; return null })
+  const mod = await storePromise
+  if (!mod) return null
+  try { return mod.getStore({ name: 'rate-limit', consistency: 'strong' }) } catch { return null }
 }
 
 // Az IP-címet nem tároljuk nyersen, csak sózott hash-ként (adattakarékosság)

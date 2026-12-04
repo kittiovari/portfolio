@@ -21,7 +21,7 @@ const BLANK = '__blank'
 const modeOf = (s) => s.mode || (s.pairs ? 'pairs' : '')
 export const hasSteps = (it) => (it?.steps || []).some((s) => (s.text || '').trim())
 
-export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = false }) {
+export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = false, onRemove = null }) {
   const steps = item.steps || []
   const [preview, setPreview] = useState(false)
   // összecsukható: ha már vannak lépések, alapból csukva (rövid összegzéssel), üresen nyitva
@@ -57,6 +57,10 @@ export function StepsEditor({ item, onChange, doc = null, defaultOpen, bare = fa
         {doc && (
           <button type="button" className="cr-step__ic cr-steps__preview" onClick={() => setPreview(true)} disabled={!hasSteps(item)}
             aria-label="Preview the instructions" title={hasSteps(item) ? 'Preview – how it looks on the board' : 'Write an instruction to preview it'}><Icon.eye /></button>
+        )}
+        {/* a blokk eltávolítása (ha mégsem kell instrukció ehhez a feladathoz) */}
+        {onRemove && (
+          <button type="button" className={`cr-step__ic cr-steps__remove ${doc ? '' : 'is-first'}`} onClick={onRemove} aria-label="Remove the instructions" title="Remove the instructions"><Icon.close /></button>
         )}
       </div>}
       {preview && doc && <StepsRun doc={doc} item={{ ...item, stepMusic: null }} title="Preview" onClose={() => setPreview(false)} withMusic={false} />}
@@ -144,12 +148,13 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
   const [i, setI] = useState(0)
   const cur = steps[i]
   const present = useMemo(() => shuffle(doc.students.filter((s) => !isAbsent(doc, s.id))), [doc])
-  // párok: a „Make pairs”-szel készített padtárs-párok (a hiányzók nélkül); ha nincsenek, véletlen párok
+  // párok: a „Make pairs”-szel készített (elmentett) párok (a hiányzók nélkül); ha nincsenek, véletlen párok
   const pairs = useMemo(() => {
     const here = new Set(present.map((s) => s.id))
     const byId = Object.fromEntries(present.map((s) => [s.id, s]))
     // a teljes (legalább kétfős) elmentett párok maradnak; aki egyedül maradt vagy nincs párban, véletlen párt kap
-    const kept = (doc.deskmates || []).map((ids) => ids.filter((id) => here.has(id)).map((id) => byId[id])).filter((p) => p.length >= 2)
+    const saved = (doc.groups || []).length && doc.groups.every((g) => /^pair/i.test(g.name || '') || (g.ids || []).length <= 2) ? doc.groups.map((g) => g.ids || []) : []
+    const kept = saved.map((ids) => ids.filter((id) => here.has(id)).map((id) => byId[id])).filter((p) => p.length >= 2)
     const placed = new Set(kept.flat().map((s) => s.id))
     const rest = present.filter((s) => !placed.has(s.id))
     const out = [...kept]
@@ -157,7 +162,7 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
     // egyetlen kimaradó diák az utolsó párhoz csatlakozik (hármas)
     if (out.length > 1 && out[out.length - 1].length === 1) out[out.length - 2] = [...out[out.length - 2], out.pop()[0]]
     return out
-  }, [present, doc.deskmates])
+  }, [present, doc.groups])
   // csoportok: az osztály aktuális csoportjai (Group maker), a hiányzók nélkül; ha nincsenek, véletlen 4 fős csoportok
   const groups = useMemo(() => {
     const here = new Set(present.map((s) => s.id))

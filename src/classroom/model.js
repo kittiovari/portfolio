@@ -79,7 +79,8 @@ export function parseName(line) {
 
 // Keresztnév szerinti ABC-sorrend (magyar ábécé), azonos keresztnévnél vezetéknév szerint
 const coll = new Intl.Collator('hu', { sensitivity: 'base' })
-export const sortStudents = (list) => [...list].sort((a, b) => coll.compare(a.first, b.first) || coll.compare(a.last, b.last))
+// névsor: vezetéknév, azon belül keresztnév (mint a naplóban)
+export const sortStudents = (list) => [...list].sort((a, b) => coll.compare(a.last || '', b.last || '') || coll.compare(a.first || '', b.first || ''))
 
 // Megszólítás: a becenév, ha van, különben a keresztnév (a hivatalos helyeken – E-Kréta, kódlista –
 // a teljes név marad)
@@ -175,7 +176,7 @@ export const TAGS = [
   { id: 'vocabulary', label: 'Vocabulary practice', color: '#8F5A9E' },
   { id: 'homework', label: 'Next homework', color: '#3F6E9A' },
   { id: 'extra', label: 'Extra task', color: '#8A6BBE' },
-  { id: 'reflection', label: 'Self-reflection & Overall evaluation', color: '#6B5A69' },
+  { id: 'reflection', label: 'Overall evaluation', color: '#6B5A69' },
 ]
 export const tagOf = (id) => TAGS.find((t) => t.id === id)
 // A saját (középső) feladatoknál választható címkék – a fix lépések címkéi nélkül
@@ -199,9 +200,9 @@ export const FIXED = {
   warmer: { minutes: 5, aim: '', org: 'frontal', tags: ['warmer'] },
   hwreview: { minutes: 5, aim: '', org: 'frontal', tags: ['hwreview'], auto: 'hwreview' },
   homework: { minutes: 3, aim: '', org: 'frontal', tags: ['homework'] },
-  // szorgalmi feladat: opcionális, nem vesz el időt az órából, nem pontozható
+  // szorgalmi feladat: opcionális, nem vesz el időt az órából; az Extra tasks panelen kezeljük (ott rendelhetők hozzá diákok)
   extra: { minutes: 0, aim: '', org: 'individual', tags: ['extra'] },
-  reflection: { minutes: 2, aim: 'Self-reflection & Overall evaluation', org: 'individual', tags: ['reflection'] },
+  reflection: { minutes: 2, aim: 'Overall evaluation', org: 'individual', tags: ['reflection'] },
 }
 const fixedItem = (role) => ({ id: `fixed-${role}`, role, activity: '', equipment: '', resources: [], done: false, ...FIXED[role] })
 export const reflectionItem = () => fixedItem('reflection')
@@ -224,7 +225,7 @@ export function withSkeleton(plan) {
   tag('attendance')
   tag('warmer', (it, j) => j === 0 && it.tags?.length === 1 && it.tags[0] === 'warmer')
   tag('hwreview', (it) => it.auto === 'hwreview')
-  tag('reflection', (it) => it.tags?.includes('reflection') && /self-reflection/i.test(it.aim || ''))
+  tag('reflection', (it) => it.tags?.includes('reflection') && /self-reflection|overall evaluation/i.test(it.aim || ''))
   tag('homework')
   tag('extra')
   items = items.filter((it) => !(it.role && drop.has(it.role)))
@@ -242,11 +243,11 @@ export function withSkeleton(plan) {
     items.splice(at, 0, fixedItem(role))
   }
   items = items.map((it) => (it.role === 'hwreview' ? { ...it, auto: 'hwreview' }
-    // a korábbi „Self-reflection” cím frissítése
-    : it.role === 'reflection' && it.aim === 'Self-reflection' ? { ...it, aim: 'Self-reflection & Overall evaluation' } : it))
+    // a korábbi „Self-reflection” / „Self-reflection & Overall evaluation” cím frissítése
+    : it.role === 'reflection' && /^self-reflection( & overall evaluation)?$/i.test((it.aim || '').trim()) ? { ...it, aim: 'Overall evaluation' } : it))
   return { ...plan, items }
 }
-export const ROLE_LABELS = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Self-reflection & Overall evaluation' }
+export const ROLE_LABELS = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Overall evaluation' }
 export const isFixed = (it) => Boolean(it.role)
 // házi feladat: a fix „Next homework” lépés vagy bármelyik további, házinak jelölt lépés
 // (egy órán több is lehet, bárhol az óra menetében – a diákoldalon egy blokkban látszanak)
@@ -291,22 +292,25 @@ export const POINT_RULES = {
   attendance: ['late', 'quizlet'],
 }
 // A tanár által szerkesztett szabályok: doc.pointRules[ctx] = [skill id-k]; ha nincs, az alapértelmezés.
-// A Homework review és az Attendance kötött folyamat (kész / nincs házi, késés) – ott csak név, pont, ikon módosítható.
+// A Homework review és az Attendance kötött folyamat (kész / nincs házi / bónusz, késés / Quizlet): ott a tételek
+// törölhetők (és visszatehetők), de csak az alapértelmezettek – a lépés ezekhez köti a pontadást.
 export const RULE_FIXED = ['hwreview', 'attendance']
 export function ruleSkills(doc, ctx) {
-  const ids = RULE_FIXED.includes(ctx) ? null : doc?.pointRules?.[ctx]
+  const ids = doc?.pointRules?.[ctx]
   if (Array.isArray(ids)) {
     const all = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])]
     return ids.map((id) => all.find((k) => k.id === id)).filter(Boolean)
   }
   return (POINT_RULES[ctx] || []).map((k) => skillByKey(doc, k)).filter(Boolean)
 }
+// Szerepel-e az adott kategória (key) a lépés szabályai között? (pl. ruleHas(doc, 'attendance', 'late'))
+export const ruleHas = (doc, ctx, key) => ruleSkills(doc, ctx).some((k) => k.key === key)
 export const RULE_LABELS = {
   frontal: 'Frontal work', individual: 'Individual work', pairs: 'Pair work', groups: 'Group work',
-  reflection: 'Self-reflection & Overall evaluation', hwreview: 'Homework review', attendance: 'Attendance',
+  reflection: 'Overall evaluation', hwreview: 'Homework review', attendance: 'Attendance',
 }
 // Követett viselkedések (statisztika és E-Kréta-küszöbök)
-export const TRACKED = ['passivity', 'extra_hw', 'active', 'late', 'no_hw', 'missing_eq']
+export const TRACKED = ['passivity', 'disruptive', 'extra_hw', 'active', 'late', 'no_hw', 'missing_eq']
 export const THRESHOLDS = [3, 5, 10]
 
 // A hiányzó kategóriák pótlása és a meglévők kulcsolása (egyszer, betöltéskor)
@@ -410,15 +414,21 @@ export const lessonLength = (doc, key) => (isShortDay(doc, splitKey(key).date) ?
 export const periodOfKey = (key) => { const t = splitKey(key).time; return t ? periodOfTime(t) : -1 }
 
 // Az órarend szerinti órák egy időablakban (kulcsok, időrendben)
+// Órarend-módosítás: doc.schedHist = [{ id, until: 'YYYY-MM-DD', schedule }] – a korábbi órarendek, amelyek az
+// `until` napig (az előző bejegyzés végétől) érvényesek; ez után a mostani doc.schedule él.
+const prepSched = (list) => [...(list || [])].map((s) => ({ ...s, t: entryTime(s) })).filter((s) => s.t)
+  .sort((a, b) => a.day - b.day || a.t.localeCompare(b.t))
+export const sortedHist = (doc) => [...(doc.schedHist || [])].filter((h) => h.until).sort((a, b) => a.until.localeCompare(b.until))
 export function scheduledLessons(doc, fromDate, days) {
-  const sched = [...(doc.schedule || [])].map((s) => ({ ...s, t: entryTime(s) })).filter((s) => s.t)
-    .sort((a, b) => a.day - b.day || a.t.localeCompare(b.t))
-  if (!sched.length) return []
+  const hist = sortedHist(doc).map((h) => ({ until: h.until, sched: prepSched(h.schedule) }))
+  const current = prepSched(doc.schedule)
+  if (!current.length && !hist.some((h) => h.sched.length)) return []
   const out = []
   const d = parseDate(fromDate)
   for (let i = 0; i < days; i++) {
     const wd = d.getDay() === 0 ? 7 : d.getDay()
     const date = dayKey(d)
+    const sched = (hist.find((h) => date <= h.until) || { sched: current }).sched
     // szünetben és a tanéven kívül nincs óra
     if (isSchoolDay(doc, date)) for (const s of sched) if (s.day === wd) out.push(lessonKey(date, s.t))
     d.setDate(d.getDate() + 1)
@@ -448,8 +458,9 @@ export function moveToNext(doc, key, itemId) {
   if (!to) return doc
   const cur = withSkeleton(getPlan(doc, key))
   const it = cur.items.find((x) => x.id === itemId)
-  if (!it || it.role || it.moved) return doc
-  const { moved, ...rest } = it // eslint-disable-line no-unused-vars
+  if (!it || (it.role && it.role !== 'warmer') || it.moved) return doc
+  // a Warmer is áttolható: a következő órán saját (warmer-címkés) feladatként jelenik meg
+  const { moved, role, auto, ...rest } = it // eslint-disable-line no-unused-vars
   const copy = { ...rest, id: uid(), done: false, from: key, fromId: it.id }
   const nxt = withSkeleton(getPlan(doc, to))
   const at = nxt.items.findIndex((x) => !x.role)
@@ -466,6 +477,50 @@ export function undoMove(doc, key, itemId) {
   if (plans[to]) plans[to] = { ...plans[to], items: (plans[to].items || []).filter((x) => !(x.from === key && x.fromId === itemId)) }
   return { ...doc, plans }
 }
+
+// ── Feladatgyűjtemény (doc.bank): az órán el nem végzett (vagy félretett) feladatok ──
+// A feladat kikerül az óraterv menetéből (az idők és a sorszámok újraszámolódnak), és a
+// gyűjteményben vár; bármikor visszatehető egy másik óra tervébe. Visszavonható.
+export function parkItem(doc, key, itemId) {
+  const cur = withSkeleton(getPlan(doc, key))
+  const it = cur.items.find((x) => x.id === itemId)
+  if (!it || (it.role && it.role !== 'warmer') || it.moved) return doc
+  // a Warmer is félretehető: a gyűjteményben saját feladat (a címkéje marad), ennél az óránál pedig nem jön vissza üresen
+  const { moved, from, fromId, done, role, auto, ...rest } = it // eslint-disable-line no-unused-vars
+  const entry = { id: uid(), at: Date.now(), from: key, item: rest, ...(role ? { role, itemId: it.id } : {}) }
+  return {
+    ...doc,
+    plans: { ...(doc.plans || {}), [key]: { ...cur, items: cur.items.filter((x) => x.id !== itemId), ...(role ? { drop: [...new Set([...(cur.drop || []), role])] } : {}) } },
+    bank: [entry, ...(doc.bank || [])],
+  }
+}
+export function unparkLast(doc, itemId, key) {
+  const e = (doc.bank || []).find((b) => b.from === key && (b.item?.id === itemId || b.itemId === itemId))
+  if (!e) return doc
+  const entryId = e.id
+  const cur = withSkeleton(getPlan(doc, key))
+  const items = [...cur.items]
+  if (e.role) {
+    // a Warmer visszakerül a helyére (a Attendance után), és a „kimaradt lépések” közül is kikerül
+    const att = items.findIndex((x) => x.role === 'attendance')
+    items.splice(att + 1, 0, { ...e.item, role: e.role, id: e.itemId || e.item.id })
+    return { ...doc, plans: { ...(doc.plans || {}), [key]: { ...cur, items, drop: (cur.drop || []).filter((r) => r !== e.role) } }, bank: doc.bank.filter((b) => b.id !== entryId) }
+  }
+  const at = items.findIndex((x) => x.role === 'homework' || x.role === 'reflection')
+  items.splice(at >= 0 ? at : items.length, 0, { ...e.item })
+  return { ...doc, plans: { ...(doc.plans || {}), [key]: { ...cur, items } }, bank: doc.bank.filter((b) => b.id !== entryId) }
+}
+// A gyűjteményből az óraterv menetébe (a Next homework / Self-reflection elé); másolat új azonosítóval
+export function addFromBank(doc, entryId, key, { keep = false } = {}) {
+  const e = (doc.bank || []).find((b) => b.id === entryId)
+  if (!e) return doc
+  const cur = withSkeleton(getPlan(doc, key))
+  const items = [...cur.items]
+  const at = items.findIndex((x) => x.role === 'homework' || x.role === 'reflection')
+  items.splice(at >= 0 ? at : items.length, 0, { ...e.item, id: uid(), done: false })
+  return { ...doc, plans: { ...(doc.plans || {}), [key]: { ...cur, items } }, bank: keep ? doc.bank : doc.bank.filter((b) => b.id !== entryId) }
+}
+export const removeFromBank = (doc, entryId) => ({ ...doc, bank: (doc.bank || []).filter((b) => b.id !== entryId) })
 
 // A következő (vagy most zajló) óra kulcsa
 export function nextLessonKey(doc, now = new Date()) {
@@ -489,7 +544,10 @@ export function previousHomework(doc, key) {
   return null
 }
 
-// Felirat: dátum · kezdés (· „short”). doc nélkül a kulcsban lévő időt írja ki.
+// Hányadik óra – egyértelműen, hogy ne keveredjen a dátummal: „4th lesson”
+export const periodLabel = (p) => `${p}${p % 100 >= 11 && p % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][p % 10] || 'th'} lesson`
+
+// Felirat: dátum · kezdés · hányadik óra (· „short”). doc nélkül a kulcsban lévő időt írja ki.
 export const lessonLabel = (key, opts = { weekday: 'short', day: 'numeric', month: 'short' }, doc = null) => {
   const { date, time } = splitKey(key)
   const d = parseDate(date).toLocaleDateString('en-GB', opts)
@@ -497,7 +555,7 @@ export const lessonLabel = (key, opts = { weekday: 'short', day: 'numeric', mont
   const p = periodOfTime(time)
   const start = doc ? lessonStart(doc, key) : time
   const short = doc && isShortDay(doc, date) ? ' · short' : ''
-  return `${d} · ${p >= 0 ? `${p}. · ` : ''}${start}${short}`
+  return `${d} · ${start}${p >= 0 ? ` · ${periodLabel(p)}` : ''}${short}`
 }
 
 // ── Jelenlét ──
@@ -517,6 +575,24 @@ export function shuffle(arr) {
     ;[a[i], a[j]] = [a[j], a[i]]
   }
   return a
+}
+
+// adott számú, lehetőleg egyforma méretű csoport (a létszám különbsége legfeljebb 1)
+export function makeGroupsByCount(ids, count, avoid = []) {
+  const n = Math.max(1, Math.min(count, ids.length))
+  const bad = new Set(avoid.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]))
+  let best = null
+  let bestScore = Infinity
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const order = shuffle(ids)
+    const groups = Array.from({ length: n }, () => [])
+    order.forEach((id, i) => groups[i % n].push(id))
+    let score = 0
+    for (const g of groups) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (bad.has(`${g[i]}|${g[j]}`)) score++
+    if (score < bestScore) { best = groups; bestScore = score }
+    if (score === 0) break
+  }
+  return best
 }
 
 export function makeGroups(ids, size, avoid = []) {

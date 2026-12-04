@@ -23,6 +23,7 @@ export function useClassroom(cls) {
   const dirty = useRef(false)
   const saveRef = useRef(null)
   const schoolTimer = useRef(null)
+  const [loadError, setLoadError] = useState('') // a betöltési hiba oka (HTTP-kód vagy kliensoldali hiba)
 
   // Közös iskolai naptár (tanév, szünetek, rövidített napok) – egyszer kell megadni
   const saveSchool = useCallback((d) => {
@@ -35,12 +36,17 @@ export function useClassroom(cls) {
     }, 600)
   }, [])
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (tries = 2) => {
+    if (typeof tries !== 'number') tries = 2 // gombról hívva az esemény jön paraméterként
     setStatus('loading')
+    setLoadError('')
     try {
       const res = await fetch(`/api/classroom/${cls}`, { credentials: 'same-origin', cache: 'no-store' })
       if (res.status === 401) { setStatus('locked'); return }
-      if (!res.ok) throw new Error(res.status)
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(`HTTP ${res.status}${body?.detail ? ` – ${body.detail}` : ''}`)
+      }
       const data = await res.json()
       const school = await fetch('/api/school', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).then((x) => x.school).catch(() => null)
       const base = data.doc ? { ...emptyClass(), ...data.doc } : emptyClass()
@@ -57,7 +63,11 @@ export function useClassroom(cls) {
         clearTimeout(timer.current)
         timer.current = setTimeout(() => saveRef.current?.(), 600)
       }
-    } catch {
+    } catch (e) {
+      // átmeneti hiba: csendben még kétszer újrapróbálja, csak utána mutatja a hibaképernyőt
+      if (tries > 0) { await new Promise((r) => setTimeout(r, tries === 2 ? 800 : 2500)); return load(tries - 1) }
+      console.error('Class load failed', e)
+      setLoadError(String(e?.message || e).slice(0, 160))
       setStatus('error')
     }
   }, [cls, saveSchool])
@@ -133,5 +143,5 @@ export function useClassroom(cls) {
     return () => window.removeEventListener('beforeunload', onLeave)
   }, [])
 
-  return { doc, status, update, reload: load, retry: save }
+  return { doc, status, update, reload: load, retry: save, loadError }
 }

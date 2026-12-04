@@ -4,13 +4,15 @@ import { Sheet, Icon } from './ui.jsx'
 import { Art } from './art.jsx'
 import { ChannelArt, MUSIC_CHANNELS } from './session.jsx'
 import { privilegesOf, PRIV_ARTS, DEFAULT_PRIVILEGES } from './privileges.js'
+import { LEVELS, levelIndex, positiveTotal } from './levels.js'
 import { fullName, uid } from './model.js'
 
 /*
-  Kiváltság-menü: a tanár állítja össze (név, ár), a diák a saját lapjáról kéri,
-  a tanár jóváhagyja → a pontok levonása beváltás-eseményként (szintet nem csökkent,
-  E-Kréta-szövegbe nem kerül). Rangsor / osztályszintű kimutatás nincs.
+  Kiváltság-menü: a tanár állítja össze (név, szint), a kiváltság a szint elérésekor nyílik meg
+  (nincs pontbeváltás, a diák pontjai nem csökkennek). A megnyílt kiváltságot a diák a saját lapjáról
+  kéri, a tanár jóváhagyja. Rangsor / osztályszintű kimutatás nincs.
 */
+const levelName = (n) => LEVELS[n - 1]?.name || `Level ${n}`
 const fmt = (t) => new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 const STATUS = { pending: 'Waiting for your teacher', approved: 'Approved', declined: 'Not this time' }
 
@@ -26,35 +28,35 @@ export function PrivilegeShop({ cls, code, me, privileges = [], onChange }) {
   const [busy, setBusy] = useState(null)
   const [msg, setMsg] = useState('')
   const [dj, setDj] = useState(null) // DJ-kéréshez a választott zene
-  const balance = me.balance ?? 0
+  const level = levelIndex(positiveTotal(me.events || []))
   const reqs = [...(me.reqs || [])].sort((a, b) => b.at - a.at)
   const request = async (p, choice) => {
     setBusy(p.id); setMsg('')
     try {
       const r = await studentPost(cls, { code, id: me.id, action: 'request', pid: p.id, choice })
-      onChange({ reqs: r.reqs, balance: r.balance }); setDj(null)
+      onChange({ reqs: r.reqs }); setDj(null)
     } catch (e) {
-      setMsg(e.body?.error === 'points' ? 'Not enough points yet.' : e.body?.error === 'too-many' ? 'You already have 3 requests waiting.' : e.status === 429 ? 'Too many tries – wait a few minutes.' : 'Something went wrong – try again.')
+      setMsg(e.body?.error === 'level' ? 'This privilege is not unlocked yet.' : e.body?.error === 'too-many' ? 'You already have 3 requests waiting.' : e.status === 429 ? 'Too many tries – wait a few minutes.' : 'Something went wrong – try again.')
     } finally { setBusy(null) }
   }
   const cancel = async (r) => {
     setBusy(r.id); setMsg('')
-    try { const x = await studentPost(cls, { code, id: me.id, action: 'cancel', req: r.id }); onChange({ reqs: x.reqs, balance: x.balance }) } catch { setMsg('Something went wrong – try again.') } finally { setBusy(null) }
+    try { const x = await studentPost(cls, { code, id: me.id, action: 'cancel', req: r.id }); onChange({ reqs: x.reqs }) } catch { setMsg('Something went wrong – try again.') } finally { setBusy(null) }
   }
   return (
     <section className="cr-priv">
       <div className="cr-priv__balance">
         <Art name="ticket" className="cr-art cr-art--md" />
-        <span><b>{balance}</b> point{Math.abs(balance) === 1 ? '' : 's'} to spend</span>
-        <small className="cr-muted">Spending points never lowers your level.</small>
+        <span>{level > 0 ? <>Your level: <b>{levelName(level)}</b></> : <>Reach <b>{levelName(1)}</b> to unlock your first privilege</>}</span>
+        <small className="cr-muted">Privileges open as you level up – they never cost points.</small>
       </div>
       <ul className="cr-priv__list">
-        {privileges.map((p) => {
-          const can = balance >= p.cost
+        {[...privileges].sort((a, b) => a.level - b.level).map((p) => {
+          const open = level >= p.level
           return (
-            <li key={p.id} className={can ? '' : 'is-dim'}>
+            <li key={p.id} className={open ? '' : 'is-dim'}>
               <Art name={p.art} className="cr-art cr-art--lg" />
-              <span className="cr-priv__name"><b>{p.name}</b><small>{p.cost} points</small></span>
+              <span className="cr-priv__name"><b>{p.name}</b><small>{open ? `Unlocked · ${levelName(p.level)}` : `Unlocks at ${levelName(p.level)}`}</small></span>
               {dj === p.id ? (
                 <span className="cr-priv__dj" role="group" aria-label="Pick the music">
                   {MUSIC_CHANNELS.map((c) => (
@@ -65,8 +67,8 @@ export function PrivilegeShop({ cls, code, me, privileges = [], onChange }) {
                   <button className="cr-link" onClick={() => setDj(null)}>Cancel</button>
                 </span>
               ) : (
-                <button className="cr-btn cr-btn--sm cr-btn--primary" disabled={!can || busy === p.id} onClick={() => (p.dj ? setDj(p.id) : request(p))}>
-                  {can ? 'Ask for it' : `${p.cost - balance} more`}
+                <button className="cr-btn cr-btn--sm cr-btn--primary" disabled={!open || busy === p.id} onClick={() => (p.dj ? setDj(p.id) : request(p))}>
+                  {open ? 'Ask for it' : <><Art name="lock" className="cr-art cr-art--xs" />{levelName(p.level)}</>}
                 </button>
               )}
             </li>
@@ -80,7 +82,7 @@ export function PrivilegeShop({ cls, code, me, privileges = [], onChange }) {
           <ul>
             {reqs.slice(0, 12).map((r) => (
               <li key={r.id} className={`is-${r.status}`}>
-                <span><b>{r.name}</b>{r.choice ? ` · ${r.choice === 'active' ? 'Active' : 'Relax'} music` : ''}<small>{fmt(r.at)} · −{r.cost}</small></span>
+                <span><b>{r.name}</b>{r.choice ? ` · ${r.choice === 'active' ? 'Active' : 'Relax'} music` : ''}<small>{fmt(r.at)}{r.cost ? ` · −${r.cost}` : ''}</small></span>
                 <em>{STATUS[r.status]}</em>
                 {r.status === 'pending' && <button className="cr-link" onClick={() => cancel(r)} disabled={busy === r.id}>Cancel</button>}
               </li>
@@ -96,7 +98,7 @@ export function PrivilegeShop({ cls, code, me, privileges = [], onChange }) {
 export const pendingRequests = (work) => Object.values(work || {}).reduce((n, w) => n + (w.reqs || []).filter((r) => r.status === 'pending').length, 0)
 
 // ── Tanár: a kérések jóváhagyása ──
-export function PrivilegeRequests({ doc, work, post, points, onClose }) {
+export function PrivilegeRequests({ doc, work, post, onClose }) {
   const [busy, setBusy] = useState(null)
   const [err, setErr] = useState('')
   const byId = Object.fromEntries(doc.students.map((s) => [s.id, s]))
@@ -113,11 +115,11 @@ export function PrivilegeRequests({ doc, work, post, points, onClose }) {
       <li key={r.id} className={`cr-privreq is-${r.status}`}>
         <Avatar a={s.avatar} />
         <span className="cr-privreq__who"><b>{fullName(s)}</b><small>{r.name}{r.choice ? ` · ${r.choice === 'active' ? 'Active' : 'Relax'} music` : ''} · {fmt(r.at)}</small></span>
-        <span className="cr-chip cr-chip--muted">−{r.cost}</span>
+        {r.cost ? <span className="cr-chip cr-chip--muted">−{r.cost}</span> : r.level ? <span className="cr-chip cr-chip--muted">{levelName(r.level)}</span> : null}
         {actions ? (
           <span className="cr-privreq__btns">
             <button className="cr-btn cr-btn--sm" onClick={() => decide(sid, r, false)} disabled={busy === r.id}>Decline</button>
-            <button className="cr-btn cr-btn--sm cr-btn--primary" onClick={() => decide(sid, r, true)} disabled={busy === r.id} title={(points[sid] || 0) < r.cost ? 'Not enough points any more' : undefined}><Icon.check />Approve</button>
+            <button className="cr-btn cr-btn--sm cr-btn--primary" onClick={() => decide(sid, r, true)} disabled={busy === r.id}><Icon.check />Approve</button>
           </span>
         ) : <em>{r.status === 'approved' ? 'Approved' : 'Declined'}</em>}
       </li>
@@ -139,7 +141,6 @@ export function PrivilegeEditor({ doc, update }) {
   const set = (id, patch) => setList((l) => l.map((p) => (p.id === id ? { ...p, ...patch } : p)))
   return (
     <div className="cr-priveditor">
-      <p className="cr-hint">Students ask for these from their own page; you approve them in the ticket menu at the top. The DJ privilege lets them pick the warmer music (Relax / Active) – it shows up in Timer &amp; music.</p>
       <ul>
         {list.map((p) => (
           <li key={p.id}>
@@ -148,14 +149,18 @@ export function PrivilegeEditor({ doc, update }) {
               <span>{PRIV_ARTS.map((a) => <button key={a} type="button" className={a === p.art ? 'is-active' : ''} onClick={(e) => { set(p.id, { art: a }); e.currentTarget.closest('details').open = false }} aria-label={a}><Art name={a} className="cr-art cr-art--sm" /></button>)}</span>
             </details>
             <input value={p.name} onChange={(e) => set(p.id, { name: e.target.value.slice(0, 60) })} aria-label="Privilege" />
-            <label className="cr-priveditor__cost"><input type="number" min="1" max="200" value={p.cost} onChange={(e) => set(p.id, { cost: Math.max(1, Math.min(200, Math.round(Number(e.target.value) || 1))) })} aria-label="Cost in points" /><small>points</small></label>
+            <label className="cr-priveditor__level">
+              <select value={p.level} onChange={(e) => set(p.id, { level: Number(e.target.value) })} aria-label="Unlocks at level">
+                {LEVELS.map((l, i) => <option key={l.id} value={i + 1}>{i + 1} · {l.name}</option>)}
+              </select>
+            </label>
             {p.dj && <span className="cr-chip cr-chip--muted">DJ</span>}
             <button className="cr-iconbtn cr-iconbtn--sm" onClick={() => setList((l) => l.filter((x) => x.id !== p.id))} aria-label={`Delete ${p.name}`}><Icon.trash /></button>
           </li>
         ))}
       </ul>
       <div className="cr-form__actions">
-        <button className="cr-btn cr-btn--sm" onClick={() => setList((l) => [...l, { id: uid(), name: 'New privilege', cost: 5, art: 'ticket' }])} disabled={list.length >= 20}><Icon.plus />Add privilege</button>
+        <button className="cr-btn cr-btn--sm" onClick={() => setList((l) => [...l, { id: uid(), name: 'New privilege', level: 1, art: 'ticket' }])} disabled={list.length >= 20}><Icon.plus />Add privilege</button>
         {!list.some((p) => p.dj) && <button className="cr-btn cr-btn--sm" onClick={() => setList((l) => [DEFAULT_PRIVILEGES[0], ...l])}>Add DJ again</button>}
       </div>
     </div>

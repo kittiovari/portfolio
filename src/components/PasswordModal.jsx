@@ -107,7 +107,7 @@ function PasswordModal({ area, title, profiles = null, initialProfile = null, on
 
   const prompt = profiles
     ? (selectedProfile
-      ? (selectedProfile.area === 'teacher' ? t.gate.promptTeacher : t.gate.promptFor.replace('{name}', selectedProfile.label))
+      ? (selectedProfile.area === 'teacher' ? t.gate.promptTeacher : t.gate.promptFor.replace('a {name}', `${/^[aáeéiíoóöőuúüű]/i.test(selectedProfile.label) ? 'az' : 'a'} {name}`).replace('{name}', selectedProfile.label))
       : t.gate.choose)
     : t.gate.prompt
 
@@ -135,7 +135,8 @@ function PasswordModal({ area, title, profiles = null, initialProfile = null, on
 
         {Art && <div className="pw-art" aria-hidden="true"><Art /></div>}
         <h2 id="pw-title" className="pw-title">{title}</h2>
-        <p className="pw-prompt" aria-live="polite">{prompt}</p>
+        {/* a csoportválasztónál nincs alcím: a kijelölt kör mutatja, hova lépsz (a felolvasó a mező címkéjéből tudja) */}
+        {profiles ? <p className="pw-sr" aria-live="polite">{prompt}</p> : <p className="pw-prompt" aria-live="polite">{prompt}</p>}
 
         {/* Profilválasztó: körök egy sorban */}
         {profiles && (

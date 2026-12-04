@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import Avatar, { ClassAvatar, useAvatarTheme, themeOf, themeColors, themeBodies, AVATAR_THEMES, HEADWEAR, HAIR_COLORS } from './Avatar.jsx'
+import Avatar, { AvatarThemePicker, ClassAvatar, useAvatarTheme, themeOf, themeColors, themeBodies, AVATAR_THEMES, HEADWEAR, HAIR_COLORS } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { Art, SkillArt, ART_CHOICES } from './art.jsx'
 import { ReportPanel } from './report.jsx'
 import { LevelCard, LockMark, RewardMark } from './progress.jsx'
 import { Passport, ClassPassports } from './passport.jsx'
+import { PrivilegeEditor } from './privmenu.jsx'
 import { LEVELS, lockLevel, levelIndex, positiveTotal } from './levels.js'
 import {
-  AVATAR, sortStudents, pickName, nameOf, POINT_RULES, RULE_LABELS, RULE_FIXED, ruleSkills, newCode, ensureCodes, fullName, uid, parseName, randomAvatar, dayKey,
+  AVATAR, sortStudents, pickName, nameOf, POINT_RULES, RULE_LABELS, RULE_FIXED, ruleSkills, ruleHas, skillByKey, newCode, ensureCodes, fullName, uid, parseName, randomAvatar, dayKey,
 } from './model.js'
 
 /*
@@ -27,7 +28,7 @@ export function TargetModal({ doc, target, points, onAward, update, onClose, ini
 
   const tabs = [
     { id: 'report', label: 'Report', icon: <Icon.list /> },
-    ...(target.type === 'class' ? [{ id: 'levels', label: 'Levels & passports', icon: <Icon.sun /> }, { id: 'rules', label: 'Point rules', icon: <Icon.pencil /> }, { id: 'members', label: 'Students', icon: <Icon.people /> }] : []),
+    ...(target.type === 'class' ? [{ id: 'levels', label: 'Levels & passports', icon: <Icon.sun /> }, { id: 'rules', label: 'Point rules', icon: <Icon.pencil /> }, { id: 'members', label: 'Students', icon: <Icon.people /> }, { id: 'avatars', label: 'Avatars', icon: <Icon.eye /> }] : []),
     ...(student ? [{ id: 'progress', label: 'Level & passport', icon: <Icon.sun /> }, { id: 'custom', label: 'Customise', icon: <Icon.pencil /> }] : []),
   ]
 
@@ -52,6 +53,7 @@ export function TargetModal({ doc, target, points, onAward, update, onClose, ini
           {tab === 'levels' && <ClassPassports doc={doc} classLabel={classLabel} />}
           {tab === 'rules' && <PointRules doc={doc} update={update} />}
           {tab === 'members' && <ClassMembers doc={doc} update={update} />}
+          {tab === 'avatars' && <ClassAvatars doc={doc} update={update} />}
           {tab === 'report' && <ReportPanel doc={doc} update={update} ids={ids} isClass={target.type === 'class'} studentId={student?.id || null} />}
           {tab === 'progress' && student && (
             <>
@@ -215,12 +217,11 @@ function Customize({ student, update, onClose, level = 0 }) {
   const [first, setFirst] = useState(student.first)
   const [last, setLast] = useState(student.last)
   const [nick, setNick] = useState(student.nick || '')
-  const [avatar, setAvatar] = useState(student.avatar)
 
   const save = (e) => {
     e.preventDefault()
     if (!first.trim()) return
-    update((d) => ({ ...d, students: d.students.map((s) => (s.id === student.id ? { ...s, first: first.trim(), last: last.trim(), nick: nick.trim(), avatar } : s)) }))
+    update((d) => ({ ...d, students: d.students.map((s) => (s.id === student.id ? { ...s, first: first.trim(), last: last.trim(), nick: nick.trim() } : s)) }))
     onClose()
   }
   const remove = () => {
@@ -237,8 +238,7 @@ function Customize({ student, update, onClose, level = 0 }) {
 
   return (
     <form className="cr-form" onSubmit={save}>
-      <AvatarEditor value={avatar} onChange={setAvatar} teacherLevel={level} />
-      <p className="cr-muted">Gold star: a reward {nameOf(student)} has unlocked. Lock: above {nameOf(student)}’s level ({LEVELS[level - 1]?.name || 'no level yet'}) – the student can’t pick it yet, but you can still give it.</p>
+      <p className="cr-muted">{nameOf(student)}’s avatar: Class → Avatars.</p>
       <div className="cr-form__row">
         <label className="cr-field"><span>Surname</span><input value={last} onChange={(e) => setLast(e.target.value)} maxLength={40} /></label>
         <label className="cr-field"><span>First name</span><input value={first} onChange={(e) => setFirst(e.target.value)} maxLength={40} required /></label>
@@ -434,15 +434,17 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
   ))
   const [step, setStep] = useState(1)
   const [done, setDone] = useState(() => new Set(preselect))
-  const [excused, setExcused] = useState(() => new Set())
   const [bonus, setBonus] = useState({}) // id → { perfect, extra }
   const rest = present.filter((s) => !done.has(s.id))
   const doneList = present.filter((s) => done.has(s.id))
   const flip = (id, k) => setBonus((b) => ({ ...b, [id]: { ...b[id], [k]: !b[id]?.[k] } }))
   const finish = () => onSave([...done], missing.map((s) => s.id), doneSkill, missSkill,
     Object.keys(bonus).filter((id) => bonus[id]?.perfect && done.has(id)), Object.keys(bonus).filter((id) => bonus[id]?.extra && done.has(id)))
-  const toBonus = () => (done.size ? setStep(3) : finish())
-  const missing = rest.filter((s) => !excused.has(s.id))
+  const hasPerfect = ruleHas(doc, 'hwreview', 'perfect_hw'), hasExtra = ruleHas(doc, 'hwreview', 'extra_hw')
+  const toBonus = () => (done.size && (hasPerfect || hasExtra) ? setStep(3) : finish())
+  const missing = rest // akik nem jelölték „kész”-nek, azok nem csinálták meg (nincs külön ellenpróba)
+  const perfectSk = skillByKey(doc, 'perfect_hw'), extraSk = skillByKey(doc, 'extra_hw')
+  const pts = (k) => (k ? (k.value > 0 ? `+${k.value}` : String(k.value)) : '')
   const toggle = (_set, setter, id) => setter((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
   const doneSkill = findSkill(doc.skills?.positive, /homework done|elkészített házi/i) || { id: 'hw-done', name: 'Homework done', icon: '👍', value: 2 }
   const missSkill = findSkill(doc.skills?.negative, /no homework|nincs házi/i) || { id: 'hw-missing', name: 'No homework', icon: '🗑️', value: -2 }
@@ -451,8 +453,7 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
     <Sheet title="Check homework" onClose={onClose} className="cr-hwwiz">
       <ol className="cr-hwwiz__steps">
         <li className={step === 1 ? 'is-current' : 'is-done'}>1. Who did it?</li>
-        <li className={step === 2 ? 'is-current' : step > 2 ? 'is-done' : ''}>2. Who didn't?</li>
-        <li className={step === 3 ? 'is-current' : ''}>3. Bonus</li>
+        <li className={step === 3 ? 'is-current' : ''}>2. Bonus</li>
       </ol>
 
       {step === 3 ? (
@@ -464,14 +465,14 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
                 <Avatar a={s.avatar} />
                 <b>{pickName(s, doc.students)}</b>
                 <div className="cr-attrow__seg">
-                  <button className={bonus[s.id]?.perfect ? 'is-on is-bonus' : ''} onClick={() => flip(s.id, 'perfect')} aria-pressed={Boolean(bonus[s.id]?.perfect)}><Art name="perfect_hw" className="cr-art cr-art--xs" /> Perfect</button>
-                  <button className={bonus[s.id]?.extra ? 'is-on is-bonus' : ''} onClick={() => flip(s.id, 'extra')} aria-pressed={Boolean(bonus[s.id]?.extra)}><Art name="extra_hw" className="cr-art cr-art--xs" /> Extra</button>
+                  {hasPerfect && <button className={bonus[s.id]?.perfect ? 'is-on is-bonus' : ''} onClick={() => flip(s.id, 'perfect')} aria-pressed={Boolean(bonus[s.id]?.perfect)}><Art name="perfect_hw" className="cr-art cr-art--xs" /> {perfectSk?.name || 'Perfect'} <b>{pts(perfectSk)}</b></button>}
+                  {hasExtra && <button className={bonus[s.id]?.extra ? 'is-on is-bonus' : ''} onClick={() => flip(s.id, 'extra')} aria-pressed={Boolean(bonus[s.id]?.extra)}><Art name="extra_hw" className="cr-art cr-art--xs" /> {extraSk?.name || 'Extra'} <b>{pts(extraSk)}</b></button>}
                 </div>
               </div>
             ))}
           </div>
           <div className="cr-form__actions">
-            <button className="cr-btn" onClick={() => setStep(rest.length ? 2 : 1)}>Back</button>
+            <button className="cr-btn" onClick={() => setStep(1)}>Back</button>
             <span className="cr-spacer" />
             <button className="cr-btn cr-btn--primary" onClick={finish}>Save</button>
           </div>
@@ -496,37 +497,10 @@ export function HomeworkWizard({ doc, presentIds, preselect = [], onSave, onClos
           <div className="cr-form__actions">
             <span className="cr-spacer" />
             <button className="cr-btn" onClick={onClose}>Cancel</button>
-            <button className="cr-btn cr-btn--primary" onClick={() => (rest.length ? setStep(2) : toBonus())}>Next</button>
+            <button className="cr-btn cr-btn--primary" onClick={toBonus}>{done.size && (hasPerfect || hasExtra) ? 'Next' : 'Save'}</button>
           </div>
         </>
-      ) : (
-        <>
-          <p className="cr-hwwiz__q">So these students didn't do it?</p>
-          <div className="cr-pickgrid">
-            {rest.map((s) => {
-              const ex = excused.has(s.id)
-              return (
-                <button type="button" key={s.id} className={`cr-pick ${ex ? 'is-excused' : 'is-active is-no'}`} onClick={() => toggle(excused, setExcused, s.id)} aria-pressed={!ex}>
-                  <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
-                  <i className={`cr-pick__mark ${ex ? 'is-ex' : 'is-no'}`}>{ex ? 'excused' : '✗'}</i>
-                </button>
-              )
-            })}
-            <AbsentCards />
-          </div>
-          <p className="cr-hwwiz__sum">
-            <span className="is-yes">✓ {done.size} done</span>
-            <span className="is-no">✗ {missing.length} no homework</span>
-            {excused.size > 0 && <span>{excused.size} excused</span>}
-            {absentees.length > 0 && <span>{absentees.length} absent</span>}
-          </p>
-          <div className="cr-form__actions">
-            <button className="cr-btn" onClick={() => setStep(1)}>Back</button>
-            <span className="cr-spacer" />
-            <button className="cr-btn cr-btn--primary" onClick={toBonus}>{done.size ? 'Next' : 'Save'}</button>
-          </div>
-        </>
-      )}
+      ) : null}
     </Sheet>
   )
 }
@@ -620,16 +594,110 @@ export function AttendanceWizard({ doc, date, preselect = null, onSave, onClose 
   )
 }
 
+// ── Pontadás csoportonként / páronként: csoport kiválasztása → pont (alapból 1×, ±) → Add → következő csoport ──
+function UnitAward({ doc, skill, sets, presentIds, onAward, onBack, onClose }) {
+  const [setId, setSetId] = useState(sets[0].id)
+  const set = sets.find((x) => x.id === setId) || sets[0]
+  const [cur, setCur] = useState(set.units[0]?.id || null)
+  const [times, setTimes] = useState(1)
+  const [given, setGiven] = useState({}) // `${setId}:${unitId}` → összes adott pont
+  const unit = set.units.find((u) => u.id === cur) || null
+  const byId = Object.fromEntries(doc.students.map((s) => [s.id, s]))
+  const pts = skill.value * times
+  const sign = (n) => (n > 0 ? `+${n}` : `${n}`)
+  const pickSet = (id) => { setSetId(id); setCur(sets.find((x) => x.id === id)?.units[0]?.id || null); setTimes(1) }
+  const add = () => {
+    if (!unit) return
+    const ids = unit.ids.filter((id) => presentIds.includes(id))
+    if (!ids.length) return
+    onAward(skill, ids, unit.label, times > 1 ? Object.fromEntries(ids.map((id) => [id, times])) : null)
+    const k = `${set.id}:${unit.id}`
+    setGiven((g) => ({ ...g, [k]: (g[k] || 0) + pts }))
+    // a következő, még pont nélküli csoport/pár
+    const i = set.units.findIndex((u) => u.id === unit.id)
+    const rest = [...set.units.slice(i + 1), ...set.units.slice(0, i)]
+    const next = rest.find((u) => !given[`${set.id}:${u.id}`])
+    if (next) setCur(next.id)
+    setTimes(1)
+  }
+  return (
+    <div className="cr-uaward">
+      {sets.length > 1 && (
+        <label className="cr-field cr-uaward__set"><span>From</span>
+          <select value={set.id} onChange={(e) => pickSet(e.target.value)}>
+            {sets.map((x) => <option key={x.id} value={x.id}>{x.label} ({x.units.length})</option>)}
+          </select>
+        </label>
+      )}
+      <label className="cr-field cr-uaward__pick"><span>{set.label.replace(/s$/, '')}</span>
+        <select value={cur || ''} onChange={(e) => { setCur(e.target.value); setTimes(1) }}>
+          {set.units.map((u) => {
+            const g = given[`${set.id}:${u.id}`]
+            return <option key={u.id} value={u.id}>{g ? '✓ ' : ''}{u.label}{g ? ` (${sign(g)})` : ''}</option>
+          })}
+        </select>
+      </label>
+      {unit && (
+        <div className="cr-uaward__card">
+          <ul className="cr-uaward__members">
+            {unit.ids.map((id) => byId[id]).filter(Boolean).map((s) => {
+              const away = !presentIds.includes(s.id)
+              return <li key={s.id} className={away ? 'is-absent' : ''}><Avatar a={s.avatar} /><span>{pickName(s, doc.students)}</span>{away && <small>absent</small>}</li>
+            })}
+          </ul>
+          <div className="cr-uaward__row">
+            <span className="cr-times" title="How many times the points are given to each member">
+              <button type="button" className="cr-iconbtn" aria-label="Fewer points" onClick={() => setTimes((n) => Math.max(1, n - 1))} disabled={times <= 1}>−</button>
+              <b className={`cr-uaward__pts ${pts < 0 ? 'is-neg' : 'is-pos'}`}>{sign(pts)}</b>
+              <button type="button" className="cr-iconbtn" aria-label="More points" onClick={() => setTimes((n) => Math.min(20, n + 1))}>+</button>
+            </span>
+            <span className="cr-spacer" />
+            <button type="button" className="cr-btn cr-btn--primary" onClick={add}><Icon.plus />Add {sign(pts)} to {unit.label}</button>
+          </div>
+        </div>
+      )}
+      {Object.keys(given).length > 0 && (
+        <p className="cr-uaward__done">
+          {set.units.filter((u) => given[`${set.id}:${u.id}`]).map((u) => <span key={u.id}>✓ {u.label} {sign(given[`${set.id}:${u.id}`])}</span>)}
+        </p>
+      )}
+      <div className="cr-form__actions">
+        {onBack && <button className="cr-btn" onClick={onBack}>Back</button>}
+        <span className="cr-spacer" />
+        <button className="cr-btn cr-btn--primary" onClick={onClose}>Done</button>
+      </div>
+    </div>
+  )
+}
+
 // ── Pontadás egy lépéshez – két lépésben (mint a jelenlét és a házi) ──
 // 1. Mi­ért? (a lépéshez megadott pontok)  2. Ki kapja? (a hiányzók halványan, nem választhatók)
-export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [], units = null, unitLabel = 'group', onSave, onClose }) {
+export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [], units = null, unitLabel = 'group', unitSets = null, onAward, onSave, onClose }) {
+  // csoportonként / páronként: a mentett csoportok és a padtársak közül választva, egyenként hozzáadva
+  const sets = (unitSets || (units ? [{ id: unitLabel, label: unitLabel === 'pair' ? 'Pairs' : 'Groups', units }] : []))
+    .map((x) => ({ ...x, units: x.units.filter((u) => u.ids.some((id) => presentIds.includes(id))) })).filter((x) => x.units.length)
+  const [byUnit, setByUnit] = useState(() => Boolean(onAward) && sets.length > 0 && !preselect.length)
   const [skill, setSkill] = useState(skills.length === 1 ? skills[0] : null)
   const [who, setWho] = useState(() => new Set(preselect.filter((id) => presentIds.includes(id))))
+  // „Összesítve”: a feladatsor végén megszámolt hibátlan megoldások – diákonként a darabszám × a tétel pontja
+  // csak a hibátlan feladatmegoldásra (Perfect solution / class task): alapból be van kapcsolva
+  const canTally = Boolean(skill) && (skill.key === 'perfect_task' || /perfect (class task|solution)|hibátlan órai/i.test(skill.name || ''))
+  const [tallyOn, setTallyOn] = useState(null) // null: a „Perfect solution” alapból egyenként, a többi egységesen
+  const tally = tallyOn ?? canTally
+  // minden kijelöltnek ugyanannyi alkalom (pl. ×3 = háromszoros pont egyszerre)
+  const [times, setTimes] = useState(1)
+  const [counts, setCounts] = useState(() => Object.fromEntries(preselect.filter((id) => presentIds.includes(id)).map((id) => [id, 1])))
+  const setCount = (id, n) => setCounts((c) => ({ ...c, [id]: Math.max(0, Math.min(99, n || 0)) }))
   const present = sortStudents(doc.students.filter((s) => presentIds.includes(s.id)))
   const absentees = sortStudents(doc.students.filter((s) => !presentIds.includes(s.id)))
+  const tallyIds = present.filter((s) => (counts[s.id] || 0) > 0).map((s) => s.id)
+  const tallyTotal = tallyIds.reduce((t, id) => t + counts[id], 0)
   const toggle = (id) => setWho((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
   const pos = skills.filter((k) => k.value > 0)
   const neg = skills.filter((k) => k.value < 0)
+  // „Kiváló megoldások – összesítve”: a hibátlan megoldások a végén összeszámolva, diákonként eltérő darabszámmal
+  const isPerfect = (k) => k.key === 'perfect_task' || /perfect (class task|solution)|hibátlan órai/i.test(k.name || '')
+  const perfect = skills.find(isPerfect) || skillByKey(doc, 'perfect_task') || { id: 'perfect-task', name: 'Perfect solution', icon: '🎯', value: 1 }
 
   return (
     <Sheet title="Give points" onClose={onClose} className="cr-hwwiz cr-ptwiz">
@@ -642,7 +710,12 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
         <>
           <p className="cr-hwwiz__q">What for?</p>
           <div className="cr-skills cr-skills--sm">
-            {[...pos, ...neg].map((k) => (
+            <button className="cr-skill cr-skill--sum" onClick={() => { setSkill(perfect); setTallyOn(true) }} title="Count each student's excellent solutions, then enter the totals">
+              <span className="cr-skill__val">Σ</span>
+              <span className="cr-skill__icon"><SkillArt skill={perfect} className="cr-art cr-art--lg" /></span>
+              <span className="cr-skill__name">Excellent solutions – add up</span>
+            </button>
+            {[...pos, ...neg].filter((k) => k.id !== perfect.id).map((k) => (
               <button key={k.id} className="cr-skill" onClick={() => setSkill(k)}>
                 <span className={`cr-skill__val ${k.value < 0 ? 'is-neg' : ''}`}>{k.value > 0 ? `+${k.value}` : k.value}</span>
                 <span className="cr-skill__icon"><SkillArt skill={k} className="cr-art cr-art--lg" /></span>
@@ -655,12 +728,51 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
       ) : (
         <>
           <p className="cr-hwwiz__q"><SkillArt skill={skill} className="cr-art cr-art--md" /> {skill.name} <b className={skill.value < 0 ? 'is-neg' : 'is-pos'}>{skill.value > 0 ? `+${skill.value}` : skill.value}</b> – who?</p>
+          {sets.length > 0 && onAward && (
+            <div className="cr-seg cr-ptwiz__mode" role="tablist" aria-label="Give points to">
+              <button role="tab" aria-selected={byUnit} className={byUnit ? 'is-active' : ''} onClick={() => setByUnit(true)}>By group / pair</button>
+              <button role="tab" aria-selected={!byUnit} className={!byUnit ? 'is-active' : ''} onClick={() => setByUnit(false)}>Pick students</button>
+            </div>
+          )}
+          {byUnit && sets.length > 0 && onAward ? (
+            <UnitAward doc={doc} skill={skill} sets={sets} presentIds={presentIds} onAward={onAward} onBack={skills.length > 1 ? () => setSkill(null) : null} onClose={onClose} />
+          ) : (<>
           <div className="cr-hwwiz__quick">
-            <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set(present.map((s) => s.id)))}>Everyone</button>
-            <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set())}>Nobody</button>
-            <span className="cr-muted">{who.size} / {present.length} selected</span>
+            {!tally && <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set(present.map((s) => s.id)))}>Everyone</button>}
+            {!tally && <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set())}>Nobody</button>}
+            {!tally && <span className="cr-muted">{who.size} / {present.length} selected</span>}
+            {tally && <span className="cr-muted">{tallyIds.length} students · {tallyTotal} in total</span>}
+            <button type="button" className={`cr-btn cr-btn--sm cr-tallybtn ${tally ? 'is-on' : ''}`} aria-pressed={tally}
+              title="Give a different number of points to each student (e.g. the flawless solutions counted at the end)"
+              onClick={() => { if (!tally) setCounts((c) => ({ ...Object.fromEntries([...who].map((id) => [id, times])), ...c })); setTallyOn(!tally) }}>Different for each student</button>
+            {!tally && (
+              <span className="cr-times" title="How many times the points are given to each selected student">
+                <span className="cr-muted">Times</span>
+                <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="Fewer times" onClick={() => setTimes((n) => Math.max(1, n - 1))} disabled={times <= 1}>−</button>
+                <b>{times}</b>
+                <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="More times" onClick={() => setTimes((n) => Math.min(20, n + 1))}>+</button>
+              </span>
+            )}
           </div>
-          {units?.length > 0 && (
+          {tally && (
+            <ul className="cr-tally">
+              {present.map((s) => {
+                const n = counts[s.id] || 0
+                return (
+                  <li key={s.id} className={n > 0 ? 'is-on' : ''}>
+                    <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
+                    <span className="cr-tally__step">
+                      <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label={`Fewer for ${nameOf(s)}`} onClick={() => setCount(s.id, n - 1)} disabled={!n}>−</button>
+                      <input type="number" inputMode="numeric" min="0" max="99" value={n || ''} placeholder="0" aria-label={`Number for ${nameOf(s)}`} onChange={(e) => setCount(s.id, parseInt(e.target.value, 10))} />
+                      <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label={`More for ${nameOf(s)}`} onClick={() => setCount(s.id, n + 1)}>+</button>
+                    </span>
+                    <i className={`cr-pick__mark ${skill.value < 0 ? 'is-no' : 'is-yes'}`}>{n > 0 ? (skill.value * n > 0 ? `+${skill.value * n}` : skill.value * n) : '–'}</i>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {!tally && units?.length > 0 && (
             <div className="cr-units">
               {units.map((u) => {
                 const ids = u.ids.filter((id) => presentIds.includes(id))
@@ -675,23 +787,26 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
               })}
             </div>
           )}
-          {units && !units.length && <p className="cr-hint">No {unitLabel}s yet – pick students below.</p>}
-          <div className={`cr-pickgrid ${units?.length ? 'cr-pickgrid--sub' : ''}`}>
+          {!tally && units && !units.length && <p className="cr-hint">No {unitLabel}s yet – pick students below.</p>}
+          {!tally && <div className={`cr-pickgrid ${units?.length ? 'cr-pickgrid--sub' : ''}`}>
             {present.map((s) => (
               <button type="button" key={s.id} className={`cr-pick ${who.has(s.id) ? `is-active ${skill.value < 0 ? 'is-no' : 'is-yes'}` : ''}`} onClick={() => toggle(s.id)} aria-pressed={who.has(s.id)}>
                 <Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span>
-                {who.has(s.id) && <i className={`cr-pick__mark ${skill.value < 0 ? 'is-no' : 'is-yes'}`}>{skill.value > 0 ? `+${skill.value}` : skill.value}</i>}
+                {who.has(s.id) && <i className={`cr-pick__mark ${skill.value < 0 ? 'is-no' : 'is-yes'}`}>{skill.value * times > 0 ? `+${skill.value * times}` : skill.value * times}</i>}
               </button>
             ))}
             {absentees.map((s) => (
               <span key={s.id} className="cr-pick is-absentee"><Avatar a={s.avatar} /><span className="cr-name"><small>{s.last || '\u00a0'}</small><b>{nameOf(s)}</b></span><i className="cr-pick__mark is-abs">absent</i></span>
             ))}
-          </div>
+          </div>}
           <div className="cr-form__actions">
             {skills.length > 1 && <button className="cr-btn" onClick={() => setSkill(null)}>Back</button>}
             <span className="cr-spacer" />
-            <button className="cr-btn cr-btn--primary" disabled={!who.size} onClick={() => onSave(skill, [...who])}>Save</button>
+            {tally
+              ? <button className="cr-btn cr-btn--primary" disabled={!tallyIds.length} onClick={() => onSave(skill, tallyIds, counts)}>Save</button>
+              : <button className="cr-btn cr-btn--primary" disabled={!who.size} onClick={() => onSave(skill, [...who], times > 1 ? Object.fromEntries([...who].map((id) => [id, times])) : null)}>Save</button>}
           </div>
+          </>)}
         </>
       )}
     </Sheet>
@@ -726,6 +841,14 @@ export function PointRules({ doc, update }) {
       return { ...d, skills, pointRules }
     })
   }
+  // kötött lépésnél a törölt alapértelmezett tétel visszatehető (az alapsorrendben)
+  const restore = (ctx, k) => update((d) => {
+    const order = POINT_RULES[ctx]
+    const ids = [...idsOf(d, ctx), k.id]
+    const all2 = [...(d.skills?.positive || []), ...(d.skills?.negative || [])]
+    ids.sort((a, b) => order.indexOf(all2.find((x) => x.id === a)?.key) - order.indexOf(all2.find((x) => x.id === b)?.key))
+    return { ...d, pointRules: { ...(d.pointRules || {}), [ctx]: ids } }
+  })
   const closeAdd = () => { setAdding(null); setForm(null); setIcon(null) }
   const openAdd = (ctx) => { setAdding(ctx); setIcon(null); setForm({ pick: 'new', name: '', sign: 1, value: 1, icon: 'art:star' }) }
   const saveAdd = (e) => {
@@ -769,12 +892,24 @@ export function PointRules({ doc, update }) {
                   <input className="cr-rules__name" value={k.name} maxLength={60} onChange={(e) => setSkill(k.id, { name: e.target.value })} aria-label="Name" />
                   <input className={`cr-rules__val ${k.value < 0 ? 'is-neg' : ''}`} type="number" min={k.value < 0 ? -10 : 1} max={k.value < 0 ? -1 : 10} value={k.value}
                     onChange={(e) => { const v = Math.min(10, Math.abs(Math.round(Number(e.target.value) || 0))); if (v) setSkill(k.id, { value: k.value < 0 ? -v : v }) }} aria-label="Points" />
-                  {!fixed && <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-rules__del" onClick={() => remove(ctx, k)} aria-label={`Remove ${k.name}`} title="Remove"><Icon.trash /></button>}
+                  <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-rules__del" onClick={() => remove(ctx, k)} aria-label={`Remove ${k.name}`} title="Remove"><Icon.trash /></button>
                 </div>
                 {icon === `${ctx}:${k.id}` && <IconGrid value={k.icon} onPick={(ic) => { setSkill(k.id, { icon: ic }); setIcon(null) }} />}
               </div>
             ))}
-            {fixed && <p className="cr-rules__note">Fixed step – you can rename these and change their points and icons.</p>}
+            {fixed && (
+              <>
+                {POINT_RULES[ctx].filter((key) => !list.some((x) => x.key === key) && skillByKey(doc, key)).length > 0 && (
+                  <div className="cr-rules__restore">
+                    <span>Add back:</span>
+                    {POINT_RULES[ctx].filter((key) => !list.some((x) => x.key === key)).map((key) => skillByKey(doc, key)).filter(Boolean).map((k) => (
+                      <button key={k.id} type="button" className="cr-plan__restorebtn" onClick={() => restore(ctx, k)}><Icon.plus />{k.name}</button>
+                    ))}
+                  </div>
+                )}
+                <p className="cr-rules__note">Fixed step – you can rename, re-score or remove the items you don’t use; this step only gives points for the ones listed.</p>
+              </>
+            )}
             {!fixed && adding !== ctx && (
               <button type="button" className="cr-rules__addbtn" onClick={() => openAdd(ctx)}><Icon.plus />Add point</button>
             )}
@@ -811,6 +946,12 @@ export function PointRules({ doc, update }) {
           </section>
         )
       })}
+      {/* az Attendance alatt: szaggatott vonallal leválasztott, külön blokk */}
+      <div className="cr-rules__divider" role="separator" />
+      <section className="cr-rules__ctx cr-rules__privs">
+        <h3>Privileges <small className="cr-muted">· unlock at a level, no points spent</small></h3>
+        <PrivilegeEditor doc={doc} update={update} />
+      </section>
     </div>
   )
 }
@@ -818,7 +959,6 @@ export function PointRules({ doc, update }) {
 // ── Class panel: tagok – szerkesztés, törlés, felvétel ──
 export function ClassMembers({ doc, update }) {
   const [text, setText] = useState('')
-  const [avatarOf, setAvatarOf] = useState(null) // annak a diáknak az id-ja, akinek az avatar-szerkesztője nyitva van
   const [copied, setCopied] = useState(false)
   const copyCodes = async () => {
     const t = sortStudents(doc.students).map((s) => `${fullName(s)}\t${s.code || ''}`).join('\n')
@@ -840,28 +980,22 @@ export function ClassMembers({ doc, update }) {
   return (
     <div className="cr-members">
       <div className="cr-members__bar">
-        <p className="cr-muted">The personal code opens a student's own full report on the class page.</p>
+        <p className="cr-muted">The personal code opens a student's own full report on the class page. An e-mail address is optional: it is only used to notify the student when you reply – the message text is never e-mailed.</p>
         <button className="cr-btn cr-btn--sm" onClick={copyCodes}><Icon.list />{copied ? 'Copied' : 'Copy codes'}</button>
       </div>
       <ul className="cr-members__list">
         {sortStudents(doc.students).map((s) => (
-          <li key={s.id} className={avatarOf === s.id ? 'is-open' : ''}>
-            <button type="button" className="cr-members__av" onClick={() => setAvatarOf((x) => (x === s.id ? null : s.id))} aria-expanded={avatarOf === s.id} aria-label={`Change ${fullName(s)}’s avatar`} title="Change avatar">
-              <Avatar a={s.avatar} />
-            </button>
+          <li key={s.id}>
+            <span className="cr-members__av" aria-hidden="true"><Avatar a={s.avatar} /></span>
             <input value={s.last} placeholder="Surname" onChange={(e) => setStudent(s.id, { last: e.target.value })} aria-label="Surname" />
             <input value={s.first} placeholder="First name" onChange={(e) => setStudent(s.id, { first: e.target.value })} aria-label="First name" />
             <input className="cr-members__nick" value={s.nick || ''} placeholder="Nickname" maxLength={30} onChange={(e) => setStudent(s.id, { nick: e.target.value })} aria-label={`Nickname of ${fullName(s)}`} title="Nickname (optional) – shown in class instead of the first name" />
+            <input className={`cr-members__email ${s.email && !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(s.email) ? 'is-invalid' : ''}`} type="email" inputMode="email" autoComplete="off" value={s.email || ''} maxLength={120} placeholder="E-mail (optional)"
+              onChange={(e) => setStudent(s.id, { email: e.target.value.trim() })} aria-label={`E-mail of ${fullName(s)}`} title="Optional – the student gets a notification (never the message text) when you reply to them" />
             <code className="cr-members__code" title="Personal code">{s.code || '—'}</code>
             <button className="cr-iconbtn cr-iconbtn--sm" title="New code" aria-label={`New code for ${fullName(s)}`}
               onClick={() => window.confirm(`New code for ${fullName(s)}? The old one stops working.`) && setStudent(s.id, { code: newCode(new Set(doc.students.map((x) => x.code))) })}><Icon.reset /></button>
             <button className="cr-iconbtn cr-iconbtn--sm" onClick={() => remove(s)} aria-label={`Remove ${fullName(s)}`}><Icon.trash /></button>
-            {avatarOf === s.id && (
-              <div className="cr-members__avedit">
-                <AvatarEditor value={s.avatar} onChange={(a) => setStudent(s.id, { avatar: a })} teacherLevel={levelIndex(positiveTotal(doc.events.filter((e) => e.s === s.id)))} />
-                <div className="cr-form__actions"><span className="cr-spacer" /><button type="button" className="cr-btn cr-btn--sm cr-btn--primary" onClick={() => setAvatarOf(null)}>Done</button></div>
-              </div>
-            )}
           </li>
         ))}
       </ul>
@@ -872,5 +1006,45 @@ export function ClassMembers({ doc, update }) {
         <div className="cr-form__actions"><span className="cr-spacer" /><button className="cr-btn cr-btn--primary" type="submit" disabled={!parsed.length}><Icon.plus />Add {parsed.length || ''}</button></div>
       </form>
     </div>
+  )
+}
+
+// ── Class panel → Avatars: az osztály avatar-stílusa és a diákok avatarja ──
+function ClassAvatars({ doc, update }) {
+  return (
+    <div className="cr-classav">
+      <h3 className="cr-settings__h">Style <small className="cr-muted">· for this class</small></h3>
+      <AvatarThemePicker value={doc.avatarTheme || 'monsters'} onChange={(t) => update((d) => ({ ...d, avatarTheme: t }))} />
+      <h3 className="cr-settings__h">Student avatars <small className="cr-muted">· pick a student to change their avatar</small></h3>
+      <StudentAvatars doc={doc} update={update} />
+    </div>
+  )
+}
+function StudentAvatars({ doc, update }) {
+  const [open, setOpen] = useState(null)
+  const setStudent = (id, patch) => update((d) => ({ ...d, students: d.students.map((s) => (s.id === id ? { ...s, ...patch } : s)) }))
+  if (!doc.students.length) return <p className="cr-hint">Add students first (Class → Students).</p>
+  return (
+    <ul className="cr-stavatars">
+      {sortStudents(doc.students).map((s) => {
+        const lv = levelIndex(positiveTotal(doc.events.filter((e) => e.s === s.id)))
+        return (
+          <li key={s.id} className={open === s.id ? 'is-open' : ''}>
+            <button type="button" className="cr-stavatars__row" onClick={() => setOpen((x) => (x === s.id ? null : s.id))} aria-expanded={open === s.id}>
+              <span className="cr-stavatars__av"><Avatar a={s.avatar} /></span>
+              <b>{fullName(s)}</b>
+              <small>{LEVELS[lv - 1]?.name || 'No level yet'}</small>
+              <span className="cr-stavatars__edit"><Icon.pencil />{open === s.id ? 'Close' : 'Change'}</span>
+            </button>
+            {open === s.id && (
+              <div className="cr-stavatars__editor">
+                <AvatarEditor value={s.avatar} onChange={(a) => setStudent(s.id, { avatar: a })} teacherLevel={lv} />
+                <p className="cr-muted">Gold star: a reward {nameOf(s)} has unlocked. Lock: above {nameOf(s)}’s level – the student can’t pick it yet, but you can still give it.</p>
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

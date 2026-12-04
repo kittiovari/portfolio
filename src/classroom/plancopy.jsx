@@ -44,9 +44,11 @@ export function copiedPlan(plan, fromKey, toKey) {
   return { title: plan.title || '', items }
 }
 
-export function PlanCopy({ cls, plan, fromKey, onClose }) {
+export function PlanCopy({ cls, plan, fromKey, doc = null, update = null, onClose }) {
   const { list } = useClassList()
-  const targets = list.filter((c) => c.id !== cls && !c.archived)
+  // ugyanabba az osztályba is másolhatunk, de csak másik időpontra (az élő dokumentumba írunk, nincs szerverkör)
+  const targets = list.filter((c) => !c.archived || c.id === cls)
+  const same = to_ => to_ === cls
   const [to, setTo] = useState(null)
   const [target, setTarget] = useState(null) // { raw, view } | 'loading' | 'error'
   const [toKey, setToKey] = useState('')
@@ -56,6 +58,13 @@ export function PlanCopy({ cls, plan, fromKey, onClose }) {
   useEffect(() => {
     if (!to) return undefined
     let live = true
+    if (same(to) && doc) {
+      const tl = lessonTimeline(doc)
+      const nk = nextLessonKey(doc)
+      const first = tl.find((k) => (!nk || k >= nk) && k !== fromKey) || tl.find((k) => k !== fromKey) || ''
+      setTarget({ raw: doc, view: doc }); setToKey(first); setMsg(null)
+      return undefined
+    }
     setTarget('loading'); setToKey(''); setMsg(null)
     loadTarget(to).then((t) => {
       if (!live) return
@@ -69,17 +78,25 @@ export function PlanCopy({ cls, plan, fromKey, onClose }) {
   const timeline = tgt ? lessonTimeline(tgt.view) : []
   const hasSchedule = Boolean(tgt?.view.schedule?.length)
   const nextKey = tgt ? nextLessonKey(tgt.view) : null
-  const upcoming = timeline.filter((k) => !nextKey || k >= nextKey)
+  // a tanév bármelyik órája választható – korábbi (már megtartott) óra is, pl. pótláshoz vagy utólagos rögzítéshez
+  const upcoming = timeline.filter((k) => !(same(to) && k === fromKey))
   const existing = tgt && toKey ? tgt.view.plans?.[toKey] : null
   const hasContent = (p) => Boolean(p?.title?.trim() || (p?.items || []).some((it) => (it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length))
-  const label = (c) => c?.label || c?.id
+  const label = (c) => (c?.label || c?.id)
   const toLabel = label(targets.find((c) => c.id === to))
 
   const copy = async () => {
     if (!tgt || !toKey || busy) return
-    if (hasContent(existing) && !window.confirm(`${toLabel} already has a plan for ${lessonLabel(toKey)}. Replace it?`)) return
+    if (same(to) && toKey === fromKey) return
+    if (hasContent(existing) && !window.confirm(`${toLabel} already has a plan for ${lessonLabel(toKey)}. Replace it?${toKey < (nextKey || '') ? ' (Points already given in that lesson stay in the reports.)' : ''}`)) return
     setBusy(true); setMsg(null)
     try {
+      if (same(to) && update) {
+        // ugyanaz az osztály: a fájlok már megvannak, a másolat az élő dokumentumba kerül
+        update((d) => ({ ...d, plans: { ...(d.plans || {}), [toKey]: copiedPlan(plan, fromKey, toKey) } }))
+        setMsg({ ok: true, text: `Copied to ${lessonLabel(toKey, { weekday: 'long', day: 'numeric', month: 'long' }, doc)}.` })
+        return
+      }
       const fileIds = [...new Set((plan.items || []).flatMap((it) => (it.moved ? [] : it.resources || [])).filter((r) => r.type === 'file' && r.fileId).map((r) => r.fileId))]
       let missing = 0
       if (fileIds.length) {
@@ -104,9 +121,9 @@ export function PlanCopy({ cls, plan, fromKey, onClose }) {
   }
 
   return (
-    <div className="cr-plancopy" role="group" aria-label="Copy this plan to another class">
+    <div className="cr-plancopy" role="group" aria-label="Copy this plan">
       <div className="cr-plancopy__head">
-        <b>Copy this plan to another class</b>
+        <b>Copy this plan</b>
         <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={onClose} aria-label="Close"><Icon.close /></button>
       </div>
       {targets.length === 0 ? (
@@ -115,7 +132,7 @@ export function PlanCopy({ cls, plan, fromKey, onClose }) {
         <>
           <div className="cr-plancopy__classes" role="radiogroup" aria-label="Class">
             {targets.map((c) => (
-              <button type="button" key={c.id} role="radio" aria-checked={to === c.id} className={`cr-plancopy__class ${to === c.id ? 'is-active' : ''}`} onClick={() => setTo(c.id)}>{label(c)}</button>
+              <button type="button" key={c.id} role="radio" aria-checked={to === c.id} className={`cr-plancopy__class ${to === c.id ? 'is-active' : ''}`} onClick={() => setTo(c.id)}>{label(c)}{c.id === cls ? <small> · another time</small> : null}</button>
             ))}
           </div>
           {target === 'loading' && <p className="cr-muted">Loading {toLabel}…</p>}

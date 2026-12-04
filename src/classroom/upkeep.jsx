@@ -152,6 +152,7 @@ export function useClassList() {
   return { list, refresh, loaded }
 }
 
+const urlSlug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '').slice(0, 24)
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '').slice(0, 12)
 
 export function AddClassSheet({ taken = [], onClose, onAdded }) {
@@ -197,9 +198,13 @@ export function AccessPanel({ cls, meta, onChanged }) {
   const [label, setLabel] = useState(meta?.label || '')
   const [pw, setPw] = useState('')
   const [msg, setMsg] = useState('')
+  const cur = meta?.slug || cls
+  const [urlName, setUrlName] = useState(cur)
+  const urlOk = /^[a-z0-9]{2,24}$/.test(urlName) && urlName !== cur
   const patch = async (body, done) => {
     setMsg('')
     const res = await fetch('/api/classes', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cls, ...body }) })
+    if (res.status === 409) { setMsg('This address is already used by another class.'); return }
     if (!res.ok) { setMsg('Could not save.'); return }
     setMsg(done); onChanged?.()
   }
@@ -207,11 +212,18 @@ export function AccessPanel({ cls, meta, onChanged }) {
     <>
       <h3 className="cr-settings__h">Class page access</h3>
       <div className="cr-upkeep">
-        <p className="cr-muted">Students open kittipedia.hu/nyelvoktatas/{cls} with the class password, then their own report with their personal code.</p>
+        <p className="cr-muted">Students open <b>kittipedia.hu/nyelvoktatas/{meta?.alias || cur}</b> with the class password, then their own report with their personal code. The address follows the class name; the permanent address below always works too.</p>
         <div className="cr-upkeep__row">
           <input className="cr-upkeep__input" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={24} aria-label="Class name" />
           <button className="cr-btn cr-btn--sm" disabled={!label.trim() || label === meta?.label} onClick={() => patch({ label: label.trim() }, 'Name saved.')}>Rename</button>
         </div>
+        {/* URL-név: a csoport állandó címe; átnevezéskor nem változik. A régi címek (9b, a névből képzett) is ide visznek. */}
+        <div className="cr-upkeep__row cr-upkeep__url">
+          <span className="cr-upkeep__prefix">kittipedia.hu/nyelvoktatas/</span>
+          <input className="cr-upkeep__input" value={urlName} onChange={(e) => setUrlName(urlSlug(e.target.value))} aria-label="Class page address" spellCheck="false" autoComplete="off" />
+          <button className="cr-btn cr-btn--sm" disabled={!urlOk} onClick={() => patch({ slug: urlName }, 'Address saved – old links still work.')}>Save address</button>
+        </div>
+        <p className="cr-muted cr-upkeep__alias">Permanent address – stays the same when you rename the class.</p>
         <div className="cr-upkeep__row">
           <input className="cr-upkeep__input" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New student password (min. 6)" autoComplete="off" spellCheck="false" aria-label="New student password" />
           <button className="cr-btn cr-btn--sm" disabled={pw.trim().length < 6} onClick={() => { patch({ password: pw }, 'Password changed – tell the class.'); setPw('') }}>Set password</button>

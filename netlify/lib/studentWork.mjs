@@ -46,10 +46,25 @@ export function findTask(doc, taskId) {
     : (doc?.plans?.[key]?.items || []).find((it) => it.id === itemId && it.role === 'extra')
   return item ? { key, item, xt: cleanXt(item.xt) } : null
 }
+const XT_SKILLS = ['reading', 'listening', 'speaking', 'writing', 'grammar', 'pronunciation', 'vocabulary']
 export function cleanXt(xt) {
   const items = Array.isArray(xt?.items) ? xt.items.slice(0, 60).map((x) => ({ a: String(x?.a || '').slice(0, 300), open: Boolean(x?.open) })) : []
   const n = (v, d) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(20, Math.round(Number(v)))) : d)
-  return { items, px: n(xt?.px, 1), py: n(xt?.py, 1), due: /^\d{4}-\d{2}-\d{2}$/.test(xt?.due || '') ? xt.due : '' }
+  // steps: hány állomást ér az útlevél-utazásban (1–5); skills / topic: miről szól (a diák ebből dönti el, mit fejleszt vele)
+  const steps = Number.isFinite(Number(xt?.steps)) ? Math.max(1, Math.min(5, Math.round(Number(xt.steps)))) : 1
+  const skills = (Array.isArray(xt?.skills) ? xt.skills : []).filter((k) => XT_SKILLS.includes(k)).slice(0, 4)
+  const topic = String(xt?.topic || '').replace(/\s+/g, ' ').trim().slice(0, 30)
+  // megoldás: a diák a beadás UTÁN látja (szöveg + fájlok); az osztály-nézetbe sosem kerül ki
+  const solution = String(xt?.solution || '').replace(/\r\n?/g, '\n').slice(0, 4000)
+  const sres = (Array.isArray(xt?.sres) ? xt.sres : []).slice(0, 6).filter((r) => r && typeof r.id === 'string').map((r) => (r.type === 'file'
+    ? { id: String(r.id).slice(0, 40), type: 'file', fileId: String(r.fileId || '').slice(0, 40), name: String(r.name || '').slice(0, 120), mime: String(r.mime || '').slice(0, 80), size: Number(r.size) || 0 }
+    : { id: String(r.id).slice(0, 40), type: 'link', url: String(r.url || '').slice(0, 500), name: String(r.name || '').slice(0, 120) }))
+  // aktualitás: a tanár jelöli, hogy a feladat szinkronban van-e az aktuális tananyaggal (nincs határidő);
+  // a nem aktuális feladatok az „Extra work archive”-ba kerülnek, és bármikor megnyithatók. A régi (határidős) feladat
+  // addig aktuális, amíg a régi határideje le nem jár.
+  const legacyDue = /^\d{4}-\d{2}-\d{2}$/.test(xt?.due || '') ? xt.due : ''
+  const current = typeof xt?.current === 'boolean' ? xt.current : !legacyDue || legacyDue >= huToday()
+  return { items, px: n(xt?.px, 1), py: n(xt?.py, 1), steps, skills, topic, solution, sres, current }
 }
 
 // kis- és nagybetű, szóköz és írásjel nem számít; '/' = elfogadható változatok
@@ -70,7 +85,8 @@ const huToday = () => {
   const z = (n) => String(n).padStart(2, '0')
   return `${hu.getFullYear()}-${z(hu.getMonth() + 1)}-${z(hu.getDate())}`
 }
-export const pastDue = (xt) => Boolean(xt.due) && huToday() > xt.due
+// már nincs határidő: a beadás nem zárul le dátum szerint (csak a tanári elfogadás zár)
+export const pastDue = () => false
 
 // ── Pont-események a diák munkáiból ──
 const h10 = (s) => crypto.createHash('sha256').update(s).digest('base64url').slice(0, 10)
@@ -80,12 +96,13 @@ export function workEvents(doc, sid, w) {
   const kx = skillId(doc, 'extra_hw'), kp = skillId(doc, 'perfect_hw')
   for (const [taskId, sub] of Object.entries(w?.subs || {})) {
     const base = { s: sid, l: sub.l, st: sub.st, sn: sub.sn || 'Extra task', src: 'x' }
-    if (sub.subOk !== false) out.push({ ...base, id: `xs-${h10(taskId)}-${sid}`, k: kx, n: 'Extra task submitted', i: 'art:extra_hw', v: sub.px ?? 1, t: sub.at })
+    if (sub.draft) continue // még nincs leadva (csak a fotók vannak feltöltve)
+    if (sub.subOk !== false) out.push({ ...base, id: `xs-${h10(taskId)}-${sid}`, k: kx, n: 'Extra task submitted', i: 'art:extra_hw', v: sub.px ?? 1, sp: sub.sp ?? 1, t: sub.at })
     if (sub.flaw) out.push({ ...base, id: `xf-${h10(taskId)}-${sid}`, k: kp, n: 'Flawless extra task', i: 'art:perfect_hw', v: sub.py ?? 1, t: sub.ft || sub.at })
   }
   for (const r of w?.reqs || []) {
     if (r.status !== 'approved') continue
-    out.push({ id: `pr-${r.id}`, s: sid, n: `Privilege: ${r.name}`, i: 'art:ticket', v: -Math.abs(r.cost), t: r.dt || r.at, src: 'x', redeem: true, ...(r.choice ? { dj: r.choice } : {}) })
+    out.push({ id: `pr-${r.id}`, s: sid, n: `Privilege: ${r.name}`, i: 'art:ticket', v: -Math.abs(Number(r.cost) || 0) || 0, t: r.dt || r.at, src: 'x', redeem: true, ...(r.choice ? { dj: r.choice } : {}) })
   }
   return out
 }
@@ -94,11 +111,21 @@ export function allWorkEvents(doc, map) {
 }
 export const stripWorkEvents = (events = []) => events.filter((e) => e?.src !== 'x')
 
+// ── Üzenetek (diák ↔ tanár, privát): w.msgs = [{ id, from: 's' | 't', text, at, read }] ──
+export const MSG_MAX = 1000
+export const MSG_THREAD_MAX = 300
+export const cleanMsg = (t) => String(t ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, MSG_MAX)
+export const pushMsg = (w, from, text) => {
+  const m = { id: crypto.randomBytes(8).toString('base64url'), from, text, at: Date.now(), read: false }
+  w.msgs = [...(w.msgs || []), m].slice(-MSG_THREAD_MAX)
+  return m
+}
+
 // a diáknak visszaadott beadás (a nyitott kérdéseknél a tanár jelölése)
 export const publicSub = (sub) => sub && ({
   a: sub.a || [], open: sub.open || '', photos: sub.photos || [], at: sub.at, upd: sub.upd,
   res: (sub.res || []).map((r, i) => (r == null ? (sub.marks?.[i] ?? null) : r)),
-  checked: Boolean(sub.checked), flaw: Boolean(sub.flaw), subOk: sub.subOk !== false, px: sub.px, py: sub.py, first: Boolean(sub.first),
+  checked: Boolean(sub.checked), flaw: Boolean(sub.flaw), subOk: sub.subOk !== false, px: sub.px, py: sub.py, sp: sub.sp ?? 1, first: Boolean(sub.first), draft: Boolean(sub.draft), paper: Boolean(sub.paper), pdel: sub.pdel || null,
 })
 
 // A diákok munkáinak beolvasása párhuzamosan (egyszerre 8 blob), időkerettel: egy nagy osztálynál
@@ -116,7 +143,7 @@ export async function loadAllWorkFast(cls, ids, { budgetMs = 4000, concurrency =
       const sid = list[i++]
       try {
         const w = await loadWork(cls, sid)
-        if (Object.keys(w.subs).length || w.reqs.length) out[sid] = w
+        if (Object.keys(w.subs).length || w.reqs.length || w.msgs.length) out[sid] = w
       } catch { /* egy hibás blob ne akassza meg a többit */ }
     }
   }
