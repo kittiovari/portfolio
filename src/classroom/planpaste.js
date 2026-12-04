@@ -23,10 +23,10 @@ const ROLE_RX = [
 export const roleOfTitle = (t) => (ROLE_RX.find(([, rx]) => rx.test(t.trim())) || [null])[0]
 
 const ORG_RX = [
-  ['pairs', /\bpairs?\b|pair ?work|párban|páros/i],
-  ['groups', /\bgroups?\b|group ?work|csoport/i],
-  ['individual', /individual|alone|önálló|egyéni/i],
-  ['frontal', /frontal|whole class|plenary|frontális/i],
+  ['pairs', /\bpairs?\b|pair ?work|\bpw\b|\bss?\s*[-–—]\s*ss?\b|párban|páros/i],
+  ['groups', /\bgroups?\b|group ?work|\bgw\b|\bteams?\b|csoport/i],
+  ['individual', /individual|alone|on (?:their|your) own|\biw\b|önálló|egyéni/i],
+  ['frontal', /frontal|whole[- ]class|plenary|class discussion|\bt\s*[-–—]\s*ss\b|frontális|közös/i],
 ]
 // több munkaforma esetén („Individual → pairs”) az elsőként említett
 const orgOf = (s) => ORG_RX.map(([id, rx]) => [id, s.search(rx)]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1])[0]?.[0] || ''
@@ -41,13 +41,15 @@ const tagsOf = (s) => TAG_RX.filter(([, rx]) => rx.test(s)).map(([id]) => id)
 // elfogadott változatok: „2. Warmer – 5'”, „2) Warmer (5 min)”, „Step 2: Warmer · 5'”, „Warmer: 5 perc”
 const HEAD = /^\s*(?:step\s*)?(?:(\d{1,2})[.):]\s*)?(.+?)\s*(?:[–—\-·:|,]\s*\(?|\()\s*(\d{1,3})\s*(?:['’′]|perc|min(?:ute)?s?\.?)\s*\)?\s*$/i
 const EXTRA = /^\s*extra task\b[^:]*:\s*(.*)$/i
-const FIELD = /^\s*[-*•]?\s*(aim|activity|org|organisation|organization|tags?|skills?|answers?|key|teacher(?:'s)?(?: notes?)?|notes?|equipment|materials?|why|how|board(?:\/prompt)?|prompt)\s*:\s*(.*)$/i
+// a munkaforma többféle néven érkezhet: Org, Organisation (form), Interaction, Grouping, Work form, Mode, Munkaforma
+const FIELD = /^\s*[-*•]?\s*(aim|activity|org|organi[sz]ation(?:\s*form)?|interaction(?:\s*pattern)?|grouping|work(?:ing)?\s*(?:form|mode)|mode|munkaforma|tags?|skills?|answers?|key|teacher(?:'s)?(?: notes?)?|notes?|equipment|materials?|why|how|board(?:\/prompt)?|prompt)\s*(?::|\s[–—]\s)\s*(.*)$/i
 const FIELD_OF = {
   aim: 'aim', activity: 'activity', how: 'activity', board: 'activity', 'board/prompt': 'activity', prompt: 'activity',
-  org: 'org', organisation: 'org', organization: 'org', tag: 'tags', tags: 'tags', skill: 'tags', skills: 'tags',
+  org: 'org', grouping: 'org', mode: 'org', munkaforma: 'org', tag: 'tags', tags: 'tags', skill: 'tags', skills: 'tags',
   equipment: 'equipment', material: 'equipment', materials: 'equipment', why: 'skip',
 }
-const fieldKey = (k) => FIELD_OF[k.toLowerCase()] || 'skip' // answers, notes, teacher notes → kimarad
+// answers, notes, teacher notes → kimarad
+const fieldKey = (k) => (/^(organi[sz]ation|interaction|work)/i.test(k) ? 'org' : FIELD_OF[k.toLowerCase()] || 'skip')
 
 const clean = (line) => line.replace(/\*\*|__/g, '').replace(/^\s*#{1,6}\s*/, '').replace(/\s+$/, '')
 
