@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { Sheet, FullScreen, Icon, play } from './ui.jsx'
-import { dayKey, fmtTime, isAbsent, makeGroups, shortName, shuffle, sortStudents, uid, pickName, nameOf } from './model.js'
+import { dayKey, fmtTime, isAbsent, makeGroups, makeGroupsByCount, shortName, shuffle, sortStudents, uid, pickName, nameOf } from './model.js'
 
 export const TOOLS = [
   { id: 'session', label: 'Timer & music', color: '#6A4BC4', icon: Icon.timer },
@@ -123,22 +123,25 @@ export function GroupMakerTool({ doc, update, onClose, onBack, initialSize = nul
   // az adott óra jelenléte szerint (a kártyáról indítva), különben a mai nap szerint
   const present = doc.students.filter((s) => !isAbsent(doc, s.id, date))
   const [view, setView] = useState('size') // size | avoid | result
-  const [size, setSize] = useState(3)
+  // a beosztás módja: párok (2 fős csoportok) vagy adott számú csoport
+  const [split, setSplit] = useState({ by: 'count', n: 3 })
   const [groups, setGroups] = useState(null)
   const byId = useMemo(() => Object.fromEntries(doc.students.map((s) => [s.id, s])), [doc.students])
 
   const [picked, setPicked] = useState(null) // koppintásos áthelyezés (érintőképernyőhöz)
-  const make = (n) => {
+  const make = (sp) => {
     setPicked(null)
-    setSize(n)
-    setGroups(makeGroups(present.map((s) => s.id), n, doc.avoid))
+    setSplit(sp)
+    const ids = present.map((s) => s.id)
+    setGroups(sp.by === 'size' ? makeGroups(ids, sp.n, doc.avoid) : makeGroupsByCount(ids, sp.n, doc.avoid))
     setView('result')
   }
   // párokhoz rögtön sorsol (a kártyáról indítva)
-  useEffect(() => { if (initialSize && present.length > 1) make(initialSize) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (initialSize && present.length > 1) make({ by: 'size', n: initialSize }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const pairs = split.by === 'size' && split.n === 2
   // mentés: a Csoportok nézet beosztását felülírja (és csak erre a napra érvényes)
   const saveAsGroups = () => {
-    update((d) => ({ ...d, groupsDate: date || dayKey(), groups: groups.map((ids, i) => ({ id: uid(), name: `${size === 2 ? 'Pair' : 'Group'} ${i + 1}`, ids })) }))
+    update((d) => ({ ...d, groupsDate: date || dayKey(), groups: groups.map((ids, i) => ({ id: uid(), name: `${pairs ? 'Pair' : 'Group'} ${i + 1}`, ids })) }))
     onClose()
   }
   // áthelyezés: target = csoport sorszáma vagy 'new' (új csoport)
@@ -161,14 +164,14 @@ export function GroupMakerTool({ doc, update, onClose, onBack, initialSize = nul
   })
 
   if (view === 'result' && groups) {
-    const label = (i) => `${size === 2 ? 'Pair' : 'Group'} ${i + 1}`
+    const label = (i) => `${pairs ? 'Pair' : 'Group'} ${i + 1}`
     return (
       <FullScreen color={t.color} onClose={onClose}>
         <div className="cr-groupres">
           {groups.map((g, i) => (
             <motion.div key={i} className={`cr-groupres__card ${picked && !g.includes(picked) ? 'is-target' : ''}`} {...dropProps(i)}
               initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-              <h3>{label(i)}{g.length === 1 && size > 1 && <small className="cr-groupres__alone"> · alone</small>}</h3>
+              <h3>{label(i)}{g.length === 1 && <small className="cr-groupres__alone"> · alone</small>}</h3>
               {g.map((id) => byId[id] && (
                 <div key={id} className={`cr-groupres__row ${picked === id ? 'is-picked' : ''}`} draggable
                   onDragStart={(e) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move' }}
@@ -180,13 +183,13 @@ export function GroupMakerTool({ doc, update, onClose, onBack, initialSize = nul
             </motion.div>
           ))}
           {picked && (
-            <div className="cr-groupres__card cr-groupres__card--new is-target" {...dropProps('new')}><h3>+ New {size === 2 ? 'pair' : 'group'}</h3></div>
+            <div className="cr-groupres__card cr-groupres__card--new is-target" {...dropProps('new')}><h3>+ New {pairs ? 'pair' : 'group'}</h3></div>
           )}
         </div>
         <div className="cr-controls cr-controls--pills">
-          <button className="cr-pillbtn" onClick={() => make(size)}><Icon.shuffle />Reshuffle</button>
+          <button className="cr-pillbtn" onClick={() => make(split)}><Icon.shuffle />Reshuffle</button>
           <button className="cr-pillbtn" onClick={saveAsGroups}><Icon.check />Save as groups</button>
-          <button className="cr-pillbtn" onClick={() => setView('size')}><Icon.back />Group size</button>
+          <button className="cr-pillbtn" onClick={() => setView('size')}><Icon.back />Number of groups</button>
         </div>
       </FullScreen>
     )
@@ -196,9 +199,18 @@ export function GroupMakerTool({ doc, update, onClose, onBack, initialSize = nul
 
   return (
     <Sheet title={t.label} color={t.color} icon={<t.icon />} onClose={onClose} onBack={onBack}>
-      <h3 className="cr-q">How many students per group?</h3>
+      <h3 className="cr-q">How many groups?</h3>
       <div className="cr-presets">
-        {[2, 3, 4, 5, 6].map((n) => <button key={n} className="cr-preset" onClick={() => make(n)} disabled={present.length < 2}>{n}</button>)}
+        {[2, 3, 4, 5, 6, 7, 8].filter((n) => n <= Math.max(2, Math.floor(present.length / 2))).map((n) => {
+          const lo = Math.floor(present.length / n)
+          const hi = Math.ceil(present.length / n)
+          return (
+            <button key={n} className="cr-preset" onClick={() => make({ by: 'count', n })} disabled={present.length < 2}>
+              {n}<small className="cr-preset__sub">{lo === hi ? lo : `${lo}–${hi}`} each</small>
+            </button>
+          )
+        })}
+        <button className="cr-preset" onClick={() => make({ by: 'size', n: 2 })} disabled={present.length < 2}>Pairs<small className="cr-preset__sub">2 each</small></button>
       </div>
       <p className="cr-hint">{present.length} student{present.length === 1 ? '' : 's'} present{doc.avoid.length ? ` · ${doc.avoid.length} pair${doc.avoid.length === 1 ? '' : 's'} kept apart` : ''}</p>
       <button className="cr-link cr-link--center" onClick={() => setView('avoid')}>Keep apart <Icon.next /></button>

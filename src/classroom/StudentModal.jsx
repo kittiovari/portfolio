@@ -594,9 +594,89 @@ export function AttendanceWizard({ doc, date, preselect = null, onSave, onClose 
   )
 }
 
+// ── Pontadás csoportonként / páronként: csoport kiválasztása → pont (alapból 1×, ±) → Add → következő csoport ──
+function UnitAward({ doc, skill, sets, presentIds, onAward, onBack, onClose }) {
+  const [setId, setSetId] = useState(sets[0].id)
+  const set = sets.find((x) => x.id === setId) || sets[0]
+  const [cur, setCur] = useState(set.units[0]?.id || null)
+  const [times, setTimes] = useState(1)
+  const [given, setGiven] = useState({}) // `${setId}:${unitId}` → összes adott pont
+  const unit = set.units.find((u) => u.id === cur) || null
+  const byId = Object.fromEntries(doc.students.map((s) => [s.id, s]))
+  const pts = skill.value * times
+  const sign = (n) => (n > 0 ? `+${n}` : `${n}`)
+  const pickSet = (id) => { setSetId(id); setCur(sets.find((x) => x.id === id)?.units[0]?.id || null); setTimes(1) }
+  const add = () => {
+    if (!unit) return
+    const ids = unit.ids.filter((id) => presentIds.includes(id))
+    if (!ids.length) return
+    onAward(skill, ids, unit.label, times > 1 ? Object.fromEntries(ids.map((id) => [id, times])) : null)
+    const k = `${set.id}:${unit.id}`
+    setGiven((g) => ({ ...g, [k]: (g[k] || 0) + pts }))
+    // a következő, még pont nélküli csoport/pár
+    const i = set.units.findIndex((u) => u.id === unit.id)
+    const rest = [...set.units.slice(i + 1), ...set.units.slice(0, i)]
+    const next = rest.find((u) => !given[`${set.id}:${u.id}`])
+    if (next) setCur(next.id)
+    setTimes(1)
+  }
+  return (
+    <div className="cr-uaward">
+      {sets.length > 1 && (
+        <label className="cr-field cr-uaward__set"><span>From</span>
+          <select value={set.id} onChange={(e) => pickSet(e.target.value)}>
+            {sets.map((x) => <option key={x.id} value={x.id}>{x.label} ({x.units.length})</option>)}
+          </select>
+        </label>
+      )}
+      <label className="cr-field cr-uaward__pick"><span>{set.label.replace(/s$/, '')}</span>
+        <select value={cur || ''} onChange={(e) => { setCur(e.target.value); setTimes(1) }}>
+          {set.units.map((u) => {
+            const g = given[`${set.id}:${u.id}`]
+            return <option key={u.id} value={u.id}>{g ? '✓ ' : ''}{u.label}{g ? ` (${sign(g)})` : ''}</option>
+          })}
+        </select>
+      </label>
+      {unit && (
+        <div className="cr-uaward__card">
+          <ul className="cr-uaward__members">
+            {unit.ids.map((id) => byId[id]).filter(Boolean).map((s) => {
+              const away = !presentIds.includes(s.id)
+              return <li key={s.id} className={away ? 'is-absent' : ''}><Avatar a={s.avatar} /><span>{pickName(s, doc.students)}</span>{away && <small>absent</small>}</li>
+            })}
+          </ul>
+          <div className="cr-uaward__row">
+            <span className="cr-times" title="How many times the points are given to each member">
+              <button type="button" className="cr-iconbtn" aria-label="Fewer points" onClick={() => setTimes((n) => Math.max(1, n - 1))} disabled={times <= 1}>−</button>
+              <b className={`cr-uaward__pts ${pts < 0 ? 'is-neg' : 'is-pos'}`}>{sign(pts)}</b>
+              <button type="button" className="cr-iconbtn" aria-label="More points" onClick={() => setTimes((n) => Math.min(20, n + 1))}>+</button>
+            </span>
+            <span className="cr-spacer" />
+            <button type="button" className="cr-btn cr-btn--primary" onClick={add}><Icon.plus />Add {sign(pts)} to {unit.label}</button>
+          </div>
+        </div>
+      )}
+      {Object.keys(given).length > 0 && (
+        <p className="cr-uaward__done">
+          {set.units.filter((u) => given[`${set.id}:${u.id}`]).map((u) => <span key={u.id}>✓ {u.label} {sign(given[`${set.id}:${u.id}`])}</span>)}
+        </p>
+      )}
+      <div className="cr-form__actions">
+        {onBack && <button className="cr-btn" onClick={onBack}>Back</button>}
+        <span className="cr-spacer" />
+        <button className="cr-btn cr-btn--primary" onClick={onClose}>Done</button>
+      </div>
+    </div>
+  )
+}
+
 // ── Pontadás egy lépéshez – két lépésben (mint a jelenlét és a házi) ──
 // 1. Mi­ért? (a lépéshez megadott pontok)  2. Ki kapja? (a hiányzók halványan, nem választhatók)
-export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [], units = null, unitLabel = 'group', onSave, onClose }) {
+export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [], units = null, unitLabel = 'group', unitSets = null, onAward, onSave, onClose }) {
+  // csoportonként / páronként: a mentett csoportok és a padtársak közül választva, egyenként hozzáadva
+  const sets = (unitSets || (units ? [{ id: unitLabel, label: unitLabel === 'pair' ? 'Pairs' : 'Groups', units }] : []))
+    .map((x) => ({ ...x, units: x.units.filter((u) => u.ids.some((id) => presentIds.includes(id))) })).filter((x) => x.units.length)
+  const [byUnit, setByUnit] = useState(() => Boolean(onAward) && sets.length > 0 && !preselect.length)
   const [skill, setSkill] = useState(skills.length === 1 ? skills[0] : null)
   const [who, setWho] = useState(() => new Set(preselect.filter((id) => presentIds.includes(id))))
   // „Összesítve”: a feladatsor végén megszámolt hibátlan megoldások – diákonként a darabszám × a tétel pontja
@@ -648,6 +728,15 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
       ) : (
         <>
           <p className="cr-hwwiz__q"><SkillArt skill={skill} className="cr-art cr-art--md" /> {skill.name} <b className={skill.value < 0 ? 'is-neg' : 'is-pos'}>{skill.value > 0 ? `+${skill.value}` : skill.value}</b> – who?</p>
+          {sets.length > 0 && onAward && (
+            <div className="cr-seg cr-ptwiz__mode" role="tablist" aria-label="Give points to">
+              <button role="tab" aria-selected={byUnit} className={byUnit ? 'is-active' : ''} onClick={() => setByUnit(true)}>By group / pair</button>
+              <button role="tab" aria-selected={!byUnit} className={!byUnit ? 'is-active' : ''} onClick={() => setByUnit(false)}>Pick students</button>
+            </div>
+          )}
+          {byUnit && sets.length > 0 && onAward ? (
+            <UnitAward doc={doc} skill={skill} sets={sets} presentIds={presentIds} onAward={onAward} onBack={skills.length > 1 ? () => setSkill(null) : null} onClose={onClose} />
+          ) : (<>
           <div className="cr-hwwiz__quick">
             {!tally && <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set(present.map((s) => s.id)))}>Everyone</button>}
             {!tally && <button className="cr-btn cr-btn--sm" onClick={() => setWho(new Set())}>Nobody</button>}
@@ -717,6 +806,7 @@ export function PointsWizard({ doc, skills, stepTitle, presentIds, preselect = [
               ? <button className="cr-btn cr-btn--primary" disabled={!tallyIds.length} onClick={() => onSave(skill, tallyIds, counts)}>Save</button>
               : <button className="cr-btn cr-btn--primary" disabled={!who.size} onClick={() => onSave(skill, [...who], times > 1 ? Object.fromEntries([...who].map((id) => [id, times])) : null)}>Save</button>}
           </div>
+          </>)}
         </>
       )}
     </Sheet>
