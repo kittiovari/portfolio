@@ -513,9 +513,18 @@ export default function Classroom({ clsId = null }) {
           const here = doc.students.filter((s) => doc.attendance?.[date]?.[s.id] !== 'absent').map((s) => s.id)
           return (
             <PointsWizard key="points" doc={doc} skills={step && stepSkills(doc, item).length ? stepSkills(doc, item) : generalSkills} stepTitle={step ? step.title : 'Points for any task'} presentIds={here} preselect={modal.preselect || []}
-              units={item?.org === 'pairs' ? (doc.deskmates || []).map((ids, i) => ({ id: `d${i}`, label: `Desk ${i + 1}`, ids }))
-                : item?.org === 'groups' ? groupsToday.map((g) => ({ id: g.id, label: g.name, ids: g.ids })) : null}
-              unitLabel={item?.org === 'pairs' ? 'pair' : 'group'}
+              unitSets={(() => {
+                // a mentett csoportok/párok („Save as groups”) és a padtársak – a munkaformához illő elöl
+                const saved = groupsToday.filter((g) => (g.ids || []).length).map((g) => ({ id: g.id, label: g.name, ids: g.ids }))
+                const pairsSaved = saved.length > 0 && saved.every((g) => g.ids.length <= 2)
+                const desks = (doc.deskmates || []).filter((ids) => ids?.length).map((ids, i) => ({ id: `d${i}`, label: `Desk ${i + 1}`, ids }))
+                const list = [
+                  saved.length ? { id: 'groups', label: pairsSaved ? 'Pairs' : 'Groups', units: saved } : null,
+                  desks.length ? { id: 'desks', label: 'Desk pairs', units: desks } : null,
+                ].filter(Boolean)
+                return item?.org === 'pairs' && !pairsSaved ? list.reverse() : list
+              })()}
+              onAward={(skill, ids, label, counts) => award(ids, skill, label, step || null, counts)}
               onClose={closeModal}
               onSave={(skill, ids, counts) => { award(ids, skill, `${ids.length} student${ids.length === 1 ? '' : 's'}`, null, counts); closeModal() }} />
           )

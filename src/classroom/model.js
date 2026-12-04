@@ -573,6 +573,24 @@ export function shuffle(arr) {
   return a
 }
 
+// adott számú, lehetőleg egyforma méretű csoport (a létszám különbsége legfeljebb 1)
+export function makeGroupsByCount(ids, count, avoid = []) {
+  const n = Math.max(1, Math.min(count, ids.length))
+  const bad = new Set(avoid.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]))
+  let best = null
+  let bestScore = Infinity
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const order = shuffle(ids)
+    const groups = Array.from({ length: n }, () => [])
+    order.forEach((id, i) => groups[i % n].push(id))
+    let score = 0
+    for (const g of groups) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (bad.has(`${g[i]}|${g[j]}`)) score++
+    if (score < bestScore) { best = groups; bestScore = score }
+    if (score === 0) break
+  }
+  return best
+}
+
 export function makeGroups(ids, size, avoid = []) {
   // pontos méretű csoportok; a maradék a végén külön kis csoport (ha 1 fő, a tanár dönt róla)
   const n = Math.max(1, Math.ceil(ids.length / size))
