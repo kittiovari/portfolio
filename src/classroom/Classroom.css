@@ -2969,3 +2969,9 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-awpts b { min-width: 2.6rem; text-align: center; font-size: 1.15rem; font-weight: 800; }
 .cr-awpts b.is-pos { color: #2F6B2A; }
 .cr-awpts b.is-neg { color: #B4443B; }
+
+/* tanári idővonal: az óra címe teljes hosszban, saját sorban a dátum alatt (nem vágódik le) */
+.cr-lboard .cr-lpick__btn { flex-wrap: wrap; row-gap: 0.15rem; }
+.cr-lboard .cr-lpick__btn .cr-lpick__title { order: 9; flex: 1 0 100%; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; font-size: 0.95rem; }
+.cr-lboard .cr-lpick__btn .cr-lpick__title::before { content: none; }
+.cr-lboard .cr-lpick__btn > svg { margin-left: auto; }
