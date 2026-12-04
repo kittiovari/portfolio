@@ -2074,6 +2074,10 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-qchip button { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
 .cr-qchip button svg { width: 12px; height: 12px; }
 .cr-qturn__pick { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.cr-qturn.is-now { border-color: #3F6E9A; box-shadow: 0 0 0 1px #3F6E9A inset; }
+.cr-qturn__done { font-size: 0.78rem; font-weight: 700; color: #3F7D4E; }
+.cr-qset__per { flex: 0 1 180px !important; }
+.cr-qset__empty { margin: 0; padding: 0.8rem; border-radius: 14px; background: #F3F7FB; font-size: 0.9rem; }
 .cr-qpick { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.5rem 0.15rem 0.2rem; border-radius: 999px; border: 1px solid rgba(36, 20, 34, 0.14); background: #fff; font: inherit; font-size: 0.8rem; cursor: pointer; }
 .cr-qpick .cr-avatar { width: 20px; height: 23px; }
 .cr-qpick small { color: var(--muted); font-size: 0.7rem; }
@@ -2869,3 +2873,37 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-xcard__files:hover { background: rgba(36, 20, 34, 0.06); color: var(--ink); }
 /* a leírás a kártyán legfeljebb két sor */
 .cr-xcard .cr-xcard__note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Pontadás csoportonként / páronként */
+.cr-ptwiz__mode { margin-bottom: 0.8rem; }
+.cr-uaward { display: grid; gap: 0.8rem; }
+.cr-uaward__card { display: grid; gap: 0.8rem; padding: 0.9rem 1rem; border-radius: 18px; background: #F3F7FB; border: 1px solid rgba(63, 110, 154, 0.2); }
+.cr-uaward__members { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cr-uaward__members li { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem 0.2rem 0.25rem; border-radius: 999px; background: #fff; font-weight: 600; font-size: 0.9rem; }
+.cr-uaward__members .cr-avatar { width: 26px; height: 29px; }
+.cr-uaward__members li.is-absent { opacity: 0.45; }
+.cr-uaward__members small { color: var(--muted); font-weight: 500; }
+.cr-uaward__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.cr-uaward__row .cr-times { display: inline-flex; align-items: center; gap: 0.5rem; }
+.cr-uaward__pts { min-width: 2.6ch; text-align: center; font-family: var(--font-heading); font-size: 1.35rem; }
+.cr-uaward__pts.is-pos { color: #3F7D4E; }
+.cr-uaward__pts.is-neg { color: #B4483C; }
+.cr-uaward__done { margin: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; font-size: 0.85rem; font-weight: 700; color: #3F7D4E; }
+.cr-preset__sub { display: block; margin-top: 0.15rem; font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+
+/* Diákoldal: a legutóbbi óra dobogósai az avatarok fölött */
+.cr-spodium { margin: 0 auto 1.2rem; max-width: 640px; padding: 1rem 1.2rem 0; border-radius: 22px; background: #fff; box-shadow: 0 1px 0 rgba(36, 20, 34, 0.06), 0 8px 24px -16px rgba(36, 20, 34, 0.25); overflow: hidden; }
+.cr-spodium__h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.2rem 0.5rem; margin: 0 0 0.8rem; font-family: var(--font-heading); font-size: 1.1rem; text-align: center; }
+.cr-spodium__h small { font-family: var(--font-body, inherit); font-weight: 500; font-size: 0.82rem; color: var(--muted); }
+.cr-spodium__icon { width: 20px; height: 20px; align-self: center; color: #C99A2E; }
+.cr-spodium__stage { display: flex; align-items: flex-end; justify-content: center; gap: 0.5rem; }
+.cr-spodium__col { flex: 1 1 0; max-width: 190px; display: flex; flex-direction: column; align-items: center; }
+.cr-spodium__who { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.5rem; margin-bottom: 0.35rem; }
+.cr-spodium__one { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-width: 0; }
+.cr-spodium__one b { font-size: 0.85rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.cr-spodium__face .cr-avatar { width: 46px; height: 52px; }
+.cr-spodium__col.is-p1 .cr-spodium__face .cr-avatar { width: 58px; height: 65px; }
+.cr-spodium__block { width: 100%; display: grid; place-items: center; border-radius: 12px 12px 0 0; background: #F4EEE7; }
+.cr-spodium__col.is-p1 .cr-spodium__block { height: 64px; background: #F7EBCB; }
+.cr-spodium__col.is-p2 .cr-spodium__block { height: 44px; }
+.cr-spodium__col.is-p3 .cr-spodium__block { height: 30px; }
+.cr-spodium__medal { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-family: var(--font-heading); font-weight: 700; font-size: 0.85rem; color: #3B2A1E; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); }

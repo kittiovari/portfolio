@@ -8,7 +8,7 @@ import { hasSession, json } from '../lib/security.mjs'
 import { isClass, loadClass, withSchool, loadAvatars, mergeAvatars, loadRegistry } from '../lib/classroomStore.mjs'
 import { cleanXt } from '../lib/studentWork.mjs'
 import { privilegesOf } from '../lib/privileges.mjs'
-import { quizletOn, turnStart, turnEnd, helpersOn, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
+import { quizletOn, unitOn, helpersOn, newestSet, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
 
 const dayKey = (d = new Date()) => {
   const z = (n) => String(n).padStart(2, '0')
@@ -63,6 +63,27 @@ export default async (req, context) => {
     // csoportok csak arra a napra érvényesek, amikor készültek
     const groups = []
     const deskmates = []
+    // a legutóbbi óra dobogósai (a nap legtöbb pontját gyűjtők, holtversenyben közös fokon) – csak a
+    // helyezés és a név megy ki, pontszám nem (a pontokat mindenki csak a saját kódjával látja)
+    const podium = (() => {
+      const byDay = new Map()
+      for (const e of doc.events || []) {
+        if (!ids.has(e.s)) continue
+        const d = dayKey(new Date(e.t))
+        if (d > today) continue
+        const t = byDay.get(d) || {}
+        t[e.s] = (t[e.s] || 0) + (Number(e.v) || 0)
+        byDay.set(d, t)
+      }
+      for (const day of [...byDay.keys()].sort().reverse()) {
+        const groups = new Map()
+        for (const [id, v] of Object.entries(byDay.get(day))) if (v > 0) groups.set(v, [...(groups.get(v) || []), id])
+        if (!groups.size) continue
+        const places = [...groups.entries()].sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, list], i) => ({ place: i + 1, ids: list }))
+        return { day, places }
+      }
+      return null
+    })()
     const skills = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])].map((k) => ({ id: k.id, key: k.key, name: k.name, icon: k.icon, value: k.value }))
 
     // Minden betervezett óra (a tanév idővonala), a házi-ellenőrzés az előző óra házijából
@@ -120,7 +141,7 @@ export default async (req, context) => {
     const next = [...lessons].reverse().find((l) => !l.upcoming) || null
 
     return json(200, {
-      students, events, groups, deskmates, skills, lessons,
+      students, events, groups, deskmates, skills, lessons, podium,
       calendar: doc.calendar || {}, units: doc.units || [], shortDays,
       // kompatibilitás: a legutóbbi megtartott (vagy éppen zajló) óra
       plan: next ? { title: next.title, items: next.items } : { title: '', items: [] },
@@ -139,8 +160,14 @@ export default async (req, context) => {
       // Quizlet: link, az aktuális felelős(ök) és a legújabb szókészlet dátuma; dolgozatok és szódolgozat-rend
       ...(quizletOn(doc) ? (() => {
         const q = doc.quizlet
-        const from = turnStart(q, today)
-        return { quizlet: { url: /^https:\/\//.test(q.url || '') ? q.url : '', helpers: helpersOn(doc, today), from, to: turnEnd(q, from), lastSet: q.lastSet?.at || null, lastSetTitle: String(q.lastSet?.title || '').slice(0, 80), lastSetUrl: /^https:\/\//.test(q.lastSet?.url || '') ? q.lastSet.url : '' } }
+        const u = unitOn(doc, today)
+        const set = newestSet(doc, today)
+        const https = (x) => (/^https:\/\//.test(x || '') ? x : '')
+        return { quizlet: {
+          url: https(q.url), helpers: helpersOn(doc, today),
+          unit: u ? { name: String(u.name || '').slice(0, 80), from: u.from, to: u.to || u.from } : null,
+          lastSet: set?.at || null, lastSetTitle: set ? String(set.unit.name || '').slice(0, 80) : '', lastSetUrl: set ? https(set.url) : '',
+        } }
       })() : {}),
       tests: upcomingTests(doc, today, 12).map((t) => { const l = testLesson(doc, t); return { id: t.id, date: t.date, kind: t.kind || 'test', title: String(t.title || '').slice(0, 80), ...(l ? { period: l.period, time: l.time } : {}) } }),
       vocabQuiz: doc.vocabQuiz?.mode && doc.vocabQuiz.mode !== 'off' ? { mode: doc.vocabQuiz.mode, weekday: Number(doc.vocabQuiz.weekday) || 1 } : null,

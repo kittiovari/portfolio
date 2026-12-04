@@ -886,7 +886,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
       </button>
 
       </>)}
-      {tab === 'quizlet' && (<><QuizletSettings doc={doc} update={update} /><TestsSettings doc={doc} update={update} /></>)}
+      {tab === 'quizlet' && (<><QuizletSettings doc={doc} update={update} onOpenUnits={() => setTab('units')} /><TestsSettings doc={doc} update={update} /></>)}
       {tab === 'access' && (<>
       <AccessPanel cls={cls} meta={meta} onChanged={onClassesChanged} />
       </>)}

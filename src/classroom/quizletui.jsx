@@ -4,7 +4,7 @@ import { Icon } from './ui.jsx'
 import { Art } from './art.jsx'
 import { dayKey, nameOf, sortStudents, uid, lessonLabel } from './model.js'
 import {
-  turnStart, turnEnd, nextTurnStart, suggestHelpers, turnCounts, TEST_KINDS, testKindLabel, WEEKDAY_NAMES, lessonsOnDay, testLesson, upcomingTests, nextVocabQuiz, mondayOf,
+  unitsSorted, unitOn, helpersOf, unitEntry, suggestHelpers, turnCounts, TEST_KINDS, testKindLabel, WEEKDAY_NAMES, lessonsOnDay, testLesson, upcomingTests, nextVocabQuiz,
 } from './quizlet.js'
 
 /*
@@ -14,95 +14,93 @@ import {
 
 const fmtDay = (k, opts = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(`${k.slice(0, 10)}T12:00`).toLocaleDateString('en-GB', opts)
 
-// ── Egy forduló felelősei: választás az avatarokból, „igazságos” javaslat ──
-function TurnPicker({ doc, start, label, per, exclude, onSet }) {
-  const q = doc.quizlet || {}
-  const chosen = q.turns?.[start] || []
+// ── Egy unit Quizlet-felelőse(i): választás az avatarokból, „igazságos” javaslat, a szókészlet linkje ──
+function UnitPicker({ doc, unit, per, exclude, isNow, onSet, onUrl }) {
+  const e = unitEntry(doc, unit.id)
+  const chosen = helpersOf(doc, unit.id)
+  const [open, setOpen] = useState(isNow && !chosen.length)
   const counts = turnCounts(doc)
   const toggle = (id) => onSet(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id])
+  const name = unit.name?.trim() || 'Unnamed unit'
   return (
-    <div className="cr-qturn">
+    <div className={`cr-qturn ${isNow ? 'is-now' : ''}`}>
       <div className="cr-qturn__head">
-        <b>{label}</b>
-        <small>{fmtDay(start)} – {fmtDay(turnEnd(q, start))}</small>
+        <b>{name}</b>
+        <small>{unit.from ? `${fmtDay(unit.from)} – ${fmtDay(unit.to || unit.from)}` : 'no dates yet'}{isNow ? ' · now' : ''}</small>
         <span className="cr-spacer" />
-        <button type="button" className="cr-btn cr-btn--sm" onClick={() => onSet(suggestHelpers(doc, per, exclude))} title="Picks the students who have had the fewest turns so far">
-          <Icon.shuffle />Suggest {per > 1 ? `${per} students` : 'a student'}
+        <button type="button" className="cr-btn cr-btn--sm" onClick={() => onSet(suggestHelpers(doc, per, exclude))} title="Picks the students who have had the fewest units so far">
+          <Icon.shuffle />Suggest
         </button>
+        <button type="button" className="cr-btn cr-btn--sm" aria-expanded={open} onClick={() => setOpen((x) => !x)}>{open ? 'Done' : chosen.length ? 'Change' : 'Choose'}</button>
       </div>
       <div className="cr-qturn__chosen">
         {chosen.length ? chosen.map((id) => {
           const s = doc.students.find((x) => x.id === id)
           return s ? <span key={id} className="cr-qchip"><Avatar a={s.avatar} />{nameOf(s)} {s.last}<button type="button" onClick={() => toggle(id)} aria-label={`Remove ${nameOf(s)}`}><Icon.close /></button></span> : null
-        }) : <span className="cr-muted">Nobody yet – pick below or use Suggest.</span>}
+        }) : <span className="cr-muted">No Quizlet Master yet.</span>}
+        {e.at ? <span className="cr-qturn__done">✓ word set uploaded {fmtDay(dayKey(new Date(e.at)))}</span> : null}
       </div>
-      <div className="cr-qturn__pick" role="group" aria-label={`Pick the Quizlet Master for ${label}`}>
-        {sortStudents(doc.students).map((s) => (
-          <button key={s.id} type="button" className={`cr-qpick ${chosen.includes(s.id) ? 'is-on' : ''}`} aria-pressed={chosen.includes(s.id)} onClick={() => toggle(s.id)} title={`${counts[s.id] || 0} turn${counts[s.id] === 1 ? '' : 's'} so far`}>
-            <Avatar a={s.avatar} /><span>{nameOf(s)}</span>{counts[s.id] ? <small>{counts[s.id]}×</small> : null}
-          </button>
-        ))}
-      </div>
+      {open && (<>
+        <div className="cr-qturn__pick" role="group" aria-label={`Pick the Quizlet Master for ${name}`}>
+          {sortStudents(doc.students).map((s) => (
+            <button key={s.id} type="button" className={`cr-qpick ${chosen.includes(s.id) ? 'is-on' : ''}`} aria-pressed={chosen.includes(s.id)} onClick={() => toggle(s.id)} title={`${counts[s.id] || 0} unit${counts[s.id] === 1 ? '' : 's'} so far`}>
+              <Avatar a={s.avatar} /><span>{nameOf(s)}</span>{counts[s.id] ? <small>{counts[s.id]}×</small> : null}
+            </button>
+          ))}
+        </div>
+        <label className="cr-field"><span>Link to this unit’s word set <small className="cr-muted">(optional)</small></span>
+          <input type="url" value={e.url || ''} placeholder="https://quizlet.com/…" onChange={(ev) => onUrl(ev.target.value.trim())} />
+        </label>
+      </>)}
     </div>
   )
 }
 
-export function QuizletSettings({ doc, update }) {
+export function QuizletSettings({ doc, update, onOpenUnits }) {
+  const [showPast, setShowPast] = useState(false)
   const q = doc.quizlet || {}
   const today = dayKey()
   const per = q.per || 1
-  const cur = turnStart(q, today)
-  const nxt = nextTurnStart(q, cur)
   const setQ = (patch) => update((d) => ({ ...d, quizlet: { ...(d.quizlet || {}), ...patch } }))
-  const setTurn = (start, ids) => update((d) => {
+  const setUnit = (id, patch) => update((d) => {
     const dq = d.quizlet || {}
-    return { ...d, quizlet: { ...dq, start: dq.start || mondayOf(today), turns: { ...(dq.turns || {}), [start]: ids } } }
+    const units = dq.units || {}
+    return { ...d, quizlet: { ...dq, units: { ...units, [id]: { ...(units[id] || {}), ...patch } } } }
   })
-  const last = q.lastSet
-  // kézi megadás: név/link mellé ma a dátum, ha még nincs
-  const setLast = (patch) => update((d) => {
-    const prev = d.quizlet?.lastSet || {}
-    return { ...d, quizlet: { ...(d.quizlet || {}), lastSet: { ...prev, at: prev.at || Date.now(), ...patch } } }
-  })
-  const lastBy = (last?.by || []).map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map(nameOf).join(', ')
-  const two = q.every === 2
+  const units = unitsSorted(doc)
+  const now = unitOn(doc, today)
+  const isPast = (u) => u.from && (u.to || u.from) < today
+  const shown = units.filter((u) => showPast || !isPast(u))
+  const pastN = units.filter(isPast).length
   return (
     <>
       <h3 className="cr-settings__h"><Art name="quizlet" className="cr-art cr-art--sm" />Quizlet <small className="cr-muted">· vocabulary practice, students see it on the class page</small></h3>
       <div className="cr-qset">
-        <label className="cr-field"><span>Link to the class on Quizlet</span>
-          <input type="url" value={q.url || ''} placeholder="https://quizlet.com/class/…" onChange={(e) => setQ({ url: e.target.value.trim() })} />
-        </label>
         <div className="cr-qset__row">
-          <label className="cr-field"><span>New Quizlet Master</span>
-            <select value={two ? 2 : 1} onChange={(e) => setQ({ every: Number(e.target.value), start: q.start || cur })}>
-              <option value={1}>every Monday</option>
-              <option value={2}>every 2nd Monday</option>
-            </select>
+          <label className="cr-field"><span>Link to the class on Quizlet</span>
+            <input type="url" value={q.url || ''} placeholder="https://quizlet.com/class/…" onChange={(e) => setQ({ url: e.target.value.trim() })} />
           </label>
-          <label className="cr-field"><span>Quizlet Masters at a time</span>
+          <label className="cr-field cr-qset__per"><span>Quizlet Masters per unit</span>
             <select value={per} onChange={(e) => setQ({ per: Number(e.target.value) })}>
               {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
         </div>
         <p className="cr-muted cr-qset__note">
-          The Quizlet Master uploads a new word set to Quizlet. Give the <b>Quizlet Master</b> point on the <b>Attendance</b> card of the lesson – this also updates the date of the newest set. You can also set it by hand below.
-          {lastBy ? <> Last uploaded by: <b>{lastBy}</b>.</> : null}
+          Each unit gets its own Quizlet Master, who uploads the unit’s word set. Give the <b>Quizlet Master</b> point on the <b>Attendance</b> card of the lesson – this marks the set as uploaded.
         </p>
-        <div className="cr-qset__row">
-          <label className="cr-field"><span>Newest word set</span>
-            <input value={last?.title || ''} placeholder="e.g. Unit 2" maxLength={80} onChange={(e) => setLast({ title: e.target.value })} />
-          </label>
-          <label className="cr-field"><span>Date</span>
-            <input type="date" value={last?.at ? dayKey(new Date(last.at)) : ''} onChange={(e) => setLast({ at: e.target.value ? new Date(`${e.target.value}T12:00`).getTime() : null })} />
-          </label>
-        </div>
-        <label className="cr-field"><span>Link to this set <small className="cr-muted">(optional)</small></span>
-          <input type="url" value={last?.url || ''} placeholder="https://quizlet.com/…" onChange={(e) => setLast({ url: e.target.value.trim() })} />
-        </label>
-        <TurnPicker doc={doc} start={cur} label={two ? 'These two weeks' : 'This week'} per={per} exclude={q.turns?.[nextTurnStart(q, cur)] || []} onSet={(ids) => setTurn(cur, ids)} />
-        <TurnPicker doc={doc} start={nxt} label={two ? 'Next two weeks' : 'Next week'} per={per} exclude={q.turns?.[cur] || []} onSet={(ids) => setTurn(nxt, ids)} />
+        {!units.length && (
+          <p className="cr-qset__empty">No units yet. {onOpenUnits ? <button type="button" className="cr-link" onClick={onOpenUnits}>Add units</button> : 'Add units in the Units tab'} to pick a Quizlet Master for each.</p>
+        )}
+        {shown.map((u) => {
+          const prev = units[units.indexOf(u) - 1]
+          return (
+            <UnitPicker key={u.id} doc={doc} unit={u} per={per} isNow={now?.id === u.id}
+              exclude={prev ? helpersOf(doc, prev.id) : []}
+              onSet={(ids) => setUnit(u.id, { by: ids })} onUrl={(url) => setUnit(u.id, { url })} />
+          )
+        })}
+        {pastN > 0 && <div className="cr-qset__row"><button type="button" className="cr-link" onClick={() => setShowPast((x) => !x)}>{showPast ? 'Hide' : 'Show'} past units ({pastN})</button></div>}
       </div>
     </>
   )
@@ -201,7 +199,8 @@ export function StudentQuizletCard({ data }) {
         <p className="cr-qcard__who">
           <span className="cr-qcard__avs">{helpers.map((s) => <Avatar key={s.id} a={s.avatar} />)}</span>
           <span>Quizlet Master{helpers.length > 1 ? 's' : ''}: <b>{helpers.map((s) => `${nameOf(s)} ${s.last ? `${s.last[0]}.` : ''}`.trim()).join(', ')}</b>
-            {q.from && <small>{fmtDay(q.from)} – {fmtDay(q.to)}</small>}</span>
+            {q.unit && <small>{q.unit.name || 'This unit'}{q.unit.from ? ` · ${fmtDay(q.unit.from)} – ${fmtDay(q.unit.to)}` : ''}</small>}
+            {!q.unit && q.from && <small>{fmtDay(q.from)} – {fmtDay(q.to)}</small>}</span>
         </p>
       )}
       {(q.lastSet || q.lastSetTitle) && (
