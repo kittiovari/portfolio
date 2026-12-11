@@ -500,3 +500,12 @@ button.boh-cal__day:focus-visible { outline: 2px solid var(--boh-accent); outlin
 .boh-card__play { position: absolute; top: 1rem; right: 1rem; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(31, 36, 28, 0.72); color: #fff; padding-left: 2px; }
 .boh-linkform { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; }
 .boh-linkform input { flex: 1 1 240px; min-width: 0; font: inherit; font-size: 0.92rem; padding: 0.5rem 0.8rem; border-radius: 999px; border: 1px solid var(--boh-line); background: rgba(255, 255, 255, 0.8); }
+
+/* egyszerűsített szerkesztő */
+.boh-form__types { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.boh-form__types .boh-chip { cursor: pointer; }
+.boh-actions--compact { gap: 0.4rem; }
+.boh-actions--compact .boh-btn { padding: 0.45rem 0.85rem; font-size: 0.85rem; }
+.boh-form__more { border-top: 1px solid rgba(31, 36, 28, 0.08); padding-top: 0.6rem; }
+.boh-form__more summary { cursor: pointer; font-size: 0.82rem; color: var(--boh-ink-soft); list-style-position: inside; }
+.boh-form__more-body { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.8rem; }
