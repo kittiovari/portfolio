@@ -90,13 +90,14 @@ const L = {
     suggested: 'Javasolt',
     confirmHide: 'Biztosan törlöd ezt az elemet a gyűjteményből?',
     addLink: 'Link hozzáadása (pl. Spotify, YouTube)', changeLink: 'Link módosítása', removeLink: 'Link eltávolítása', linkPh: 'https://open.spotify.com/… vagy https://youtube.com/…',
-    dropHint: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle.',
-    dropHintReorder: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget – új elem lesz belőle. A kártyák húzással átrendezhetők.',
+    dropHint: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget, vagy illeszd be Ctrl+V-vel – új elem lesz belőle.',
+    dropHintReorder: 'Húzz ide képet, PDF-et, hangfájlt, linket vagy szöveget, vagy illeszd be Ctrl+V-vel – új elem lesz belőle. A kártyák húzással átrendezhetők.',
     dropBusy: 'Feltöltés…',
     form: {
       newTitle: 'Új elem', editTitle: 'Elem szerkesztése',
       month: 'Hónap', type: 'Típus', title: 'Cím', creator: 'Alkotó / forrás', when: 'Idő / keletkezés',
       text: 'Jegyzet, leírás, reflexió', link: 'Link (nem kötelező)', image: 'Kép',
+      pasteImage: 'Beillesztés vágólapról', pasteHint: 'Képernyőképet vagy másolt képet Ctrl+V-vel is beilleszthetsz.', pasteNone: 'A vágólapon nincs kép.', pasteDenied: 'A böngésző nem engedte olvasni a vágólapot – próbáld Ctrl+V-vel.',
       addImage: 'Kép kiválasztása', changeImage: 'Másik kép', removeImage: 'Kép eltávolítása',
       save: 'Mentés', saving: 'Mentés…', cancel: 'Mégse',
       titlePh: 'pl. Szüret', creatorPh: 'pl. Limbourg fivérek', whenPh: 'pl. 1412–1416 k.',
@@ -170,13 +171,14 @@ const L = {
     suggested: 'Suggested',
     confirmHide: 'Remove this item from the collection?',
     addLink: 'Add link (e.g. Spotify, YouTube)', changeLink: 'Change link', removeLink: 'Remove link', linkPh: 'https://open.spotify.com/… or https://youtube.com/…',
-    dropHint: 'Drop an image, PDF, audio file, link or text here to add it.',
-    dropHintReorder: 'Drop an image, PDF, audio file, link or text here to add it. Drag cards to reorder.',
+    dropHint: 'Drop or paste (Ctrl+V) an image, PDF, audio file, link or text here to add it.',
+    dropHintReorder: 'Drop or paste (Ctrl+V) an image, PDF, audio file, link or text here to add it. Drag cards to reorder.',
     dropBusy: 'Uploading…',
     form: {
       newTitle: 'New item', editTitle: 'Edit item',
       month: 'Month', type: 'Type', title: 'Title', creator: 'Creator / source', when: 'Date / period',
       text: 'Notes, description, reflection', link: 'Link (optional)', image: 'Image',
+      pasteImage: 'Paste from clipboard', pasteHint: 'You can also paste a screenshot or copied image with Ctrl+V.', pasteNone: 'There is no image on the clipboard.', pasteDenied: 'The browser blocked clipboard access – try Ctrl+V.',
       addImage: 'Choose image', changeImage: 'Replace image', removeImage: 'Remove image',
       save: 'Save', saving: 'Saving…', cancel: 'Cancel',
       titlePh: 'e.g. Grape harvest', creatorPh: 'e.g. Limbourg brothers', whenPh: 'e.g. c. 1412–1416',
@@ -444,6 +446,24 @@ function BookOfHours() {
     if (link) { startAdd({ type: typeForLink(link), link }); return }
     if (txt) startAdd({ type: 'poem', title: txt.split('\n')[0].slice(0, 120), text: txt })
   }
+  // Ctrl+V a gyűjtemény oldalán (nem mezőben, nincs nyitott ablak): kép, link vagy szöveg → új elem
+  useEffect(() => {
+    if (!canEdit || draft || detail) return undefined
+    const onPaste = (e) => {
+      const el = document.activeElement
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
+      const cd = e.clipboardData
+      const img = clipboardImage(cd)
+      if (img) { e.preventDefault(); startAdd({ type: 'artwork', title: '', _file: img }); return }
+      const txt = (cd?.getData('text/plain') || '').trim()
+      if (!txt) return
+      e.preventDefault()
+      if (/^https?:\/\/\S+$/i.test(txt)) startAdd({ type: typeForLink(txt), link: txt })
+      else startAdd({ type: 'poem', title: txt.split('\n')[0].slice(0, 120), text: txt })
+    }
+    document.addEventListener('paste', onPaste)
+    return () => document.removeEventListener('paste', onPaste)
+  })
   const isExternalDrag = (e) => [...(e.dataTransfer?.types || [])].some((x) => x === 'Files' || x === 'text/uri-list' || x === 'text/plain') && !dragId
 
   const onSaved = (item) => {
@@ -1096,6 +1116,18 @@ function Detail({ item, t, monthName, canEdit, canDelete, canLink, onLink, onClo
   )
 }
 
+// Vágólapról beillesztett kép (képernyőkép, másolt kép) fájlként; a névtelen képek nevet kapnak
+function clipboardImage(cd) {
+  const f = [...(cd?.files || [])].find((x) => IMAGE_RE.test(x.type))
+    || [...(cd?.items || [])].filter((x) => x.kind === 'file' && IMAGE_RE.test(x.type)).map((x) => x.getAsFile()).find(Boolean)
+  if (!f) return null
+  if (f.name && f.name !== 'image.png') return f
+  const ext = f.type.split('/')[1] || 'png'
+  const d = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  return new File([f], `kepernyokep-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`, { type: f.type })
+}
+
 function Editor({ draft, t, monthLabel, onClose, onSaved }) {
   const f = t.form
   const [v, setV] = useState(draft)
@@ -1116,6 +1148,27 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
     if (!fl) return
     setFile(fl)
     setPreview(URL.createObjectURL(fl))
+  }
+  const applyImage = (fl) => { setFile(fl); setPreview(URL.createObjectURL(fl)) }
+  // Ctrl+V bárhol a szerkesztőben: a kép a borítóképhez kerül (a szöveges beillesztés marad a mezőben)
+  useEffect(() => {
+    const onPaste = (e) => {
+      const fl = clipboardImage(e.clipboardData)
+      if (!fl) return
+      e.preventDefault()
+      applyImage(fl)
+    }
+    document.addEventListener('paste', onPaste)
+    return () => document.removeEventListener('paste', onPaste)
+  }, [])
+  const pasteFromClipboard = async () => {
+    try {
+      for (const it of await navigator.clipboard.read()) {
+        const type = it.types.find((x) => IMAGE_RE.test(x))
+        if (type) { applyImage(clipboardImage({ files: [new File([await it.getType(type)], 'image.png', { type })] })); return }
+      }
+      setError(f.pasteNone)
+    } catch { setError(f.pasteDenied) }
   }
   const clearImage = () => { setFile(null); setPreview(''); setV((p) => ({ ...p, image: '' })) }
   const [pv, setPv] = useState('')
@@ -1206,15 +1259,19 @@ function Editor({ draft, t, monthLabel, onClose, onSaved }) {
         <label>{f.link}
           <input type="url" value={v.link} onChange={set('link')} onBlur={() => { if (v.link && !preview) fetchPreview(true) }} placeholder="https://" maxLength={500} />
         </label>
-        <div className="boh-form__image">
+        <div className="boh-form__image"
+          onDragOver={(e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault() }}
+          onDrop={(e) => { const fl = clipboardImage(e.dataTransfer); if (fl) { e.preventDefault(); applyImage(fl) } }}>
           <span className="boh-form__label">{f.image}</span>
           {preview && <img src={preview} alt="" />}
           <div className="boh-actions">
             <button type="button" className="boh-btn" onClick={() => fileRef.current?.click()}><ImageIcon size={16} /><span>{preview ? f.changeImage : f.addImage}</span></button>
+            {navigator.clipboard?.read && <button type="button" className="boh-btn" onClick={pasteFromClipboard}><ImageIcon size={16} /><span>{f.pasteImage}</span></button>}
             {preview && <button type="button" className="boh-btn" onClick={clearImage}><Trash size={16} /><span>{f.removeImage}</span></button>}
             {v.link && <button type="button" className="boh-btn" onClick={() => fetchPreview(false)} disabled={pv === 'loading'}><LinkIcon size={16} /><span>{pv === 'loading' ? f.previewLoading : f.previewFromLink}</span></button>}
           </div>
           {!preview && <span className="boh-form__hint">{pv === 'none' ? f.previewNone : pv === 'error' ? f.previewError : f.previewHint}</span>}
+          <span className="boh-form__hint">{f.pasteHint}</span>
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={pick} hidden />
         </div>
         <div className="boh-form__image">
