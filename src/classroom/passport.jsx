@@ -199,7 +199,8 @@ export function Stamp({ place, date, kind, className = 'cr-stamp', rot = 0 }) {
 // ── Bélyegek ──
 // Városbélyeg: minden 5. elfogadott szorgalmi után (a városok sorban követik egymást).
 // Vízum: minden elért szint (a szint jelvényével) – a városok így csak a szorgalmikból jönnek.
-const isExtraSub = (e) => e.v >= 0 && (/^xs-/.test(e.id || '') || e.n === 'Extra task submitted')
+// xw: órától/feladattól független szorgalmi pont (a tanár adja) – ez is lépést ér
+const isExtraSub = (e) => e.v >= 0 && (/^xs-/.test(e.id || '') || e.n === 'Extra task submitted' || Boolean(e.xw))
 const taskTitle = (e) => (e.sn || 'Extra task').replace(/^Extra task:?\s*/, '') || 'Extra task'
 const VISA_COLORS = { explorer: ['#4E9A6A', '#E5F0E8'], traveller: ['#6E9CCB', '#E4EEF8'], storyteller: ['#D9774F', '#FBE6DB'], navigator: ['#8A6BBE', '#F2ECFA'], legend: ['#C9962B', '#FBF1D2'] }
 const visaPlace = (l) => ({

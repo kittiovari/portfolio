@@ -6,7 +6,7 @@
 // érhető el (/api/studentview/:cls).
 import { hasSession, json } from '../lib/security.mjs'
 import { isClass, loadClass, withSchool, loadAvatars, mergeAvatars, loadRegistry } from '../lib/classroomStore.mjs'
-import { cleanXt } from '../lib/studentWork.mjs'
+import { taskMeta, publicExtra, isPersonal } from '../lib/studentWork.mjs'
 import { privilegesOf } from '../lib/privileges.mjs'
 import { quizletOn, unitOn, helpersOn, newestSet, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
 
@@ -35,10 +35,6 @@ const cleanRes = (r) => (r.type === 'file'
   ? { id: r.id, type: 'file', fileId: r.fileId, name: r.name, mime: r.mime, size: r.size }
   : { id: r.id, type: 'link', url: r.url, name: r.name })
 
-const taskMeta = (xt) => {
-  const x = cleanXt(xt)
-  return { kinds: x.items.map((i) => (i.open ? 'o' : 'c')), px: x.px, py: x.py, steps: x.steps, skills: x.skills, topic: x.topic, current: x.current }
-}
 
 // rövidített napon a rövidített csengetési rend szerinti kezdés
 const NORMAL = ['07:05', '07:50', '08:45', '09:40', '10:35', '11:40', '12:45', '13:35', '14:25', '15:15']
@@ -151,10 +147,8 @@ export default async (req, context) => {
       label: (await loadRegistry()).find((c) => c.id === cls)?.label || cls.toUpperCase(),
       // önálló szorgalmik (a tanári szekcióból) – csak a határidőn belüliek; a kulcs sosem megy ki
       // az összes (aktuális + archív) önálló szorgalmi; az aktualitást a task.current jelzi
-      extraTasks: (doc.extras || []).filter((e) => (e.aim || '').trim() || e.xt).map((e) => ({
-        id: e.id, role: 'extra', aim: e.aim || '', activity: e.activity || '', at: e.at || 0,
-        resources: (e.resources || []).map(cleanRes), task: taskMeta(e.xt),
-      })),
+      // az egyénileg kiosztott szorgalmi NEM megy ki a közös jelszóval – csak a címzett saját (kódos) nézetébe
+      extraTasks: (doc.extras || []).filter((e) => ((e.aim || '').trim() || e.xt) && !isPersonal(e)).map((e) => publicExtra(e)),
       // a kiváltság-menü (nem személyes adat): név, ár, ikon
       privileges: privilegesOf(doc),
       // Quizlet: link, az aktuális felelős(ök) és a legújabb szókészlet dátuma; dolgozatok és szódolgozat-rend

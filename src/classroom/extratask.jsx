@@ -33,6 +33,9 @@ export function XtChips({ task, className = '' }) {
     </span>
   )
 }
+// egyénileg kiosztott (önálló) szorgalmi: it.to = [diák-azonosítók]; üres → az egész osztályé
+export const assignedTo = (it) => (Array.isArray(it?.to) ? it.to : [])
+export const isPersonal = (it) => assignedTo(it).length > 0
 export const xtOf = (it) => ({ ...XT_DEFAULT, ...(it?.xt || {}), items: it?.xt?.items || [] })
 const todayIso = () => { const d = new Date(); const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` }
 export const isPastDue = (due) => Boolean(due) && todayIso() > due
@@ -546,7 +549,7 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
   }
   const byId = Object.fromEntries(doc.students.map((s) => [s.id, s]))
   const subs = (task?.subs || []).filter((x) => byId[x.sid]).sort((a, b) => (a.sub.checked - b.sub.checked) || (a.sub.at - b.sub.at))
-  const missing = task ? sortStudents(doc.students).filter((s) => !subs.some((x) => x.sid === s.id)) : []
+  const missing = task ? sortStudents(doc.students).filter((s) => (!isPersonal(task.item) || assignedTo(task.item).includes(s.id)) && !subs.some((x) => x.sid === s.id)) : []
 
   return (
     <Sheet title="Extra tasks" onClose={onClose} wide className="cr-xtreview">
@@ -681,8 +684,10 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
 export const taskLessonLabel = (taskId, doc) => lessonLabel(splitKey(taskId.split('~')[0]).date, { weekday: 'short', day: 'numeric', month: 'short' }, doc)
 
 // ── Tanár: önálló szorgalmi (nem órához kötött) – a szorgalmi szekcióból hozható létre ──
-export function ExtraTaskEditor({ cls, update, task = null, onClose }) {
-  const [it, setIt] = useState(() => task || { id: uid(), aim: '', activity: '', resources: [], xt: { ...XT_DEFAULT }, at: Date.now() })
+export function ExtraTaskEditor({ cls, update, students = [], task = null, preselect = null, onClose }) {
+  const [it, setIt] = useState(() => task || { id: uid(), aim: '', activity: '', resources: [], xt: { ...XT_DEFAULT }, at: Date.now(), ...(preselect?.length ? { to: preselect } : {}) })
+  const personal = isPersonal(it)
+  const toggleTo = (id) => change((c) => { const cur = assignedTo(c); return { to: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] } })
   const [busy, setBusy] = useState(0)
   const [err, setErr] = useState('')
   const fileRef = useRef(null)
@@ -694,12 +699,15 @@ export function ExtraTaskEditor({ cls, update, task = null, onClose }) {
       try { const r = await uploadFile(cls, f); change((c) => ({ resources: [...(c.resources || []), r] })) } catch (e) { setErr(e.message) } finally { setBusy((n) => n - 1) }
     }
   }
-  const canSave = Boolean((it.aim || '').trim())
+  // „Chosen students” módban legalább egy diák kell (különben az egész osztályé lenne)
+  const [pickMode, setPickMode] = useState(personal)
+  const canSave = Boolean((it.aim || '').trim()) && (!pickMode || personal)
   const save = () => {
     if (!canSave) return
     update((d) => {
       const list = d.extras || []
-      return { ...d, extras: list.some((e) => e.id === it.id) ? list.map((e) => (e.id === it.id ? it : e)) : [...list, it] }
+      const clean = { ...it, to: pickMode ? assignedTo(it).filter((id) => d.students.some((s) => s.id === id)) : [] }
+      return { ...d, extras: list.some((e) => e.id === it.id) ? list.map((e) => (e.id === it.id ? clean : e)) : [...list, clean] }
     })
     onClose()
   }
@@ -719,15 +727,98 @@ export function ExtraTaskEditor({ cls, update, task = null, onClose }) {
           <input ref={fileRef} type="file" multiple hidden accept=".pdf,image/*,audio/*,.doc,.docx" onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) addFiles(f) }} />
         </div>
         {err && <p className="cr-codeform__err" role="alert">{err}</p>}
+        <div className="cr-xtwho">
+          <h4>Who is it for? <small>{pickMode ? 'only they see it – on their own page, after they type their code' : 'everyone sees it on the class page'}</small></h4>
+          <span className="cr-seg cr-seg--xs" role="radiogroup" aria-label="Who is it for">
+            <button type="button" role="radio" aria-checked={!pickMode} className={!pickMode ? 'is-active' : ''} onClick={() => { setPickMode(false); change({ to: [] }) }}>Whole class</button>
+            <button type="button" role="radio" aria-checked={pickMode} className={pickMode ? 'is-active' : ''} onClick={() => setPickMode(true)}>Chosen students</button>
+          </span>
+          {pickMode && (
+            <div className="cr-xtassign__grid" role="group" aria-label="Students who get this task">
+              {sortStudents(students).map((s) => {
+                const on = assignedTo(it).includes(s.id)
+                return (
+                  <button key={s.id} type="button" className={`cr-qpick ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => toggleTo(s.id)}>
+                    <Avatar a={s.avatar} /><span>{nameOf(s)}</span>{on && <small>✓</small>}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
         <ExtraTaskSetup item={it} cls={cls} onChange={(fn) => change(typeof fn === 'function' ? fn(it) : fn)} />
         <div className="cr-form__actions">
           {task && <button type="button" className="cr-btn cr-btn--danger" onClick={remove}><Icon.trash />Delete</button>}
-          {!canSave && <span className="cr-muted">Add a title.</span>}
+          {!canSave && <span className="cr-muted">{!(it.aim || '').trim() ? 'Add a title.' : 'Choose at least one student.'}</span>}
           <span className="cr-spacer" />
           <button type="button" className="cr-btn" onClick={onClose}>Cancel</button>
           <button type="button" className="cr-btn cr-btn--primary" onClick={save} disabled={!canSave}>{task ? 'Save' : 'Publish'}</button>
         </div>
       </div>
+    </Sheet>
+  )
+}
+
+// ── Tanár: szorgalmi pont órától és feladattól függetlenül ──
+// Pl. önként hozott poszter, otthon elolvasott könyv. Az esemény nem kötődik órához (nincs l), és
+// a diák útlevelében is lépést ér (xw: 1, sp: lépések) – ugyanúgy, mint egy elfogadott szorgalmi.
+export function ExtraPointsSheet({ doc, preselect = [], onSave, onClose }) {
+  const sk = (doc.skills?.positive || []).find((k) => k.key === 'extra_hw')
+  const [ids, setIds] = useState(() => new Set(preselect))
+  const [note, setNote] = useState('')
+  const [value, setValue] = useState(() => Math.max(1, Math.min(5, Number(sk?.value) || 1)))
+  const [steps, setSteps] = useState(1)
+  const flip = (id) => setIds((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
+  const save = (e) => {
+    e.preventDefault()
+    if (!ids.size) return
+    onSave([...ids], { skill: { id: sk?.id || 'extra-work', name: 'Extra work', icon: sk?.icon || 'art:extra_hw', value }, note: note.trim(), steps })
+  }
+  return (
+    <Sheet title="Points for extra work" onClose={onClose} wide className="cr-xpoints">
+      <form className="cr-form" onSubmit={save}>
+        <p className="cr-muted">For extra work that isn’t a set task or tied to a lesson – a poster, a book read at home, a project. It counts like an accepted extra task: points and steps in the passport.</p>
+        <label className="cr-field"><span>What for? <small className="cr-muted">optional – the student sees it</small></span>
+          <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={80} placeholder="e.g. Poster about London" />
+        </label>
+        <div className="cr-xtset__row">
+          <div className="cr-field cr-field--num">
+            <span>Points</span>
+            <span className="cr-seg cr-seg--xs" role="radiogroup" aria-label="Points">
+              {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={value === n} className={value === n ? 'is-active' : ''} onClick={() => setValue(n)}>+{n}</button>)}
+            </span>
+          </div>
+          <div className="cr-field cr-field--steps">
+            <span>Worth</span>
+            <span className="cr-xtsteps" role="radiogroup" aria-label="Steps on the passport journey">
+              {[1, 2, 3, 4, 5].map((k) => (
+                <button key={k} type="button" role="radio" aria-checked={steps === k} className={`cr-xtsteps__f ${k <= steps ? 'is-on' : ''}`} onClick={() => setSteps(k)}
+                  aria-label={`${k} step${k === 1 ? '' : 's'}`} title={`${k} step${k === 1 ? '' : 's'}`}>
+                  <Footprint on={k <= steps} right={k % 2 === 0} />
+                </button>
+              ))}
+            </span>
+          </div>
+        </div>
+        <div className="cr-xtwho">
+          <h4>Who? <small>{ids.size} selected</small></h4>
+          <div className="cr-xtassign__grid" role="group" aria-label="Students">
+            {sortStudents(doc.students).map((s) => {
+              const on = ids.has(s.id)
+              return (
+                <button key={s.id} type="button" className={`cr-qpick ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => flip(s.id)}>
+                  <Avatar a={s.avatar} /><span>{nameOf(s)}</span>{on && <small>✓</small>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        <div className="cr-form__actions">
+          <span className="cr-spacer" />
+          <button type="button" className="cr-btn" onClick={onClose}>Cancel</button>
+          <button type="submit" className="cr-btn cr-btn--primary" disabled={!ids.size}><Art name="extra_hw" className="cr-art cr-art--xs" />Give +{value}{ids.size > 1 ? ` to ${ids.size}` : ''}</button>
+        </div>
+      </form>
     </Sheet>
   )
 }

@@ -150,7 +150,14 @@ export default function ClassBoard({ cls }) {
   }
   const signOut = () => { ssSet(codeKey(cls), null); setMe(null) }
   // a legújabb, még be nem adott szorgalmi – az útlevél „Now exploring” kártyájához
-  const nextTask = openExtras.find((t) => !me?.subs?.[t.taskId] || me.subs[t.taskId].draft) || null
+  // csak neki kiosztott szorgalmik – a saját (kódos) lapján, az „Extra tasks” fülön
+  const myExtras = (me?.extraTasks || []).filter((e) => e.task)
+    .map((e) => ({ item: e, taskId: taskIdOf('x', e.id), setOn: new Date(e.at || 0).toISOString().slice(0, 10) }))
+    .sort((a, b) => (a.setOn < b.setOn ? 1 : -1))
+  const notDone = (t) => !me?.subs?.[t.taskId] || me.subs[t.taskId].draft
+  const myOpen = myExtras.filter(notDone).length
+  const nextTask = myExtras.filter((t) => t.item.task.current !== false).find(notDone) || openExtras.find(notDone) || null
+  const openMine = (tab) => { if (!meStudent) return; setMeTab(tab); setOpen({ ids: [meStudent.id], title: fullName(meStudent), student: meStudent }) }
 
   return (
     <AvatarThemeContext.Provider value={data.avatarTheme || 'monsters'}>
@@ -223,7 +230,9 @@ export default function ClassBoard({ cls }) {
 
       {meStudent && (
         <div className="cr-subbar">
-          <span className="cr-mebar"><span className="cr-muted">Signed in as <b>{nameOf(meStudent)}</b></span><button className="cr-link" onClick={signOut}>Sign out</button></span>
+          <span className="cr-mebar"><span className="cr-muted">Signed in as <b>{nameOf(meStudent)}</b></span>
+            {myExtras.length > 0 && <button className="cr-btn cr-btn--sm cr-mebar__tasks" onClick={() => openMine('tasks')}><Art name="extra_hw" className="cr-art cr-art--xs" />{myOpen ? `${myOpen} extra task${myOpen === 1 ? '' : 's'} for you` : 'My extra tasks'}</button>}
+            <button className="cr-link" onClick={signOut}>Sign out</button></span>
         </div>
       )}
 
@@ -280,12 +289,24 @@ export default function ClassBoard({ cls }) {
                 ) : (
                   <>
                     <div className="cr-seg cr-seg--mine" role="tablist" aria-label="My page">
-                      {[['report', 'Report'], ['passport', 'Passport'], ['privileges', 'Privileges'], ['messages', 'Messages']].map(([id, label]) => (
-                        <button key={id} role="tab" aria-selected={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab(id)}>{label}{id === 'messages' && unreadFromTeacher(me.msgs) > 0 && meTab !== 'messages' ? <i className="cr-tabdot" aria-label="New reply" /> : null}</button>
+                      {[['report', 'Report'], ['passport', 'Passport'], ...(myExtras.length ? [['tasks', 'Extra tasks']] : []), ['privileges', 'Privileges'], ['messages', 'Messages']].map(([id, label]) => (
+                        <button key={id} role="tab" aria-selected={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab(id)}>{label}
+                          {id === 'messages' && unreadFromTeacher(me.msgs) > 0 && meTab !== 'messages' ? <i className="cr-tabdot" aria-label="New reply" /> : null}
+                          {id === 'tasks' && myOpen > 0 && meTab !== 'tasks' ? <i className="cr-tabdot" aria-label="Not handed in yet" /> : null}
+                        </button>
                       ))}
                     </div>
-                    {!['privileges', 'messages'].includes(meTab) && <LevelCard events={me.events} own avatar={data.students.find((x) => x.id === me.id)?.avatar} />}
-                    {meTab === 'messages'
+                    {!['privileges', 'messages', 'tasks'].includes(meTab) && <LevelCard events={me.events} own avatar={data.students.find((x) => x.id === me.id)?.avatar} />}
+                    {meTab === 'tasks' && myExtras.length > 0
+                      ? (
+                        <div className="cr-mytasks">
+                          <p className="cr-hint">Extra tasks your teacher set just for you. Only you can see them – open one and hand it in here.</p>
+                          <ul className="cr-xgrid">
+                            {myExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={openTask} />)}
+                          </ul>
+                        </div>
+                      )
+                      : meTab === 'messages'
                       ? <StudentMessages cls={cls} code={ssGet(codeKey(cls))} me={me} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />
                       : meTab === 'privileges'
                       ? <PrivilegeShop cls={cls} code={ssGet(codeKey(cls))} me={me} privileges={data.privileges || []} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />
