@@ -20,7 +20,7 @@ import { SkillArt } from '../classroom/art.jsx'
 import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.jsx'
 import { classArt } from '../components/AreaIllustrations.jsx'
 import SeasonScene from '../classroom/SeasonScene.jsx'
-import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor } from '../classroom/extratask.jsx'
+import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor, ExtraPointsSheet } from '../classroom/extratask.jsx'
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import Podium, { TrophyIcon } from '../classroom/podium.jsx'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
@@ -166,6 +166,20 @@ export default function Classroom({ clsId = null }) {
     setFloats((f) => [...f, ...ids.map((s) => ({ key: `${now}-${s}`, s, v: skill.value * times(s) }))])
     setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     if (mode === 'select') { setMode('normal'); setSelected(new Set()) }
+  }
+
+  // szorgalmi pont órától / feladattól függetlenül: nincs óra-kötés (és a hiányzás sem számít – otthoni munka);
+  // az útlevélben is lépést ér (xw, sp)
+  const awardExtra = (ids, { skill, note, steps }) => {
+    if (!ids.length) return
+    const now = Date.now()
+    const evs = ids.map((s) => ({ id: uid(), s, k: skill.id, n: note ? `Extra work: ${note}` : 'Extra work', i: skill.icon, v: skill.value, t: now, sn: note ? `Extra task: ${note}` : 'Extra work', xw: 1, sp: steps }))
+    update((d) => ({ ...d, events: [...d.events, ...evs] }))
+    play('positive')
+    const one = ids.length === 1 ? doc.students.find((s) => s.id === ids[0]) : null
+    setToast({ key: now, student: one, label: one ? fullName(one) : `${ids.length} students`, skill, count: ids.length, step: note || null })
+    setFloats((f) => [...f, ...ids.map((s) => ({ key: `${now}-${s}`, s, v: skill.value }))])
+    setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
   }
 
   const presentIds = doc ? doc.students.filter((s) => !absent(s.id)).map((s) => s.id) : []
@@ -534,6 +548,7 @@ export default function Classroom({ clsId = null }) {
           onEdit={(k, itemId) => setModal({ kind: 'tool', id: 'today', key: k, open: itemId || null })} onOpenSettings={() => setModal({ kind: 'settings' })}
           onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
           onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })}
+          onExtraPoints={() => setModal({ kind: 'xpoints' })}
           onRunSteps={(x) => setModal({ kind: 'steps', ...x })} />
       </div>
 
@@ -600,7 +615,9 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'target' && (
           <TargetModal key={`target-${modal.target.type}-${modal.target.id || (modal.target.ids || []).join('.')}`} classLabel={meta.label} doc={archives.events.length ? { ...doc, events: [...archives.events, ...doc.events] } : doc} target={modal.target} points={points} update={update} onClose={closeModal}
             absentIds={doc.students.filter((s) => absent(s.id)).map((s) => s.id)}
-            onAward={(ids, sk, label) => award(modal.target.type === 'class' ? presentIds : ids, sk, label)} />
+            onAward={(ids, sk, label) => award(modal.target.type === 'class' ? presentIds : ids, sk, label)}
+            onExtraTask={(ids) => setModal({ kind: 'xedit', task: null, preselect: ids })}
+            onExtraPoints={(ids) => setModal({ kind: 'xpoints', preselect: ids })} />
         )}
         {modal?.kind === 'points' && (() => {
           const step = modal.step || activeStep
@@ -653,7 +670,9 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'extra' && studentWork.work && (
           <ExtraReview key="extra" doc={doc} cls={cls} work={studentWork.work} post={studentWork.post} initialTask={modal.task} onClose={closeModal} />
         )}
-        {modal?.kind === 'xedit' && <ExtraTaskEditor key={`xedit-${modal.task?.id || 'new'}`} cls={cls} update={update} task={modal.task} onClose={closeModal} />}
+        {modal?.kind === 'xedit' && <ExtraTaskEditor key={`xedit-${modal.task?.id || 'new'}`} cls={cls} update={update} students={doc.students} task={modal.task} preselect={modal.preselect} onClose={closeModal} />}
+        {modal?.kind === 'xpoints' && <ExtraPointsSheet key="xpoints" doc={doc} preselect={modal.preselect || []} onClose={closeModal}
+          onSave={(ids, x) => { awardExtra(ids, x); closeModal() }} />}
         {modal?.kind === 'inbox' && studentWork.work && <InboxSheet key="inbox" doc={doc} work={studentWork.work} post={studentWork.post} onClose={closeModal} />}
         {modal?.kind === 'privreq' && studentWork.work && (
           <PrivilegeRequests key="privreq" doc={doc} work={studentWork.work} post={studentWork.post} points={points} onClose={closeModal} />

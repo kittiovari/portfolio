@@ -20,7 +20,7 @@ import { allowHit } from '../lib/rateLimit.mjs'
 import { notifyTeacher, notifyStudent } from '../lib/mail.mjs'
 import { loadRegistry } from '../lib/classroomStore.mjs'
 import { privilegesOf, levelOf } from '../lib/privileges.mjs'
-import { cleanMsg, pushMsg, authStudent, findTask, checkAnswers, pastDue, allWorkEvents, workEvents, publicSub, TASK_ID, loadAllWorkFast } from '../lib/studentWork.mjs'
+import { cleanMsg, pushMsg, authStudent, findTask, checkAnswers, pastDue, allWorkEvents, workEvents, publicSub, TASK_ID, loadAllWorkFast, canSee } from '../lib/studentWork.mjs'
 
 // új beadás (vagy fotós piszkozat) a feladat jelenlegi beállításai szerint
 const newSub = (t, now, extra = {}) => ({
@@ -141,7 +141,8 @@ export default async (req, context) => {
       const taskId = String(body.task || '')
       if (!TASK_ID.test(taskId)) return json(400, { error: 'task' })
       const t = findTask(doc, taskId)
-      if (!t) return json(404, { error: 'task' })
+      // egyénileg kiosztott szorgalmit csak a címzett nyithat meg / adhat be
+      if (!t || !canSee(t.item, s.id)) return json(404, { error: 'task' })
       let sub = w.subs[taskId]
 
       if (action === 'getphoto') {

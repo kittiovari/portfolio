@@ -2975,3 +2975,18 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-lboard .cr-lpick__btn .cr-lpick__title { order: 9; flex: 1 0 100%; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; font-size: 0.95rem; }
 .cr-lboard .cr-lpick__btn .cr-lpick__title::before { content: none; }
 .cr-lboard .cr-lpick__btn > svg { margin-left: auto; }
+
+/* ── Egyénileg kiosztott szorgalmi + órától független szorgalmi pont ── */
+.cr-xtwho { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem 0.75rem; border-radius: 14px; background: #F6F1FC; border: 1px dashed #8A6BBE; }
+.cr-xtwho h4 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.4rem; margin: 0; font-size: 0.95rem; }
+.cr-xtwho h4 small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+.cr-xtwho .cr-seg { align-self: flex-start; }
+.cr-xtwho .cr-qpick.is-on { background: #8A6BBE; border-color: #8A6BBE; }
+.cr-xtfor { margin-top: 0.15rem; }
+.cr-xtfor .cr-qpick { background: #F6F1FC; color: #5E3F8F; border-color: #CDBDE6; }
+.cr-target__xt { display: inline-flex; flex-wrap: wrap; gap: 0.4rem; margin-left: auto; }
+.cr-xpoints .cr-form { gap: 0.9rem; }
+.cr-xpoints .cr-field--num .cr-seg { margin-top: 0.2rem; }
+.cr-mytasks { display: flex; flex-direction: column; gap: 0.6rem; }
+.cr-mytasks .cr-hint { margin: 0; }
+.cr-mebar__tasks { display: inline-flex; align-items: center; gap: 0.3rem; }

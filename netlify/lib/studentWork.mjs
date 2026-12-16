@@ -46,6 +46,23 @@ export function findTask(doc, taskId) {
     : (doc?.plans?.[key]?.items || []).find((it) => it.id === itemId && it.role === 'extra')
   return item ? { key, item, xt: cleanXt(item.xt) } : null
 }
+// Egyénileg kiosztott (önálló) szorgalmi: item.to = [diák-azonosítók]. Üres/hiányzó → az egész osztályé.
+// A személyes feladat csak a címzett(ek) saját, kódos nézetében jelenik meg, és csak ők adhatják be.
+export const assignedTo = (item) => (Array.isArray(item?.to) ? item.to.filter((x) => typeof x === 'string') : [])
+export const isPersonal = (item) => assignedTo(item).length > 0
+export const canSee = (item, sid) => !isPersonal(item) || assignedTo(item).includes(sid)
+const cleanRes = (r) => (r.type === 'file'
+  ? { id: r.id, type: 'file', fileId: r.fileId, name: r.name, mime: r.mime, size: r.size }
+  : { id: r.id, type: 'link', url: r.url, name: r.name })
+// a diákoknak kimenő feladatleírás – a megoldókulcs és a megoldás SOSEM megy ki
+export const taskMeta = (xt) => {
+  const x = cleanXt(xt)
+  return { kinds: x.items.map((i) => (i.open ? 'o' : 'c')), px: x.px, py: x.py, steps: x.steps, skills: x.skills, topic: x.topic, current: x.current }
+}
+export const publicExtra = (e, personal = false) => ({
+  id: e.id, role: 'extra', aim: e.aim || '', activity: e.activity || '', at: e.at || 0,
+  resources: (e.resources || []).map(cleanRes), task: taskMeta(e.xt), ...(personal ? { personal: true } : {}),
+})
 const XT_SKILLS = ['reading', 'listening', 'speaking', 'writing', 'grammar', 'pronunciation', 'vocabulary']
 export function cleanXt(xt) {
   const items = Array.isArray(xt?.items) ? xt.items.slice(0, 60).map((x) => ({ a: String(x?.a || '').slice(0, 300), open: Boolean(x?.open) })) : []

@@ -5,7 +5,7 @@
 // Rossz kódra ugyanaz a próbálkozáskorlát érvényes, mint a jelszavaknál.
 import { json, sameOrigin } from '../lib/security.mjs'
 import { isClass, loadArchive, loadAvatars, saveAvatars, cleanAvatar, loadWork } from '../lib/classroomStore.mjs'
-import { authStudent, workEvents, publicSub } from '../lib/studentWork.mjs'
+import { authStudent, workEvents, publicSub, publicExtra, assignedTo } from '../lib/studentWork.mjs'
 import { levelIndex, positiveTotal, avatarAllowed } from '../../src/classroom/levels.js'
 
 export default async (req, context) => {
@@ -41,11 +41,13 @@ export default async (req, context) => {
       return json(200, { ok: true, avatar: a }, { 'Cache-Control': 'no-store' })
     }
     const events = all
-      .map((e) => ({ id: e.id, s: e.s, k: e.k, n: e.n, i: e.i, v: e.v, t: e.t, l: e.l, sn: e.sn, auto: e.auto, redeem: e.redeem, src: e.src, sp: e.sp }))
+      .map((e) => ({ id: e.id, s: e.s, k: e.k, n: e.n, i: e.i, v: e.v, t: e.t, l: e.l, sn: e.sn, auto: e.auto, redeem: e.redeem, src: e.src, sp: e.sp, xw: e.xw }))
     const attendance = Object.entries(doc.attendance || {})
       .filter(([, m]) => m?.[s.id]).map(([date, m]) => ({ date, status: m[s.id] }))
     const subs = Object.fromEntries(Object.entries(work.subs).map(([k, v]) => [k, publicSub(v)]))
-    return json(200, { id: s.id, avatar: avatars[s.id]?.a || s.avatar, events, resets: doc.resets?.[s.id] || {}, attendance, subs, reqs: work.reqs, msgs: work.msgs || [] }, { 'Cache-Control': 'no-store' })
+    // csak neki kiosztott szorgalmik (a közös osztálynézetben nem látszanak)
+    const extraTasks = (doc.extras || []).filter((e) => assignedTo(e).includes(s.id) && ((e.aim || '').trim() || e.xt)).map((e) => publicExtra(e, true))
+    return json(200, { id: s.id, avatar: avatars[s.id]?.a || s.avatar, events, resets: doc.resets?.[s.id] || {}, attendance, subs, reqs: work.reqs, msgs: work.msgs || [], extraTasks }, { 'Cache-Control': 'no-store' })
   } catch (err) {
     console.error('studentview failed', cls, err?.message)
     return json(500, { error: 'store' })

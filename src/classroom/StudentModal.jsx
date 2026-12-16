@@ -15,7 +15,7 @@ import {
   Diák / egész osztály / kijelölt diákok paneljei.
   target: { type: 'student', id } | { type: 'class' } | { type: 'multi', ids, title }
 */
-export function TargetModal({ doc, target, points, onAward, update, onClose, initialTab = 'give', homeworkMode = false, absentIds = [], classLabel = '' }) {
+export function TargetModal({ doc, target, points, onAward, update, onClose, initialTab = 'give', homeworkMode = false, absentIds = [], classLabel = '', onExtraTask = null, onExtraPoints = null }) {
   const student = target.type === 'student' ? doc.students.find((s) => s.id === target.id) : null
   const [tab, setTab] = useState(initialTab === 'give' ? 'report' : initialTab)
   if (target.type === 'student' && !student) return null
@@ -40,6 +40,12 @@ export function TargetModal({ doc, target, points, onAward, update, onClose, ini
         <span className={`cr-chip ${total < 0 ? 'cr-chip--neg' : ''}`}><b>{total}</b> point{Math.abs(total) === 1 ? '' : 's'}</span>
         {student && absentIds.includes(student.id) && <span className="cr-chip cr-chip--absent">Absent</span>}
         {target.type === 'multi' && <span className="cr-chip cr-chip--muted">{ids.length} student{ids.length === 1 ? '' : 's'}</span>}
+        {target.type !== 'class' && (onExtraTask || onExtraPoints) && (
+          <span className="cr-target__xt">
+            {onExtraPoints && <button className="cr-btn cr-btn--sm" onClick={() => onExtraPoints(ids)} title="Points for extra work – not tied to a lesson or a task"><Art name="extra_hw" className="cr-art cr-art--xs" />Extra points</button>}
+            {onExtraTask && <button className="cr-btn cr-btn--sm" onClick={() => onExtraTask(ids)} title={`An extra task just for ${student ? nameOf(student) : 'them'} – they see it on their own page`}><Icon.plus />Extra task</button>}
+          </span>
+        )}
       </header>
       <div className="cr-target__layout">
         <nav className="cr-target__nav" aria-label="Menu">

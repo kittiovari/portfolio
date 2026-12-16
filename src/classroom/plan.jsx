@@ -1353,6 +1353,7 @@ const todayIso = () => dayKey()
 // Órán bemutatta / papíron hozta: a tanár itt rendeli hozzá a diákokat → lépés az útlevélbe (mint a fotós elfogadás).
 // Ugyanaz a „paper” beadás, mint a javító nézet „On paper ✓” gombja; újra kattintva visszavonható.
 function ExtraAssign({ doc, t, work, post }) {
+  const only = Array.isArray(t.it.to) && t.it.to.length ? t.it.to : null // egyénileg kiosztott: csak a címzettek
   const [busy, setBusy] = useState(null)
   const [err, setErr] = useState('')
   const subOf = (sid) => work?.[sid]?.subs?.[t.id]
@@ -1370,7 +1371,7 @@ function ExtraAssign({ doc, t, work, post }) {
       <p className="cr-xtassign__q">In class?</p>
       {err && <p className="cr-codeform__err" role="alert">{err}</p>}
       <div className="cr-xtassign__grid" role="group" aria-label="Students who did this extra task">
-        {sortStudents(doc.students).map((s) => {
+        {sortStudents(doc.students).filter((s) => !only || only.includes(s.id)).map((s) => {
           const sub = subOf(s.id)
           const on = given(sub), dig = digital(sub)
           return (
@@ -1386,7 +1387,7 @@ function ExtraAssign({ doc, t, work, post }) {
   )
 }
 
-export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, onEdit, onReviewExtra, onNewExtra, onEditExtra, onRunSteps }) {
+export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, onEdit, onReviewExtra, onNewExtra, onEditExtra, onRunSteps, onExtraPoints }) {
   const [showOld, setShowOld] = useState(false)
   const [assigning, setAssigning] = useState(null) // melyik szorgalminál nyitott a diák-hozzárendelés
   const has = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
@@ -1417,6 +1418,11 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
           <small>{t.key === 'x' ? `Set on ${new Date(t.it.at || 0).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : `Lesson ${lessonLabel(t.key, { weekday: 'short', day: 'numeric', month: 'short' }, doc)}`}</small>
           <CurrentTag current={!closed(t)} />
         </div>
+        {Array.isArray(t.it.to) && t.it.to.length > 0 && (
+          <p className="cr-xtdone cr-xtfor"><span>Just for:</span>
+            {sortStudents(doc.students).filter((s) => t.it.to.includes(s.id)).map((s) => <span key={s.id} className="cr-qpick is-on"><Avatar a={s.avatar} /><span>{nameOf(s)}</span></span>)}
+          </p>
+        )}
         {t.it.activity && <RichText text={t.it.activity} className="cr-xtpanel__text" />}
         {t.it.resources?.length > 0 && <div className="cr-tcard__res">{t.it.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
         {assigning === t.id && post && work && <ExtraAssign doc={doc} t={t} work={work} post={post} />}
@@ -1460,6 +1466,7 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
       <div className="cr-xtpanel__top">
         <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra tasks</h3>
         <span className="cr-spacer" />
+        {onExtraPoints && <button className="cr-btn cr-xtpanel__new" onClick={onExtraPoints} title="Points for extra work – not tied to a lesson or a task"><Art name="extra_hw" className="cr-art cr-art--xs" />Extra points</button>}
         {onNewExtra && <button className="cr-btn cr-btn--primary cr-xtpanel__new" onClick={onNewExtra}><Icon.plus />New extra task</button>}
       </div>
       {!tasks.length ? (
