@@ -1368,7 +1368,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     <span className="cr-tcard__badge"><Art name={stepArt(it)} className="cr-art" /></span>
                     {/* nagy sorszám a kártya bal felső sarkában, félig kilógva */}
                     <span className="cr-lcard__no" aria-hidden="true">{i + 1}</span>
-                    {Number(it.minutes) > 0 && <span className="cr-tcard__kind"><span className="sr-only">Step {i + 1} · </span>{it.minutes} min</span>}
+                    <span className="sr-only">Step {i + 1}</span>
                     {tags.length > 0 && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
                     <b className="cr-tcard__title">{title}</b>
                     {it.from && <small className="cr-lcard__from">↪ from {lessonLabel(it.from, undefined, doc)}</small>}
