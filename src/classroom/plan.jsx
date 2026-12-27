@@ -1080,7 +1080,7 @@ function LessonProgress({ doc, lessonKey, segs }) {
   )
 }
 
-export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onPodium, onOrgChange, onLessonChange = null, trackMode = false }) {
+export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onPodium, onOrgChange, onLessonChange = null, trackMode = false, onRunBoard = null }) {
   const today = dayKey()
   const nowKey = nextLessonKey(doc)
   const planned = plannedKeys(doc)
@@ -1275,6 +1275,12 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     </div>
                   )}
                   {/* munkaforma – óra közben is átállítható */}
+                  {/* a táblaíróból mentett szöveg – egy kattintással újra kivetíthető */}
+                  {!it.moved && it.board?.text && (
+                    <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light cr-lcard__board" onClick={() => onRunBoard?.({ text: it.board.text, secs: it.board.secs || 0, key, itemId: it.id })} title={it.board.text}>
+                      <Icon.board />Board{it.board.secs ? ` · ${Math.floor(it.board.secs / 60)}:${String(it.board.secs % 60).padStart(2, '0')}` : ''}
+                    </button>
+                  )}
                   {/* lépésenkénti utasítások (Directions / Think–Pair–Share) vetítése */}
                   {!it.moved && hasSteps(it) && (
                     <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" onClick={() => onRunSteps?.({ item: it, title, key })}>
