@@ -143,7 +143,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
             </span>
           ))}
         </div>
-        {!board && <div className="cr-lanes__cols">
+        {false && <div className="cr-lanes__cols">
           <Tip head="Homework" lines={['Done +½ · missing: a step towards a grade 1 (every 5th)']}><HwIcon /></Tip>
           <Tip head="Classwork 👍 · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>

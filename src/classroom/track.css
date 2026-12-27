@@ -1250,3 +1250,19 @@
 .cr-lane__num { left: 100%; top: 50%; transform: translate(8px, -50%); }
 .cr-lanes--metro .cr-lane__num { background: #FFFDF8; color: #241422; box-shadow: 0 0 0 2.5px #241422, 0 3px 8px -2px rgba(36, 20, 34, 0.45); }
 .cr-lanes--metro .cr-lane__track { margin-top: 0; }
+
+/* ── gyors hozzáadás az idővonalon ── */
+.cr-quickadd { flex: 0 0 auto; width: 300px; align-self: stretch; list-style: none; border: 2px dashed #D9C9A8; border-radius: 18px; background: #FFFCF4; padding: 0.9rem; display: flex; }
+.cr-quickadd form { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; }
+.cr-quickadd__in { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.7rem; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px #E7DCC8; }
+.cr-quickadd__in:focus-within { box-shadow: inset 0 0 0 2px #E0B33A; }
+.cr-quickadd__in svg { width: 18px; height: 18px; flex: none; color: #9A8C96; }
+.cr-quickadd__in input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1rem; color: #241422; }
+.cr-quickadd__org { display: flex; gap: 0.35rem; }
+.cr-quickadd__org button { flex: 1; display: inline-flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.4rem 0.2rem; border-radius: 10px; border: 1.5px solid #EDE3D2; background: #fff; font: inherit; font-size: 0.78rem; color: #6E5F6B; cursor: pointer; }
+.cr-quickadd__org button.is-on { border-color: #E0B33A; background: #FFF3CF; color: #241422; font-weight: 700; }
+.cr-quickadd__org .cr-orgicon { width: 22px; height: 22px; }
+.cr-quickadd__btns { display: flex; gap: 0.4rem; margin-top: auto; }
+.cr-quickadd__btns .cr-btn { flex: 1; justify-content: center; }
+.cr-quickadd__solo { list-style: none; margin: 0.6rem auto 0; padding: 0; display: flex; justify-content: center; }
+.cr-quickadd.is-empty { width: min(420px, 100%); }

@@ -1119,6 +1119,50 @@ function LessonProgress({ doc, lessonKey, segs }) {
   )
 }
 
+// ── Gyors hozzáadás az idővonalon: cím (vagy beillesztett link) + munkaforma, Enter → kész lépés ──
+// A részletek (fájl, videó/hang, instrukciók, tábla) a létrejött kártya Edit gombjával – vagy a „More” gombbal azonnal.
+const QUICK_ORGS = ['individual', 'pairs', 'groups']
+const isUrl = (t) => /^https?:\/\/\S+$/i.test(t.trim())
+function QuickAdd({ onAdd, empty = false }) {
+  const [text, setText] = useState('')
+  const [org, setOrg] = useState('')
+  const ref = useRef(null)
+  const add = (more = false) => {
+    const t = text.trim()
+    if (!t && !more) { ref.current?.focus(); return }
+    const it = { ...newItem(), org }
+    if (isUrl(t)) Object.assign(it, { aim: hostOf(t), resources: [{ id: uid(), type: 'link', url: t, name: hostOf(t) }] })
+    else it.aim = t
+    onAdd(it, more)
+    setText(''); setOrg('')
+    ref.current?.focus()
+  }
+  return (
+    <li className={`cr-quickadd ${empty ? 'is-empty' : ''}`}>
+      <form onSubmit={(e) => { e.preventDefault(); add() }}>
+        <label className="cr-quickadd__in">
+          <Icon.plus />
+          <input ref={ref} value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a task – or paste a link" aria-label="New task title or link" />
+        </label>
+        <div className="cr-quickadd__org" role="radiogroup" aria-label="How it is organised">
+          {QUICK_ORGS.map((id) => {
+            const o = ORG_FORMS.find((x) => x.id === id)
+            return (
+              <button key={id} type="button" role="radio" aria-checked={org === id} className={org === id ? 'is-on' : ''} title={o.label} onClick={() => setOrg(org === id ? '' : id)}>
+                <OrgIcon id={id} /><span>{{ individual: 'Alone', pairs: 'Pairs', groups: 'Groups' }[id]}</span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="cr-quickadd__btns">
+          <button type="submit" className="cr-btn cr-btn--sm cr-btn--primary">Add</button>
+          <button type="button" className="cr-btn cr-btn--sm" onClick={() => add(true)} title="Add, then attach files, video or audio, instructions or board text">Add + files…</button>
+        </div>
+      </form>
+    </li>
+  )
+}
+
 export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onPodium, onOrgChange, onLessonChange = null, trackMode = false, onRunBoard = null }) {
   const today = dayKey()
   const nowKey = nextLessonKey(doc)
@@ -1187,6 +1231,19 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
     const p = withSkeleton(getPlan(d, key))
     return { ...d, plans: { ...(d.plans || {}), [key]: { ...p, items: p.items.map((x) => (x.id === itemId ? { ...x, org: x.org === org ? '' : org } : x)) } } }
   })
+  // gyors hozzáadás: a Next homework / Self-reflection elé, mint a tervezőben
+  const quickAdd = (it, more) => {
+    update((d) => {
+      const p = withSkeleton(getPlan(d, key))
+      const its = [...p.items]
+      const at = ['homework', 'reflection'].map((r) => its.findIndex((x) => x.role === r)).find((x) => x >= 0)
+      its.splice(at ?? its.length, 0, it)
+      return { ...d, plans: { ...(d.plans || {}), [key]: { ...p, items: its } } }
+    })
+    if (it.org === 'pairs' || it.org === 'groups') onOrgChange?.(it.org)
+    if (more) setStepEdit(it.id)
+    setTimeout(() => track.current?.querySelector(`[data-step="${it.id}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }), 120)
+  }
   let acc = 0
 
   return (
@@ -1393,6 +1450,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                 </BoardCard>
               )
             })}
+            <QuickAdd key="__add" onAdd={quickAdd} />
             {/* jegyzet az órához: opcionális, a timeline jobb szélén – csak a tanárnak */}
             <LessonNotes key="__notes" doc={doc} update={update} lessonKey={key} label={lessonLabel(key, undefined, doc)} />
           </Reorder.Group>
@@ -1400,7 +1458,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
         </>
       ) : (
         <>
-          <p className="cr-hint cr-hint--center">{key ? 'This lesson has no plan yet.' : 'Add your timetable in Class settings, then plan your first lesson.'}</p>
+          {key ? <ol className="cr-quickadd__solo"><QuickAdd onAdd={quickAdd} empty /></ol> : <p className="cr-hint cr-hint--center">Add your timetable in Class settings, then plan your first lesson.</p>}
           {key && <div className="cr-lnotes__solo"><LessonNotes doc={doc} update={update} lessonKey={key} label={lessonLabel(key, undefined, doc)} as="div" /></div>}
         </>
       )}

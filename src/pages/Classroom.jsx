@@ -775,7 +775,7 @@ export default function Classroom({ clsId = null }) {
       <nav className="cr-dock" aria-label="Tools">
         {mode === 'normal' && (
           <>
-            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'toolkit' })}><Icon.grid />Toolkit</button>
+            {!trackOn && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'toolkit' })}><Icon.grid />Toolkit</button>}
             {!trackOn && <button className="cr-dockbtn" onClick={() => { setMode('select'); setSelected(new Set()) }} disabled={!doc.students.length} title={trackOn ? 'Pick students, then mark homework, classwork, extra work, excellence or a yellow card' : 'Pick students one by one, then give points'}><Icon.checkbox />Select</button>}
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             {/* a pálya mindig látszik az óraterv alatt – a dokkban csak a bekapcsolás (átállás) gombja marad */}
