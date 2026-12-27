@@ -764,3 +764,39 @@
 .cr-boardfield__timer button.is-on { background: #2B3A55; border-color: #2B3A55; color: #fff; }
 .cr-lane__notes.is-tight { overflow: hidden; }
 .cr-lane__notes.is-tight .cr-lane__note { min-width: 0; flex-shrink: 1; }
+
+/* jegyzetjelző az avataron (a jegyzet szövege csak hoverre, a buborékban) */
+.cr-lane__nb { position: absolute; top: -3px; right: -3px; z-index: 3; width: 13px; height: 13px; border-radius: 50%; background: #237A74; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+.cr-lanes--metro .cr-lane__nb { top: 2px; right: 4px; }
+.cr-lnotes-tip { list-style: none; margin: 0.35rem 0 0.5rem; padding: 0.45rem 0.55rem; border-radius: 10px; background: rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; gap: 0.3rem; }
+.cr-lnotes-tip li { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; }
+.cr-lnotes-tip li span { flex: 1; min-width: 0; }
+.cr-lnotes-tip li em { font-style: normal; font-weight: 800; color: #7FD6CF; }
+.cr-lnotes-tip .cr-ico { width: 15px; height: 15px; flex: none; }
+.cr-lane__jk { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.cr-lane__jk .cr-ico { width: 12px; height: 12px; }
+
+/* egész osztály – pályás áttekintés */
+.cr-ctrack { display: flex; flex-direction: column; gap: 0.9rem; }
+.cr-ctrack__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.cr-ctrack__stats .cr-stat b small { font-size: 0.9rem; color: var(--muted); }
+.cr-ctrack__bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; font-size: 0.82rem; }
+.cr-ctrack__wrap { overflow-x: auto; border-radius: 16px; border: 1px solid rgba(36, 20, 34, 0.08); }
+.cr-ctrack__table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.cr-ctrack__table th, .cr-ctrack__table td { padding: 0.45rem 0.7rem; text-align: left; border-bottom: 1px solid rgba(36, 20, 34, 0.06); white-space: nowrap; }
+.cr-ctrack__table thead th { position: sticky; top: 0; background: #FAF8F6; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.cr-ctrack__table tbody tr:last-child > * { border-bottom: 0; }
+.cr-ctrack__sort { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.cr-ctrack__sort.is-on { color: var(--ink, #241422); text-decoration: underline; text-underline-offset: 3px; }
+.cr-ctrack__ic { display: inline-flex; align-items: center; gap: 0.3rem; }
+.cr-ctrack__ic .cr-ico { width: 16px; height: 16px; }
+.cr-ctrack__who { display: inline-flex; align-items: center; gap: 0.5rem; }
+.cr-ctrack__who svg { width: 30px; height: 30px; }
+.cr-ctrack__fives { display: inline-flex; align-items: center; gap: 0.35rem; }
+.cr-ctrack__medal { width: 18px; height: 26px; }
+.cr-ctrack__fives .cr-stamp { transform: scale(0.42); transform-origin: left center; margin-right: -2.2rem; }
+.cr-ctrack__prog { display: inline-block; vertical-align: middle; width: 130px; height: 8px; margin-right: 0.45rem; border-radius: 99px; background: rgba(36, 20, 34, 0.08); overflow: hidden; }
+.cr-ctrack__prog i { display: block; height: 100%; border-radius: inherit; background: #C9694A; }
+.cr-ctrack.is-metro .cr-ctrack__prog i { background: #DC241F; }
+.cr-ctrack__one { margin-left: 0.4rem; padding: 1px 7px; border-radius: 99px; background: #FBE3DE; color: #A23A2A; font-size: 0.74rem; font-weight: 700; }
+@media (max-width: 760px) { .cr-ctrack__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

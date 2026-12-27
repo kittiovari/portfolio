@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { STEPS, JOKER_CAP, fmtSteps, trackFor } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
@@ -79,51 +79,6 @@ function TrackCell({ pct, fin, metro, className, onClick, children }) {
   return <div className={`${className} ${jump ? 'is-jump' : ''}`} style={{ '--p': shown }} onClick={onClick}>{children}</div>
 }
 
-// a jegyzetcímkék sosem lóghatnak ki a pályáról (a célvonalra / a jelölő ikonokra):
-// ha jobbra nem férnek el, az avatar bal oldalára kerülnek; ha ott sem, a hely szerint rövidülnek
-function LaneNotes({ left: pref, k, children }) {
-  const ref = useRef(null)
-  const [fit, setFit] = useState({ side: pref ? 'left' : 'right', max: null })
-  useLayoutEffect(() => {
-    const el = ref.current
-    const cell = el?.closest('.cr-lane__track')
-    if (!el || !cell) return
-    const measure = () => {
-      const keep = [el.className, el.style.maxWidth]
-      el.style.maxWidth = ''
-      el.classList.remove('is-left', 'is-tight')
-      const c = cell.getBoundingClientRect()
-      const fin = cell.querySelector('.cr-lane__end')?.getBoundingClientRect()
-      const limitR = (fin && fin.width ? fin.left : c.right) - 6
-      const r = el.getBoundingClientRect()
-      const roomR = limitR - r.left
-      el.classList.add('is-left')
-      const roomL = el.getBoundingClientRect().right - c.left - 6
-      el.className = keep[0]; el.style.maxWidth = keep[1]
-      const w = r.width
-      let next
-      if (!pref && w <= roomR) next = { side: 'right', max: null }
-      else if (w <= roomL) next = { side: 'left', max: null }
-      else if (w <= roomR) next = { side: 'right', max: null }
-      else if (roomL > roomR) next = { side: 'left', max: Math.max(60, Math.floor(roomL)) }
-      else next = { side: 'right', max: Math.max(60, Math.floor(roomR)) }
-      setFit((f) => (f.side === next.side && f.max === next.max ? f : next))
-    }
-    measure()
-    // az avatar (és vele a címkék) előrelépése animált: a végső helyen is újramérjük
-    const timers = [700, 1900, 2600].map((t) => setTimeout(measure, t))
-    el.addEventListener('transitionend', measure)
-    const ro = new ResizeObserver(measure)
-    ro.observe(cell)
-    return () => { ro.disconnect(); timers.forEach(clearTimeout); el.removeEventListener('transitionend', measure) }
-  }, [k, pref])
-  return (
-    <span ref={ref} className={`cr-lane__notes ${fit.side === 'left' ? 'is-left' : ''} ${fit.max ? 'is-tight' : ''}`} style={fit.max ? { maxWidth: fit.max } : undefined} aria-label="Notes for this lesson">
-      {children}
-    </span>
-  )
-}
-
 export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected, onToggle, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
   const [pop, setPop] = useState(null) // { sid, kind: 'extra' | 'excel' }
   // az órán utoljára megadott jegyzet (és érték) – a következő diáknál ezzel nyílik az ablak
@@ -174,6 +129,8 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
           const star = here.some((x) => x.kind === 'lesson')
           const extras = here.filter((x) => x.kind === 'joker').length
           const excels = here.filter((x) => x.kind === 'bonus').length
+          // az órán kapott szorgalmi / kiválósági pontok jegyzetei – csak a hover-buborékban (a pályára nem írjuk ki)
+          const notes = here.filter((x) => (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why))
           const sel = selected.has(s.id)
           const pct = (Math.min(st.pos, STEPS) / STEPS) * 100
           const mark = (kind, x = {}) => !off && onMark(kind, [s.id], x)
@@ -185,37 +142,29 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
               <button type="button" className="cr-lane__who" onClick={() => onOpen(s)} title="Open the student’s page">
                 <span className="cr-lane__face"><Avatar a={s.avatar} /></span>
                 <span className="cr-lane__name"><b>{pickName(s, doc.students)}</b>
-                  <small>{off ? 'absent' : <>{st.finishes > 0 && <>{st.finishes} {metro ? (st.finishes === 1 ? 'stamp' : 'stamps') : (st.finishes === 1 ? 'medal' : 'medals')} · </>}{fmtSteps(st.pos)}/{STEPS}{st.jokers > 0 ? ` · ★ ${fmtSteps(st.jokers)}/${JOKER_CAP}` : ''}</>}</small>
+                  <small>{off ? 'absent' : <>{st.finishes > 0 && <>{st.finishes} {metro ? (st.finishes === 1 ? 'stamp' : 'stamps') : (st.finishes === 1 ? 'medal' : 'medals')} · </>}{fmtSteps(st.pos)}/{STEPS}{st.jokers > 0 && <span className="cr-lane__jk" title={`Extra work jokers this ${metro ? 'trip' : 'race'}: ${fmtSteps(st.jokers)} of ${JOKER_CAP}`}>{'\u00a0·\u00a0'}<SparkIcon on />{fmtSteps(st.jokers)}/{JOKER_CAP}</span>}</>}</small>
                 </span>
               </button>
               <TrackCell className="cr-lane__track" pct={pct} fin={st.finishes} metro={metro} onClick={() => !off && onToggle(s.id)}>
                 <i className="cr-lane__rail" />
                 <i className="cr-lane__done" />
                 {metro && <span className="cr-lane__stops">{Array.from({ length: STEPS + 1 }, (_, i) => <i key={i} style={{ '--x': i / STEPS }} className={i <= st.pos ? 'is-past' : ''} />)}</span>}
-                <HoverInfo className="cr-lane__me" content={<><b className="cr-thist__who">{pickName(s, doc.students)}</b><TrackHistory st={st} metro={metro} max={10} /></>}>
+                <HoverInfo className="cr-lane__me" content={<>
+                  <b className="cr-thist__who">{pickName(s, doc.students)}</b>
+                  {notes.length > 0 && (
+                    <ul className="cr-lnotes-tip" aria-label="Notes this lesson">
+                      {notes.map((x, i) => <li key={i}>{x.kind === 'bonus' ? <CrownIcon on /> : <SparkIcon on />}<span>{x.why}</span><em>{x.kind === 'joker' && (x.gain ?? x.v) < x.v ? (x.gain ? `+${fmtSteps(x.gain)} (limit)` : 'over the joker limit') : `+${fmtSteps(x.v)}`}</em></li>)}
+                    </ul>
+                  )}
+                  <TrackHistory st={st} metro={metro} max={10} />
+                </>}>
+                  {notes.length > 0 && <i className="cr-lane__nb" aria-label={`${notes.length} note${notes.length === 1 ? '' : 's'} this lesson – hover to read`} />}
                   <Mover pos={st.pos + st.finishes * STEPS} metro={metro}>
                     {metro ? (
                       <span className="cr-lane__car"><span className="cr-lane__win"><Avatar a={s.avatar} /></span><i className="cr-lane__door" /></span>
                     ) : <Avatar a={s.avatar} />}
                   </Mover>
                 </HoverInfo>
-                {(() => {
-                  // az órán kapott szorgalmi / kiválósági pontok jegyzetei – előnézet a pályán, az avatar mellett
-                  const notes = here.filter((x) => (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why))
-                  if (!notes.length) return null
-                  return (
-                    <LaneNotes left={pct > 60} k={`${pct}|${notes.length}`}>
-                      {notes.slice(0, 2).map((x, i) => (
-                        <span key={i} className={`cr-lane__note is-${x.kind}`} title={x.why}>
-                          {x.kind === 'bonus' ? <CrownIcon on /> : <SparkIcon on />}
-                          <span>{x.why}</span>
-                          <em>+{fmtSteps(x.v)}</em>
-                        </span>
-                      ))}
-                      {notes.length > 2 && <span className="cr-lane__note is-more">+{notes.length - 2}</span>}
-                    </LaneNotes>
-                  )
-                })()}
                 <span className="cr-lane__end">{metro ? <Stamp city={cityOf(st.run)} small /> : <MedalIcon race={raceOf(st.run)} className="cr-lane__medal" />}</span>
               </TrackCell>
               <div className="cr-lane__ctl" aria-label={`Marks for ${pickName(s, doc.students)}`}>
