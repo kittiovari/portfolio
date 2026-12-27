@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { STEPS, JOKER_CAP, fmtSteps, trackFor } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
@@ -35,6 +35,50 @@ function NotePop({ title, half = false, init = null, onGive, onClose }) {
   )
 }
 
+// Előrelépéskor újraindítható animáció: a lépés után egy ideig 'is-go' (döcögés / futás), a végén ugrás.
+function Mover({ pos, metro, children }) {
+  const prev = useRef(pos)
+  const [go, setGo] = useState(0)
+  useEffect(() => {
+    if (pos > prev.current) setGo((n) => n + 1)
+    prev.current = pos
+  }, [pos])
+  useEffect(() => {
+    if (!go) return undefined
+    const t = setTimeout(() => setGo(0), metro ? 2200 : 1700)
+    return () => clearTimeout(t)
+  }, [go, metro])
+  return <span key={go} className={`cr-lane__mover ${go ? 'is-go' : ''}`}>{children}</span>
+}
+
+const Tip = ({ head, lines = [], children, className = '' }) => (
+  <HoverInfo hoverOnly className={`cr-lane__tipwrap ${className}`} content={(
+    <span className="cr-ltip"><b>{head}</b>{lines.filter(Boolean).map((l, i) => <small key={i}>{l}</small>)}</span>
+  )}>{children}</HoverInfo>
+)
+
+// A sáv helyzete: célba éréskor előbb végiggurul a célig, aztán az új futam elején tűnik fel (nem hátrafelé).
+function TrackCell({ pct, fin, metro, className, onClick, children }) {
+  const [shown, setShown] = useState(pct)
+  const [jump, setJump] = useState(false)
+  const prevFin = useRef(fin)
+  useEffect(() => {
+    if (fin > prevFin.current) {
+      prevFin.current = fin
+      setJump(false); setShown(100)
+      const t = setTimeout(() => {
+        setJump(true); setShown(0)
+        requestAnimationFrame(() => requestAnimationFrame(() => { setJump(false); setShown(pct) }))
+      }, metro ? 2300 : 1800)
+      return () => clearTimeout(t)
+    }
+    prevFin.current = fin
+    setShown(pct)
+    return undefined
+  }, [pct, fin, metro])
+  return <div className={`${className} ${jump ? 'is-jump' : ''}`} style={{ '--p': shown }} onClick={onClick}>{children}</div>
+}
+
 export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected, onToggle, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
   const [pop, setPop] = useState(null) // { sid, kind: 'extra' | 'excel' }
   // az órán utoljára megadott jegyzet (és érték) – a következő diáknál ezzel nyílik az ablak
@@ -66,8 +110,12 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
             </span>
           ))}
         </div>
-        <div className="cr-lanes__cols" aria-hidden="true">
-          <span title="Homework">HW</span><span title="Classwork star"><StarMark /></span><span title="Extra work joker"><SparkIcon /></span><span title="Excellence (teacher’s +½)"><CrownIcon /></span><span title="Yellow card"><CardMark /></span>
+        <div className="cr-lanes__cols">
+          <Tip head="Homework" lines={['Done +½ · missing: a step towards a grade 1 (every 5th)']}><HwIcon /></Tip>
+          <Tip head="Classwork star · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
+          <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
+          <Tip head="Excellence · +½" lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
+          <Tip head="Yellow card" lines={['No classwork star that lesson – never a step back']}><CardMark /></Tip>
         </div>
       </header>
 
@@ -95,39 +143,66 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
                   <small>{off ? 'absent' : <>{st.finishes > 0 && <>{st.finishes} {metro ? (st.finishes === 1 ? 'stamp' : 'stamps') : (st.finishes === 1 ? 'medal' : 'medals')} · </>}{fmtSteps(st.pos)}/{STEPS}{st.jokers > 0 ? ` · ★ ${fmtSteps(st.jokers)}/${JOKER_CAP}` : ''}</>}</small>
                 </span>
               </button>
-              <div className="cr-lane__track" style={{ '--p': pct }} onClick={() => !off && onToggle(s.id)}>
+              <TrackCell className="cr-lane__track" pct={pct} fin={st.finishes} metro={metro} onClick={() => !off && onToggle(s.id)}>
                 <i className="cr-lane__rail" />
                 <i className="cr-lane__done" />
                 {metro && <span className="cr-lane__stops">{Array.from({ length: STEPS + 1 }, (_, i) => <i key={i} style={{ '--x': i / STEPS }} className={i <= st.pos ? 'is-past' : ''} />)}</span>}
                 <HoverInfo className="cr-lane__me" content={<><b className="cr-thist__who">{pickName(s, doc.students)}</b><TrackHistory st={st} metro={metro} max={10} /></>}>
-                  {metro ? (
-                    <span className="cr-lane__car"><span className="cr-lane__win"><Avatar a={s.avatar} /></span><i className="cr-lane__door" /></span>
-                  ) : <Avatar a={s.avatar} />}
+                  <Mover pos={st.pos + st.finishes * STEPS} metro={metro}>
+                    {metro ? (
+                      <span className="cr-lane__car"><span className="cr-lane__win"><Avatar a={s.avatar} /></span><i className="cr-lane__door" /></span>
+                    ) : <Avatar a={s.avatar} />}
+                  </Mover>
                 </HoverInfo>
                 <span className="cr-lane__end">{metro ? <Stamp city={cityOf(st.run)} small /> : <MedalIcon race={raceOf(st.run)} className="cr-lane__medal" />}</span>
-              </div>
+              </TrackCell>
               <div className="cr-lane__ctl" aria-label={`Marks for ${pickName(s, doc.students)}`}>
-                <button type="button" disabled={off} className={`cr-lane__btn cr-lane__hw is-${hw || 'none'}`}
-                  title={hw === 'done' ? 'Homework done – tap: missing' : hw === 'missing' ? 'Missing homework – tap: clear' : 'Homework – tap: done'}
-                  onClick={() => mark(hw === 'done' ? 'nohw' : hw === 'missing' ? 'hwnone' : 'hw')}>
-                  <HwIcon state={hw || 'off'} />
-                </button>
-                <button type="button" disabled={off || card} className={`cr-lane__btn cr-lane__star ${star ? 'is-on' : ''}`}
-                  title={card ? 'No classwork star with a yellow card' : star ? 'Classwork star – tap to remove' : 'Classwork star +1'}
-                  onClick={() => mark(star ? 'lpnone' : 'point')}><StarMark on={star} /></button>
+                <Tip head="Homework" lines={[
+                  hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'missing' ? `✗ Missing this lesson · ${st.misses % 5 || (st.misses ? 5 : 0)}/5 towards a grade 1` : 'Not marked yet',
+                  off ? 'Absent – can’t be marked' : hw === 'done' ? 'Click: missing' : hw === 'missing' ? 'Click: clear' : 'Click: done (+½) · again: missing',
+                ]}>
+                  <button type="button" disabled={off} className={`cr-lane__btn cr-lane__hw is-${hw || 'none'}`} aria-label="Homework"
+                    onClick={() => mark(hw === 'done' ? 'nohw' : hw === 'missing' ? 'hwnone' : 'hw')}>
+                    <HwIcon state={hw || 'off'} />
+                  </button>
+                </Tip>
+                <Tip head="Classwork star · +1" lines={[
+                  card ? 'Not possible: yellow card this lesson' : star ? '★ Given this lesson' : 'Not given yet',
+                  off ? 'Absent – can’t be marked' : card ? 'Remove the yellow card first' : star ? 'Click: remove' : 'Click: give (one per lesson)',
+                ]}>
+                  <button type="button" disabled={off || card} className={`cr-lane__btn cr-lane__star ${star ? 'is-on' : ''}`} aria-label="Classwork star"
+                    onClick={() => mark(star ? 'lpnone' : 'point')}><StarMark on={star} /></button>
+                </Tip>
                 <span className="cr-lane__popwrap">
-                  <button type="button" disabled={off} className={`cr-lane__btn cr-lane__extra ${extras ? 'is-on' : ''}`} title="Extra work joker (+½ / +1) – you can give more than one"
+                  <Tip head="Extra work joker · +½ / +1" lines={[
+                    ...(extras ? here.filter((x) => x.kind === 'joker').map((x) => `+${fmtSteps(x.v)}${x.why && x.why !== 'Extra work' ? ` – ${x.why}` : ''}`) : ['None this lesson']),
+                    `Jokers this run: ${fmtSteps(st.jokers || 0)}/${JOKER_CAP}`,
+                    off ? 'Absent – can’t be marked' : 'Click: add one (with a note) – more than one is fine',
+                  ]}>
+                  <button type="button" disabled={off} className={`cr-lane__btn cr-lane__extra ${extras ? 'is-on' : ''}`} aria-label="Extra work joker"
                     onClick={() => setPop((p) => (p?.sid === s.id && p.kind === 'extra' ? null : { sid: s.id, kind: 'extra' }))}><SparkIcon on={extras > 0} />{extras > 1 && <i>{extras}</i>}</button>
+                  </Tip>
                   {pop?.sid === s.id && pop.kind === 'extra' && <NotePop title="Extra work joker" init={lastOf('extra')} onGive={(x) => { remember('extra', x); mark('extra', x) }} onClose={() => setPop(null)} />}
                 </span>
                 <span className="cr-lane__popwrap">
-                  <button type="button" disabled={off} className={`cr-lane__btn cr-lane__excel ${excels ? 'is-on' : ''}`} title="Excellence +½ (teacher’s bonus)"
+                  <Tip head="Excellence · +½" lines={[
+                    'The teacher’s bonus for standing out',
+                    ...(excels ? here.filter((x) => x.kind === 'bonus').map((x) => `+½${x.why ? ` – ${x.why}` : ''}`) : ['None this lesson']),
+                    off ? 'Absent – can’t be marked' : 'Click: give (with a note)',
+                  ]}>
+                  <button type="button" disabled={off} className={`cr-lane__btn cr-lane__excel ${excels ? 'is-on' : ''}`} aria-label="Excellence"
                     onClick={() => setPop((p) => (p?.sid === s.id && p.kind === 'excel' ? null : { sid: s.id, kind: 'excel' }))}><CrownIcon on={excels > 0} />{excels > 1 && <i>{excels}</i>}</button>
+                  </Tip>
                   {pop?.sid === s.id && pop.kind === 'excel' && <NotePop title="Excellence" half init={lastOf('excel')} onGive={(x) => { remember('excel', x); mark('excel', x) }} onClose={() => setPop(null)} />}
                 </span>
-                <button type="button" disabled={off} className={`cr-lane__btn cr-lane__card ${card ? 'is-on' : ''}`}
-                  title={card ? 'Yellow card – tap to remove' : 'Yellow card (no classwork star today)'}
-                  onClick={() => mark(card ? 'lpnone' : 'card')}><CardMark on={card} /></button>
+                <Tip head="Yellow card" lines={[
+                  card ? 'Given this lesson – no classwork star' : 'Not given',
+                  'Never a step back – just no star for this lesson',
+                  off ? 'Absent – can’t be marked' : card ? 'Click: remove' : 'Click: give (any time in the lesson)',
+                ]}>
+                  <button type="button" disabled={off} className={`cr-lane__btn cr-lane__card ${card ? 'is-on' : ''}`} aria-label="Yellow card"
+                    onClick={() => mark(card ? 'lpnone' : 'card')}><CardMark on={card} /></button>
+                </Tip>
               </div>
             </li>
           )

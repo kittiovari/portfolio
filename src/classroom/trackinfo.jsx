@@ -49,7 +49,7 @@ export function TrackHistory({ st, only = null, metro = true, max = 14 }) {
 }
 
 // a buborék: fölé víve / fókuszra / koppintásra nyílik, a képernyőn belül marad
-export function HoverInfo({ content, children, className = '', as: Tag = 'span' }) {
+export function HoverInfo({ content, children, className = '', as: Tag = 'span', hoverOnly = false }) {
   const ref = useRef(null)
   const tip = useRef(null)
   const [at, setAt] = useState(null)
@@ -67,9 +67,9 @@ export function HoverInfo({ content, children, className = '', as: Tag = 'span' 
     setPos({ left, top })
   }, [at])
   return (
-    <Tag ref={ref} className={`cr-hoverinfo ${className}`} tabIndex={0}
+    <Tag ref={ref} className={`cr-hoverinfo ${className}`} tabIndex={hoverOnly ? undefined : 0}
       onMouseEnter={open} onMouseLeave={close} onFocus={open} onBlur={close}
-      onClick={(e) => { e.stopPropagation(); at ? close() : open() }}>
+      onClick={hoverOnly ? undefined : (e) => { e.stopPropagation(); at ? close() : open() }}>
       {children}
       {at && createPortal(
         <div ref={tip} role="tooltip" className="cr-tip" style={pos ? { left: pos.left, top: pos.top } : { left: -9999, top: 0 }}>{content}</div>,

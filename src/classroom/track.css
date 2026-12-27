@@ -607,3 +607,49 @@
 .cr-lanes--metro .cr-lane__win > svg.cr-avatar { height: calc(var(--face) * 0.8) !important; width: calc(var(--face) * 0.715) !important; }
 .cr-lane__popnote, .cr-tmark__same { font-size: 0.78rem; color: #6B5A69; }
 .cr-tmark__same { white-space: nowrap; }
+
+/* ── előrelépés animációja ── */
+.cr-lane__mover { display: grid; place-items: center; width: 100%; height: 100%; }
+.cr-lanes--metro .cr-lane__mover { display: block; }
+.cr-lane__mover > svg.cr-avatar { width: 82%; height: 82%; }
+.cr-av__leg, .cr-av__arm { transform-box: fill-box; }
+.cr-av__leg { transform-origin: 50% 0; }
+.cr-av__arm--l { transform-origin: 100% 0; }
+.cr-av__arm--r { transform-origin: 0 0; }
+
+/* futópálya: lassú indulás, gyors érkezés egy kis túllövéssel, a végén ugrás */
+.cr-lanes--run .cr-lane__me { transition: left 1.05s cubic-bezier(.75, 0, .3, 1.35); }
+.cr-lanes--run .cr-lane__mover.is-go { animation: cr-run-hop 0.55s cubic-bezier(.3, 0, .4, 1) 1.05s both; }
+.cr-lanes--run .cr-lane__mover.is-go .cr-av__leg--l { animation: cr-leg 0.16s ease-in-out 6 alternate; }
+.cr-lanes--run .cr-lane__mover.is-go .cr-av__leg--r { animation: cr-leg 0.16s ease-in-out 6 alternate-reverse; }
+.cr-lanes--run .cr-lane__mover.is-go .cr-av__arm--l { animation: cr-arm-l 0.16s ease-in-out 6 alternate, cr-cheer-l 0.55s ease-out 1.05s both; }
+.cr-lanes--run .cr-lane__mover.is-go .cr-av__arm--r { animation: cr-arm-r 0.16s ease-in-out 6 alternate-reverse, cr-cheer-r 0.55s ease-out 1.05s both; }
+@keyframes cr-run-hop { 0% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.1, 0.88); } 50% { transform: translateY(-38%) scale(0.95, 1.06); } 82% { transform: translateY(0) scale(1.08, 0.92); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes cr-leg { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+@keyframes cr-arm-l { from { transform: rotate(-25deg); } to { transform: rotate(20deg); } }
+@keyframes cr-arm-r { from { transform: rotate(25deg); } to { transform: rotate(-20deg); } }
+@keyframes cr-cheer-l { 0%, 100% { transform: rotate(0); } 40%, 70% { transform: rotate(150deg); } }
+@keyframes cr-cheer-r { 0%, 100% { transform: rotate(0); } 40%, 70% { transform: rotate(-150deg); } }
+
+/* metró: döcögve gördül be, fékez, az utas ugrik egyet az ablakban */
+.cr-lanes--metro .cr-lane__me { transition: left 1.6s cubic-bezier(.45, 0, .35, 1); }
+.cr-lanes--metro .cr-lane__mover.is-go { animation: cr-chug 0.2s ease-in-out 8, cr-brake 0.45s ease-out 1.6s both; transform-origin: 50% 100%; }
+.cr-lanes--metro .cr-lane__mover.is-go .cr-lane__win > svg.cr-avatar { animation: cr-rider 0.2s ease-in-out 8, cr-rider-hop 0.6s cubic-bezier(.3, 0, .4, 1) 1.75s both; }
+.cr-lanes--metro .cr-lane__mover.is-go .cr-av__arm--l { animation: cr-cheer-l 0.6s ease-out 1.75s both; }
+.cr-lanes--metro .cr-lane__mover.is-go .cr-av__arm--r { animation: cr-cheer-r 0.6s ease-out 1.75s both; }
+@keyframes cr-chug { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-1.2deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-1px) rotate(1deg); } }
+@keyframes cr-brake { 0% { transform: rotate(0); } 35% { transform: rotate(3deg); } 70% { transform: rotate(-1.5deg); } 100% { transform: rotate(0); } }
+@keyframes cr-rider { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.5px); } }
+@keyframes cr-rider-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-28%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-lanes .cr-lane__me { transition-duration: 0.01s; }
+  .cr-lane__mover.is-go, .cr-lane__mover.is-go * { animation: none !important; }
+}
+.cr-lane__tipwrap { display: inline-grid; place-items: center; }
+.cr-ltip { display: flex; flex-direction: column; gap: 2px; max-width: 260px; }
+.cr-ltip b { font-size: 0.9rem; }
+.cr-ltip small { font-size: 0.78rem; opacity: 0.85; }
+.cr-lanes__cols .cr-lane__tipwrap { cursor: help; padding: 2px; }
+.cr-lane__track.is-jump .cr-lane__me, .cr-lane__track.is-jump .cr-lane__done { transition: none !important; }
+.cr-lanes--metro .cr-lane__done, .cr-lanes--run .cr-lane__done { transition: width 1s ease; }
