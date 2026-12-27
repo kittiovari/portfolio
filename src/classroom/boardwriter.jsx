@@ -4,11 +4,10 @@ import { useCountdown } from './tools.jsx'
 
 /*
   Táblaíró: bármilyen szöveg nagyban, teljes képernyőn kivetítve – opcionális visszaszámlálóval.
-  A betűméret automatikusan akkorára nő, amekkora még kifér. Az utóbbi szövegek a dokumentumban maradnak (újrahasználhatók).
+  A betűméret automatikusan akkorára nő, amekkora még kifér.
 */
 
 export const BOARD_COLOR = '#2B3A55'
-const RECENT_MAX = 8
 const PRESETS = [1, 2, 3, 5, 10, 15]
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -88,24 +87,14 @@ function Projection({ text, seconds, onEdit, onClose }) {
   )
 }
 
-export function BoardWriter({ doc, update, onClose, onBack }) {
-  const recent = doc.boardTexts || []
-  const [text, setText] = useState(recent[0]?.text || '')
+export function BoardWriter({ onClose, onBack }) {
+  const [text, setText] = useState('')
   const [timerOn, setTimerOn] = useState(false)
-  const [mins, setMins] = useState(recent[0]?.secs ? Math.round(recent[0].secs / 60) || 3 : 3)
+  const [mins, setMins] = useState(3)
   const [showing, setShowing] = useState(false)
   const secs = timerOn ? Math.max(5, Math.round(mins * 60)) : 0
 
-  const show = () => {
-    const t = text.trim()
-    if (!t) return
-    update((d) => {
-      const list = [{ text: t, secs }, ...(d.boardTexts || []).filter((x) => x.text !== t)].slice(0, RECENT_MAX)
-      return { ...d, boardTexts: list }
-    })
-    setShowing(true)
-  }
-  const forget = (t) => update((d) => ({ ...d, boardTexts: (d.boardTexts || []).filter((x) => x.text !== t) }))
+  const show = () => { if (text.trim()) setShowing(true) }
 
   if (showing) return <Projection text={text.trim()} seconds={secs} onEdit={() => setShowing(false)} onClose={onClose} />
 
@@ -144,21 +133,6 @@ export function BoardWriter({ doc, update, onClose, onBack }) {
         <small className="cr-muted">Ctrl + Enter · Esc closes · Space pauses the timer</small>
       </div>
 
-      {recent.length > 0 && (
-        <div className="cr-bwset__recent">
-          <b>Recent</b>
-          <ul>
-            {recent.map((r) => (
-              <li key={r.text}>
-                <button type="button" className="cr-bwset__pick" onClick={() => { setText(r.text); if (r.secs) { setTimerOn(true); setMins(Math.round(r.secs / 30) / 2) } else setTimerOn(false) }} title="Use this text">
-                  <span>{r.text}</span>{r.secs ? <em>{fmt(r.secs)}</em> : null}
-                </button>
-                <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => forget(r.text)} aria-label="Remove from recent" title="Remove"><Icon.close /></button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </Sheet>
   )
 }
