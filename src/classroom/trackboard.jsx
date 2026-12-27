@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { pickName } from './model.js'
 import { SparkIcon } from './trackicons.jsx'
+import TrackLanes from './tracklanes.jsx'
 import { STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, lessonsLeftOf, trackFromPublic } from './track.js'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
@@ -102,6 +103,38 @@ function useFullscreen(onClose) {
   }, [])
 }
 
+// A kivetített sávok: a sávmagasság a képernyőhöz igazodik, hogy görgetés nélkül mindenki látsszon.
+function BoardLanes({ doc, map, metro }) {
+  const ref = useRef(null)
+  const [face, setFace] = useState(null)
+  const n = Math.max(1, doc.students.length)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const fit = () => {
+      const h = el.clientHeight - 34 // a fejléc (skála) sora
+      const per = h / n
+      const f = metro ? (per - 26) / 1.22 : per - 16
+      setFace(Math.max(22, Math.min(58, Math.floor(f))))
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [n, metro])
+  // a becslés után mérés: ha mégsem fér ki (pl. a nevek oszlopa magasabb), lépésenként kisebbítünk
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !face || face <= 16) return
+    if (el.scrollHeight > el.clientHeight + 1) setFace((f) => f - 1)
+  }, [face])
+  return (
+    <div ref={ref} className={`cr-trk__lanes ${face && face < 40 ? 'is-compact' : ''}`} style={face ? { '--bface': `${face}px` } : undefined}>
+      <TrackLanes board doc={doc} map={map} metro={metro} />
+    </div>
+  )
+}
+
 export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
   const [rules, setRules] = useState(false)
   useFullscreen(onClose)
@@ -141,7 +174,8 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
         </div>
       </header>
 
-      {theme === 'metro' ? <Metro students={students} doc={doc} detail={!pub} /> : <Run students={students} doc={doc} detail={!pub} />}
+      {/* ugyanaz a sávos nézet, mint a jelölőtáblán – kocsik / futók, szintenkénti színek, kiemelt mozgás */}
+      <BoardLanes doc={doc} map={map} metro={theme === 'metro'} />
 
       <footer className="cr-trk__legend">
         <span><i className="cr-trk__lg cr-trk__lg--step" />1 {theme === 'metro' ? 'stop' : 'km'} = a classwork 👍 (no yellow card)</span>
@@ -155,36 +189,38 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
   )
 }
 
-// Elrendezés: a lehető legnagyobb arcméret, amivel mindenki kifér a jelmagyarázat fölé.
-// Egy utas ≈ face × 1.3 széles és face × 1.62 magas (arc + név + lépésszám); a fél megállón állók
-// oszlopa face × 0.55-tel lejjebb kezdődik. Egy zsúfolt megálló több aloszlopra bomlik, ha a
-// szomszédos (foglalt) megállókig van hely.
-function fitLayout({ h, w }, cols) {
-  const xs = cols.map(([p]) => (p / STEPS) * w)
-  const room = xs.map((x, i) => Math.min(i ? x - xs[i - 1] : x * 2, i < xs.length - 1 ? xs[i + 1] - x : (w - x) * 2 + 40))
+// Elrendezés: minden utas a saját megállója alatt áll (x = a helye a vonalon). Ha egy korábban elhelyezett utashoz
+// vízszintesen túl közel kerülne, egy sorral lejjebb kerül – így soha nem lógnak egymásra.
+// A legnagyobb arcméretet keressük, amivel minden sor kifér a jelmagyarázat fölé.
+const RIDER_W = 1.5 // egy utas szélessége (arc + név) az arcméret arányában
+const RIDER_H = 1.62 // egy sor magassága (arc + név + lépésszám)
+function fitLayout({ h, w }, riders) {
   const best = Math.min(78, Math.max(34, window.innerWidth * 0.038))
-  const plan = (face) => cols.map(([p, list], i) => {
-    const sub = Math.max(1, Math.min(list.length, Math.floor(room[i] / (face * 1.3))))
-    const rows = Math.ceil(list.length / sub)
-    return { sub, need: rows * face * 1.62 + (p % 1 ? face * 0.55 : 0) }
-  })
+  const plan = (face) => {
+    const cw = face * RIDER_W
+    const ends = []
+    const out = riders.map((r) => {
+      const x = Math.max(cw / 2, Math.min(w - cw / 2, (r.p / STEPS) * w))
+      let row = ends.findIndex((e) => x - e >= cw)
+      if (row < 0) { row = ends.length; ends.push(-Infinity) }
+      ends[row] = x
+      return { id: r.id, x, row }
+    })
+    return { face, rows: ends.length, pos: out }
+  }
   for (let face = Math.floor(best); face > 18; face -= 1) {
     const pl = plan(face)
-    if (pl.every((c) => c.need <= h - 6)) return { face, subs: pl.map((c) => c.sub) }
+    if (pl.rows * face * RIDER_H <= h - 6) return pl
   }
-  return { face: 18, subs: plan(18).map((c) => c.sub) }
+  return plan(18)
 }
 
 // ── metró: egy közös vonal, a megállóknál oszlopokban az utasok ──
 function Metro({ students, doc, detail = false }) {
-  const cols = useMemo(() => {
-    const by = new Map()
-    for (const x of students) {
-      const p = Math.min(STEPS, Math.round(x.st.pos * 2) / 2)
-      by.set(p, [...(by.get(p) || []), x])
-    }
-    return [...by.entries()].sort((a, b) => a[0] - b[0])
-  }, [students])
+  // előrébb állók balra; azonos helyen név szerint
+  const riders = useMemo(() => students
+    .map((x) => ({ ...x, id: x.s.id, p: Math.min(STEPS, Math.round(x.st.pos * 2) / 2) }))
+    .sort((a, b) => a.p - b.p || pickName(a.s, doc.students).localeCompare(pickName(b.s, doc.students), 'hu')), [students, doc.students])
   // az arcok mérete a legmagasabb oszlophoz igazodik, hogy mindenki kiférjen a jelmagyarázat fölé
   const ridersRef = useRef(null)
   const [box, setBox] = useState(null)
@@ -197,7 +233,7 @@ function Metro({ students, doc, detail = false }) {
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const fit = useMemo(() => (box ? fitLayout(box, cols) : null), [box, cols])
+  const fit = useMemo(() => (box ? fitLayout(box, riders) : null), [box, riders])
   const face = fit?.face
   return (
     <div className="cr-metro" style={face ? { '--face': `${face}px` } : undefined}>
@@ -212,20 +248,19 @@ function Metro({ students, doc, detail = false }) {
         ))}
       </div>
       <div className="cr-metro__riders" ref={ridersRef}>
-        {cols.map(([p, list], ci) => (
-          <div key={p} className={`cr-metro__col ${p % 1 ? 'is-half' : ''}`} style={{ '--x': p / STEPS, '--sub': fit?.subs[ci] || 1 }}>
-            {list.map(({ s, st }, i) => (
-              <motion.div key={s.id} className="cr-rider" initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + ci * 0.04 + i * 0.05 }}>
-                {(() => {
-                  const face = <span className="cr-rider__face"><Avatar a={s.avatar} />{st.jokers > 0 && <SparkIcon on className="cr-rider__star" />}{st.finishes > 0 && <i className="cr-rider__fives" title={detail ? undefined : `${st.finishes} stamp${st.finishes === 1 ? '' : 's'}`}>{st.finishes}</i>}</span>
-                  return detail ? <HoverInfo content={<TrackHistory st={st} metro />}>{face}</HoverInfo> : face
-                })()}
-                <b>{pickName(s, doc.students)}</b>
-                <small>{fmtSteps(st.pos)}</small>
-              </motion.div>
-            ))}
-          </div>
-        ))}
+        {fit && riders.map(({ s, st }, i) => {
+          const at = fit.pos[i]
+          const face = <span className="cr-rider__face"><Avatar a={s.avatar} />{st.jokers > 0 && <SparkIcon on className="cr-rider__star" />}{st.finishes > 0 && <i className="cr-rider__fives" title={detail ? undefined : `${st.finishes} stamp${st.finishes === 1 ? '' : 's'}`}>{st.finishes}</i>}</span>
+          return (
+            <motion.div key={s.id} className="cr-rider" style={{ left: at.x, top: `calc(var(--face) * ${RIDER_H} * ${at.row})` }}
+              initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.03 }}>
+              {at.row > 0 && <i className="cr-rider__pin" style={{ height: `calc(var(--face) * ${RIDER_H} * ${at.row})` }} aria-hidden="true" />}
+              {detail ? <HoverInfo content={<TrackHistory st={st} metro />}>{face}</HoverInfo> : face}
+              <b>{pickName(s, doc.students)}</b>
+              <small>{fmtSteps(st.pos)}</small>
+            </motion.div>
+          )
+        })}
       </div>
     </div>
   )

@@ -776,7 +776,8 @@ export default function Classroom({ clsId = null }) {
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'toolkit' })}><Icon.grid />Toolkit</button>
             {!trackOn && <button className="cr-dockbtn" onClick={() => { setMode('select'); setSelected(new Set()) }} disabled={!doc.students.length} title={trackOn ? 'Pick students, then mark homework, classwork, extra work, excellence or a yellow card' : 'Pick students one by one, then give points'}><Icon.checkbox />Select</button>}
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
-            <button className="cr-dockbtn" onClick={() => setModal({ kind: trackIsOn(doc) ? 'track' : 'trackswitch' })} disabled={!doc.students.length} title="Where is everyone on the way to the next grade 5?"><TrackIcon run={trackTheme(doc, cls) === 'run'} />{trackTheme(doc, cls) === 'run' ? 'Our race' : 'Our line'}</button>
+            {/* a pálya mindig látszik az óraterv alatt – a dokkban csak a bekapcsolás (átállás) gombja marad */}
+            {!trackIsOn(doc) && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'trackswitch' })} disabled={!doc.students.length} title="Where is everyone on the way to the next grade 5?"><TrackIcon run={trackTheme(doc, cls) === 'run'} />{trackTheme(doc, cls) === 'run' ? 'Our race' : 'Our line'}</button>}
             {!trackOn && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'podium' })} disabled={!doc.students.length} title="End of the lesson – who collected the most points today?"><TrophyIcon />Podium</button>}
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'board' })} title="Put any text on the board, big – with an optional timer"><Icon.board />Board</button>
@@ -905,7 +906,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'track' && <TrackBoard key="track" doc={modal.theme ? { ...doc, trackTheme: modal.theme } : doc} cls={cls} label={meta.label} onClose={modal.back ? () => setModal({ kind: 'trackswitch' }) : closeModal} />}
         {modal?.kind === 'trackswitch' && <TrackSwitch key="trackswitch" doc={doc} cls={cls} label={meta.label} onClose={closeModal}
           onPreview={(theme) => setModal({ kind: 'track', theme, back: true })}
-          onSwitch={(theme) => { update((d) => ({ ...d, trackLive: true, trackFrom: Date.now(), trackTheme: theme })); setModal({ kind: 'track' }) }} />}
+          onSwitch={(theme) => { update((d) => ({ ...d, trackLive: true, trackFrom: Date.now(), trackTheme: theme })); setModal(null) }} />}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}
         {modal?.kind === 'group' && <GroupEditor key={`group-${modal.group?.id || 'new'}`} doc={doc} group={modal.group} update={update} onClose={closeModal} />}

@@ -106,7 +106,9 @@ function TrackCell({ pct, fin, metro, className, onClick, children }) {
   )
 }
 
-export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, lesson, absentOn, selected, onToggle, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
+// board: a kivetíthető tábla – ugyanazok a sávok, jelölések, kijelölés és gombok nélkül (csak nézet)
+const NONE = new Set()
+export default function TrackLanes({ board = false, hold = false, onQuiz, doc, map, metro, lesson = '', absentOn = () => false, selected = NONE, onToggle = () => {}, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
   const [pop, setPop] = useState(null) // { sid, kind: 'extra' | 'excel' }
   // az órán utoljára megadott jegyzet (és érték) – a következő diáknál ezzel nyílik az ablak
   const [last, setLast] = useState({})
@@ -118,19 +120,19 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
   const date = splitKey(lesson).date
   const present = students.filter((s) => !absentOn(s.id))
   const allOn = present.length > 0 && present.every((s) => selected.has(s.id))
-  const lessonName = String(lesson).includes('@') ? lessonLabel(lesson, undefined, doc) : lessonLabel(date)
+  const lessonName = board ? '' : String(lesson).includes('@') ? lessonLabel(lesson, undefined, doc) : lessonLabel(date)
 
   return (
     <Hold.Provider value={hold}>
-    <section className={`cr-lanes cr-lanes--${metro ? 'metro' : 'run'}`} aria-label={metro ? 'Our line' : 'Our race'}>
+    <section className={`cr-lanes cr-lanes--${metro ? 'metro' : 'run'} ${board ? 'is-board' : ''}`} aria-label={metro ? 'Our line' : 'Our race'}>
       <header className="cr-lanes__head">
-        <label className="cr-lanes__all" title={allOn ? 'Select nobody' : 'Select everyone present'}>
+        {!board && <label className="cr-lanes__all" title={allOn ? 'Select nobody' : 'Select everyone present'}>
           <input type="checkbox" checked={allOn} onChange={() => onToggleAll(allOn ? [] : present.map((s) => s.id))} aria-label="Select everyone present" />
-        </label>
-        <div className="cr-lanes__title">
+        </label>}
+        {!board && <div className="cr-lanes__title">
           <h3>{metro ? <>Central line <span>· our line</span></> : <>{STEPS}K track <span>· our race</span></>}</h3>
           <small>Marking <b>{lessonName}</b></small>
-        </div>
+        </div>}
         <div className="cr-lanes__scale" aria-hidden="true">
           {Array.from({ length: STEPS + 1 }, (_, i) => (
             <span key={i} style={{ '--x': i / STEPS }} className={i === STEPS ? 'is-end' : ''}>
@@ -138,14 +140,14 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
             </span>
           ))}
         </div>
-        <div className="cr-lanes__cols">
+        {!board && <div className="cr-lanes__cols">
           <Tip head="Homework" lines={['Done +½ · missing: a step towards a grade 1 (every 5th)']}><HwIcon /></Tip>
           <Tip head="Classwork 👍 · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head="Excellence · +½" lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
           <Tip head="Yellow card" lines={['No classwork 👍 that lesson – never a step back']}><CardMark /></Tip>
           <Tip head={`Mini test skip · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${metro ? 'trip' : 'race'} for a skip`, `Every ${EXCEL_PER_FIVE}th excellence can be a skip too`, 'Saved until used']}><TicketIcon /></Tip>
-        </div>
+        </div>}
       </header>
 
       <ul className="cr-lanes__list">
@@ -165,16 +167,16 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
           const mark = (kind, x = {}) => !off && onMark(kind, [s.id], x)
           return (
             <li key={s.id} className={`cr-lane ${off ? 'is-absent' : ''} ${sel ? 'is-selected' : ''}`}>
-              <label className="cr-lane__check">
+              {!board && <label className="cr-lane__check">
                 <input type="checkbox" checked={sel} disabled={off} onChange={() => onToggle(s.id)} aria-label={`Select ${pickName(s, doc.students)}`} />
-              </label>
-              <button type="button" className="cr-lane__who" onClick={() => onOpen(s)} title="Open the student’s page">
+              </label>}
+              <button type="button" className="cr-lane__who" onClick={() => onOpen?.(s)} disabled={board} title={board ? undefined : 'Open the student’s page'}>
                 <span className="cr-lane__face"><Avatar a={s.avatar} /></span>
                 <span className="cr-lane__name"><b>{pickName(s, doc.students)}</b>
                   <small>{off ? 'absent' : <>{st.finishes > 0 && <>{st.finishes} {metro ? (st.finishes === 1 ? 'stamp' : 'stamps') : (st.finishes === 1 ? 'medal' : 'medals')} · </>}{fmtSteps(st.pos)}/{STEPS}{st.jokers > 0 && <span className="cr-lane__jk" title={`Extra work jokers this ${metro ? 'trip' : 'race'}: ${fmtSteps(st.jokers)} of ${JOKER_CAP}`}>{'\u00a0·\u00a0'}<SparkIcon on />{fmtSteps(st.jokers)}/{JOKER_CAP}</span>}</>}</small>
                 </span>
               </button>
-              <TrackCell className="cr-lane__track" pct={pct} fin={st.finishes} metro={metro} onClick={() => !off && onToggle(s.id)}>
+              <TrackCell className="cr-lane__track" pct={pct} fin={st.finishes} metro={metro} onClick={() => !off && !board && onToggle(s.id)}>
                 <i className="cr-lane__rail" />
                 <i className="cr-lane__done" />
                 {metro && <span className="cr-lane__stops">{Array.from({ length: STEPS + 1 }, (_, i) => <i key={i} style={{ '--x': i / STEPS }} className={i <= st.pos ? 'is-past' : ''} />)}</span>}
@@ -196,7 +198,7 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
                 </HoverInfo>
                 <span className="cr-lane__end">{metro ? <Stamp city={cityOf(st.run)} small /> : <MedalIcon race={raceOf(st.run)} className="cr-lane__medal" />}</span>
               </TrackCell>
-              <div className="cr-lane__ctl" aria-label={`Marks for ${pickName(s, doc.students)}`}>
+              {!board && <div className="cr-lane__ctl" aria-label={`Marks for ${pickName(s, doc.students)}`}>
                 <Tip head="Homework" lines={[
                   hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'missing' ? `✗ Missing this lesson · ${st.misses % 5 || (st.misses ? 5 : 0)}/5 towards a grade 1` : 'Not marked yet',
                   off ? 'Absent – can’t be marked' : hw === 'done' ? 'Click: missing' : hw === 'missing' ? 'Click: clear' : 'Click: done (+½) · again: missing',
@@ -253,17 +255,17 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
                   <button type="button" disabled={off || !(st.skipsLeft || st.pos >= QUIZ_STEPS || st.skips?.some((k) => k.used && k.usedL === lesson))} className={`cr-lane__btn cr-lane__quiz ${st.skipsLeft ? 'is-on' : st.pos >= QUIZ_STEPS ? 'is-ready' : ''}`} aria-label="Mini test skip"
                     onClick={() => onQuiz?.(s.id)}><TicketIcon on={st.skipsLeft > 0 || st.pos >= QUIZ_STEPS} />{st.skipsLeft > 0 && <i className="cr-lane__cc is-quiz">{st.skipsLeft}</i>}</button>
                 </Tip>
-              </div>
+              </div>}
             </li>
           )
         })}
       </ul>
-      <footer className="cr-lanes__foot">
+      {!board && <footer className="cr-lanes__foot">
         <button type="button" className="cr-btn cr-btn--sm" onClick={onAttendance}>Attendance</button>
         <button type="button" className="cr-btn cr-btn--sm" onClick={onClass}>Whole class</button>
         <button type="button" className="cr-btn cr-btn--sm" onClick={onAdd}>Add students</button>
         <small className="cr-muted">Tap a lane to select · hover an avatar for the history</small>
-      </footer>
+      </footer>}
     </section>
     </Hold.Provider>
   )
