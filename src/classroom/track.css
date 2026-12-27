@@ -864,3 +864,48 @@
   .cr-ico.is-anim, .cr-ico.is-anim *, .cr .cr-lane__btn:hover .cr-ico { animation: none !important; transform: none !important; }
   .cr-ico--hw.is-done.is-anim .cr-ico__mark { stroke-dashoffset: 0; }
 }
+
+/* ── sárga lap: teljes képernyős jelenet ── */
+.cr-cflash { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, rgba(60, 52, 30, 0.92), rgba(20, 16, 24, 0.97) 70%); cursor: pointer; }
+.cr-cflash__spot { position: absolute; left: 50%; top: 32%; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%; background: radial-gradient(circle, rgba(255, 212, 59, 0.35), rgba(255, 212, 59, 0) 65%); pointer-events: none; }
+.cr-cflash__ref { position: relative; width: min(34vmin, 260px); height: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); transform-origin: 50% 100%; }
+.cr-cflash__txt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; text-align: center; color: #FFF8E1; }
+.cr-cflash__txt h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(2.4rem, 7vmin, 5rem); line-height: 1; color: #FFD43B; letter-spacing: 0.01em; text-shadow: 0 6px 30px rgba(255, 212, 59, 0.35); }
+.cr-cflash__txt p { margin: 0; font-size: clamp(0.95rem, 2.2vmin, 1.25rem); opacity: 0.8; }
+.cr-cflash__who { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1.2rem; max-width: 80vw; }
+.cr-cflash__st { display: inline-flex; align-items: center; gap: 0.6rem; font-size: clamp(1.3rem, 4vmin, 2.4rem); font-weight: 800; }
+.cr-cflash__who.is-many .cr-cflash__st { font-size: clamp(1rem, 2.6vmin, 1.5rem); }
+.cr-cflash__av { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #FFF8E1; }
+.cr-cflash__av svg { width: 82%; height: 82%; }
+.cr-cflash__more { align-self: center; font-weight: 800; opacity: 0.8; }
+
+/* ── kiválóság: teljes képernyős ünneplés ── */
+.cr-xflash { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; overflow: hidden; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 40%, rgba(110, 72, 190, 0.94), rgba(38, 20, 60, 0.97) 72%); color: #FFF8E1; }
+.cr-xflash__rays { position: absolute; left: 50%; top: 40%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; pointer-events: none; opacity: 0.22;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 212, 59, 0.7) 0 6deg, transparent 6deg 18deg); animation: cr-x-spin 18s linear infinite;
+  mask-image: radial-gradient(circle, #000 10%, transparent 55%); -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 55%); }
+@keyframes cr-x-spin { to { transform: rotate(360deg); } }
+.cr-xflash__confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.cr-xflash__petals { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.cr-xflash__petal { position: absolute; top: -40px; height: auto; opacity: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+  animation: cr-x-fall var(--t) var(--d) linear forwards, cr-x-sway calc(var(--t) / 2.4) var(--d) ease-in-out infinite alternate; }
+@keyframes cr-x-fall { 0% { opacity: 0; translate: 0 0; rotate: var(--r); } 8% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; translate: 0 112vh; rotate: calc(var(--r) + 260deg); } }
+@keyframes cr-x-sway { from { margin-left: calc(var(--sway) * -1); } to { margin-left: var(--sway); } }
+.cr-xflash__who { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 2.4rem; max-width: 88vw; }
+.cr-xflash__st { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; font-size: clamp(1.6rem, 5vmin, 3rem); font-weight: 800; }
+.cr-xflash__head { position: relative; display: grid; place-items: center; padding-top: calc(var(--av) * 0.42); --av: min(30vmin, 240px); }
+.cr-xflash__who.is-many .cr-xflash__head { --av: min(16vmin, 130px); }
+.cr-xflash__who.is-many .cr-xflash__st { font-size: clamp(1.1rem, 3vmin, 1.7rem); }
+.cr-xflash__av { display: grid; place-items: center; width: var(--av); height: var(--av); border-radius: 50%; background: #FFF8E1; box-shadow: 0 0 0 6px rgba(242, 185, 44, 0.85), 0 20px 60px -10px rgba(0, 0, 0, 0.5); }
+.cr-xflash__av svg { width: 80%; height: 80%; }
+.cr-xflash__crownwrap { position: absolute; top: 0; left: 50%; width: calc(var(--av) * 0.62); margin-left: calc(var(--av) * -0.31); z-index: 2; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35)); }
+.cr-xflash__crown { display: block; width: 100%; height: auto; }
+.cr-xflash__glint { position: absolute; right: 8%; top: 4%; width: 26%; aspect-ratio: 1; background: radial-gradient(circle, #fff 0 12%, rgba(255, 255, 255, 0) 60%); }
+.cr-xflash__glint::before, .cr-xflash__glint::after { content: ''; position: absolute; inset: 45% 0; background: #fff; border-radius: 2px; }
+.cr-xflash__glint::after { inset: 0 45%; }
+.cr-xflash__txt { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+.cr-xflash__txt h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(2.6rem, 8vmin, 5.6rem); line-height: 1; color: #FFD43B; text-shadow: 0 6px 34px rgba(255, 212, 59, 0.45); }
+.cr-xflash__note { margin: 0; max-width: 70vw; font-size: clamp(1.1rem, 3vmin, 1.8rem); font-style: italic; }
+.cr-xflash__gain { padding: 0.3rem 0.9rem; border-radius: 99px; background: rgba(255, 212, 59, 0.18); color: #FFD43B; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .cr-xflash__rays { animation: none; } }

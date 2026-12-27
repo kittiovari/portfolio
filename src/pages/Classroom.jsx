@@ -25,6 +25,8 @@ import Podium, { TrophyIcon } from '../classroom/podium.jsx'
 import TrackBoard from '../classroom/trackboard.jsx'
 import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackLanes from '../classroom/tracklanes.jsx'
+import CardFlash from '../classroom/cardflash.jsx'
+import ExcelFlash from '../classroom/excelflash.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
 import TrackSwitch from '../classroom/trackswitch.jsx'
 import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE } from '../classroom/track.js'
@@ -107,6 +109,10 @@ export default function Classroom({ clsId = null }) {
   const [modal, setModal] = useState(null) // { kind, ... }
   const [toast, setToast] = useState(null)
   const [floats, setFloats] = useState([])
+  // sárga lap: teljes képernyős játékvezetői jelenet
+  const [cardFlash, setCardFlash] = useState(null)
+  // kiválóság: teljes képernyős ünneplés (taps, konfetti, rózsaszirmok)
+  const [excelFlash, setExcelFlash] = useState(null)
   const [muted, setMutedState] = useState(isMuted())
   const [session, setSession] = useState(null) // futó „Időzítő és zene”
   const [activeStep, setActiveStep] = useState(null) // { key, itemId, title } – erre a feladatra mennek a pontok
@@ -230,7 +236,13 @@ export default function Classroom({ clsId = null }) {
         if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${trackTheme(doc, cls) === 'run' ? 'race' : 'trip'}`)
       }
       update((d) => ({ ...d, events: [...d.events, ...evs] }))
-      if (kind !== 'hwnone' && kind !== 'lpnone') play(kind === 'nohw' || kind === 'card' ? 'negative' : 'positive')
+      if (kind === 'card') {
+        play('whistle')
+        setCardFlash({ key: Date.now(), students: target.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean).map((st) => ({ id: st.id, avatar: st.avatar, name: pickName(st, doc.students) })) })
+      } else if (kind === 'excel') {
+        play('applause')
+        setExcelFlash({ key: Date.now(), note, students: target.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean).map((st) => ({ id: st.id, avatar: st.avatar, name: pickName(st, doc.students) })) })
+      } else if (kind !== 'hwnone' && kind !== 'lpnone') play(kind === 'nohw' ? 'negative' : 'positive')
       const gain = { hwnone: '', lpnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: '+½', nohw: '✗', card: '▮' }[kind]
       const now = Date.now()
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
@@ -640,6 +652,8 @@ export default function Classroom({ clsId = null }) {
 
       {/* Évszakos tájkép a képernyő alján (évszakváltáskor magától cserélődik) */}
       <SeasonScene />
+      <AnimatePresence>{excelFlash && <ExcelFlash key={excelFlash.key} students={excelFlash.students} note={excelFlash.note} onDone={() => setExcelFlash(null)} />}</AnimatePresence>
+      <AnimatePresence>{cardFlash && <CardFlash key={cardFlash.key} students={cardFlash.students} onDone={() => setCardFlash(null)} />}</AnimatePresence>
 
       {/* Alsó eszközsor */}
       <nav className="cr-dock" aria-label="Tools">

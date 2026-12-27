@@ -175,11 +175,45 @@ function tone(freq, start, dur, type = 'sine', gain = 0.18) {
   o.stop(t + dur + 0.05)
 }
 
+// taps: sok rövid, szűrt zajlöket (sűrűn indul, lassan elhal) – fájl nélkül
+let noiseBuf = null
+function clap(start, gain) {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)()
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.08), ctx.sampleRate)
+    const d = noiseBuf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3)
+  }
+  const t = ctx.currentTime + start
+  const src = ctx.createBufferSource()
+  src.buffer = noiseBuf
+  src.playbackRate.value = 0.8 + Math.random() * 0.5
+  const f = ctx.createBiquadFilter()
+  f.type = 'bandpass'
+  f.frequency.value = 1100 + Math.random() * 1500
+  f.Q.value = 0.9
+  const g = ctx.createGain()
+  g.gain.value = gain
+  src.connect(f).connect(g).connect(ctx.destination)
+  src.start(t)
+}
+function applause(len = 2.6) {
+  let t = 0
+  while (t < len) {
+    const fade = t < 0.4 ? t / 0.4 : Math.max(0, 1 - (t - 0.4) / (len - 0.4))
+    clap(t, 0.06 + 0.22 * fade * Math.random())
+    t += 0.012 + Math.random() * 0.03 * (1.6 - fade)
+  }
+}
+
 export function play(kind) {
   if (muted) return
   try {
     if (kind === 'positive') { tone(784, 0, 0.18); tone(1046.5, 0.09, 0.32) }
     else if (kind === 'negative') { tone(220, 0, 0.32, 'triangle', 0.22); tone(174.6, 0.12, 0.38, 'triangle', 0.2) }
+    // játékvezetői síp (sárga lap): két rövid, trillázó fütty
+    else if (kind === 'whistle') { for (let i = 0; i < 6; i++) tone(i % 2 ? 2650 : 2900, i * 0.045, 0.06, 'sine', 0.1); for (let i = 0; i < 12; i++) tone(i % 2 ? 2650 : 2900, 0.38 + i * 0.045, 0.06, 'sine', 0.1) }
+    else if (kind === 'applause') { applause(); tone(523.3, 0.05, 0.25, 'triangle', 0.08); tone(784, 0.2, 0.5, 'triangle', 0.08) }
     else if (kind === 'tick') tone(1200, 0, 0.05, 'square', 0.04)
     else if (kind === 'pick') { tone(660, 0, 0.12); tone(880, 0.1, 0.12); tone(1320, 0.2, 0.35) }
     else if (kind === 'alarm') { for (let i = 0; i < 3; i++) { tone(880, i * 0.5, 0.25); tone(1174.7, i * 0.5 + 0.12, 0.3) } }
