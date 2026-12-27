@@ -5,6 +5,7 @@ import { LevelBadge, LockMark, RewardMark, REWARDS, unlocksAt } from './progress
 import { STEPS, JOKER_CAP, MISS_PER_ONE, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
 import { STATIONS, cityOf, raceOf, StarIcon, MedalIcon, Stamp } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
+import TrackEditor from './trackedit.jsx'
 import './track.css'
 
 /*
@@ -18,8 +19,9 @@ import './track.css'
 const fmtDay = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 const fmtWeekday = (t) => new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 
-export function useMyTrack(doc, sid) {
-  return useMemo(() => trackFor(trackOf(doc?.events || [], trackOpts(doc)), sid), [doc, sid])
+// own: a szerver által (az egész csoport adataiból) kiszámolt saját állás – a diák oldalán ez a pontos
+export function useMyTrack(doc, sid, own = null) {
+  return useMemo(() => own || trackFor(trackOf(doc?.events || [], trackOpts(doc)), sid), [doc, sid, own])
 }
 
 const LINE = {
@@ -30,9 +32,10 @@ const LINE = {
   joker: { label: 'Extra work' },
 }
 
-export function MyJourney({ doc, cls, sid, avatar, teacher = false }) {
+export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, update = null }) {
   const [rules, setRules] = useState(false)
-  const st = useMyTrack(doc, sid)
+  const [editing, setEditing] = useState(false)
+  const st = useMyTrack(doc, sid, own)
   const metro = themeOf(doc, cls) === 'metro'
   const left = STEPS - st.pos
   const unit = metro ? (left === 1 ? 'stop' : 'stops') : 'km'
@@ -97,7 +100,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false }) {
         </div>
       </div>
 
-      {recent.length > 0 && (
+      {editing && teacher && update ? <TrackEditor doc={doc} sid={sid} metro={metro} update={update} onDone={() => setEditing(false)} /> : recent.length > 0 && (
         <div className="cr-my__log">
           <h4>Latest</h4>
           <ul>
@@ -107,7 +110,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false }) {
               return (
                 <li key={i} className={`is-${x.kind}`}>
                   <span className="cr-my__logic">{x.kind === 'lesson' ? <StarIcon className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <StarIcon className="cr-my__ic" filled={false} /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
-                  <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
+                  <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{x.edited ? ' · edited by the teacher' : m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
                   <em className={gain ? 'is-plus' : x.kind === 'nohw' ? 'is-miss' : ''}>{gain ? `+${fmtSteps(gain)}` : x.kind === 'nohw' ? `${'●'}` : '–'}</em>
                 </li>
               )
@@ -117,7 +120,10 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false }) {
       )}
       <div className="cr-my__foot">
         {!teacher ? <p className="cr-my__note">Only you can see this page. On the class screen everyone sees just the line itself – your missing homework never shows there.</p> : <span />}
-        <RulesButton onClick={() => setRules(true)} />
+        <span className="cr-my__btns">
+          {teacher && update && !editing && <button type="button" className="cr-rulesbtn" onClick={() => setEditing(true)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>Edit points</button>}
+          <RulesButton onClick={() => setRules(true)} />
+        </span>
       </div>
       {rules && <TrackRules theme={themeOf(doc, cls)} onClose={() => setRules(false)} />}
     </section>
@@ -125,8 +131,8 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false }) {
 }
 
 // az útlevél (bélyegek) / az éremfal + a szinthez kötött avatar-jutalmak
-export function MyCollection({ doc, cls, sid, avatar, teacher = false }) {
-  const st = useMyTrack(doc, sid)
+export function MyCollection({ doc, cls, sid, avatar, teacher = false, own = null }) {
+  const st = useMyTrack(doc, sid, own)
   const metro = themeOf(doc, cls) === 'metro'
   const slots = Math.max(5, Math.ceil((st.finishes + 1) / 5) * 5)
   const level = levelFromTrack(st)

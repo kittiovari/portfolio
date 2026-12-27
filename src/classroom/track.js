@@ -11,6 +11,10 @@
 //   { tr: 'lesson', v: 1, l }   órai pont          { tr: 'hw', v: 0.5, l }   megcsinált házi
 //   { tr: 'nohw', v: 0, l }     hiányzó házi       { tr: 'card', v: 0, l }   sárga lap
 //   { tr: 'joker', v, xw: 1 }   kézi szorgalmi     szorgalmi beadás (src 'x', id 'xs-…'): jk = ½ | 1, ha a tanár döntött
+//   { tr: 'fix', v: 0, s, slot, l | ref, val }      utólagos tanári javítás (a korábbi bejegyzést nem írjuk át):
+//       slot 'lp' (l = óra): val 'point' | 'card' | 'none'
+//       slot 'hw' (l = óra): val 'done' | 'missing' | 'excused'
+//       slot 'jk' (ref = a szorgalmi bejegyzés azonosítója, vagy új ref): val 0 | 0.5 | 1 (0 = törölve)
 //
 // Átállás: doc.trackFrom (ms). Az előtte keletkezett, régi pontokat egyszer, szabály szerint
 // számoljuk át (legacyEntries) – így senki nem indul nulláról, és semmit nem kell átírni a tárolóban.
@@ -52,7 +56,7 @@ export function legacyEntries(events, skills, before) {
     if (e.xw || e.src === 'x' || key === 'extra_hw') {
       // szorgalmi: a beadás (xs-) és a kézi szorgalmi pont egy-egy joker; a hibátlansági bónusz nem
       if (e.src === 'x' && !String(e.id || '').startsWith('xs-')) continue
-      out.push({ s: e.s, t: e.t, kind: 'joker', v: 1, why: e.sn || e.n || 'Extra work', old: true })
+      out.push({ s: e.s, t: e.t, kind: 'joker', v: 1, why: e.sn || e.n || 'Extra work', old: true, ref: e.id })
       continue
     }
     const g = e.l || day(e.t)
@@ -90,10 +94,47 @@ export function newEntries(events, from) {
     else if (e.tr === 'hw') out.push({ s: e.s, t: e.t, kind: 'hw', v: HW_STEP, l: e.l })
     else if (e.tr === 'nohw') out.push({ s: e.s, t: e.t, kind: 'nohw', v: 0, l: e.l })
     else if (e.tr === 'card') out.push({ s: e.s, t: e.t, kind: 'card', v: 0, l: e.l })
-    else if (e.tr === 'joker') out.push({ s: e.s, t: e.t, kind: 'joker', v: e.v === 0.5 ? 0.5 : 1, why: e.sn || (e.n && e.n !== 'Extra work' ? e.n : '') || 'Extra work' })
+    else if (e.tr === 'joker') out.push({ s: e.s, t: e.t, kind: 'joker', v: e.v === 0.5 ? 0.5 : 1, why: e.sn || (e.n && e.n !== 'Extra work' ? e.n : '') || 'Extra work', ref: e.id })
     // szorgalmi beadás az átállás után: csak ha a tanár már eldöntette, mennyit ér (jk)
     else if (e.src === 'x' && String(e.id || '').startsWith('xs-') && (e.jk === 0.5 || e.jk === 1) && (e.jt || e.t) >= from) {
-      out.push({ s: e.s, t: e.jt || e.t, kind: 'joker', v: e.jk, why: e.sn || 'Extra task' })
+      out.push({ s: e.s, t: e.jt || e.t, kind: 'joker', v: e.jk, why: e.sn || 'Extra task', ref: e.id })
+    }
+  }
+  return out
+}
+
+// egy óra (kulcs vagy nap) déli időpontja – az utólag hozzáadott bejegyzések ideje
+export const lessonTime = (l) => {
+  const d = String(l || '').slice(0, 10)
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00`).getTime() : Date.now()
+}
+const fixKey = (f) => `${f.s}|${f.slot}|${f.slot === 'jk' ? f.ref : f.l}`
+
+// a tanári javítások: egy (diák, hely) párra a legutolsó számít
+export function applyFixes(entries, events) {
+  const fixes = new Map()
+  for (const e of events) {
+    if (e?.tr !== 'fix' || !e.s || !['lp', 'hw', 'jk'].includes(e.slot)) continue
+    const k = fixKey(e)
+    if (!fixes.has(k) || fixes.get(k).t <= e.t) fixes.set(k, e)
+  }
+  if (!fixes.size) return entries
+  const slotOf = (x) => (x.kind === 'lesson' || x.kind === 'card' ? 'lp' : x.kind === 'hw' || x.kind === 'nohw' ? 'hw' : 'jk')
+  const keyOf = (x) => `${x.s}|${slotOf(x)}|${slotOf(x) === 'jk' ? x.ref : x.l}`
+  const was = new Map()
+  const out = entries.filter((x) => { const k = keyOf(x); if (!fixes.has(k)) return true; if (!was.has(k)) was.set(k, x); return false })
+  for (const [k, f] of fixes) {
+    const old = was.get(k)
+    const t = old?.t ?? (Number.isFinite(f.at) ? f.at : lessonTime(f.l))
+    const base = { s: f.s, t, edited: true, fixId: f.id, ...(old ? { old: old.old } : {}) }
+    if (f.slot === 'lp') {
+      if (f.val === 'point') out.push({ ...base, kind: 'lesson', v: 1, l: f.l, why: f.note || 'Set by the teacher' })
+      else if (f.val === 'card') out.push({ ...base, kind: 'card', v: 0, l: f.l, why: f.note || 'Set by the teacher' })
+    } else if (f.slot === 'hw') {
+      if (f.val === 'done') out.push({ ...base, kind: 'hw', v: HW_STEP, l: f.l })
+      else if (f.val === 'missing') out.push({ ...base, kind: 'nohw', v: 0, l: f.l })
+    } else if (f.val === 0.5 || f.val === 1) {
+      out.push({ ...base, kind: 'joker', v: f.val, ref: f.ref, why: f.note || old?.why || 'Extra work' })
     }
   }
   return out
@@ -101,8 +142,18 @@ export function newEntries(events, from) {
 
 export const entriesOf = (events = [], { skills, from } = {}) => {
   const cut = Number.isFinite(from) ? from : Infinity
-  return [...legacyEntries(events, skills, cut), ...(Number.isFinite(from) ? newEntries(events, from) : [])]
+  const base = [...legacyEntries(events, skills, cut), ...newEntries(events, Number.isFinite(from) ? from : Infinity)]
+  return applyFixes(base, events)
 }
+
+// a tanári javítás eseménye (v: 0 – a régi pontösszegeket nem változtatja)
+export const fixEvent = ({ s, slot, l, ref, val, note, at }) => ({
+  id: `fx-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+  s, tr: 'fix', v: 0, t: Date.now(), slot, val,
+  ...(slot === 'jk' ? { ref: ref || `jk-${Math.random().toString(36).slice(2, 10)}` } : { l }),
+  ...(note ? { note: String(note).slice(0, 120) } : {}),
+  ...(Number.isFinite(at) ? { at } : {}),
+})
 
 // a félév határa (a második félév első napja): doc.calendar.semester, különben január 23.
 export function semesterSplit(calendar, now = Date.now()) {

@@ -601,7 +601,9 @@ const VIEWS = [
   { id: 'semester', label: 'Semester' }, { id: 'year', label: 'Year' },
 ]
 
-export function ReportPanel({ doc, update, ids, isClass = false, studentId = null, publicView = false }) {
+export function ReportPanel({ doc: rawDoc, update, ids, isClass = false, studentId = null, publicView = false }) {
+  // a pálya utólagos tanári javításai (tr: 'fix') nem pontok – a régi kimutatásban nem jelennek meg
+  const doc = useMemo(() => (rawDoc.events.some((e) => e.tr === 'fix') ? { ...rawDoc, events: rawDoc.events.filter((e) => e.tr !== 'fix') } : rawDoc), [rawDoc])
   const yearStart = periodBounds(doc, 'year', 0).from.getTime()
   const hasPast = doc.events.some((e) => e.t < yearStart)
   const views = [...(isClass && !publicView ? [{ id: 'overview', label: 'Overview' }] : []), ...VIEWS, ...(hasPast ? [{ id: 'all', label: 'All years' }] : [])]

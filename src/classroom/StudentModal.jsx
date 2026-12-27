@@ -60,7 +60,7 @@ export function TargetModal({ cls, doc, target, points, onAward, update, onClose
           ))}
         </nav>
         <div className="cr-target__content">
-          {tab === 'journey' && trackOn && <MyJourney doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher />}
+          {tab === 'journey' && trackOn && <MyJourney doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher update={update} />}
           {tab === 'collection' && trackOn && <MyCollection doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher />}
           {tab === 'levels' && <ClassPassports doc={doc} classLabel={classLabel} />}
           {tab === 'rules' && <PointRules doc={doc} update={update} />}
