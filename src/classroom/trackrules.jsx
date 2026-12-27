@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, paceOf, lessonsLeftOf } from './track.js'
 import { StarIcon, CardIcon, Stamp, MedalIcon, cityOf, raceOf, STATIONS } from './trackboard.jsx'
-import { StarMark, SparkIcon, CrownIcon, TicketIcon } from './trackicons.jsx'
+import { StarMark, SparkIcon, CrownIcon, TicketIcon, HwIcon } from './trackicons.jsx'
 
 /*
   „How it works” – a pontszerzés szabályai egy ablakban (diákoknak és a tanárnak, kivetítve is).
@@ -37,19 +37,19 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
     <div className="cr-book">
       <ul className="cr-book__rows">
         <Row ic={<StarMark on />} out="+1" note="1 / lesson" />
-        <Row ic={<i className="cr-rules__hw" />} out="+½" note="homework" />
+        <Row ic={<HwIcon state="done" />} out="+½" note="homework" />
         <Row ic={<SparkIcon on />} out="+½ / +1" note={`max ${JOKER_CAP} / ${metro ? 'trip' : 'race'}`} />
         <Row ic={<CrownIcon on />} out="+½" note={<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /> · cancels <CardIcon className="cr-book__mini" /></>} />
         <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
         <Row ic={<CardIcon />} out="no 👍" note={<>×{CARD_PER_ONE} → <One /></>} bad />
-        <Row ic={<i className="cr-rules__hw is-miss" />} out="0" note={<>×{MISS_PER_ONE} → <One /></>} bad />
+        <Row ic={<HwIcon state="missing" />} out="0" note={<>×{MISS_PER_ONE} → <One /></>} bad />
         <Row ic={metro ? <Stamp city={cityOf(1)} small /> : <MedalIcon race={raceOf(1)} className="cr-rules__medal cr-rules__medal--sm" />} out={<>{STEPS} = <Five /></>} note={`${goal} · extra carries on`} />
       </ul>
       <div className="cr-book__pace" aria-label="Pace">
         <h4>Pace · {perWeek} lessons a week</h4>
         <div className="cr-book__lanes">
-          <div><span><StarMark on /><i className="cr-rules__hw" /></span><Arrow /><b>{p.plain} lessons</b><small>≈ {p.plainWeeks} weeks → <Five /></small></div>
-          <div><span><StarMark on /><i className="cr-rules__hw" /><SparkIcon on /></span><Arrow /><b>{p.joker} lessons</b><small>≈ {p.jokerWeeks} weeks → <Five /></small></div>
+          <div><span><StarMark on /><HwIcon state="done" /></span><Arrow /><b>{p.plain} lessons</b><small>≈ {p.plainWeeks} weeks → <Five /></small></div>
+          <div><span><StarMark on /><HwIcon state="done" /><SparkIcon on /></span><Arrow /><b>{p.joker} lessons</b><small>≈ {p.jokerWeeks} weeks → <Five /></small></div>
           {p.max != null && <div className="is-max"><span><Five /></span><Arrow /><b>max {p.max}</b><small>{left} lessons left this year · + every {EXCEL_PER_FIVE}th <CrownIcon on className="cr-book__mini" /></small></div>}
         </div>
       </div>
@@ -97,7 +97,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
             <span><b>Classwork 👍 · +1 {step}</b><small>Great work in the lesson – flawless <i>or</i> the best in the group – <b>and</b> no yellow card. At most 1 per lesson.</small></span>
           </li>
           <li>
-            <span className="cr-rules__ic"><i className="cr-rules__hw" /></span>
+            <span className="cr-rules__ic"><HwIcon state="done" /></span>
             <span><b>Homework done · +½ {step}</b><small>Whenever homework is checked.</small></span>
           </li>
           <li>
@@ -121,7 +121,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
             <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards. But every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
           </li>
           <li>
-            <span className="cr-rules__ic"><i className="cr-rules__hw is-miss" /></span>
+            <span className="cr-rules__ic"><HwIcon state="missing" /></span>
             <span><b>Missing homework</b><small>You don’t move forward, and every {MISS_PER_ONE}th missing homework is a <b>grade 1</b>. Only you and your teacher can see it.</small></span>
           </li>
           <li>

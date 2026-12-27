@@ -1237,3 +1237,16 @@
 .cr-book__ic > i.cr-rules__hw, .cr-book__lanes > div > span > i.cr-rules__hw { width: 1.15rem; height: 1.15rem; }
 .cr-book__ic > * { flex: none; }
 .cr-book__ic:has(> .cr-stamp) { zoom: 0.6; width: 4rem; height: 4rem; }
+
+/* ── állomásszám a kocsin / km a futó mellett: nagy, jól olvasható ── */
+.cr-lane__num { position: absolute; z-index: 3; display: inline-grid; place-items: center; min-width: 2.1em; height: 1.55em; padding: 0 0.35em; border-radius: 999px; background: #241422; color: #fff; font-weight: 800; font-size: calc(var(--face) * 0.36); line-height: 1; letter-spacing: -0.01em; box-shadow: 0 0 0 2px #fff, 0 3px 8px -2px rgba(36, 20, 34, 0.45); font-variant-numeric: tabular-nums; pointer-events: none; }
+.cr-lane__car .cr-lane__num { left: 50%; top: 0; transform: translate(-50%, -62%); }
+.cr-lanes--run .cr-lane__num { left: 100%; top: 50%; transform: translate(8px, -50%); background: #FFFDF8; color: #241422; box-shadow: 0 0 0 2px #241422, 0 3px 8px -2px rgba(36, 20, 34, 0.45); }
+.cr-lanes--metro .cr-lane__track { margin-top: calc(var(--face) * 0.22); }
+/* a sor elején már csak a név – az avatar a kocsiban / a pályán van */
+.cr-lanes:not(.is-board) { --who: 10.5rem; }
+.cr-lanes.is-board { --who: 10rem; }
+@media (max-width: 900px) { .cr-lanes:not(.is-board) { --who: 8rem; } }
+.cr-lane__num { left: 100%; top: 50%; transform: translate(8px, -50%); }
+.cr-lanes--metro .cr-lane__num { background: #FFFDF8; color: #241422; box-shadow: 0 0 0 2.5px #241422, 0 3px 8px -2px rgba(36, 20, 34, 0.45); }
+.cr-lanes--metro .cr-lane__track { margin-top: 0; }

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { pickName } from './model.js'
-import { SparkIcon } from './trackicons.jsx'
+import { SparkIcon, StarMark, HwIcon } from './trackicons.jsx'
 import TrackLanes from './tracklanes.jsx'
 import { STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, lessonsLeftOf, trackFromPublic } from './track.js'
 import TrackRules, { RulesButton } from './trackrules.jsx'
@@ -178,8 +178,8 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
       <BoardLanes doc={doc} map={map} metro={theme === 'metro'} />
 
       <footer className="cr-trk__legend">
-        <span><i className="cr-trk__lg cr-trk__lg--step" />1 {theme === 'metro' ? 'stop' : 'km'} = a classwork 👍 (no yellow card)</span>
-        <span><i className="cr-trk__lg cr-trk__lg--half" />homework done = ½</span>
+        <span><StarMark on className="cr-trk__lgstar" />1 {theme === 'metro' ? 'stop' : 'km'} = a classwork 👍 (no yellow card)</span>
+        <span><HwIcon state="done" className="cr-trk__lgstar" />homework done = ½</span>
         <span><SparkIcon on className="cr-trk__lgstar" />extra-work joker in this {theme === 'metro' ? 'trip' : 'race'}</span>
         <b>{theme === 'metro' ? `${STATIONS[STEPS]} = grade 5 + a city stamp` : 'Finish line = grade 5 + a medal'}</b>
         <RulesButton onClick={() => setRules(true)} />

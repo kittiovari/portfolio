@@ -174,7 +174,6 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
                 <input type="checkbox" checked={sel} disabled={off} onChange={() => onToggle(s.id)} aria-label={`Select ${pickName(s, doc.students)}`} />
               </label>}
               <button type="button" className="cr-lane__who" onClick={() => onOpen?.(s)} disabled={board} title={board ? undefined : 'Open the student’s page'}>
-                <span className="cr-lane__face"><Avatar a={s.avatar} /></span>
                 <span className="cr-lane__name"><b>{pickName(s, doc.students)}</b>
                   <small>{off ? 'absent' : <>{st.finishes > 0 && <>{st.finishes} {metro ? (st.finishes === 1 ? 'stamp' : 'stamps') : (st.finishes === 1 ? 'medal' : 'medals')} · </>}{fmtSteps(st.pos)}/{STEPS}{st.jokers > 0 && <span className="cr-lane__jk" title={`Extra work jokers this ${metro ? 'trip' : 'race'}: ${fmtSteps(st.jokers)} of ${JOKER_CAP}`}>{'\u00a0·\u00a0'}<SparkIcon on />{fmtSteps(st.jokers)}/{JOKER_CAP}</span>}</>}</small>
                 </span>
@@ -197,6 +196,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
                     {metro ? (
                       <span className="cr-lane__car"><span className="cr-lane__win"><Avatar a={s.avatar} /></span><i className="cr-lane__door" /></span>
                     ) : <Avatar a={s.avatar} />}
+                    <b className="cr-lane__num" aria-label={metro ? `stop ${fmtSteps(st.pos)}` : `${fmtSteps(st.pos)} km`}>{fmtSteps(st.pos)}</b>
                   </Mover>
                 </HoverInfo>
                 <span className="cr-lane__end">{metro ? <Stamp city={cityOf(st.run)} small /> : <MedalIcon race={raceOf(st.run)} className="cr-lane__medal" />}</span>
