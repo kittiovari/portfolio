@@ -1,0 +1,70 @@
+import { useState } from 'react'
+import { lessonLabel, splitKey, dayKey } from './model.js'
+import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark } from './trackicons.jsx'
+
+/*
+  Az új pályarendszer órai jelölése: kijelölt diákok (tömegesen is) → egy gomb.
+  Mindig látszik, melyik órához könyvelünk (a naptárban kiválasztott óra).
+  Pontot csak ezekért lehet kapni: házi (opcionális), szorgalmi (½ / 1, órán többször is, jegyzettel),
+  órai munka (csillag – opcionális), kiválósági ½ tanári jogon (jegyzettel). Sárga lap bármikor.
+*/
+
+export const MARKS = [
+  { id: 'hw', label: 'Homework done', gain: '+½', hint: 'Homework done – half a step' },
+  { id: 'nohw', label: 'Missing homework', gain: '', hint: 'Counts towards a grade 1 (every 5th) – no step back' },
+  { id: 'point', label: 'Classwork', gain: '+1', hint: '👍 for the lesson – not with a yellow card', star: true },
+  { id: 'extra', label: 'Extra work', gain: '+½ / +1', hint: 'Joker – you can give it several times, with a note', note: true },
+  { id: 'excel', label: 'Excellence', gain: '+½', hint: 'Teacher’s bonus for standing out – every 5th is a grade 5 for classwork' },
+  { id: 'card', label: 'Yellow card', gain: '', hint: 'No lesson point today – any time during the lesson' },
+]
+
+const Icon = ({ id }) => (id === 'point' ? <StarMark on className="cr-tmark__ic" />
+  : id === 'card' ? <CardMark on className="cr-tmark__ic" />
+    : id === 'hw' ? <HwIcon state="done" className="cr-tmark__ic" />
+      : id === 'nohw' ? <HwIcon state="missing" className="cr-tmark__ic" />
+        : id === 'extra' ? <SparkIcon on className="cr-tmark__ic" />
+          : <CrownIcon on className="cr-tmark__ic" />)
+
+export default function TrackMarkBar({ lesson, lessonOptions = [], onLesson, count, onMark, onClear = null, doc }) {
+  const [open, setOpen] = useState(null) // 'extra' | 'excel'
+  const [note, setNote] = useState('')
+  const [v, setV] = useState(1)
+  const name = (k) => (String(k).includes('@') ? lessonLabel(k, undefined, doc) : lessonLabel(splitKey(k).date))
+  const go = (id, extra = {}) => { if (!count) return; onMark(id, extra); setOpen(null); setNote('') }
+  return (
+    <div className="cr-tmark" role="group" aria-label="Mark the selected students">
+      <div className="cr-tmark__top">
+        <span className="cr-tmark__for">For <b>{count ? `${count} student${count === 1 ? '' : 's'}` : 'nobody yet – tap the students'}</b> ·</span>
+        {lessonOptions.length > 1 ? (
+          <select className="cr-tmark__lesson" value={lesson} onChange={(e) => onLesson(e.target.value)} aria-label="Lesson">
+            {lessonOptions.map((k) => <option key={k} value={k}>{name(k)}</option>)}
+          </select>
+        ) : <b className="cr-tmark__lesson is-static">{name(lesson)}</b>}
+        {onClear && <button type="button" className="cr-link cr-tmark__clear" onClick={onClear}>Clear selection</button>}
+        {splitKey(lesson).date > dayKey() && <small className="cr-tmark__future">upcoming lesson – pick another one with the calendar icon above</small>}
+      </div>
+      <div className="cr-tmark__btns">
+        {MARKS.map((m) => (
+          <button key={m.id} type="button" title={m.hint} disabled={!count}
+            className={`cr-tmark__btn is-${m.id} ${open === m.id ? 'is-open' : ''}`}
+            onClick={() => (m.note ? setOpen((o) => (o === m.id ? null : m.id)) : go(m.id))}>
+            <Icon id={m.id} /><span>{m.label}</span>{m.gain && <em>{m.gain}</em>}
+          </button>
+        ))}
+      </div>
+      {open && (
+        <form className="cr-tmark__note" onSubmit={(e) => { e.preventDefault(); go(open, { note: note.trim(), v: open === 'excel' ? 0.5 : v }) }}>
+          <input className="cr-input" autoFocus maxLength={120} value={note} onChange={(e) => setNote(e.target.value)}
+            placeholder={open === 'extra' ? 'What for? (optional) – e.g. Poster about London' : 'What for? (optional) – e.g. Brilliant presentation'} />
+          {count > 1 && <small className="cr-tmark__same">Same note for all {count}</small>}
+          {open === 'extra' && (
+            <span className="cr-ted__seg" role="radiogroup" aria-label="Joker value">
+              {[[0.5, '+½'], [1, '+1']].map(([x, t]) => <button key={x} type="button" role="radio" aria-checked={v === x} className={v === x ? 'is-on' : ''} onClick={() => setV(x)}>{t}</button>)}
+            </span>
+          )}
+          <button type="submit" className="cr-btn cr-btn--primary" disabled={!count}>{open === 'extra' ? `Give ${v === 0.5 ? '+½' : '+1'} joker` : 'Give +½ excellence'}{count > 1 ? ` to ${count}` : ''}</button>
+        </form>
+      )}
+    </div>
+  )
+}

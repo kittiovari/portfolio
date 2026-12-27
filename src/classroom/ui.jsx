@@ -138,6 +138,7 @@ export const Icon = {
   pause: svg('M9 6v12M15 6v12'),
   play: svg('M8 5.5v13l10.5-6.5z'),
   reset: svg('M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4'),
+  board: svg(<><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M7 8.5h7M7 11.5h10M9 16l-2 4M15 16l2 4" /></>),
   pencil: svg('M15.5 5.5l3 3L8 19H5v-3zM13.5 7.5l3 3'),
   trash: svg('M5 7h14M10 11v6M14 11v6M6.5 7l1 12.5h9l1-12.5M9.5 7V4.5h5V7'),
   download: svg('M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14'),
@@ -174,11 +175,48 @@ function tone(freq, start, dur, type = 'sine', gain = 0.18) {
   o.stop(t + dur + 0.05)
 }
 
+// taps: sok rövid, szűrt zajlöket (sűrűn indul, lassan elhal) – fájl nélkül
+let noiseBuf = null
+function clap(start, gain) {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)()
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.08), ctx.sampleRate)
+    const d = noiseBuf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3)
+  }
+  const t = ctx.currentTime + start
+  const src = ctx.createBufferSource()
+  src.buffer = noiseBuf
+  src.playbackRate.value = 0.8 + Math.random() * 0.5
+  const f = ctx.createBiquadFilter()
+  f.type = 'bandpass'
+  f.frequency.value = 1100 + Math.random() * 1500
+  f.Q.value = 0.9
+  const g = ctx.createGain()
+  g.gain.value = gain
+  src.connect(f).connect(g).connect(ctx.destination)
+  src.start(t)
+}
+function applause(len = 2.6, at = 0) {
+  let t = 0
+  while (t < len) {
+    const fade = t < 0.4 ? t / 0.4 : Math.max(0, 1 - (t - 0.4) / (len - 0.4))
+    clap(at + t, 0.06 + 0.22 * fade * Math.random())
+    t += 0.012 + Math.random() * 0.03 * (1.6 - fade)
+  }
+}
+
 export function play(kind) {
   if (muted) return
   try {
     if (kind === 'positive') { tone(784, 0, 0.18); tone(1046.5, 0.09, 0.32) }
     else if (kind === 'negative') { tone(220, 0, 0.32, 'triangle', 0.22); tone(174.6, 0.12, 0.38, 'triangle', 0.2) }
+    // játékvezetői síp (sárga lap): két rövid, trillázó fütty
+    else if (kind === 'whistle') { for (let i = 0; i < 6; i++) tone(i % 2 ? 2650 : 2900, i * 0.045, 0.06, 'sine', 0.1); for (let i = 0; i < 12; i++) tone(i % 2 ? 2650 : 2900, 0.38 + i * 0.045, 0.06, 'sine', 0.1) }
+    // célba érés – metró: ajtócsengő, bélyegző-puffanás, taps; futás: fanfár, taps
+    else if (kind === 'finish-metro') { tone(659.3, 0, 0.5, 'sine', 0.16); tone(523.3, 0.45, 0.8, 'sine', 0.16); tone(70, 1.7, 0.25, 'triangle', 0.5); tone(110, 1.7, 0.12, 'square', 0.08); applause(3, 1.8) }
+    else if (kind === 'finish-run') { [523.3, 659.3, 784, 1046.5].forEach((f, i) => tone(f, 1.1 + i * 0.12, i === 3 ? 0.7 : 0.16, 'triangle', 0.14)); applause(3.2, 1.2) }
+    else if (kind === 'applause') { applause(); tone(523.3, 0.05, 0.25, 'triangle', 0.08); tone(784, 0.2, 0.5, 'triangle', 0.08) }
     else if (kind === 'tick') tone(1200, 0, 0.05, 'square', 0.04)
     else if (kind === 'pick') { tone(660, 0, 0.12); tone(880, 0.1, 0.12); tone(1320, 0.2, 0.35) }
     else if (kind === 'alarm') { for (let i = 0; i < 3; i++) { tone(880, i * 0.5, 0.25); tone(1174.7, i * 0.5 + 0.12, 0.3) } }

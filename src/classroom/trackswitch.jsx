@@ -1,18 +1,21 @@
 import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { Sheet } from './ui.jsx'
-import { fullName, sortStudents } from './model.js'
+import { pickName, fullName, sortStudents } from './model.js'
 import { STEPS, MISS_PER_ONE, trackOf, trackFor, themeOf, fmtSteps } from './track.js'
-import { cityOf, raceOf, Stamp, MedalIcon, StarIcon } from './trackboard.jsx'
+import { cityOf, raceOf, Stamp, MedalIcon } from './trackboard.jsx'
+import { SparkIcon } from './trackicons.jsx'
+import { HoverInfo, TrackHistory } from './trackinfo.jsx'
 
 /*
   Átállás az új pontrendszerre – előnézet (csak a tanári oldalon).
   Az eddigi összes pontot az új szabályok szerint számolja át (teljes, visszamenőleges átszámolás):
   diákonként hány 5-ös (bélyeg / érem) jön ki, hol tart most a vonalon, és hány hiányzó házi
-  van ebben a félévben (minden 5. = 1-es). Bekapcsoláskor csak doc.trackFrom és doc.trackTheme íródik.
+  van ebben a félévben (minden 5. = 1-es). Bekapcsoláskor csak doc.trackLive és doc.trackTheme íródik:
+  addig a megszokott pontbejegyzésekből számol, amíg az órai értékelés új képernyői (doc.trackFrom) el nem készülnek.
 */
 // a bekapcsolás engedélyezése (amíg az órai értékelés új képernyői nem készek, csak az előnézet használható)
-const SWITCH_READY = false
+const SWITCH_READY = true
 
 export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPreview }) {
   const [theme, setTheme] = useState(themeOf(doc, cls))
@@ -29,8 +32,9 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
       <p className="cr-tsw__lead">
         All points so far in <b>{label}</b> are recalculated with the new rules: a lesson point for the top of the lesson
         without a <i>Disruptive</i> entry, ½ for every homework done, and every extra task as a joker. Each finished line is a
-        grade 5; every 5th missing homework this semester is a grade 1. Nothing is saved until you switch it on.
+        grade 5; every 5th missing homework is a grade 1. Nothing is saved until you switch it on.
       </p>
+      <p className="cr-tsw__note">After switching on, the old points stop: use <b>Mark</b> at the bottom of the page – pick students, then Homework, Classwork star, Extra work, Excellence or Yellow card.</p>
 
       <div className="cr-tsw__theme" role="radiogroup" aria-label="Theme">
         {[['metro', 'Tube line', 'City stamps in a passport'], ['run', 'Running track', 'A medal for every race']].map(([id, name, sub]) => (
@@ -55,18 +59,18 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
               <th>Student</th>
               <th>Grade 5s<small>{metro ? 'stamps' : 'medals'}</small></th>
               <th>Starts at<small>of {STEPS} {metro ? 'stops' : 'km'}</small></th>
-              <th>Joker<small>this {metro ? 'trip' : 'race'}</small></th>
-              <th>Missing homework<small>this semester</small></th>
+              <th>Joker<small>this {'level'}</small></th>
+              <th>Missing homework</th>
               <th>Grade 1s</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(({ s, st }) => (
               <tr key={s.id}>
-                <td><span className="cr-tsw__who"><span className="cr-tsw__face"><Avatar a={s.avatar} /></span>{fullName(s)}</span></td>
+                <td><span className="cr-tsw__who"><span className="cr-tsw__face"><Avatar a={s.avatar} /></span><span title={fullName(s)}>{pickName(s, doc.students)}</span></span></td>
                 <td><span className="cr-tsw__fives">{st.finishes ? <><b>{st.finishes}</b><span className="cr-tsw__pips">{Array.from({ length: Math.min(st.finishes, 8) }, (_, i) => <i key={i} style={{ background: metro ? cityOf(i + 1).ink : raceOf(i + 1).fill }} />)}</span></> : <span className="cr-muted">–</span>}</span></td>
-                <td><span className="cr-tsw__bar"><i style={{ width: `${(st.pos / STEPS) * 100}%` }} /></span><b className="cr-tsw__pos">{fmtSteps(st.pos)}</b></td>
-                <td>{st.jokers ? <span className="cr-tsw__jk"><StarIcon className="cr-tsw__star" />{fmtSteps(st.jokers)}</span> : <span className="cr-muted">–</span>}</td>
+                <td><HoverInfo content={<TrackHistory st={st} metro={metro} />}><span className="cr-tsw__bar"><i style={{ width: `${(st.pos / STEPS) * 100}%` }} /></span><b className="cr-tsw__pos">{fmtSteps(st.pos)}</b></HoverInfo></td>
+                <td><HoverInfo content={<TrackHistory st={st} only="joker" metro={metro} />}>{st.jokers ? <span className="cr-tsw__jk"><SparkIcon on className="cr-tsw__star" />{fmtSteps(st.jokers)}</span> : <span className="cr-muted">–</span>}</HoverInfo></td>
                 <td>{st.misses ? <>{st.misses}<small className="cr-muted"> · {st.missesLeft} to the next 1</small></> : <span className="cr-muted">0</span>}</td>
                 <td>{st.ones ? <b className="cr-tsw__one">{st.ones}</b> : <span className="cr-muted">–</span>}</td>
               </tr>
@@ -74,7 +78,7 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
           </tbody>
         </table>
       </div>
-      <p className="cr-hint">Missing homework counts only in the current semester (every {MISS_PER_ONE}th = a grade 1); the counter starts again in the second semester. Students never see this table – each one sees only their own line with their personal code.</p>
+      <p className="cr-hint">Missing homework counts all year (every {MISS_PER_ONE}th = a grade 1); the counter does not reset at the semester. Students never see this table – each one sees only their own line with their personal code.</p>
 
       <div className="cr-form__actions">
         <button className="cr-btn" onClick={() => onPreview(theme)}>Preview the {metro ? 'line' : 'race'}</button>

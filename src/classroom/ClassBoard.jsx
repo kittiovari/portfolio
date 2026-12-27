@@ -270,7 +270,7 @@ export default function ClassBoard({ cls }) {
         {open && me && open.student?.id === me.id && (() => {
           const mine = true
           const doc = mine ? myDoc : publicDoc
-          const trackOn = Number.isFinite(data.trackFrom)
+          const trackOn = Number.isFinite(data.trackFrom) || data.trackLive === true
           const myAvatar = data.students.find((x) => x.id === me.id)?.avatar
           const sum = open.ids.reduce((a, id) => a + doc.events.filter((e) => e.s === id).reduce((x, e) => x + e.v, 0), 0)
           return (
@@ -307,7 +307,7 @@ export default function ClassBoard({ cls }) {
                         </button>
                       ))}
                     </div>
-                    {trackOn && meTab === 'report' && <MyJourney doc={doc} cls={cls} sid={me.id} avatar={myAvatar} />}
+                    {trackOn && meTab === 'report' && <MyJourney doc={doc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />}
                     {!trackOn && !['privileges', 'messages', 'tasks'].includes(meTab) && <LevelCard events={me.events} own avatar={data.students.find((x) => x.id === me.id)?.avatar} />}
                     {meTab === 'tasks' && myExtras.length > 0
                       ? (
@@ -323,7 +323,7 @@ export default function ClassBoard({ cls }) {
                       : meTab === 'privileges'
                       ? <PrivilegeShop cls={cls} code={ssGet(codeKey(cls))} me={me} privileges={data.privileges || []} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />
                       : meTab === 'passport' && trackOn
-                      ? <MyCollection doc={doc} cls={cls} sid={me.id} avatar={myAvatar} />
+                      ? <MyCollection doc={doc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />
                       : meTab === 'passport'
                       ? <Passport events={me.events} name={fullName(data.students.find((x) => x.id === me.id) || open.student)} classLabel={data.label || ''} own nextTask={nextTask && { title: nextTask.item.aim || 'Extra task', onOpen: () => setTask(nextTask) }} />
                       : trackOn ? null

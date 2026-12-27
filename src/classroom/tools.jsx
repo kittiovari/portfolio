@@ -6,6 +6,7 @@ import { dayKey, fmtTime, isAbsent, makeGroups, makeGroupsByCount, shortName, sh
 
 export const TOOLS = [
   { id: 'session', label: 'Timer & music', color: '#6A4BC4', icon: Icon.timer },
+  { id: 'board', label: 'Board', color: '#2B3A55', icon: Icon.board },
   { id: 'random', label: 'Random student', color: '#3F7D4E', icon: Icon.shuffle },
   { id: 'groups', label: 'Group maker', color: '#B4443B', icon: Icon.people },
   // Directions + Think–Pair–Share egy eszközben (steps.jsx)
@@ -118,8 +119,10 @@ export function RandomTool({ doc, onClose, onGive }) {
 }
 
 // ── Csoportkészítő ──
-export function GroupMakerTool({ doc, update, onClose, onBack, initialSize = null, date = undefined }) {
+export function GroupMakerTool({ doc, update, onClose: close, onBack, initialSize = null, date = undefined }) {
   const t = tool('groups')
+  // bezárás mentés nélkül: az oldal maradjon ott, ahol volt (csak mentés után vált a Csoportok nézetre)
+  const onClose = (o) => close(o?.saved ? o : undefined)
   // az adott óra jelenléte szerint (a kártyáról indítva), különben a mai nap szerint
   const present = doc.students.filter((s) => !isAbsent(doc, s.id, date))
   const [view, setView] = useState('size') // size | avoid | result
@@ -142,7 +145,7 @@ export function GroupMakerTool({ doc, update, onClose, onBack, initialSize = nul
   // mentés: a Csoportok nézet beosztását felülírja (és csak erre a napra érvényes)
   const saveAsGroups = () => {
     update((d) => ({ ...d, groupsDate: date || dayKey(), groups: groups.map((ids, i) => ({ id: uid(), name: `${pairs ? 'Pair' : 'Group'} ${i + 1}`, ids })) }))
-    onClose()
+    onClose({ saved: true })
   }
   // áthelyezés: target = csoport sorszáma vagy 'new' (új csoport)
   const move = (id, target) => {

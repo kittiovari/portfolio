@@ -5,7 +5,8 @@ import { Art, SkillArt, ART_CHOICES } from './art.jsx'
 import { ReportPanel } from './report.jsx'
 import { LevelCard, LockMark, RewardMark } from './progress.jsx'
 import { MyJourney, MyCollection } from './mytrack.jsx'
-import { themeOf as trackTheme } from './track.js'
+import ClassTrack from './classtrack.jsx'
+import { themeOf as trackTheme, trackIsOn } from './track.js'
 import { Passport, ClassPassports } from './passport.jsx'
 import { PrivilegeEditor } from './privmenu.jsx'
 import { LEVELS, lockLevel, levelIndex, positiveTotal } from './levels.js'
@@ -19,8 +20,10 @@ import {
 */
 export function TargetModal({ cls, doc, target, points, onAward, update, onClose, initialTab = 'give', homeworkMode = false, absentIds = [], classLabel = '', onExtraTask = null, onExtraPoints = null }) {
   const student = target.type === 'student' ? doc.students.find((s) => s.id === target.id) : null
-  const trackOn = Number.isFinite(doc.trackFrom) && target.type === 'student'
-  const [tab, setTab] = useState(initialTab === 'give' ? (trackOn ? 'journey' : 'report') : initialTab)
+  const trackOn = trackIsOn(doc) && target.type === 'student'
+  // az egész osztály a pályarendszerben: pályás áttekintés a régi pontos összesítő, szintek és pontszabályok helyett
+  const classTrack = trackIsOn(doc) && target.type === 'class'
+  const [tab, setTab] = useState(initialTab === 'give' ? (trackOn ? 'journey' : classTrack ? 'overview' : 'report') : initialTab)
   if (target.type === 'student' && !student) return null
 
   const ids = target.type === 'student' ? [student.id] : target.type === 'multi' ? target.ids : doc.students.map((s) => s.id)
@@ -31,8 +34,8 @@ export function TargetModal({ cls, doc, target, points, onAward, update, onClose
 
   const tabs = [
     ...(trackOn ? [{ id: 'journey', label: 'Journey', icon: <Icon.sun /> }, { id: 'collection', label: trackTheme(doc, cls) === 'run' ? 'Medals' : 'Passport', icon: <Icon.eye /> }] : []),
-    { id: 'report', label: 'Report', icon: <Icon.list /> },
-    ...(target.type === 'class' ? [{ id: 'levels', label: 'Levels & passports', icon: <Icon.sun /> }, { id: 'rules', label: 'Point rules', icon: <Icon.pencil /> }, { id: 'members', label: 'Students', icon: <Icon.people /> }, { id: 'avatars', label: 'Avatars', icon: <Icon.eye /> }] : []),
+    ...(classTrack ? [{ id: 'overview', label: trackTheme(doc, cls) === 'run' ? 'Our race' : 'Our line', icon: <Icon.sun /> }, { id: 'members', label: 'Students', icon: <Icon.people /> }, { id: 'avatars', label: 'Avatars', icon: <Icon.eye /> }] : [{ id: 'report', label: 'Report', icon: <Icon.list /> }]),
+    ...(target.type === 'class' && !classTrack ? [{ id: 'levels', label: 'Levels & passports', icon: <Icon.sun /> }, { id: 'rules', label: 'Point rules', icon: <Icon.pencil /> }, { id: 'members', label: 'Students', icon: <Icon.people /> }, { id: 'avatars', label: 'Avatars', icon: <Icon.eye /> }] : []),
     ...(student && !trackOn ? [{ id: 'progress', label: 'Level & passport', icon: <Icon.sun /> }, { id: 'custom', label: 'Customise', icon: <Icon.pencil /> }] : []),
   ]
 
@@ -41,7 +44,7 @@ export function TargetModal({ cls, doc, target, points, onAward, update, onClose
       <header className="cr-target__head">
         <span className="cr-target__avatar">{student ? <Avatar a={student.avatar} /> : <ClassAvatar />}</span>
         <h2>{title}</h2>
-        {!trackOn && <span className={`cr-chip ${total < 0 ? 'cr-chip--neg' : ''}`}><b>{total}</b> point{Math.abs(total) === 1 ? '' : 's'}</span>}
+        {!trackOn && !classTrack && <span className={`cr-chip ${total < 0 ? 'cr-chip--neg' : ''}`}><b>{total}</b> point{Math.abs(total) === 1 ? '' : 's'}</span>}
         {student && absentIds.includes(student.id) && <span className="cr-chip cr-chip--absent">Absent</span>}
         {target.type === 'multi' && <span className="cr-chip cr-chip--muted">{ids.length} student{ids.length === 1 ? '' : 's'}</span>}
         {target.type !== 'class' && (onExtraTask || onExtraPoints) && (
@@ -60,8 +63,9 @@ export function TargetModal({ cls, doc, target, points, onAward, update, onClose
           ))}
         </nav>
         <div className="cr-target__content">
-          {tab === 'journey' && trackOn && <MyJourney doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher />}
+          {tab === 'journey' && trackOn && <MyJourney doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher update={update} />}
           {tab === 'collection' && trackOn && <MyCollection doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher />}
+          {tab === 'overview' && classTrack && <ClassTrack doc={doc} cls={cls} />}
           {tab === 'levels' && <ClassPassports doc={doc} classLabel={classLabel} />}
           {tab === 'rules' && <PointRules doc={doc} update={update} />}
           {tab === 'members' && <ClassMembers doc={doc} update={update} />}

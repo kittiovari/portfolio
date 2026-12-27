@@ -5,7 +5,8 @@
 // Rossz kódra ugyanaz a próbálkozáskorlát érvényes, mint a jelszavaknál.
 import { json, sameOrigin } from '../lib/security.mjs'
 import { isClass, loadArchive, loadAvatars, saveAvatars, cleanAvatar, loadWork } from '../lib/classroomStore.mjs'
-import { authStudent, workEvents, publicSub, publicExtra, assignedTo } from '../lib/studentWork.mjs'
+import { authStudent, workEvents, publicSub, publicExtra, assignedTo, allWorkEvents, loadAllWorkFast } from '../lib/studentWork.mjs'
+import { trackIsOn, trackOf, trackFor, trackOpts } from '../../src/classroom/track.js'
 import { levelIndex, positiveTotal, avatarAllowed } from '../../src/classroom/levels.js'
 
 export default async (req, context) => {
@@ -42,12 +43,24 @@ export default async (req, context) => {
     }
     const events = all
       .map((e) => ({ id: e.id, s: e.s, k: e.k, n: e.n, i: e.i, v: e.v, t: e.t, l: e.l, sn: e.sn, auto: e.auto, redeem: e.redeem, src: e.src, sp: e.sp, xw: e.xw, tr: e.tr, jk: e.jk, jt: e.jt }))
+    // a saját pálya: a szerver számolja az EGÉSZ csoport bejegyzéseiből (a régi pontok átszámolásához kell,
+    // ki volt az óra legjobbjai között) – a diák csak a saját eredményét kapja meg
+    let track = null
+    if (trackIsOn(doc)) {
+      try {
+        const ids = new Set((doc.students || []).map((x) => x.id))
+        const others = await loadAllWorkFast(cls, [...ids].filter((x) => x !== s.id), { budgetMs: 2500 }).catch(() => ({}))
+        const classEvents = [...(doc.events || []).filter((e) => e.src !== 'x' && ids.has(e.s)), ...allWorkEvents(doc, { ...others, [s.id]: work })]
+        const st = trackFor(trackOf(classEvents, trackOpts(doc)), s.id)
+        track = { ...st, history: st.history.map(({ fixId, ...x }) => x) }
+      } catch (err) { console.error('track failed', cls, err?.message) }
+    }
     const attendance = Object.entries(doc.attendance || {})
       .filter(([, m]) => m?.[s.id]).map(([date, m]) => ({ date, status: m[s.id] }))
     const subs = Object.fromEntries(Object.entries(work.subs).map(([k, v]) => [k, publicSub(v)]))
     // csak neki kiosztott szorgalmik (a közös osztálynézetben nem látszanak)
     const extraTasks = (doc.extras || []).filter((e) => assignedTo(e).includes(s.id) && ((e.aim || '').trim() || e.xt)).map((e) => publicExtra(e, true))
-    return json(200, { id: s.id, avatar: avatars[s.id]?.a || s.avatar, events, resets: doc.resets?.[s.id] || {}, attendance, subs, reqs: work.reqs, msgs: work.msgs || [], extraTasks }, { 'Cache-Control': 'no-store' })
+    return json(200, { id: s.id, avatar: avatars[s.id]?.a || s.avatar, events, track, resets: doc.resets?.[s.id] || {}, attendance, subs, reqs: work.reqs, msgs: work.msgs || [], extraTasks }, { 'Cache-Control': 'no-store' })
   } catch (err) {
     console.error('studentview failed', cls, err?.message)
     return json(500, { error: 'store' })

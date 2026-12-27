@@ -404,14 +404,14 @@ export default function Avatar({ a = {}, className = 'cr-avatar', title, theme: 
       <Head h={h} hc={a.hc} body={body} layer="back" />
       {body.back?.(fill)}
       {/* lábak */}
-      {body.legs !== false && <path d="M36 100v5h9v-5M55 100v5h9v-5" fill={fill} />}
+      {body.legs !== false && <><path className="cr-av__leg cr-av__leg--l" d="M36 100v5h9v-5" fill={fill} /><path className="cr-av__leg cr-av__leg--r" d="M55 100v5h9v-5" fill={fill} /></>}
       <path d={body.d} fill={fill} />
       {/* karocskák */}
       {body.arms !== false && (() => {
         const y = body.armY ?? body.eyeY + 22
         return <>
-          <path d={`M${body.w[0] + 3} ${y}C${body.w[0] - 6} ${y + 6} ${body.w[0] - 6} ${y + 12} ${body.w[0] + 1} ${y + 16}`} />
-          <path d={`M${body.w[1] - 3} ${y}C${body.w[1] + 6} ${y + 6} ${body.w[1] + 6} ${y + 12} ${body.w[1] - 1} ${y + 16}`} />
+          <path className="cr-av__arm cr-av__arm--l" d={`M${body.w[0] + 3} ${y}C${body.w[0] - 6} ${y + 6} ${body.w[0] - 6} ${y + 12} ${body.w[0] + 1} ${y + 16}`} />
+          <path className="cr-av__arm cr-av__arm--r" d={`M${body.w[1] - 3} ${y}C${body.w[1] + 6} ${y + 6} ${body.w[1] + 6} ${y + 12} ${body.w[1] - 1} ${y + 16}`} />
         </>
       })()}
       {body.front?.(fill)}

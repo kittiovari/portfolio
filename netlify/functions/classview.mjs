@@ -7,7 +7,7 @@
 import { hasSession, json } from '../lib/security.mjs'
 import { isClass, loadClass, withSchool, loadAvatars, mergeAvatars, loadRegistry } from '../lib/classroomStore.mjs'
 import { taskMeta, publicExtra, isPersonal, allWorkEvents, loadAllWorkFast } from '../lib/studentWork.mjs'
-import { publicTrack } from '../../src/classroom/track.js'
+import { publicTrack, trackIsOn } from '../../src/classroom/track.js'
 import { privilegesOf } from '../lib/privileges.mjs'
 import { quizletOn, unitOn, helpersOn, newestSet, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
 
@@ -84,7 +84,7 @@ export default async (req, context) => {
     // az új pontrendszer pályája (ha a csoportnál be van kapcsolva): mindenki látja, ki hol tart a vonalon –
     // de csak a pozíciót, a célba érések számát és a futambeli jokereket (hiányzó házi, sárga lap NEM)
     let track = null
-    if (Number.isFinite(doc.trackFrom)) {
+    if (trackIsOn(doc)) {
       try {
         const work = await loadAllWorkFast(cls, [...ids], { budgetMs: 2500 }).catch(() => ({}))
         track = publicTrack(doc, [...(doc.events || []).filter((e) => e.src !== 'x' && ids.has(e.s)), ...allWorkEvents(doc, work)])
@@ -150,7 +150,7 @@ export default async (req, context) => {
       students, events, groups, deskmates, skills, lessons, podium,
       calendar: doc.calendar || {}, units: doc.units || [], shortDays,
       // az új pontrendszer: témája és kezdete (pontadatot nem tartalmaz)
-      trackTheme: doc.trackTheme || null, trackFrom: Number.isFinite(doc.trackFrom) ? doc.trackFrom : null, track,
+      trackTheme: doc.trackTheme || null, trackFrom: Number.isFinite(doc.trackFrom) ? doc.trackFrom : null, trackLive: trackIsOn(doc), track,
       // kompatibilitás: a legutóbbi megtartott (vagy éppen zajló) óra
       plan: next ? { title: next.title, items: next.items } : { title: '', items: [] },
       planKey: next?.key || null, planDate: next?.date || null, planTime: next?.time || null, isToday: next?.date === today,
