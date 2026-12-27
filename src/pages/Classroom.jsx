@@ -236,10 +236,10 @@ export default function Classroom({ clsId = null }) {
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
       setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     }
-    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork star', extra: 'Extra work joker', excel: 'Excellence +½', card: 'Yellow card' }[kind]
+    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: 'Excellence +½', card: 'Yellow card' }[kind]
     const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
     const tail = [
-      ...(blocked.length ? [`no classwork star with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
+      ...(blocked.length ? [`no classwork 👍 with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
       ...(skippedAbsent ? [`${skippedAbsent} absent – skipped`] : []),
       ...msgs,
     ]

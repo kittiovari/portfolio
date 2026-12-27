@@ -112,10 +112,10 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
         </div>
         <div className="cr-lanes__cols">
           <Tip head="Homework" lines={['Done +½ · missing: a step towards a grade 1 (every 5th)']}><HwIcon /></Tip>
-          <Tip head="Classwork star · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
+          <Tip head="Classwork 👍 · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head="Excellence · +½" lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
-          <Tip head="Yellow card" lines={['No classwork star that lesson – never a step back']}><CardMark /></Tip>
+          <Tip head="Yellow card" lines={['No classwork 👍 that lesson – never a step back']}><CardMark /></Tip>
         </div>
       </header>
 
@@ -177,11 +177,11 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
                     <HwIcon state={hw || 'off'} />
                   </button>
                 </Tip>
-                <Tip head="Classwork star · +1" lines={[
-                  card ? 'Not possible: yellow card this lesson' : star ? '★ Given this lesson' : 'Not given yet',
+                <Tip head="Classwork 👍 · +1" lines={[
+                  card ? 'Not possible: yellow card this lesson' : star ? '👍 Given this lesson' : 'Not given yet',
                   off ? 'Absent – can’t be marked' : card ? 'Remove the yellow card first' : star ? 'Click: remove' : 'Click: give (one per lesson)',
                 ]}>
-                  <button type="button" disabled={off || card} className={`cr-lane__btn cr-lane__star ${star ? 'is-on' : ''}`} aria-label="Classwork star"
+                  <button type="button" disabled={off || card} className={`cr-lane__btn cr-lane__star ${star ? 'is-on' : ''}`} aria-label="Classwork 👍"
                     onClick={() => mark(star ? 'lpnone' : 'point')}><StarMark on={star} /></button>
                 </Tip>
                 <span className="cr-lane__popwrap">
@@ -207,8 +207,8 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
                   {pop?.sid === s.id && pop.kind === 'excel' && <NotePop title="Excellence" half init={lastOf('excel')} onGive={(x) => { remember('excel', x); mark('excel', x) }} onClose={() => setPop(null)} />}
                 </span>
                 <Tip head="Yellow card" lines={[
-                  card ? 'Given this lesson – no classwork star' : 'Not given',
-                  'Never a step back – just no star for this lesson',
+                  card ? 'Given this lesson – no classwork 👍' : 'Not given',
+                  'Never a step back – just no 👍 for this lesson',
                   off ? 'Absent – can’t be marked' : card ? 'Click: remove' : 'Click: give (any time in the lesson)',
                 ]}>
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__card ${card ? 'is-on' : ''}`} aria-label="Yellow card"

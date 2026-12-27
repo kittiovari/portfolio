@@ -26,11 +26,11 @@ export function useMyTrack(doc, sid, own = null) {
 }
 
 const LINE = {
-  lesson: { label: 'Classwork star' },
+  lesson: { label: 'Classwork 👍' },
   bonus: { label: 'Excellence' },
   hw: { label: 'Homework done' },
   nohw: { label: 'Missing homework' },
-  card: { label: 'Yellow card', sub: 'No classwork star that day' },
+  card: { label: 'Yellow card', sub: 'No classwork 👍 that day' },
   joker: { label: 'Extra work' },
 }
 

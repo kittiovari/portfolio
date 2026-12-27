@@ -800,3 +800,10 @@
 .cr-ctrack.is-metro .cr-ctrack__prog i { background: #DC241F; }
 .cr-ctrack__one { margin-left: 0.4rem; padding: 1px 7px; border-radius: 99px; background: #FBE3DE; color: #A23A2A; font-size: 0.74rem; font-weight: 700; }
 @media (max-width: 760px) { .cr-ctrack__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 👍 órai munka és 🃏 udvari bolond (joker) ikon részei */
+.cr-ico .cr-ico__ring, .cr-ico .cr-ico__sep, .cr-ico .cr-ico__bell { fill: none; stroke: #B8ADB6; stroke-width: 1.7; stroke-linecap: round; }
+.cr-ico--star.is-on .cr-ico__ring { stroke: #C98F0B; stroke-width: 2.2; }
+.cr-ico--star.is-on .cr-ico__sep { stroke: #C98F0B; }
+.cr-ico--spark.is-on .cr-ico__bell { fill: #F2B92C; stroke: #C98F0B; }
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico:not(.is-on) :is(.cr-ico__ring, .cr-ico__sep, .cr-ico__bell) { stroke: #6B5A69; }
+.cr-lanes__cols .cr-ico :is(.cr-ico__ring, .cr-ico__sep, .cr-ico__bell) { stroke: #6B5A69; }

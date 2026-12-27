@@ -140,7 +140,7 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
       {theme === 'metro' ? <Metro students={students} doc={doc} detail={!pub} /> : <Run students={students} doc={doc} detail={!pub} />}
 
       <footer className="cr-trk__legend">
-        <span><i className="cr-trk__lg cr-trk__lg--step" />1 {theme === 'metro' ? 'stop' : 'km'} = a classwork star (no yellow card)</span>
+        <span><i className="cr-trk__lg cr-trk__lg--step" />1 {theme === 'metro' ? 'stop' : 'km'} = a classwork 👍 (no yellow card)</span>
         <span><i className="cr-trk__lg cr-trk__lg--half" />homework done = ½</span>
         <span><StarIcon className="cr-trk__lgstar" />extra-work joker in this {theme === 'metro' ? 'trip' : 'race'}</span>
         <b>{theme === 'metro' ? 'Stratford = grade 5 + a city stamp' : 'Finish line = grade 5 + a medal'}</b>

@@ -49,7 +49,7 @@ export default function TrackRules({ theme = 'metro', onClose }) {
         <ul className="cr-rules__list">
           <li>
             <span className="cr-rules__ic"><StarMark on /></span>
-            <span><b>Classwork star · +1 {step}</b><small>Great work in the lesson – flawless <i>or</i> the best in the group – <b>and</b> no yellow card. At most 1 per lesson.</small></span>
+            <span><b>Classwork 👍 · +1 {step}</b><small>Great work in the lesson – flawless <i>or</i> the best in the group – <b>and</b> no yellow card. At most 1 per lesson.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><i className="cr-rules__hw" /></span>
@@ -69,7 +69,7 @@ export default function TrackRules({ theme = 'metro', onClose }) {
         <ul className="cr-rules__list cr-rules__list--small">
           <li>
             <span className="cr-rules__ic"><CardIcon /></span>
-            <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no classwork star that day. Nothing is taken away – you never move backwards.</small></span>
+            <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><i className="cr-rules__hw is-miss" /></span>
