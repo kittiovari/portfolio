@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { lessonLabel, splitKey, dayKey } from './model.js'
-import { StarIcon } from './trackboard.jsx'
+import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark } from './trackicons.jsx'
 
 /*
   Az új pályarendszer órai jelölése: kijelölt diákok (tömegesen is) → egy gomb.
@@ -18,14 +18,14 @@ export const MARKS = [
   { id: 'card', label: 'Yellow card', gain: '', hint: 'No lesson point today – any time during the lesson' },
 ]
 
-const Icon = ({ id }) => (id === 'point' ? <StarIcon className="cr-tmark__ic" />
-  : id === 'card' ? <i className="cr-tmark__card" />
-    : id === 'hw' ? <i className="cr-tmark__dot is-done" />
-      : id === 'nohw' ? <i className="cr-tmark__dot is-miss" />
-        : id === 'extra' ? <StarIcon className="cr-tmark__ic" filled={false} />
-          : <span className="cr-tmark__half">½</span>)
+const Icon = ({ id }) => (id === 'point' ? <StarMark on className="cr-tmark__ic" />
+  : id === 'card' ? <CardMark on className="cr-tmark__ic" />
+    : id === 'hw' ? <HwIcon state="done" className="cr-tmark__ic" />
+      : id === 'nohw' ? <HwIcon state="missing" className="cr-tmark__ic" />
+        : id === 'extra' ? <SparkIcon on className="cr-tmark__ic" />
+          : <CrownIcon on className="cr-tmark__ic" />)
 
-export default function TrackMarkBar({ lesson, lessonOptions = [], onLesson, count, onMark, doc }) {
+export default function TrackMarkBar({ lesson, lessonOptions = [], onLesson, count, onMark, onClear = null, doc }) {
   const [open, setOpen] = useState(null) // 'extra' | 'excel'
   const [note, setNote] = useState('')
   const [v, setV] = useState(1)
@@ -40,6 +40,7 @@ export default function TrackMarkBar({ lesson, lessonOptions = [], onLesson, cou
             {lessonOptions.map((k) => <option key={k} value={k}>{name(k)}</option>)}
           </select>
         ) : <b className="cr-tmark__lesson is-static">{name(lesson)}</b>}
+        {onClear && <button type="button" className="cr-link cr-tmark__clear" onClick={onClear}>Clear selection</button>}
         {splitKey(lesson).date > dayKey() && <small className="cr-tmark__future">upcoming lesson – pick another one with the calendar icon above</small>}
       </div>
       <div className="cr-tmark__btns">

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { STEPS, JOKER_CAP, MISS_PER_ONE } from './track.js'
 import { StarIcon, CardIcon, Stamp, MedalIcon, cityOf, raceOf } from './trackboard.jsx'
+import { StarMark, SparkIcon, CrownIcon } from './trackicons.jsx'
 
 /*
   „How it works” – a pontszerzés szabályai egy ablakban (diákoknak és a tanárnak, kivetítve is).
@@ -47,7 +48,7 @@ export default function TrackRules({ theme = 'metro', onClose }) {
         <h3 className="cr-rules__h">How you move forward</h3>
         <ul className="cr-rules__list">
           <li>
-            <span className="cr-rules__ic"><StarIcon /></span>
+            <span className="cr-rules__ic"><StarMark on /></span>
             <span><b>Classwork star · +1 {step}</b><small>Great work in the lesson – flawless <i>or</i> the best in the group – <b>and</b> no yellow card. At most 1 per lesson.</small></span>
           </li>
           <li>
@@ -55,11 +56,11 @@ export default function TrackRules({ theme = 'metro', onClose }) {
             <span><b>Homework done · +½ {step}</b><small>Whenever homework is checked.</small></span>
           </li>
           <li>
-            <span className="cr-rules__ic"><StarIcon filled={false} /></span>
+            <span className="cr-rules__ic"><SparkIcon on /></span>
             <span><b>Extra work joker · +½ or +1 {step}</b><small>A short task is worth ½, a big one 1 – you can get more than one in a lesson. Up to {JOKER_CAP} {steps} from jokers on each {trip}. It counts even on a day you already got your classwork star.</small></span>
           </li>
           <li>
-            <span className="cr-rules__ic"><i className="cr-rules__half">½</i></span>
+            <span className="cr-rules__ic"><CrownIcon on /></span>
             <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out.</small></span>
           </li>
         </ul>

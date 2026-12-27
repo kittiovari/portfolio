@@ -6,6 +6,7 @@ import { STEPS, JOKER_CAP, MISS_PER_ONE, trackOf, trackFor, trackOpts, themeOf, 
 import { STATIONS, cityOf, raceOf, StarIcon, MedalIcon, Stamp } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import TrackEditor from './trackedit.jsx'
+import { SparkIcon, CrownIcon } from './trackicons.jsx'
 import './track.css'
 
 /*
@@ -110,7 +111,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
               const gain = x.gain || 0
               return (
                 <li key={i} className={`is-${x.kind}`}>
-                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarIcon className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <StarIcon className="cr-my__ic" filled={false} /> : x.kind === 'bonus' ? <i className="cr-rules__half cr-my__half">½</i> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
+                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarIcon className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <SparkIcon on className="cr-my__ic" /> : x.kind === 'bonus' ? <CrownIcon on className="cr-my__ic" /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
                   <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{x.edited ? ' · edited by the teacher' : (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why) ? ` · ${x.why}` : m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
                   <em className={gain ? 'is-plus' : x.kind === 'nohw' ? 'is-miss' : ''}>{gain ? `+${fmtSteps(gain)}` : x.kind === 'nohw' ? `${'●'}` : '–'}</em>
                 </li>

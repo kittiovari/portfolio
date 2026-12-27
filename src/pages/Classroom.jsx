@@ -23,8 +23,9 @@ import SeasonScene from '../classroom/SeasonScene.jsx'
 import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor, ExtraPointsSheet } from '../classroom/extratask.jsx'
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import Podium, { TrophyIcon } from '../classroom/podium.jsx'
-import TrackBoard, { TrackStrip } from '../classroom/trackboard.jsx'
+import TrackBoard from '../classroom/trackboard.jsx'
 import TrackMarkBar from '../classroom/trackmark.jsx'
+import TrackLanes from '../classroom/tracklanes.jsx'
 import TrackSwitch from '../classroom/trackswitch.jsx'
 import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
@@ -194,7 +195,7 @@ export default function Classroom({ clsId = null }) {
 
   // ── Az új rendszer órai jelölése (tömegesen is) – mindig a kiválasztott órához könyvelve ──
   const markLesson = boardLesson || today
-  const markTrack = (kind, ids, { note = '', v = 1 } = {}) => {
+  const markTrack = (kind, ids, { note = '', v = 1 } = {}, bulk = false) => {
     if (!doc || !ids.length) return
     const l = markLesson
     const date = String(l).slice(0, 10)
@@ -208,7 +209,9 @@ export default function Classroom({ clsId = null }) {
     let blocked = []
     if (kind === 'point') { blocked = here.filter(hasCard); target = here.filter((id) => !hasCard(id)) }
     const evs = target.map((s) => (
-      kind === 'hw' ? fixEvent({ s, slot: 'hw', l, val: 'done' })
+      kind === 'hwnone' ? fixEvent({ s, slot: 'hw', l, val: 'excused' })
+        : kind === 'lpnone' ? fixEvent({ s, slot: 'lp', l, val: 'none' })
+        : kind === 'hw' ? fixEvent({ s, slot: 'hw', l, val: 'done' })
         : kind === 'nohw' ? fixEvent({ s, slot: 'hw', l, val: 'missing' })
           : kind === 'point' ? fixEvent({ s, slot: 'lp', l, val: 'point' })
             : kind === 'card' ? fixEvent({ s, slot: 'lp', l, val: 'card', note })
@@ -227,13 +230,13 @@ export default function Classroom({ clsId = null }) {
         if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${trackTheme(doc, cls) === 'run' ? 'race' : 'trip'}`)
       }
       update((d) => ({ ...d, events: [...d.events, ...evs] }))
-      play(kind === 'nohw' || kind === 'card' ? 'negative' : 'positive')
-      const gain = { hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: '+½', nohw: '✗', card: '▮' }[kind]
+      if (kind !== 'hwnone' && kind !== 'lpnone') play(kind === 'nohw' || kind === 'card' ? 'negative' : 'positive')
+      const gain = { hwnone: '', lpnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: '+½', nohw: '✗', card: '▮' }[kind]
       const now = Date.now()
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
       setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     }
-    const what = { hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork star', extra: 'Extra work joker', excel: 'Excellence +½', card: 'Yellow card' }[kind]
+    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork star', extra: 'Extra work joker', excel: 'Excellence +½', card: 'Yellow card' }[kind]
     const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
     const tail = [
       ...(blocked.length ? [`no classwork star with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
@@ -241,7 +244,7 @@ export default function Classroom({ clsId = null }) {
       ...msgs,
     ]
     setNotice([head, ...tail].join(' · '))
-    setSelected(new Set())
+    if (bulk) setSelected(new Set())
   }
 
   const presentIds = doc ? doc.students.filter((s) => !absent(s.id)).map((s) => s.id) : []
@@ -461,7 +464,7 @@ export default function Classroom({ clsId = null }) {
         {(
           <LessonBoard key={cls} doc={doc} update={update} cls={cls} active={activeStep} onSelect={setActiveStep}
             onMakeGroups={(size, date) => setModal({ kind: 'tool', id: 'groups', size, date, fromBoard: true })}
-            onCheckHomework={() => (trackOn ? (setMode('select'), setSelected(new Set(presentIds))) : setModal({ kind: 'homework', preselect: [] }))}
+            onCheckHomework={() => (trackOn ? (setView('students'), setSelected(new Set(doc.students.filter((s) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[s.id] !== 'absent').map((s) => s.id)))) : setModal({ kind: 'homework', preselect: [] }))}
             trackMode={trackOn} onLessonChange={setBoardLesson}
             onTakeAttendance={(date, key, itemId) => setModal({ kind: 'attendance', date, key, itemId })}
             onGivePoints={startAward}
@@ -486,16 +489,11 @@ export default function Classroom({ clsId = null }) {
         )}
       </div>
 
-      {trackOn && mode !== 'select' && (
-        <div className="cr-main cr-main--track">
-          <TrackStrip doc={doc} cls={cls} teacher onOpen={() => setModal({ kind: 'track' })} />
-        </div>
-      )}
-      {trackOn && mode === 'select' && (
+      {trackOn && selected.size > 0 && mode !== 'attendance' && (
         <div className="cr-main cr-main--track cr-main--mark">
           <TrackMarkBar doc={doc} count={selected.size} lesson={markLesson}
             lessonOptions={[...new Set([...todaysLessons(doc), ...(boardLesson ? [boardLesson] : [])])].sort()}
-            onLesson={setBoardLesson} onMark={(kind, x) => markTrack(kind, [...selected], x)} />
+            onLesson={setBoardLesson} onMark={(kind, x) => markTrack(kind, [...selected], x, true)} onClear={() => setSelected(new Set())} />
         </div>
       )}
       <div className="cr-subbar" ref={unitsRef}>
@@ -527,7 +525,17 @@ export default function Classroom({ clsId = null }) {
       </div>
 
       <main className="cr-main">
-        {view === 'students' ? ((
+        {view === 'students' && trackOn && mode !== 'attendance' ? (
+          <TrackLanes doc={doc} map={trackMap} metro={trackTheme(doc, cls) === 'metro'} lesson={markLesson}
+            absentOn={(id) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[id] === 'absent'}
+            selected={selected}
+            onToggle={(id) => setSelected((set) => { const n = new Set(set); n.has(id) ? n.delete(id) : n.add(id); return n })}
+            onToggleAll={(ids) => setSelected(new Set(ids))}
+            onOpen={(st) => setModal({ kind: 'target', target: { type: 'student', id: st.id } })}
+            onMark={markTrack}
+            onClass={() => setModal({ kind: 'target', target: { type: 'class' } })}
+            onAdd={() => setModal({ kind: 'add' })} />
+        ) : view === 'students' ? ((
           <div className="cr-grid">
             <button
               className={`cr-tile cr-tile--class ${mode !== 'normal' ? 'is-dim' : ''}`}
@@ -625,7 +633,7 @@ export default function Classroom({ clsId = null }) {
           onEdit={(k, itemId) => setModal({ kind: 'tool', id: 'today', key: k, open: itemId || null })} onOpenSettings={() => setModal({ kind: 'settings' })}
           onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
           onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })}
-          onExtraPoints={() => (trackOn ? (setMode('select'), setSelected(new Set())) : setModal({ kind: 'xpoints' }))}
+          onExtraPoints={() => (trackOn ? setView('students') : setModal({ kind: 'xpoints' }))}
           onRunSteps={(x) => setModal({ kind: 'steps', ...x })} />
       </div>
 
@@ -637,7 +645,7 @@ export default function Classroom({ clsId = null }) {
         {mode === 'normal' && (
           <>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'toolkit' })}><Icon.grid />Toolkit</button>
-            <button className={`cr-dockbtn ${trackOn ? 'cr-dockbtn--primary' : ''}`} onClick={() => { setMode('select'); setSelected(new Set()) }} disabled={!doc.students.length} title={trackOn ? 'Pick students, then mark homework, classwork, extra work, excellence or a yellow card' : 'Pick students one by one, then give points'}><Icon.checkbox />{trackOn ? 'Mark' : 'Select'}</button>
+            {!trackOn && <button className="cr-dockbtn" onClick={() => { setMode('select'); setSelected(new Set()) }} disabled={!doc.students.length} title={trackOn ? 'Pick students, then mark homework, classwork, extra work, excellence or a yellow card' : 'Pick students one by one, then give points'}><Icon.checkbox />Select</button>}
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: trackIsOn(doc) ? 'track' : 'trackswitch' })} disabled={!doc.students.length} title="Where is everyone on the way to the next grade 5?"><TrackIcon run={trackTheme(doc, cls) === 'run'} />{trackTheme(doc, cls) === 'run' ? 'Our race' : 'Our line'}</button>
             {!trackOn && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'podium' })} disabled={!doc.students.length} title="End of the lesson – who collected the most points today?"><TrophyIcon />Podium</button>}
@@ -695,7 +703,7 @@ export default function Classroom({ clsId = null }) {
             absentIds={doc.students.filter((s) => absent(s.id)).map((s) => s.id)}
             onAward={(ids, sk, label) => award(modal.target.type === 'class' ? presentIds : ids, sk, label)}
             onExtraTask={(ids) => setModal({ kind: 'xedit', task: null, preselect: ids })}
-            onExtraPoints={(ids) => (trackOn ? (setModal(null), setMode('select'), setSelected(new Set(ids))) : setModal({ kind: 'xpoints', preselect: ids }))} />
+            onExtraPoints={(ids) => (trackOn ? (setModal(null), setView('students'), setSelected(new Set(ids))) : setModal({ kind: 'xpoints', preselect: ids }))} />
         )}
         {modal?.kind === 'points' && (() => {
           const step = modal.step || activeStep
