@@ -144,7 +144,7 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head="Excellence · +½" lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
           <Tip head="Yellow card" lines={['No classwork 👍 that lesson – never a step back']}><CardMark /></Tip>
-          <Tip head={`Pop quiz skip · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${metro ? 'trip' : 'race'} for a skip`, `Every ${EXCEL_PER_FIVE}th excellence can be a skip too`, 'Saved until used']}><TicketIcon /></Tip>
+          <Tip head={`Mini test skip · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${metro ? 'trip' : 'race'} for a skip`, `Every ${EXCEL_PER_FIVE}th excellence can be a skip too`, 'Saved until used']}><TicketIcon /></Tip>
         </div>
       </header>
 
@@ -245,12 +245,12 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__card ${card ? 'is-on' : ''}`} aria-label="Yellow card"
                     onClick={() => mark(card ? 'lpnone' : 'card')}><CardMark on={card} />{st.cardCount > 0 && <i className={`cr-lane__cc ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-full' : ''}`}>{st.cardCount}/{CARD_PER_ONE}</i>}</button>
                 </Tip>
-                <Tip head="Pop quiz skip" lines={[
+                <Tip head="Mini test skip" lines={[
                   st.skipsLeft ? `${st.skipsLeft} saved – click to use one or get another` : `None saved yet`,
                   st.pos >= QUIZ_STEPS ? `Can swap ${QUIZ_STEPS} steps now (${fmtSteps(st.pos)} → ${fmtSteps(st.pos - QUIZ_STEPS)})` : `Swap needs ${QUIZ_STEPS} steps on this ${metro ? 'trip' : 'race'} (now ${fmtSteps(st.pos)})`,
                   `Every ${EXCEL_PER_FIVE}th excellence can also be a skip`,
                 ]}>
-                  <button type="button" disabled={off || !(st.skipsLeft || st.pos >= QUIZ_STEPS)} className={`cr-lane__btn cr-lane__quiz ${st.skipsLeft ? 'is-on' : st.pos >= QUIZ_STEPS ? 'is-ready' : ''}`} aria-label="Pop quiz skip"
+                  <button type="button" disabled={off || !(st.skipsLeft || st.pos >= QUIZ_STEPS)} className={`cr-lane__btn cr-lane__quiz ${st.skipsLeft ? 'is-on' : st.pos >= QUIZ_STEPS ? 'is-ready' : ''}`} aria-label="Mini test skip"
                     onClick={() => onQuiz?.(s.id)}><TicketIcon on={st.skipsLeft > 0 || st.pos >= QUIZ_STEPS} />{st.skipsLeft > 0 && <i className="cr-lane__cc is-quiz">{st.skipsLeft}</i>}</button>
                 </Tip>
               </div>

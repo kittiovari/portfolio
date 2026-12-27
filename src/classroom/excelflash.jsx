@@ -147,7 +147,7 @@ export default function ExcelFlash({ students, onDone }) {
         )}
         {students.some((s) => s.five) && (
           <motion.p className="cr-xflash__five" initial={still ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.5, type: 'spring', stiffness: 300, damping: 12 }}>
-            5th excellence this semester – grade 5 or a pop quiz skip!{many ? ` ${students.filter((s) => s.five).map((s) => s.name).join(', ')}` : ''}
+            5th excellence this semester – grade 5 or a mini test skip!{many ? ` ${students.filter((s) => s.five).map((s) => s.name).join(', ')}` : ''}
           </motion.p>
         )}
       </motion.div>

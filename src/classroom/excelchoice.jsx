@@ -22,7 +22,7 @@ function optionsOf(cur, metro) {
     title: `${EXCEL_PER_FIVE}th excellence! Your choice:`,
     opts: [
       { key: 'grade', cls: 'is-step', ic: <span className="cr-xchoice__five">5</span>, b: 'Grade 5 for classwork', small: 'goes into e-KRÉTA' },
-      { key: 'skip', cls: 'is-quiz', ic: <TicketIcon on />, b: 'Skip a pop quiz', small: `saved until you use it${st.skipsLeft ? ` · you have ${st.skipsLeft}` : ''}` },
+      { key: 'skip', cls: 'is-quiz', ic: <TicketIcon on />, b: 'Skip a mini test', small: `saved until you use it${st.skipsLeft ? ` · you have ${st.skipsLeft}` : ''}` },
     ],
     note: 'Either way the excellence counter starts again from 0/5.',
   }
@@ -30,11 +30,11 @@ function optionsOf(cur, metro) {
     const can = st.pos >= QUIZ_STEPS
     return {
       icon: <TicketIcon on className="cr-xchoice__crown is-ticket" />,
-      title: 'Pop quiz skip',
+      title: 'Mini test skip',
       opts: [
         { key: 'buy', cls: 'is-quiz', ic: <span className="cr-xchoice__minus">−{QUIZ_STEPS}</span>, b: `Swap ${QUIZ_STEPS} steps for a skip`, disabled: !can,
           small: can ? `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos - QUIZ_STEPS)}/${STEPS} ${unit}` : `needs ${QUIZ_STEPS} steps on this ${metro ? 'trip' : 'race'} · now ${fmtSteps(st.pos)}` },
-        { key: 'use', cls: 'is-step', ic: <TicketIcon on />, b: 'Use a skip for today’s quiz', disabled: !st.skipsLeft,
+        { key: 'use', cls: 'is-step', ic: <TicketIcon on />, b: 'Use a skip for today’s mini test', disabled: !st.skipsLeft,
           small: st.skipsLeft ? `${st.skipsLeft} → ${st.skipsLeft - 1} left` : 'no skip saved yet' },
       ],
       note: `A skip comes from ${QUIZ_STEPS} steps on the track or from every ${EXCEL_PER_FIVE}th excellence.`,
@@ -93,7 +93,7 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
             <dl>
               <div><dt><CardMark on />Yellow cards this semester</dt><dd>{st.cardCount}/{CARD_PER_ONE}{st.cardOnes ? ` · ${st.cardOnes}× grade 1 so far` : ''}</dd></div>
               <div><dt><CrownIcon on />Excellence this semester</dt><dd>{excelNow}/{EXCEL_PER_FIVE}{cur.mode === 'card' ? ' with this one' : ''}{st.excelFives ? ` · ${st.excelFives}× reached 5` : ''}</dd></div>
-              <div><dt><TicketIcon on />Pop quiz skips</dt><dd>{st.skipsLeft || 0} saved{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''}</dd></div>
+              <div><dt><TicketIcon on />Mini test skips</dt><dd>{st.skipsLeft || 0} saved{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''}</dd></div>
               <div><dt>{metro ? 'This trip' : 'This race'}</dt><dd>{fmtSteps(st.pos)}/{STEPS} steps{st.finishes ? ` · ${st.finishes} ${metro ? 'stamps' : 'medals'}` : ''}</dd></div>
             </dl>
             <p className="cr-xchoice__note">{o.note}</p>

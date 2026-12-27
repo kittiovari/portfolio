@@ -61,11 +61,11 @@ export default function TrackRules({ theme = 'metro', onClose }) {
           </li>
           <li>
             <span className="cr-rules__ic"><CrownIcon on /></span>
-            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence in a semester: <b>you choose</b> – a grade 5 for classwork or a pop quiz skip.</small></span>
+            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence in a semester: <b>you choose</b> – a grade 5 for classwork or a mini test skip.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><TicketIcon on /></span>
-            <span><b>Pop quiz skip · −{QUIZ_STEPS} {steps}</b><small>Swap {QUIZ_STEPS} {steps} of your current {trip} for a skip – or pick it for your {EXCEL_PER_FIVE}th excellence. It’s saved until you use it.</small></span>
+            <span><b>Mini test skip · −{QUIZ_STEPS} {steps}</b><small>Swap {QUIZ_STEPS} {steps} of your current {trip} for a skip – or pick it for your {EXCEL_PER_FIVE}th excellence. It’s saved until you use it.</small></span>
           </li>
         </ul>
 

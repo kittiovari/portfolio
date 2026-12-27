@@ -98,10 +98,10 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         <div className="cr-my__stat">
           <small>Excellence · this semester</small>
           <span className="cr-my__dots">{Array.from({ length: EXCEL_PER_FIVE }, (_, i) => <i key={i} className={i < st.excels % EXCEL_PER_FIVE ? 'is-on is-crown' : ''} />)}</span>
-          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · the 5th one: a grade 5 or a pop quiz skip – you choose</p>
+          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · the 5th one: a grade 5 or a mini test skip – you choose</p>
         </div>
         <div className="cr-my__stat">
-          <small>Pop quiz skips</small>
+          <small>Mini test skips</small>
           <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps or a 5th excellence for one</p>
         </div>
         <div className={`cr-my__stat ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-warn' : ''}`}>

@@ -266,7 +266,7 @@ export default function Classroom({ clsId = null }) {
           excelInfo[id] = { n: (b.excels % EXCEL_PER_FIVE) || (b.excels ? EXCEL_PER_FIVE : 0), five: b.excelFives > a.excelFives, cancel: b.cardsCancelled > a.cardsCancelled ? b.cardCount : null }
           if (b.cardsCancelled > a.cardsCancelled) msgs.push(`${nm(id)}: excellence cancels a yellow card – now ${b.cardCount}/${CARD_PER_ONE}`)
           if (b.excelFives > a.excelFives) {
-            msgs.push(`👑 ${nm(id)}: ${EXCEL_PER_FIVE}th excellence – grade 5 or a pop quiz skip, the student chooses`)
+            msgs.push(`👑 ${nm(id)}: ${EXCEL_PER_FIVE}th excellence – grade 5 or a mini test skip, the student chooses`)
             const g = b.grades.filter((x) => x.type === 'excel5').at(-1)
             if (g) fives.push({ id, lesson: l, mode: 'five', gkey: g.key })
           }
@@ -311,16 +311,16 @@ export default function Classroom({ clsId = null }) {
     let ev = null, msg = ''
     if (mode === 'five') {
       ev = fixEvent({ s: id, slot: 'xc', ref: gkey, val: pick === 'skip' ? 'skip' : 'grade' })
-      msg = pick === 'skip' ? `🎟 ${nm}: ${EXCEL_PER_FIVE}th excellence swapped for a pop quiz skip` : `👑 ${nm}: ${EXCEL_PER_FIVE}th excellence – grade 5 for classwork added to To-do (e-KRÉTA)`
+      msg = pick === 'skip' ? `🎟 ${nm}: ${EXCEL_PER_FIVE}th excellence swapped for a mini test skip` : `👑 ${nm}: ${EXCEL_PER_FIVE}th excellence – grade 5 for classwork added to To-do (e-KRÉTA)`
     } else if (pick === 'buy') {
       if (st.pos < QUIZ_STEPS) return
       ev = fixEvent({ s: id, slot: 'qs', l, val: 'steps', at })
-      msg = `🎟 ${nm}: ${QUIZ_STEPS} steps swapped for a pop quiz skip`
+      msg = `🎟 ${nm}: ${QUIZ_STEPS} steps swapped for a mini test skip`
     } else if (pick === 'use') {
       const k = st.skips.find((x) => !x.used)
       if (!k) return
       ev = fixEvent({ s: id, slot: 'qu', ref: k.key, val: 'used', l })
-      msg = `🎟 ${nm} uses a pop quiz skip today · ${st.skipsLeft - 1} left`
+      msg = `🎟 ${nm} uses a mini test skip today · ${st.skipsLeft - 1} left`
     }
     if (!ev) return
     update((d) => ({ ...d, events: [...d.events, ev] }))
