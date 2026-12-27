@@ -1,0 +1,166 @@
+import { useMemo } from 'react'
+import Avatar from './Avatar.jsx'
+import { LEVELS } from './levels.js'
+import { LevelBadge, LockMark, RewardMark, REWARDS, unlocksAt } from './progress.jsx'
+import { STEPS, JOKER_CAP, MISS_PER_ONE, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
+import { STATIONS, cityOf, raceOf, StarIcon, MedalIcon, Stamp } from './trackboard.jsx'
+import './track.css'
+
+/*
+  A diák SAJÁT pályája (csak a személyes kóddal látszik, csak az ő adataival):
+    – hol tart a vonalon / pályán (a többiek nem látszanak),
+    – jokerek ebben a futamban, hiányzó házik ebben a félévben, szint,
+    – az utolsó bejegyzések,
+    – az útlevél (bélyegek) vagy az éremfal.
+*/
+
+const fmtDay = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+const fmtWeekday = (t) => new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+
+export function useMyTrack(doc, sid) {
+  return useMemo(() => trackFor(trackOf(doc?.events || [], trackOpts(doc)), sid), [doc, sid])
+}
+
+const LINE = {
+  lesson: { label: 'Lesson point', sub: 'Star, no yellow card' },
+  hw: { label: 'Homework done' },
+  nohw: { label: 'Missing homework' },
+  card: { label: 'Yellow card', sub: 'No lesson point that day' },
+  joker: { label: 'Extra work' },
+}
+
+export function MyJourney({ doc, cls, sid, avatar }) {
+  const st = useMyTrack(doc, sid)
+  const metro = themeOf(doc, cls) === 'metro'
+  const left = STEPS - st.pos
+  const unit = metro ? (left === 1 ? 'stop' : 'stops') : 'km'
+  const pct = (st.pos / STEPS) * 100
+  const level = levelFromTrack(st)
+  const nextStop = STATIONS[Math.min(STEPS, Math.floor(st.pos) + 1)]
+  const recent = [...st.history].reverse().slice(0, 6)
+
+  return (
+    <section className={`cr-my cr-my--${metro ? 'metro' : 'run'}`} aria-label="My journey">
+      <header className="cr-my__head">
+        <div>
+          <small className="cr-my__kicker">{metro ? `Trip ${st.run} · Central line` : `Race ${st.run} · ${raceOf(st.run).name}`}</small>
+          <h3 className="cr-my__title">
+            {left <= 0 ? 'At the finish!' : <><b>{fmtSteps(left)}</b> {unit} to {metro ? 'Stratford' : 'the finish'}</>}
+          </h3>
+          <p className="cr-muted">{metro ? <>Next stop: <b>{nextStop}</b></> : <>You are at <b>{fmtSteps(st.pos)} km</b></>} · at the end: a grade 5 and {metro ? `a ${cityOf(st.run).city} stamp` : `a ${raceOf(st.run).name} medal`}</p>
+        </div>
+        <span className="cr-my__badge" title={`${st.finishes} ${metro ? 'stamps' : 'medals'}`}>
+          {metro ? <Stamp city={cityOf(Math.max(1, st.finishes))} small /> : <MedalIcon race={raceOf(Math.max(1, st.finishes))} className="cr-my__medal" />}
+          <b>× {st.finishes}</b>
+        </span>
+      </header>
+
+      {metro ? (
+        <div className="cr-my__line" style={{ '--p': pct }}>
+          <div className="cr-my__rail"><i className="cr-my__done" /></div>
+          {STATIONS.map((n, i) => (
+            <span key={n} className={`cr-my__stop ${i <= st.pos ? 'is-past' : ''} ${i === STEPS ? 'is-end' : ''}`} style={{ '--x': i / STEPS }} title={n}>
+              {i === STEPS ? '5' : null}
+            </span>
+          ))}
+          <span className="cr-my__me" style={{ '--x': st.pos / STEPS }}><Avatar a={avatar} />{st.jokers > 0 && <StarIcon className="cr-my__mestar" />}</span>
+          <span className="cr-my__ends"><small>{STATIONS[0]}</small><small>{STATIONS[STEPS]}</small></span>
+        </div>
+      ) : (
+        <div className="cr-my__lane" style={{ '--p': pct }}>
+          <div className="cr-my__kms">{Array.from({ length: STEPS + 1 }, (_, i) => <span key={i} style={{ '--x': i / STEPS }}>{i === 0 ? 'Start' : i === STEPS ? 'Finish' : i % 5 ? '' : `${i} km`}</span>)}</div>
+          <div className="cr-my__track">
+            <i className="cr-my__trail" />
+            <span className="cr-my__me" style={{ '--x': st.pos / STEPS }}><Avatar a={avatar} />{st.jokers > 0 && <StarIcon className="cr-my__mestar" />}</span>
+            <span className="cr-my__finish" aria-hidden="true" />
+          </div>
+        </div>
+      )}
+
+      <div className="cr-my__stats">
+        <div className="cr-my__stat">
+          <small>Jokers this {metro ? 'trip' : 'race'}</small>
+          <span className="cr-my__stars">{Array.from({ length: JOKER_CAP }, (_, i) => <StarIcon key={i} filled={i < st.jokers} className={`cr-my__star ${i < st.jokers ? '' : 'is-off'}`} />)}</span>
+          <p>{st.jokerRoom > 0 ? `${fmtSteps(st.jokerRoom)} more ${st.jokerRoom > 1 ? 'steps' : 'step'} from extra work` : 'Full – new jokers on your next ' + (metro ? 'trip' : 'race')}</p>
+        </div>
+        <div className={`cr-my__stat ${st.missesLeft <= 1 ? 'is-warn' : ''}`}>
+          <small>Missing homework · this semester</small>
+          <span className="cr-my__dots">{Array.from({ length: MISS_PER_ONE }, (_, i) => <i key={i} className={i < st.misses % MISS_PER_ONE ? 'is-on' : ''} />)}</span>
+          <p><b>{st.misses % MISS_PER_ONE} of {MISS_PER_ONE}</b> · the 5th one means a grade 1{st.ones ? <><br />Grade 1s this semester: {st.ones}</> : null}</p>
+        </div>
+        <div className="cr-my__stat">
+          <small>Level</small>
+          <span className="cr-my__lvl"><LevelBadge id={LEVELS[level - 1]?.id || 'start'} className="cr-art cr-my__lvlart" /><b>{LEVELS[level - 1]?.name || 'Just starting'}</b></span>
+          <p>{level < LEVELS.length ? `${LEVELS[level].name} after ${metro ? 'stamp' : 'medal'} no. ${level + 1}${unlocksAt(level + 1).length ? ` · ${unlocksAt(level + 1).join(', ')}` : ''}` : 'Top level reached'}</p>
+        </div>
+      </div>
+
+      {recent.length > 0 && (
+        <div className="cr-my__log">
+          <h4>Latest</h4>
+          <ul>
+            {recent.map((x, i) => {
+              const m = LINE[x.kind] || { label: x.kind }
+              const gain = x.gain || 0
+              return (
+                <li key={i} className={`is-${x.kind}`}>
+                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarIcon className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <StarIcon className="cr-my__ic" filled={false} /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
+                  <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
+                  <em className={gain ? 'is-plus' : x.kind === 'nohw' ? 'is-miss' : ''}>{gain ? `+${fmtSteps(gain)}` : x.kind === 'nohw' ? `${'●'}` : '–'}</em>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+      <p className="cr-my__note">Only you can see this page. On the class screen everyone sees just the line itself – your missing homework never shows there.</p>
+    </section>
+  )
+}
+
+// az útlevél (bélyegek) / az éremfal + a szinthez kötött avatar-jutalmak
+export function MyCollection({ doc, cls, sid, avatar }) {
+  const st = useMyTrack(doc, sid)
+  const metro = themeOf(doc, cls) === 'metro'
+  const slots = Math.max(5, Math.ceil((st.finishes + 1) / 5) * 5)
+  const level = levelFromTrack(st)
+  return (
+    <section className={`cr-coll cr-coll--${metro ? 'metro' : 'run'}`} aria-label={metro ? 'My passport' : 'My medal wall'}>
+      <header className="cr-coll__head">
+        <h3>{metro ? 'My passport' : 'My medal wall'}</h3>
+        <span className="cr-muted">{st.finishes} {metro ? (st.finishes === 1 ? 'stamp' : 'stamps') : (st.finishes === 1 ? 'medal' : 'medals')} · each one is a grade 5</span>
+      </header>
+      <div className="cr-coll__grid">
+        {Array.from({ length: slots }, (_, i) => {
+          const got = i < st.finishes
+          const when = st.finishTimes[i]
+          return (
+            <div key={i} className={`cr-coll__slot ${got ? 'is-got' : ''} ${i === st.finishes ? 'is-next' : ''}`}>
+              {metro
+                ? (got ? <Stamp city={cityOf(i + 1)} date={fmtDay(when)} /> : <span className="cr-coll__empty">{cityOf(i + 1).city}{i === st.finishes && <small>{fmtSteps(STEPS - st.pos)} stops to go</small>}</span>)
+                : (got ? <><MedalIcon race={raceOf(i + 1)} className="cr-coll__medal" no={i + 1} /><b>{raceOf(i + 1).name}</b><small>{fmtDay(when)}</small></> : <span className="cr-coll__empty">{raceOf(i + 1).name}{i === st.finishes && <small>{fmtSteps(STEPS - st.pos)} km to go</small>}</span>)}
+            </div>
+          )
+        })}
+      </div>
+      <div className="cr-level__rewards cr-coll__rewards">
+        <h4>Avatar rewards</h4>
+        <ul>
+          {REWARDS.map((r) => {
+            const locked = r.level > level
+            return (
+              <li key={`${r.k}${r.v}`} className={locked ? 'is-locked' : 'is-open'} title={locked ? `Unlocks with ${metro ? 'stamp' : 'medal'} no. ${r.level}` : 'Unlocked'}>
+                <span className="cr-level__rewardart">
+                  <Avatar a={{ ...(avatar || {}), [r.k]: r.v }} />
+                  {locked ? <LockMark /> : <RewardMark />}
+                </span>
+                <b>{r.name}</b>
+                <small>{metro ? 'Stamp' : 'Medal'} {r.level}</small>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </section>
+  )
+}

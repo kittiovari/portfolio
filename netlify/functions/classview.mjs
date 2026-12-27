@@ -139,6 +139,8 @@ export default async (req, context) => {
     return json(200, {
       students, events, groups, deskmates, skills, lessons, podium,
       calendar: doc.calendar || {}, units: doc.units || [], shortDays,
+      // az új pontrendszer: témája és kezdete (pontadatot nem tartalmaz)
+      trackTheme: doc.trackTheme || null, trackFrom: Number.isFinite(doc.trackFrom) ? doc.trackFrom : null,
       // kompatibilitás: a legutóbbi megtartott (vagy éppen zajló) óra
       plan: next ? { title: next.title, items: next.items } : { title: '', items: [] },
       planKey: next?.key || null, planDate: next?.date || null, planTime: next?.time || null, isToday: next?.date === today,
