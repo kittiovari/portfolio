@@ -27,9 +27,11 @@ import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackLanes from '../classroom/tracklanes.jsx'
 import CardFlash from '../classroom/cardflash.jsx'
 import ExcelFlash from '../classroom/excelflash.jsx'
+import FinishFlash from '../classroom/finishflash.jsx'
+import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
 import TrackSwitch from '../classroom/trackswitch.jsx'
-import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE } from '../classroom/track.js'
+import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
 import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, ruleHas, pointsBy, sortStudents, uid } from '../classroom/model.js'
@@ -110,9 +112,11 @@ export default function Classroom({ clsId = null }) {
   const [toast, setToast] = useState(null)
   const [floats, setFloats] = useState([])
   // sárga lap: teljes képernyős játékvezetői jelenet
-  const [cardFlash, setCardFlash] = useState(null)
-  // kiválóság: teljes képernyős ünneplés (taps, konfetti, rózsaszirmok)
-  const [excelFlash, setExcelFlash] = useState(null)
+  // teljes képernyős jelenetek (sárga lap, kiválóság, célba érés) – sorban, egymás után
+  const [flashes, setFlashes] = useState([])
+  // kiválóság-döntésre váró diákok (sárga lap kiütése vagy +½)
+  const [choice, setChoice] = useState([])
+  const pushFlash = (f) => setFlashes((q) => [...q, { key: `${Date.now()}-${Math.random()}`, ...f }])
   const [muted, setMutedState] = useState(isMuted())
   const [session, setSession] = useState(null) // futó „Időzítő és zene”
   const [activeStep, setActiveStep] = useState(null) // { key, itemId, title } – erre a feladatra mennek a pontok
@@ -201,12 +205,21 @@ export default function Classroom({ clsId = null }) {
 
   // ── Az új rendszer órai jelölése (tömegesen is) – mindig a kiválasztott órához könyvelve ──
   const markLesson = boardLesson || today
-  const markTrack = (kind, ids, { note = '', v = 1 } = {}, bulk = false) => {
+  const markTrack = (kind, ids, { note = '', v = 1, cancel = false, decided = false } = {}, bulk = false) => {
     if (!doc || !ids.length) return
     const l = markLesson
     const date = String(l).slice(0, 10)
     const isAbsent = (id) => doc.attendance?.[date]?.[id] === 'absent'
-    const here = ids.filter((id) => !isAbsent(id))
+    let here = ids.filter((id) => !isAbsent(id))
+    // kiválóság sárga lappal rendelkező diáknak: a diák dönt (lap kiütése vagy +½) – döntési képernyő
+    if (kind === 'excel' && !decided) {
+      const ask = here.filter((id) => trackFor(trackMap, id).cardCount > 0)
+      if (ask.length) {
+        setChoice((q) => [...q, ...ask.filter((id) => !q.some((x) => x.id === id)).map((id) => ({ id, lesson: l }))])
+        here = here.filter((id) => !ask.includes(id))
+        if (!here.length) { if (bulk) setSelected(new Set()); return }
+      }
+    }
     const skippedAbsent = ids.length - here.length
     // a ma kiosztott (vagy a kiválasztott órához tartozó) időpont: múltbeli órához az óra ideje
     const at = date === today ? Date.now() : lessonTime(l)
@@ -222,14 +235,30 @@ export default function Classroom({ clsId = null }) {
           : kind === 'point' ? fixEvent({ s, slot: 'lp', l, val: 'point' })
             : kind === 'card' ? fixEvent({ s, slot: 'lp', l, val: 'card', note })
               : kind === 'extra' ? fixEvent({ s, slot: 'jk', l, val: v === 0.5 ? 0.5 : 1, note: note || 'Extra work', at })
-                : fixEvent({ s, slot: 'bx', l, val: 0.5, note, at })
+                : fixEvent({ s, slot: 'bx', l, val: kind === 'excel' && cancel ? 'cancel' : 0.5, note, at })
     ))
     const nm = (id) => { const st = doc.students.find((x) => x.id === id); return st ? pickName(st, doc.students) : '' }
     const msgs = []
+    const who = (id, extra) => { const st = doc.students.find((x) => x.id === id); return st ? { id, avatar: st.avatar, name: pickName(st, doc.students), ...extra } : null }
+    const finishers = []
+    const cardInfo = {}
+    const excelInfo = {}
     if (evs.length) {
       const after = trackOf([...doc.events, ...evs], trackOpts(doc))
       for (const id of target) {
         const a = trackFor(trackMap, id), b = trackFor(after, id)
+        if (b.finishes > a.finishes) finishers.push(who(id, { finishes: b.finishes }))
+        if (kind === 'card') {
+          cardInfo[id] = { n: b.cardOnes > a.cardOnes ? CARD_PER_ONE : b.cardCount, one: b.cardOnes > a.cardOnes }
+          if (b.cardOnes > a.cardOnes) msgs.push(`${nm(id)}: ${CARD_PER_ONE}th yellow card – grade 1 for classwork into e-KRÉTA`)
+          else msgs.push(`${nm(id)}: ${cardInfo[id].n}/${CARD_PER_ONE} yellow cards this semester – an excellence cancels one`)
+        }
+        if (kind === 'excel') {
+          excelInfo[id] = { n: (b.excels % EXCEL_PER_FIVE) || (b.excels ? EXCEL_PER_FIVE : 0), five: b.excelFives > a.excelFives, cancel: b.cardsCancelled > a.cardsCancelled ? b.cardCount : null }
+          if (b.cardsCancelled > a.cardsCancelled) msgs.push(`${nm(id)}: excellence cancels a yellow card – now ${b.cardCount}/${CARD_PER_ONE}`)
+          if (b.excelFives > a.excelFives) msgs.push(`👑 ${nm(id)}: ${EXCEL_PER_FIVE}th excellence – grade 5 for classwork into e-KRÉTA`)
+          else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${EXCEL_PER_FIVE} excellence this semester`)
+        }
         if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 into e-KRÉTA`)
         if (b.ones > a.ones) msgs.push(`${nm(id)}: ${MISS_PER_ONE}th missing homework – grade 1 into e-KRÉTA`)
         else if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses % MISS_PER_ONE}/${MISS_PER_ONE} towards a grade 1`)
@@ -237,18 +266,17 @@ export default function Classroom({ clsId = null }) {
       }
       update((d) => ({ ...d, events: [...d.events, ...evs] }))
       if (kind === 'card') {
-        play('whistle')
-        setCardFlash({ key: Date.now(), students: target.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean).map((st) => ({ id: st.id, avatar: st.avatar, name: pickName(st, doc.students) })) })
+        pushFlash({ type: 'card', students: target.map((id) => who(id, cardInfo[id])).filter(Boolean) })
       } else if (kind === 'excel') {
-        play('applause')
-        setExcelFlash({ key: Date.now(), note, students: target.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean).map((st) => ({ id: st.id, avatar: st.avatar, name: pickName(st, doc.students) })) })
+        pushFlash({ type: 'excel', students: target.map((id) => who(id, excelInfo[id])).filter(Boolean) })
       } else if (kind !== 'hwnone' && kind !== 'lpnone') play(kind === 'nohw' ? 'negative' : 'positive')
-      const gain = { hwnone: '', lpnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: '+½', nohw: '✗', card: '▮' }[kind]
+      if (finishers.length) pushFlash({ type: 'finish', students: finishers.filter(Boolean), metro: trackTheme(doc, cls) !== 'run' })
+      const gain = { hwnone: '', lpnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : '+½', nohw: '✗', card: '▮' }[kind]
       const now = Date.now()
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
       setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     }
-    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: 'Excellence +½', card: 'Yellow card' }[kind]
+    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: cancel ? 'Excellence – yellow card cancelled' : 'Excellence +½', card: 'Yellow card' }[kind]
     const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
     const tail = [
       ...(blocked.length ? [`no classwork 👍 with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
@@ -652,8 +680,23 @@ export default function Classroom({ clsId = null }) {
 
       {/* Évszakos tájkép a képernyő alján (évszakváltáskor magától cserélődik) */}
       <SeasonScene />
-      <AnimatePresence>{excelFlash && <ExcelFlash key={excelFlash.key} students={excelFlash.students} note={excelFlash.note} onDone={() => setExcelFlash(null)} />}</AnimatePresence>
-      <AnimatePresence>{cardFlash && <CardFlash key={cardFlash.key} students={cardFlash.students} onDone={() => setCardFlash(null)} />}</AnimatePresence>
+      <AnimatePresence>
+        {choice.length > 0 && !flashes.length && (
+          <ExcelChoice key="choice" metro={trackTheme(doc, cls) !== 'run'}
+            queue={choice.map((c) => { const st = doc.students.find((x) => x.id === c.id); return st ? { ...c, avatar: st.avatar, name: pickName(st, doc.students), st: trackFor(trackMap, c.id) } : null }).filter(Boolean)}
+            onPick={(id, cancel) => { setChoice((q) => q.filter((x) => x.id !== id)); markTrack('excel', [id], { cancel, decided: true }) }}
+            onClose={() => setChoice([])} />
+        )}
+      </AnimatePresence>
+      <AnimatePresence mode="wait">
+        {flashes[0] && (() => {
+          const f = flashes[0]
+          const next = () => setFlashes((q) => q.slice(1))
+          if (f.type === 'excel') return <ExcelFlash key={f.key} students={f.students} onDone={next} />
+          if (f.type === 'finish') return <FinishFlash key={f.key} students={f.students} metro={f.metro} onDone={next} />
+          return <CardFlash key={f.key} students={f.students} onDone={next} />
+        })()}
+      </AnimatePresence>
 
       {/* Alsó eszközsor */}
       <nav className="cr-dock" aria-label="Tools">

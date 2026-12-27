@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { STEPS, JOKER_CAP, MISS_PER_ONE } from './track.js'
+import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE } from './track.js'
 import { StarIcon, CardIcon, Stamp, MedalIcon, cityOf, raceOf } from './trackboard.jsx'
 import { StarMark, SparkIcon, CrownIcon } from './trackicons.jsx'
 
@@ -61,7 +61,7 @@ export default function TrackRules({ theme = 'metro', onClose }) {
           </li>
           <li>
             <span className="cr-rules__ic"><CrownIcon on /></span>
-            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out.</small></span>
+            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence in a semester is a <b>grade 5 for classwork</b>.</small></span>
           </li>
         </ul>
 
@@ -69,7 +69,7 @@ export default function TrackRules({ theme = 'metro', onClose }) {
         <ul className="cr-rules__list cr-rules__list--small">
           <li>
             <span className="cr-rules__ic"><CardIcon /></span>
-            <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards.</small></span>
+            <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards. But every {CARD_PER_ONE}th yellow card in a semester is a <b>grade 1 for classwork</b>; the count starts again in the second semester. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><i className="cr-rules__hw is-miss" /></span>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
+import { play } from './ui.jsx'
 
 /*
   Sárga lap – teljes képernyős jelenet: a játékvezető keze lentről felemelkedik és magasba tartja a lapot,
@@ -13,15 +14,18 @@ const SHOW_MS = 2800
 export default function CardFlash({ students, onDone }) {
   const still = useReducedMotion()
   // a szülő minden újrarajzolásakor új onDone jön – az időzítő ettől nem indulhat újra
+  const sounded = useRef(false)
+  useEffect(() => { if (!sounded.current) { sounded.current = true; play('whistle') } }, [])
   const done = useRef(onDone)
   done.current = onDone
   useEffect(() => {
-    const t = setTimeout(() => done.current(), still ? 1800 : SHOW_MS)
+    const t = setTimeout(() => done.current(), (still ? 1800 : SHOW_MS) + (students.some((s) => s.one) ? 1600 : 0))
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done.current() } }
     window.addEventListener('keydown', esc, true)
     return () => { clearTimeout(t); window.removeEventListener('keydown', esc, true) }
   }, [still])
   const many = students.length > 1
+  const ones = students.filter((s) => s.one)
   return createPortal(
     <motion.div className="cr-cflash" role="alert" aria-label={`Yellow card: ${students.map((s) => s.name).join(', ')}`} onClick={onDone}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }} transition={{ duration: 0.25 }}>
@@ -47,10 +51,25 @@ export default function CardFlash({ students, onDone }) {
         <h2>Yellow card</h2>
         <div className={`cr-cflash__who ${many ? 'is-many' : ''}`}>
           {students.slice(0, 8).map((s) => (
-            <span key={s.id} className="cr-cflash__st"><span className="cr-cflash__av"><Avatar a={s.avatar} /></span><b>{s.name}</b></span>
+            <span key={s.id} className={`cr-cflash__st ${s.one ? 'is-one' : ''}`}><span className="cr-cflash__av"><Avatar a={s.avatar} /></span><b>{s.name}</b>
+              {s.n > 0 && (
+                <span className="cr-cflash__count" aria-label={`${s.n} of 5 yellow cards this semester`}>
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <motion.i key={i} className={i < s.n ? 'is-on' : ''} initial={i === s.n - 1 && !still ? { scale: 0, rotate: -40 } : false}
+                      animate={{ scale: 1, rotate: -8 }} transition={{ delay: 1.1, type: 'spring', stiffness: 400, damping: 14 }} />
+                  ))}
+                  <em>{s.n}/5</em>
+                </span>
+              )}
+            </span>
           ))}
           {students.length > 8 && <span className="cr-cflash__more">+{students.length - 8}</span>}
         </div>
+        {ones.length > 0 && (
+          <motion.p className="cr-cflash__one" initial={still ? false : { scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.4, type: 'spring' }}>
+            5th yellow card this semester – grade 1 for classwork{many ? `: ${ones.map((s) => s.name).join(', ')}` : ''}
+          </motion.p>
+        )}
         <p>No classwork 👍 this lesson – nobody steps back on the track.</p>
       </motion.div>
     </motion.div>,

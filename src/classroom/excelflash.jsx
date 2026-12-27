@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
+import { play } from './ui.jsx'
 
 /*
   Kiválóság – teljes képernyős ünneplés: a korona fentről a diák fejére ereszkedik,
@@ -12,7 +13,7 @@ const CONFETTI = ['#F2B92C', '#FFD43B', '#E8467C', '#7C5CE0', '#2E9C95', '#3B82F
 const PETALS = ['#F7A8C0', '#F28AAA', '#E8467C', '#FFC2D4', '#D93A68']
 
 // konfettiágyúk: vásznon rajzolt részecskék (bal és jobb alsó sarokból, befelé-felfelé)
-function useConfetti(ref, on) {
+export function useConfetti(ref, on, ms = SHOW_MS) {
   useEffect(() => {
     const cv = ref.current
     if (!cv || !on) return
@@ -56,11 +57,11 @@ function useConfetti(ref, on) {
         c.fillRect(-p.w / 2, (-p.h / 2) * sq, p.w, p.h * sq)
         c.restore()
       }
-      if (el < SHOW_MS + 400) raf = requestAnimationFrame(frame)
+      if (el < ms + 400) raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [ref, on])
+  }, [ref, on, ms])
 }
 
 function Crown() {
@@ -75,14 +76,16 @@ function Crown() {
   )
 }
 
-export default function ExcelFlash({ students, note = '', onDone }) {
+export default function ExcelFlash({ students, onDone }) {
   const still = useReducedMotion()
+  const sounded = useRef(false)
+  useEffect(() => { if (!sounded.current) { sounded.current = true; play('applause') } }, [])
   const done = useRef(onDone)
   done.current = onDone
   const canvas = useRef(null)
   useConfetti(canvas, !still)
   useEffect(() => {
-    const t = setTimeout(() => done.current(), still ? 2200 : SHOW_MS)
+    const t = setTimeout(() => done.current(), (still ? 2200 : SHOW_MS) + (students.some((s) => s.five) ? 1500 : 0))
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done.current() } }
     window.addEventListener('keydown', esc, true)
     return () => { clearTimeout(t); window.removeEventListener('keydown', esc, true) }
@@ -122,13 +125,31 @@ export default function ExcelFlash({ students, note = '', onDone }) {
               <span className="cr-xflash__av"><Avatar a={s.avatar} /></span>
             </span>
             <b>{s.name}</b>
+            {s.n > 0 && (
+              <span className={`cr-xflash__count ${s.five ? 'is-five' : ''}`} aria-label={`${s.n} of 5 this semester`}>
+                {Array.from({ length: 5 }, (_, k) => (
+                  <motion.i key={k} className={k < s.n ? 'is-on' : ''} initial={k === s.n - 1 && !still ? { scale: 0, y: -30 } : false}
+                    animate={{ scale: 1, y: 0 }} transition={{ delay: 1.2 + i * 0.1, type: 'spring', stiffness: 380, damping: 12 }}><Crown /></motion.i>
+                ))}
+                <em>{s.n}/5</em>
+              </span>
+            )}
           </motion.span>
         ))}
       </div>
       <motion.div className="cr-xflash__txt" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: still ? 0 : 0.9, duration: 0.45 }}>
         <h2>Excellence!</h2>
-        {note && <p className="cr-xflash__note">“{note}”</p>}
-        <span className="cr-xflash__gain">+½ on the track</span>
+        {students.some((s) => s.cancel == null) && <span className="cr-xflash__gain">+½ on the track{many && students.some((s) => s.cancel != null) ? ` · ${students.filter((s) => s.cancel == null).map((s) => s.name).join(', ')}` : ''}</span>}
+        {students.some((s) => s.cancel != null) && (
+          <motion.span className="cr-xflash__cancel" initial={still ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.3 }}>
+            <i aria-hidden="true" />Yellow card cancelled{!many ? ` · now ${students[0].cancel}/5` : `: ${students.filter((s) => s.cancel != null).map((s) => s.name).join(', ')}`}
+          </motion.span>
+        )}
+        {students.some((s) => s.five) && (
+          <motion.p className="cr-xflash__five" initial={still ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.5, type: 'spring', stiffness: 300, damping: 12 }}>
+            5th excellence this semester – grade 5 for classwork!{many ? ` ${students.filter((s) => s.five).map((s) => s.name).join(', ')}` : ''}
+          </motion.p>
+        )}
       </motion.div>
     </motion.div>,
     document.body,

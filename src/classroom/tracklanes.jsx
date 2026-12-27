@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { STEPS, JOKER_CAP, fmtSteps, trackFor } from './track.js'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, fmtSteps, trackFor } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
 import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark } from './trackicons.jsx'
+import { carOf, surfaceOf, carVars } from './levelstyles.js'
 import { lessonLabel, splitKey, pickName, sortStudents } from './model.js'
 
 /*
@@ -61,22 +62,28 @@ const Tip = ({ head, lines = [], children, className = '' }) => (
 function TrackCell({ pct, fin, metro, className, onClick, children }) {
   const [shown, setShown] = useState(pct)
   const [jump, setJump] = useState(false)
+  // a szint (kocsiszín / pályaburkolat) csak akkor vált, amikor a diák az új futam elején feltűnik
+  const [lv, setLv] = useState(fin)
   const prevFin = useRef(fin)
   useEffect(() => {
     if (fin > prevFin.current) {
       prevFin.current = fin
       setJump(false); setShown(100)
       const t = setTimeout(() => {
-        setJump(true); setShown(0)
+        setJump(true); setShown(0); setLv(fin)
         requestAnimationFrame(() => requestAnimationFrame(() => { setJump(false); setShown(pct) }))
       }, metro ? 2300 : 1800)
       return () => clearTimeout(t)
     }
     prevFin.current = fin
-    setShown(pct)
+    setShown(pct); setLv(fin)
     return undefined
   }, [pct, fin, metro])
-  return <div className={`${className} ${jump ? 'is-jump' : ''}`} style={{ '--p': shown }} onClick={onClick}>{children}</div>
+  const sf = surfaceOf(lv)
+  return (
+    <div className={`${className} ${jump ? 'is-jump' : ''} ${metro ? '' : `is-sf-${sf.id}`}`} style={{ '--p': shown, ...(metro ? carVars(carOf(lv)) : null) }}
+      data-level={metro ? carOf(lv).name : sf.name} onClick={onClick}>{children}</div>
+  )
 }
 
 export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected, onToggle, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
@@ -196,23 +203,25 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
                   {pop?.sid === s.id && pop.kind === 'extra' && <NotePop title="Extra work joker" init={lastOf('extra')} onGive={(x) => { remember('extra', x); mark('extra', x) }} onClose={() => setPop(null)} />}
                 </span>
                 <span className="cr-lane__popwrap">
-                  <Tip head="Excellence · +½" lines={[
-                    'The teacher’s bonus for standing out',
-                    ...(excels ? here.filter((x) => x.kind === 'bonus').map((x) => `+½${x.why ? ` – ${x.why}` : ''}`) : ['None this lesson']),
-                    off ? 'Absent – can’t be marked' : 'Click: give (with a note)',
+                  <Tip head={`Excellence · +½ · ${(st.excels % EXCEL_PER_FIVE) || (st.excels ? EXCEL_PER_FIVE : 0)}/${EXCEL_PER_FIVE} this semester`} lines={[
+                    excels ? `Given this lesson${excels > 1 ? ` ×${excels}` : ''}` : 'None this lesson',
+                    `Every ${EXCEL_PER_FIVE}th excellence in a semester = grade 5 for classwork${st.excelFives ? ` (${st.excelFives}× so far)` : ''}`,
+                    ...(st.cardCount ? [`Also cancels a yellow card (${st.cardCount}/${CARD_PER_ONE} now)`] : []),
+                    off ? 'Absent – can’t be marked' : 'Click: give +½',
                   ]}>
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__excel ${excels ? 'is-on' : ''}`} aria-label="Excellence"
-                    onClick={() => setPop((p) => (p?.sid === s.id && p.kind === 'excel' ? null : { sid: s.id, kind: 'excel' }))}><CrownIcon on={excels > 0} />{excels > 1 && <i>{excels}</i>}</button>
+                    onClick={() => mark('excel', { note: '' })}><CrownIcon on={excels > 0} />{st.excels > 0 && <i className={`cr-lane__cc is-crown ${st.excels % EXCEL_PER_FIVE === 0 ? 'is-full' : ''}`}>{(st.excels % EXCEL_PER_FIVE) || EXCEL_PER_FIVE}/{EXCEL_PER_FIVE}</i>}</button>
                   </Tip>
-                  {pop?.sid === s.id && pop.kind === 'excel' && <NotePop title="Excellence" half init={lastOf('excel')} onGive={(x) => { remember('excel', x); mark('excel', x) }} onClose={() => setPop(null)} />}
                 </span>
-                <Tip head="Yellow card" lines={[
+                <Tip head={`Yellow card · ${st.cardCount}/${CARD_PER_ONE} this semester`} lines={[
                   card ? 'Given this lesson – no classwork 👍' : 'Not given',
+                  `Every ${CARD_PER_ONE}th yellow card in a semester = grade 1 for classwork${st.cardOnes ? ` (${st.cardOnes}× so far)` : ''}`,
+                  `An excellence cancels one${st.cardsCancelled ? ` · ${st.cardsCancelled} cancelled so far` : ''}`,
                   'Never a step back – just no 👍 for this lesson',
                   off ? 'Absent – can’t be marked' : card ? 'Click: remove' : 'Click: give (any time in the lesson)',
                 ]}>
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__card ${card ? 'is-on' : ''}`} aria-label="Yellow card"
-                    onClick={() => mark(card ? 'lpnone' : 'card')}><CardMark on={card} /></button>
+                    onClick={() => mark(card ? 'lpnone' : 'card')}><CardMark on={card} />{st.cardCount > 0 && <i className={`cr-lane__cc ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-full' : ''}`}>{st.cardCount}/{CARD_PER_ONE}</i>}</button>
                 </Tip>
               </div>
             </li>

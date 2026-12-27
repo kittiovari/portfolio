@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { STEPS, JOKER_CAP, MISS_PER_ONE, fmtSteps, themeOf, trackFor } from './track.js'
+import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, fmtSteps, themeOf, trackFor } from './track.js'
 import { useTrack, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import TrackRules from './trackrules.jsx'
-import { SparkIcon, HwIcon, CardMark } from './trackicons.jsx'
+import { SparkIcon, HwIcon, CardMark, CrownIcon } from './trackicons.jsx'
 import { sortStudents, pickName } from './model.js'
 
 /*
@@ -21,7 +21,7 @@ export default function ClassTrack({ doc, cls }) {
 
   const rows = useMemo(() => sortStudents(doc.students).map((s) => {
     const st = trackFor(map, s.id)
-    return { s, st, cards: st.history.filter((x) => x.kind === 'card').length }
+    return { s, st, cards: st.cards }
   }), [doc.students, map])
   const sorted = [...rows].sort((a, b) => {
     if (sort === 'name') return 0
@@ -62,7 +62,8 @@ export default function ClassTrack({ doc, cls }) {
               {head('progress', `This ${trip}`)}
               <th scope="col" title={`Extra work jokers – at most ${JOKER_CAP} steps per ${trip}`}><span className="cr-ctrack__ic"><SparkIcon on />Jokers</span></th>
               {head('misses', <span className="cr-ctrack__ic"><HwIcon state="missing" />Missing hw</span>, `Every ${MISS_PER_ONE}th missing homework in a semester is a grade 1 – private, resets each semester`)}
-              <th scope="col" title="Yellow cards – no classwork 👍 in that lesson"><span className="cr-ctrack__ic"><CardMark on />Cards</span></th>
+              <th scope="col" title={`Excellence this semester – every ${EXCEL_PER_FIVE}th is a grade 5 for classwork`}><span className="cr-ctrack__ic"><CrownIcon on />Excellence</span></th>
+              <th scope="col" title={`Yellow cards this semester – no classwork 👍 in that lesson; every ${CARD_PER_ONE}th is a grade 1 for classwork`}><span className="cr-ctrack__ic"><CardMark on />Cards</span></th>
             </tr>
           </thead>
           <tbody>
@@ -88,7 +89,17 @@ export default function ClassTrack({ doc, cls }) {
                   {st.ones > 0 && <span className="cr-ctrack__one">{st.ones}× grade 1</span>}
                   {st.misses > 0 && <small className="cr-muted"> · {(st.misses % MISS_PER_ONE) || MISS_PER_ONE}/{MISS_PER_ONE}</small>}
                 </td>
-                <td><span className={cards ? '' : 'cr-muted'}>{cards}</span></td>
+                <td title={st.excels ? `${EXCEL_PER_FIVE - (st.excels % EXCEL_PER_FIVE)} more before the next grade 5` : ''}>
+                  <span className={st.excels ? '' : 'cr-muted'}>{st.excels}</span>
+                  {st.excelFives > 0 && <span className="cr-ctrack__one is-five">{st.excelFives}× grade 5</span>}
+                  {st.excels > 0 && <small className="cr-muted"> · {(st.excels % EXCEL_PER_FIVE) || EXCEL_PER_FIVE}/{EXCEL_PER_FIVE}</small>}
+                </td>
+                <td title={`${CARD_PER_ONE - st.cardCount} more before the next grade 1${st.cardsCancelled ? ` · ${st.cardsCancelled} cancelled by excellence` : ''}`}>
+                  <span className={st.cardCount ? '' : 'cr-muted'}>{st.cardCount}</span>
+                  {st.cardOnes > 0 && <span className="cr-ctrack__one">{st.cardOnes}× grade 1</span>}
+                  {st.cardCount > 0 && <small className="cr-muted"> · {st.cardCount}/{CARD_PER_ONE}</small>}
+                  {st.cardsCancelled > 0 && <small className="cr-muted"> · {st.cardsCancelled} cancelled</small>}
+                </td>
               </tr>
             ))}
           </tbody>

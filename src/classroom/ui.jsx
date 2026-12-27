@@ -197,11 +197,11 @@ function clap(start, gain) {
   src.connect(f).connect(g).connect(ctx.destination)
   src.start(t)
 }
-function applause(len = 2.6) {
+function applause(len = 2.6, at = 0) {
   let t = 0
   while (t < len) {
     const fade = t < 0.4 ? t / 0.4 : Math.max(0, 1 - (t - 0.4) / (len - 0.4))
-    clap(t, 0.06 + 0.22 * fade * Math.random())
+    clap(at + t, 0.06 + 0.22 * fade * Math.random())
     t += 0.012 + Math.random() * 0.03 * (1.6 - fade)
   }
 }
@@ -213,6 +213,9 @@ export function play(kind) {
     else if (kind === 'negative') { tone(220, 0, 0.32, 'triangle', 0.22); tone(174.6, 0.12, 0.38, 'triangle', 0.2) }
     // játékvezetői síp (sárga lap): két rövid, trillázó fütty
     else if (kind === 'whistle') { for (let i = 0; i < 6; i++) tone(i % 2 ? 2650 : 2900, i * 0.045, 0.06, 'sine', 0.1); for (let i = 0; i < 12; i++) tone(i % 2 ? 2650 : 2900, 0.38 + i * 0.045, 0.06, 'sine', 0.1) }
+    // célba érés – metró: ajtócsengő, bélyegző-puffanás, taps; futás: fanfár, taps
+    else if (kind === 'finish-metro') { tone(659.3, 0, 0.5, 'sine', 0.16); tone(523.3, 0.45, 0.8, 'sine', 0.16); tone(70, 1.7, 0.25, 'triangle', 0.5); tone(110, 1.7, 0.12, 'square', 0.08); applause(3, 1.8) }
+    else if (kind === 'finish-run') { [523.3, 659.3, 784, 1046.5].forEach((f, i) => tone(f, 1.1 + i * 0.12, i === 3 ? 0.7 : 0.16, 'triangle', 0.14)); applause(3.2, 1.2) }
     else if (kind === 'applause') { applause(); tone(523.3, 0.05, 0.25, 'triangle', 0.08); tone(784, 0.2, 0.5, 'triangle', 0.08) }
     else if (kind === 'tick') tone(1200, 0, 0.05, 'square', 0.04)
     else if (kind === 'pick') { tone(660, 0, 0.12); tone(880, 0.1, 0.12); tone(1320, 0.2, 0.35) }

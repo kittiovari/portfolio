@@ -35,7 +35,7 @@ export function TrackHistory({ st, only = null, metro = true, max = 14 }) {
         {shown.map((x, i) => (
           <li key={i} className={`is-${x.kind}`}>
             <span className="cr-thist__d">{fmtDay(x)}</span>
-            <span className="cr-thist__w">{LABEL[x.kind] || x.kind}{x.why && !/^(extra (work|task)|classwork)$/i.test(x.why) ? <small>{x.why}</small> : null}{only === 'joker' && x.trip < (st.finishes || 0) + 1 ? <small>{metro ? 'Trip' : 'Race'} {x.trip} (finished)</small> : null}{x.kind === 'joker' && x.gain < x.v ? <small>{x.gain ? `limit reached – counts ${fmtSteps(x.gain)}` : 'limit reached – does not count'}</small> : null}</span>
+            <span className="cr-thist__w">{LABEL[x.kind] || x.kind}{x.why && !/^(extra (work|task)|classwork)$/i.test(x.why) ? <small>{x.why}</small> : null}{only === 'joker' && x.trip < (st.finishes || 0) + 1 ? <small>{metro ? 'Trip' : 'Race'} {x.trip} (finished)</small> : null}{x.cancels ? <small>cancelled a yellow card</small> : null}{x.kind === 'joker' && x.gain < x.v ? <small>{x.gain ? `limit reached – counts ${fmtSteps(x.gain)}` : 'limit reached – does not count'}</small> : null}</span>
             <em>{x.gain ? `+${fmtSteps(x.gain)}` : '–'}</em>
           </li>
         ))}

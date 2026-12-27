@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { LEVELS } from './levels.js'
 import { LevelBadge, LockMark, RewardMark, REWARDS, unlocksAt } from './progress.jsx'
-import { STEPS, JOKER_CAP, MISS_PER_ONE, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
+import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
 import { STATIONS, cityOf, raceOf, StarIcon, MedalIcon, Stamp } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import TrackEditor from './trackedit.jsx'
@@ -94,6 +94,16 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
           <small>Missing homework · this semester</small>
           <span className="cr-my__dots">{Array.from({ length: MISS_PER_ONE }, (_, i) => <i key={i} className={i < st.misses % MISS_PER_ONE ? 'is-on' : ''} />)}</span>
           <p><b>{st.misses % MISS_PER_ONE} of {MISS_PER_ONE}</b> · the 5th one means a grade 1{st.ones ? <><br />Grade 1s this semester: {st.ones}</> : null}</p>
+        </div>
+        <div className="cr-my__stat">
+          <small>Excellence · this semester</small>
+          <span className="cr-my__dots">{Array.from({ length: EXCEL_PER_FIVE }, (_, i) => <i key={i} className={i < st.excels % EXCEL_PER_FIVE ? 'is-on is-crown' : ''} />)}</span>
+          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · the 5th one means a grade 5 for classwork{st.excelFives ? <><br />Grade 5s this semester: {st.excelFives}</> : null}</p>
+        </div>
+        <div className={`cr-my__stat ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-warn' : ''}`}>
+          <small>Yellow cards · this semester</small>
+          <span className="cr-my__dots">{Array.from({ length: CARD_PER_ONE }, (_, i) => <i key={i} className={i < st.cardCount ? 'is-on is-card' : ''} />)}</span>
+          <p><b>{st.cardCount} of {CARD_PER_ONE}</b> · the 5th one means a grade 1 for classwork · an excellence cancels one{st.cardOnes ? <><br />Grade 1s this semester: {st.cardOnes}</> : null}</p>
         </div>
         <div className="cr-my__stat">
           <small>Level</small>

@@ -26,6 +26,10 @@ import { lessonTimeline, splitKey, dayKey } from './model.js'
 export const STEPS = 15
 export const JOKER_CAP = 2
 export const MISS_PER_ONE = 5
+// minden 5. sárga lap egy félévben = naplós 1-es órai munkára
+export const CARD_PER_ONE = 5
+// minden 5. kiválóság egy félévben = naplós 5-ös órai munkára
+export const EXCEL_PER_FIVE = 5
 export const HW_STEP = 0.5
 
 // osztályonként választható tematika: 'metro' (útlevél + városbélyegek) | 'run' (éremfal)
@@ -138,6 +142,8 @@ export function applyFixes(entries, events) {
       else if (f.val === 'missing') out.push({ ...base, kind: 'nohw', v: 0, l: f.l })
     } else if (f.slot === 'bx') {
       if (f.val === 0.5) out.push({ ...base, kind: 'bonus', v: 0.5, ref: f.ref, l: f.l, why: f.note || '' })
+      // kiválóság, amivel a diák egy sárga lapot váltott be (nincs +½)
+      else if (f.val === 'cancel') out.push({ ...base, kind: 'bonus', v: 0, cancel: true, ref: f.ref, l: f.l, why: f.note || '' })
     } else if (f.val === 0.5 || f.val === 1) {
       out.push({ ...base, kind: 'joker', v: f.val, ref: f.ref, l: f.l || old?.l, why: f.note || old?.why || 'Extra work' })
     }
@@ -179,10 +185,10 @@ export function trackOf(events = [], opts = {}) {
   const list = entriesOf(events, opts).sort((a, b) => a.t - b.t)
   const by = new Map()
   const get = (s) => {
-    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, history: [], runFrom: 0, carry: 0 })
+    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, history: [], runFrom: 0, carry: 0 })
     return by.get(s)
   }
-  for (const x of list) {
+  for (let x of list) {
     const st = get(x.s)
     if (x.kind === 'nohw') {
       st.missesAll += 1
@@ -191,7 +197,21 @@ export function trackOf(events = [], opts = {}) {
       st.history.push({ ...x, gain: 0 })
       continue
     }
-    if (x.kind === 'card') { st.history.push({ ...x, gain: 0 }); continue }
+    if (x.kind === 'card') {
+      st.cardsAll += 1
+      // félévi számláló: az 5. lapnál 1-es, és a számláló újraindul
+      if ((day(x.t) >= split) === inSecond) {
+        st.cardCount += 1
+        if (st.cardCount >= CARD_PER_ONE) { st.cardOnes += 1; st.cardCount = 0 }
+      }
+      st.history.push({ ...x, gain: 0 })
+      continue
+    }
+    if (x.kind === 'bonus' && (x.v > 0 || x.cancel) && (day(x.t) >= split) === inSecond) {
+      st.excels += 1
+      // a diák döntése: a kiválósággal kiüt egy (még 1-esbe nem számított) sárga lapot – ilyenkor nincs +½
+      if (x.cancel && st.cardCount > 0) { st.cardCount -= 1; st.cardsCancelled += 1; x = { ...x, cancels: true } }
+    }
     let gain = x.v
     if (x.kind === 'joker') { gain = Math.max(0, Math.min(x.v, JOKER_CAP - st.jokers)); st.jokers += gain }
     if (!gain) { st.history.push({ ...x, gain: 0 }); continue }
@@ -211,11 +231,13 @@ export function trackOf(events = [], opts = {}) {
     st.jokerRoom = JOKER_CAP - st.jokers
     st.ones = Math.floor(st.misses / MISS_PER_ONE)
     st.missesLeft = MISS_PER_ONE - (st.misses % MISS_PER_ONE)
+    st.cards = st.cardOnes * CARD_PER_ONE + st.cardCount // a kiütött lapok nélkül
+    st.excelFives = Math.floor(st.excels / EXCEL_PER_FIVE)
   }
   return by
 }
 
-export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, history: [], runFrom: 0, carry: 0 })
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, history: [], runFrom: 0, carry: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
 // be van-e kapcsolva az új rendszer a csoportnál: trackLive (az eddigi pontbejegyzésekből számolva)
 // vagy trackFrom (onnantól az új, órai értékelés bejegyzései számítanak)
