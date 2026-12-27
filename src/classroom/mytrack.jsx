@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { LEVELS } from './levels.js'
 import { LevelBadge, LockMark, RewardMark, REWARDS, unlocksAt } from './progress.jsx'
-import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
+import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
 import { STATIONS, cityOf, raceOf, StarIcon, MedalIcon, Stamp } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import TrackEditor from './trackedit.jsx'
@@ -98,7 +98,11 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         <div className="cr-my__stat">
           <small>Excellence · this semester</small>
           <span className="cr-my__dots">{Array.from({ length: EXCEL_PER_FIVE }, (_, i) => <i key={i} className={i < st.excels % EXCEL_PER_FIVE ? 'is-on is-crown' : ''} />)}</span>
-          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · the 5th one means a grade 5 for classwork{st.excelFives ? <><br />Grade 5s this semester: {st.excelFives}</> : null}</p>
+          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · the 5th one: a grade 5 or a pop quiz skip – you choose</p>
+        </div>
+        <div className="cr-my__stat">
+          <small>Pop quiz skips</small>
+          <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps or a 5th excellence for one</p>
         </div>
         <div className={`cr-my__stat ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-warn' : ''}`}>
           <small>Yellow cards · this semester</small>

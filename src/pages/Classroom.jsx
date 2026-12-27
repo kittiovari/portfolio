@@ -31,7 +31,7 @@ import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
 import TrackSwitch from '../classroom/trackswitch.jsx'
-import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE } from '../classroom/track.js'
+import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
 import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, ruleHas, pointsBy, sortStudents, uid } from '../classroom/model.js'
@@ -223,7 +223,7 @@ export default function Classroom({ clsId = null }) {
     if (kind === 'excel' && !decided) {
       const ask = here.filter((id) => trackFor(trackMap, id).cardCount > 0)
       if (ask.length) {
-        setChoice((q) => [...q, ...ask.filter((id) => !q.some((x) => x.id === id)).map((id) => ({ id, lesson: l }))])
+        setChoice((q) => [...q, ...ask.filter((id) => !q.some((x) => x.id === id)).map((id) => ({ id, lesson: l, mode: 'card' }))])
         here = here.filter((id) => !ask.includes(id))
         if (!here.length) { if (bulk) setSelected(new Set()); return }
       }
@@ -251,6 +251,7 @@ export default function Classroom({ clsId = null }) {
     const finishers = []
     const cardInfo = {}
     const excelInfo = {}
+    const fives = []
     if (evs.length) {
       const after = trackOf([...doc.events, ...evs], trackOpts(doc))
       for (const id of target) {
@@ -264,7 +265,11 @@ export default function Classroom({ clsId = null }) {
         if (kind === 'excel') {
           excelInfo[id] = { n: (b.excels % EXCEL_PER_FIVE) || (b.excels ? EXCEL_PER_FIVE : 0), five: b.excelFives > a.excelFives, cancel: b.cardsCancelled > a.cardsCancelled ? b.cardCount : null }
           if (b.cardsCancelled > a.cardsCancelled) msgs.push(`${nm(id)}: excellence cancels a yellow card – now ${b.cardCount}/${CARD_PER_ONE}`)
-          if (b.excelFives > a.excelFives) msgs.push(`👑 ${nm(id)}: ${EXCEL_PER_FIVE}th excellence – grade 5 for classwork added to To-do (e-KRÉTA)`)
+          if (b.excelFives > a.excelFives) {
+            msgs.push(`👑 ${nm(id)}: ${EXCEL_PER_FIVE}th excellence – grade 5 or a pop quiz skip, the student chooses`)
+            const g = b.grades.filter((x) => x.type === 'excel5').at(-1)
+            if (g) fives.push({ id, lesson: l, mode: 'five', gkey: g.key })
+          }
           else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${EXCEL_PER_FIVE} excellence this semester`)
         }
         if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
@@ -278,6 +283,7 @@ export default function Classroom({ clsId = null }) {
       } else if (kind === 'excel') {
         pushFlash({ type: 'excel', students: target.map((id) => who(id, excelInfo[id])).filter(Boolean) })
       } else if (kind !== 'hwnone' && kind !== 'lpnone') play(kind === 'nohw' ? 'negative' : 'positive')
+      if (fives.length) setChoice((q) => [...q, ...fives])
       if (finishers.length) pushFlash({ type: 'finish', students: finishers.filter(Boolean), metro: trackTheme(doc, cls) !== 'run' })
       const gain = { hwnone: '', lpnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : '+½', nohw: '✗', card: '▮' }[kind]
       const now = Date.now()
@@ -293,6 +299,33 @@ export default function Classroom({ clsId = null }) {
     ]
     setNotice([head, ...tail].join(' · '))
     if (bulk) setSelected(new Set())
+  }
+
+  // ── Röpdolgozat-kihagyás és az 5. kiválóság beváltása (a diák döntése a teljes képernyős ablakban) ──
+  const redeem = (id, mode, pick, gkey) => {
+    if (!doc) return
+    const st = trackFor(trackMap, id)
+    const l = markLesson
+    const at = String(l).slice(0, 10) === today ? Date.now() : lessonTime(l)
+    const nm = (() => { const x = doc.students.find((y) => y.id === id); return x ? pickName(x, doc.students) : '' })()
+    let ev = null, msg = ''
+    if (mode === 'five') {
+      ev = fixEvent({ s: id, slot: 'xc', ref: gkey, val: pick === 'skip' ? 'skip' : 'grade' })
+      msg = pick === 'skip' ? `🎟 ${nm}: ${EXCEL_PER_FIVE}th excellence swapped for a pop quiz skip` : `👑 ${nm}: ${EXCEL_PER_FIVE}th excellence – grade 5 for classwork added to To-do (e-KRÉTA)`
+    } else if (pick === 'buy') {
+      if (st.pos < QUIZ_STEPS) return
+      ev = fixEvent({ s: id, slot: 'qs', l, val: 'steps', at })
+      msg = `🎟 ${nm}: ${QUIZ_STEPS} steps swapped for a pop quiz skip`
+    } else if (pick === 'use') {
+      const k = st.skips.find((x) => !x.used)
+      if (!k) return
+      ev = fixEvent({ s: id, slot: 'qu', ref: k.key, val: 'used', l })
+      msg = `🎟 ${nm} uses a pop quiz skip today · ${st.skipsLeft - 1} left`
+    }
+    if (!ev) return
+    update((d) => ({ ...d, events: [...d.events, ev] }))
+    play('positive')
+    setNotice(msg)
   }
 
   const presentIds = doc ? doc.students.filter((s) => !absent(s.id)).map((s) => s.id) : []
@@ -581,6 +614,7 @@ export default function Classroom({ clsId = null }) {
             onToggleAll={(ids) => setSelected(new Set(ids))}
             onOpen={(st) => setModal({ kind: 'target', target: { type: 'student', id: st.id } })}
             onMark={markTrack}
+            onQuiz={(id) => setChoice((q) => q.some((x) => x.id === id && x.mode === 'quiz') ? q : [...q, { id, lesson: markLesson, mode: 'quiz' }])}
             onClass={() => setModal({ kind: 'target', target: { type: 'class' } })}
             onAdd={() => setModal({ kind: 'add' })}
             onAttendance={() => setModal({ kind: 'attendance', date: String(markLesson).slice(0, 10), key: String(markLesson).includes('@') ? markLesson : undefined })} />
@@ -691,8 +725,13 @@ export default function Classroom({ clsId = null }) {
       <AnimatePresence>
         {choice.length > 0 && !flashes.length && (
           <ExcelChoice key="choice" metro={trackTheme(doc, cls) !== 'run'}
-            queue={choice.map((c) => { const st = doc.students.find((x) => x.id === c.id); return st ? { ...c, avatar: st.avatar, name: pickName(st, doc.students), st: trackFor(trackMap, c.id) } : null }).filter(Boolean)}
-            onPick={(id, cancel) => { setChoice((q) => q.filter((x) => x.id !== id)); markTrack('excel', [id], { cancel, decided: true }) }}
+            queue={choice.map((c) => ({ ...c, mode: c.mode || 'card' })).map((c) => { const st = doc.students.find((x) => x.id === c.id); return st ? { ...c, avatar: st.avatar, name: pickName(st, doc.students), st: trackFor(trackMap, c.id) } : null }).filter(Boolean)}
+            onPick={(id, pick) => {
+              const cur = choice.find((x) => x.id === id) || {}
+              setChoice((q) => q.filter((x) => !(x.id === id && (x.mode || 'card') === (cur.mode || 'card'))))
+              if ((cur.mode || 'card') === 'card') markTrack('excel', [id], { cancel: pick === 'cancel', decided: true })
+              else redeem(id, cur.mode, pick, cur.gkey)
+            }}
             onClose={() => setChoice([])} />
         )}
       </AnimatePresence>

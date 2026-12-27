@@ -64,7 +64,7 @@ export function QuickNotes({ doc, update, onClose, context = '' }) {
 */
 const GRADE_WHAT = {
   finish: (g) => `Reached the finish (no. ${g.n})`,
-  excel5: (g) => `${g.n * EXCEL_PER_FIVE}th excellence this semester – classwork`,
+  excel5: (g) => `${g.n * EXCEL_PER_FIVE}th excellence this semester – classwork (chose the grade)`,
   hw1: (g) => `${g.n * MISS_PER_ONE}th missing homework this semester`,
   card1: (g) => `${g.n * CARD_PER_ONE}th yellow card this semester – classwork`,
 }

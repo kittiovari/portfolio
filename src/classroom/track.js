@@ -31,6 +31,8 @@ export const CARD_PER_ONE = 5
 // minden 5. kiválóság egy félévben = naplós 5-ös órai munkára
 export const EXCEL_PER_FIVE = 5
 export const HW_STEP = 0.5
+// röpdolgozat-kihagyás: 10 lépésért beváltható (vagy az 5. kiválóság helyett választható)
+export const QUIZ_STEPS = 10
 
 // osztályonként választható tematika: 'metro' (útlevél + városbélyegek) | 'run' (éremfal)
 export const THEMES = ['metro', 'run']
@@ -114,19 +116,22 @@ export const lessonTime = (l) => {
   const d = String(l || '').slice(0, 10)
   return /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00`).getTime() : Date.now()
 }
-const REF_SLOTS = new Set(['jk', 'bx'])
+// xc: az 5. kiválóság beváltása (ref = a jegy kulcsa) – val 'grade' | 'skip'
+// qs: 10 lépés beváltása egy röpdolgozat-kihagyásra – val 'steps' | 0 (visszavonva)
+// qu: egy kihagyás felhasználása (ref = a kihagyás kulcsa) – val 'used' | 0
+const REF_SLOTS = new Set(['jk', 'bx', 'xc', 'qs', 'qu'])
 const fixKey = (f) => `${f.s}|${f.slot}|${REF_SLOTS.has(f.slot) ? f.ref : f.l}`
 
 // a tanári javítások: egy (diák, hely) párra a legutolsó számít
 export function applyFixes(entries, events) {
   const fixes = new Map()
   for (const e of events) {
-    if (e?.tr !== 'fix' || !e.s || !['lp', 'hw', 'jk', 'bx'].includes(e.slot)) continue
+    if (e?.tr !== 'fix' || !e.s || !['lp', 'hw', 'jk', 'bx', 'qs'].includes(e.slot)) continue
     const k = fixKey(e)
     if (!fixes.has(k) || fixes.get(k).t <= e.t) fixes.set(k, e)
   }
   if (!fixes.size) return entries
-  const slotOf = (x) => (x.kind === 'lesson' || x.kind === 'card' ? 'lp' : x.kind === 'hw' || x.kind === 'nohw' ? 'hw' : x.kind === 'bonus' ? 'bx' : 'jk')
+  const slotOf = (x) => (x.kind === 'lesson' || x.kind === 'card' ? 'lp' : x.kind === 'hw' || x.kind === 'nohw' ? 'hw' : x.kind === 'bonus' ? 'bx' : x.kind === 'spend' ? 'qs' : 'jk')
   const keyOf = (x) => `${x.s}|${slotOf(x)}|${REF_SLOTS.has(slotOf(x)) ? x.ref : x.l}`
   const was = new Map()
   const out = entries.filter((x) => { const k = keyOf(x); if (!fixes.has(k)) return true; if (!was.has(k)) was.set(k, x); return false })
@@ -144,6 +149,8 @@ export function applyFixes(entries, events) {
       if (f.val === 0.5) out.push({ ...base, kind: 'bonus', v: 0.5, ref: f.ref, l: f.l, why: f.note || '' })
       // kiválóság, amivel a diák egy sárga lapot váltott be (nincs +½)
       else if (f.val === 'cancel') out.push({ ...base, kind: 'bonus', v: 0, cancel: true, ref: f.ref, l: f.l, why: f.note || '' })
+    } else if (f.slot === 'qs') {
+      if (f.val === 'steps') out.push({ ...base, kind: 'spend', v: -QUIZ_STEPS, ref: f.ref, l: f.l, why: 'Quiz skip' })
     } else if (f.val === 0.5 || f.val === 1) {
       out.push({ ...base, kind: 'joker', v: f.val, ref: f.ref, l: f.l || old?.l, why: f.note || old?.why || 'Extra work' })
     }
@@ -183,9 +190,20 @@ export function trackOf(events = [], opts = {}) {
   const split = semesterSplit(opts.calendar, now)
   const inSecond = day(now) >= split
   const list = entriesOf(events, opts).sort((a, b) => a.t - b.t)
+  // a legutolsó döntés (diák + kulcs) a beváltásokról
+  const latest = (slot) => {
+    const m = new Map()
+    for (const e of events) {
+      if (e?.tr !== 'fix' || e.slot !== slot || !e.s || !e.ref) continue
+      const k = `${e.s}|${e.ref}`
+      if (!m.has(k) || m.get(k).t <= e.t) m.set(k, e)
+    }
+    return m
+  }
+  const xc = latest('xc'), qu = latest('qu')
   const by = new Map()
   const get = (s) => {
-    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, grades: [], history: [], runFrom: 0, carry: 0 })
+    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, grades: [], skips: [], history: [], runFrom: 0, carry: 0 })
     return by.get(s)
   }
   for (let x of list) {
@@ -215,9 +233,23 @@ export function trackOf(events = [], opts = {}) {
     }
     if (x.kind === 'bonus' && (x.v > 0 || x.cancel) && (day(x.t) >= split) === inSecond) {
       st.excels += 1
-      if (st.excels % EXCEL_PER_FIVE === 0) st.grades.push({ type: 'excel5', grade: 5, n: st.excels / EXCEL_PER_FIVE, t: x.t, l: x.l, key: `excel5|${split}|${st.excels / EXCEL_PER_FIVE}` })
+      if (st.excels % EXCEL_PER_FIVE === 0) {
+        const n = st.excels / EXCEL_PER_FIVE
+        const key = `excel5|${split}|${n}`
+        // a diák választ: naplós 5-ös VAGY egy röpdolgozat-kihagyás (döntés nélkül: 5-ös)
+        if (xc.get(`${x.s}|${key}`)?.val === 'skip') st.skips.push({ key, from: 'excel', n, t: x.t, l: x.l })
+        else st.grades.push({ type: 'excel5', grade: 5, n, t: x.t, l: x.l, key, choosable: true })
+      }
       // a diák döntése: a kiválósággal kiüt egy (még 1-esbe nem számított) sárga lapot – ilyenkor nincs +½
       if (x.cancel && st.cardCount > 0) { st.cardCount -= 1; st.cardsCancelled += 1; x = { ...x, cancels: true } }
+    }
+    if (x.kind === 'spend') {
+      // 10 lépés beváltása: csak az aktuális futamból (a célba érés nem vész el)
+      if (st.total - st.finishes * STEPS < QUIZ_STEPS) { st.history.push({ ...x, gain: 0, invalid: true }); continue }
+      st.total -= QUIZ_STEPS
+      st.history.push({ ...x, gain: -QUIZ_STEPS })
+      st.skips.push({ key: `steps|${x.ref}`, from: 'steps', t: x.t, l: x.l, fixId: x.fixId })
+      continue
     }
     let gain = x.v
     if (x.kind === 'joker') { gain = Math.max(0, Math.min(x.v, JOKER_CAP - st.jokers)); st.jokers += gain }
@@ -233,7 +265,9 @@ export function trackOf(events = [], opts = {}) {
       st.carry = st.total - st.finishes * STEPS // a célba érő bejegyzésből átvitt rész
     }
   }
-  for (const st of by.values()) {
+  for (const [s, st] of by) {
+    st.skips = st.skips.map((k) => { const u = qu.get(`${s}|${k.key}`); return u?.val === 'used' ? { ...k, used: u.t, usedL: u.l } : k })
+    st.skipsLeft = st.skips.filter((k) => !k.used).length
     st.pos = st.total - st.finishes * STEPS
     st.run = st.finishes + 1
     st.jokerRoom = JOKER_CAP - st.jokers
@@ -245,7 +279,7 @@ export function trackOf(events = [], opts = {}) {
   return by
 }
 
-export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], history: [], runFrom: 0, carry: 0 })
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], skips: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
 // be van-e kapcsolva az új rendszer a csoportnál: trackLive (az eddigi pontbejegyzésekből számolva)
 // vagy trackFrom (onnantól az új, órai értékelés bejegyzései számítanak)

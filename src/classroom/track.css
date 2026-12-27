@@ -1139,3 +1139,29 @@
 .cr-lane__track.is-moved .cr-lane__me { z-index: 4; }
 @media (prefers-reduced-motion: reduce) { .cr-lane__track.is-moved::after { animation: none; } }
 .cr-nowrap { white-space: nowrap; }
+
+/* ── röpdolgozat-kihagyás (jegy) ── */
+.cr-ico--ticket .cr-ico__body { fill: none; stroke: #CBC0C8; stroke-width: 1.7; stroke-linejoin: round; }
+.cr-ico--ticket.is-on .cr-ico__body { fill: #CFE7FF; stroke: #2F6DB5; }
+.cr-ico--ticket.is-on .cr-ico__sep { stroke: #2F6DB5; }
+.cr-xchoice__opt.is-quiz { background: #E3F0FF; }
+.cr-xchoice__opt:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+.cr-xchoice__five { color: #2C6B3B; font-size: 2rem; font-weight: 900; }
+.cr-xchoice__minus { color: #2F6DB5; font-size: 1.3rem; font-weight: 900; }
+.cr-xchoice__ic .cr-ico--ticket { width: 70%; }
+.cr-xchoice__crown.is-ticket { top: -34%; width: 48% !important; transform: rotate(-12deg); }
+.cr-xchoice__more dt .cr-ico--ticket { width: 1.2rem; }
+.cr-lanes { --ctl: 18rem; }
+@media (max-width: 900px) { .cr-lanes { --ctl: 15.5rem; } }
+.cr .cr-lane__btn:has(.cr-ico--ticket.is-on) { background: #E3F0FF; box-shadow: inset 0 0 0 1.5px #BCD6F5; }
+.cr .cr-lane__btn.is-ready:not(:disabled) { animation: cr-quiz-ready 2.4s ease-in-out infinite; }
+@keyframes cr-quiz-ready { 0%, 100% { box-shadow: inset 0 0 0 1.5px #BCD6F5; } 50% { box-shadow: inset 0 0 0 1.5px #BCD6F5, 0 0 0 5px rgba(47, 109, 181, 0.18); } }
+.cr .cr-lane__btn:disabled .cr-ico--ticket { opacity: 0.55; }
+.cr .cr-lane__btn i.cr-lane__cc.is-quiz { background: #D6E8FF; color: #1F4E87; }
+.cr .cr-lanes__cols .cr-ico--ticket .cr-ico__body, .cr .cr-lanes__cols .cr-ico--ticket .cr-ico__sep { stroke: #8E7F92; }
+@media (prefers-reduced-motion: reduce) { .cr .cr-lane__btn.is-ready { animation: none; } }
+.cr .cr-lane__btn .cr-ico--ticket.is-on .cr-ico__body { fill: #CFE7FF; stroke: #2F6DB5; }
+.cr .cr-lane__btn .cr-ico--ticket.is-on .cr-ico__sep { stroke: #2F6DB5; }
+.cr-thist li.is-spend em { color: #2F6DB5; }
+.cr-lanes__cols, .cr-lane__ctl { grid-template-columns: repeat(6, 1fr); }
+@media (max-width: 760px) { .cr-lanes { --ctl: 15.5rem; } }

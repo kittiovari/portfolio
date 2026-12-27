@@ -81,3 +81,14 @@ export function CardMark({ on = false, className = '' }) {
     </svg>
   )
 }
+
+// röpdolgozat-kihagyás: jegy (belépő) bevágott szélekkel és szaggatott tépővonallal
+export function TicketIcon({ on = false, className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`cr-ico cr-ico--ticket ${on ? 'is-on' : ''} ${className}`} aria-hidden="true">
+      <path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z" className="cr-ico__body" />
+      <path d="M15 6.5v11" className="cr-ico__sep" strokeDasharray="1.6 1.8" />
+      <path d="M6.5 10.5h5M6.5 13.5h3.5" className="cr-ico__sep" />
+    </svg>
+  )
+}

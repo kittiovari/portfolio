@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE } from './track.js'
+import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS } from './track.js'
 import { StarIcon, CardIcon, Stamp, MedalIcon, cityOf, raceOf } from './trackboard.jsx'
-import { StarMark, SparkIcon, CrownIcon } from './trackicons.jsx'
+import { StarMark, SparkIcon, CrownIcon, TicketIcon } from './trackicons.jsx'
 
 /*
   „How it works” – a pontszerzés szabályai egy ablakban (diákoknak és a tanárnak, kivetítve is).
@@ -61,7 +61,11 @@ export default function TrackRules({ theme = 'metro', onClose }) {
           </li>
           <li>
             <span className="cr-rules__ic"><CrownIcon on /></span>
-            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence in a semester is a <b>grade 5 for classwork</b>.</small></span>
+            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence in a semester: <b>you choose</b> – a grade 5 for classwork or a pop quiz skip.</small></span>
+          </li>
+          <li>
+            <span className="cr-rules__ic"><TicketIcon on /></span>
+            <span><b>Pop quiz skip · −{QUIZ_STEPS} {steps}</b><small>Swap {QUIZ_STEPS} {steps} of your current {trip} for a skip – or pick it for your {EXCEL_PER_FIVE}th excellence. It’s saved until you use it.</small></span>
           </li>
         </ul>
 
