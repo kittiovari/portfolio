@@ -56,6 +56,7 @@ export default function TrackMarkBar({ lesson, lessonOptions = [], onLesson, cou
         <form className="cr-tmark__note" onSubmit={(e) => { e.preventDefault(); go(open, { note: note.trim(), v: open === 'excel' ? 0.5 : v }) }}>
           <input className="cr-input" autoFocus maxLength={120} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder={open === 'extra' ? 'What for? (optional) – e.g. Poster about London' : 'What for? (optional) – e.g. Brilliant presentation'} />
+          {count > 1 && <small className="cr-tmark__same">Same note for all {count}</small>}
           {open === 'extra' && (
             <span className="cr-ted__seg" role="radiogroup" aria-label="Joker value">
               {[[0.5, '+½'], [1, '+1']].map(([x, t]) => <button key={x} type="button" role="radio" aria-checked={v === x} className={v === x ? 'is-on' : ''} onClick={() => setV(x)}>{t}</button>)}

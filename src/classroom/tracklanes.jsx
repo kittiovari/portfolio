@@ -13,13 +13,14 @@ import { lessonLabel, splitKey, pickName, sortStudents } from './model.js'
   Hiányzó diák: a sor szürke, az értékelés nem érhető el.
 */
 
-function NotePop({ title, half = false, onGive, onClose }) {
-  const [note, setNote] = useState('')
-  const [v, setV] = useState(half ? 0.5 : 1)
+function NotePop({ title, half = false, init = null, onGive, onClose }) {
+  const [note, setNote] = useState(init?.note || '')
+  const [v, setV] = useState(half ? 0.5 : init?.v || 1)
   return (
     <form className="cr-lane__pop" onSubmit={(e) => { e.preventDefault(); onGive({ note: note.trim(), v }); onClose() }} onClick={(e) => e.stopPropagation()}>
       <b>{title}</b>
-      <input className="cr-input" autoFocus maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What for? (optional)"
+      {init?.note && <small className="cr-lane__popnote">Same note as before – edit it if this one is different</small>}
+      <input className="cr-input" autoFocus onFocus={(e) => e.target.select()} maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What for? (optional)"
         onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }} />
       <span className="cr-lane__popbtns">
         {!half && (
@@ -34,9 +35,15 @@ function NotePop({ title, half = false, onGive, onClose }) {
   )
 }
 
-export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected, onToggle, onToggleAll, onOpen, onMark, onClass, onAdd }) {
+export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected, onToggle, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
   const [pop, setPop] = useState(null) // { sid, kind: 'extra' | 'excel' }
-  const students = sortStudents(doc.students)
+  // az órán utoljára megadott jegyzet (és érték) – a következő diáknál ezzel nyílik az ablak
+  const [last, setLast] = useState({})
+  const remember = (kind, x) => setLast((m) => ({ ...m, [`${lesson}|${kind}`]: x }))
+  const lastOf = (kind) => last[`${lesson}|${kind}`] || null
+  const sorted = sortStudents(doc.students)
+  // a hiányzók az adott órán a lista aljára kerülnek
+  const students = [...sorted.filter((s) => !absentOn(s.id)), ...sorted.filter((s) => absentOn(s.id))]
   const date = splitKey(lesson).date
   const present = students.filter((s) => !absentOn(s.id))
   const allOn = present.length > 0 && present.every((s) => selected.has(s.id))
@@ -111,12 +118,12 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
                 <span className="cr-lane__popwrap">
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__extra ${extras ? 'is-on' : ''}`} title="Extra work joker (+½ / +1) – you can give more than one"
                     onClick={() => setPop((p) => (p?.sid === s.id && p.kind === 'extra' ? null : { sid: s.id, kind: 'extra' }))}><SparkIcon on={extras > 0} />{extras > 1 && <i>{extras}</i>}</button>
-                  {pop?.sid === s.id && pop.kind === 'extra' && <NotePop title="Extra work joker" onGive={(x) => mark('extra', x)} onClose={() => setPop(null)} />}
+                  {pop?.sid === s.id && pop.kind === 'extra' && <NotePop title="Extra work joker" init={lastOf('extra')} onGive={(x) => { remember('extra', x); mark('extra', x) }} onClose={() => setPop(null)} />}
                 </span>
                 <span className="cr-lane__popwrap">
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__excel ${excels ? 'is-on' : ''}`} title="Excellence +½ (teacher’s bonus)"
                     onClick={() => setPop((p) => (p?.sid === s.id && p.kind === 'excel' ? null : { sid: s.id, kind: 'excel' }))}><CrownIcon on={excels > 0} />{excels > 1 && <i>{excels}</i>}</button>
-                  {pop?.sid === s.id && pop.kind === 'excel' && <NotePop title="Excellence" half onGive={(x) => mark('excel', x)} onClose={() => setPop(null)} />}
+                  {pop?.sid === s.id && pop.kind === 'excel' && <NotePop title="Excellence" half init={lastOf('excel')} onGive={(x) => { remember('excel', x); mark('excel', x) }} onClose={() => setPop(null)} />}
                 </span>
                 <button type="button" disabled={off} className={`cr-lane__btn cr-lane__card ${card ? 'is-on' : ''}`}
                   title={card ? 'Yellow card – tap to remove' : 'Yellow card (no classwork star today)'}
@@ -127,6 +134,7 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
         })}
       </ul>
       <footer className="cr-lanes__foot">
+        <button type="button" className="cr-btn cr-btn--sm" onClick={onAttendance}>Attendance</button>
         <button type="button" className="cr-btn cr-btn--sm" onClick={onClass}>Whole class</button>
         <button type="button" className="cr-btn cr-btn--sm" onClick={onAdd}>Add students</button>
         <small className="cr-muted">Tap a lane to select · hover an avatar for the history</small>

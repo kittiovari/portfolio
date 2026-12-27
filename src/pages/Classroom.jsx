@@ -534,7 +534,8 @@ export default function Classroom({ clsId = null }) {
             onOpen={(st) => setModal({ kind: 'target', target: { type: 'student', id: st.id } })}
             onMark={markTrack}
             onClass={() => setModal({ kind: 'target', target: { type: 'class' } })}
-            onAdd={() => setModal({ kind: 'add' })} />
+            onAdd={() => setModal({ kind: 'add' })}
+            onAttendance={() => setModal({ kind: 'attendance', date: String(markLesson).slice(0, 10), key: String(markLesson).includes('@') ? markLesson : undefined })} />
         ) : view === 'students' ? ((
           <div className="cr-grid">
             <button

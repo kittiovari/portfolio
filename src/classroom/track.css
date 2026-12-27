@@ -605,3 +605,5 @@
 .cr-lanes--metro .cr-lane__me { width: calc(var(--face) * 1.85); height: calc(var(--face) * 1.22); }
 .cr-lanes--metro .cr-lane__track { height: calc(var(--face) * 1.22 + 16px); }
 .cr-lanes--metro .cr-lane__win > svg.cr-avatar { height: calc(var(--face) * 0.8) !important; width: calc(var(--face) * 0.715) !important; }
+.cr-lane__popnote, .cr-tmark__same { font-size: 0.78rem; color: #6B5A69; }
+.cr-tmark__same { white-space: nowrap; }
