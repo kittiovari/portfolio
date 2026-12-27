@@ -1251,18 +1251,54 @@
 .cr-lanes--metro .cr-lane__num { background: #FFFDF8; color: #241422; box-shadow: 0 0 0 2.5px #241422, 0 3px 8px -2px rgba(36, 20, 34, 0.45); }
 .cr-lanes--metro .cr-lane__track { margin-top: 0; }
 
-/* ── gyors hozzáadás az idővonalon ── */
-.cr-quickadd { flex: 0 0 auto; width: 300px; align-self: stretch; list-style: none; border: 2px dashed #D9C9A8; border-radius: 18px; background: #FFFCF4; padding: 0.9rem; display: flex; }
-.cr-quickadd form { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; }
-.cr-quickadd__in { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.7rem; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px #E7DCC8; }
-.cr-quickadd__in:focus-within { box-shadow: inset 0 0 0 2px #E0B33A; }
-.cr-quickadd__in svg { width: 18px; height: 18px; flex: none; color: #9A8C96; }
-.cr-quickadd__in input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1rem; color: #241422; }
-.cr-quickadd__org { display: flex; gap: 0.35rem; }
-.cr-quickadd__org button { flex: 1; display: inline-flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.4rem 0.2rem; border-radius: 10px; border: 1.5px solid #EDE3D2; background: #fff; font: inherit; font-size: 0.78rem; color: #6E5F6B; cursor: pointer; }
-.cr-quickadd__org button.is-on { border-color: #E0B33A; background: #FFF3CF; color: #241422; font-weight: 700; }
-.cr-quickadd__org .cr-orgicon { width: 22px; height: 22px; }
-.cr-quickadd__btns { display: flex; gap: 0.4rem; margin-top: auto; }
-.cr-quickadd__btns .cr-btn { flex: 1; justify-content: center; }
-.cr-quickadd__solo { list-style: none; margin: 0.6rem auto 0; padding: 0; display: flex; justify-content: center; }
-.cr-quickadd.is-empty { width: min(420px, 100%); }
+/* ── új feladat az idővonalon (Padlet-szerű) ── */
+.cr-quickadd { flex: 0 0 min(300px, 82vw); align-self: flex-start; list-style: none; margin-top: 1.4rem; border-radius: 20px; background: rgba(255, 255, 255, 0.72); border: 1.5px dashed rgba(36, 20, 34, 0.16); padding: 1rem 1.05rem; transition: background 0.15s, border-color 0.15s, box-shadow 0.15s; }
+.cr-quickadd:focus-within { background: #fff; border-style: solid; border-color: rgba(36, 20, 34, 0.08); box-shadow: 0 14px 30px -20px rgba(36, 20, 34, 0.5); }
+.cr-quickadd form { display: flex; flex-direction: column; gap: 0.65rem; }
+.cr-quickadd__h { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9A8C96; }
+.cr-quickadd__h svg { width: 14px; height: 14px; }
+.cr-quickadd__in { display: flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.25rem 0.25rem 0.8rem; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px #EAE2D6; }
+.cr-quickadd__in:focus-within { box-shadow: inset 0 0 0 2px #241422; }
+.cr-quickadd__in input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1.02rem; font-weight: 600; color: #241422; padding: 0.45rem 0; }
+.cr-quickadd__in input::placeholder { font-weight: 500; color: #A99BA6; }
+.cr-quickadd__go { flex: none; width: 36px; height: 36px; border-radius: 11px; border: 0; display: grid; place-items: center; background: #241422; color: #fff; cursor: pointer; transition: opacity 0.15s, transform 0.15s; }
+.cr-quickadd__go:disabled { opacity: 0.18; cursor: default; }
+.cr-quickadd__go:not(:disabled):hover { transform: translateX(2px); }
+.cr-quickadd__go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cr-quickadd__org { display: flex; gap: 0.3rem; }
+.cr-quickadd__org button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; padding: 0.35rem 0.3rem; border-radius: 999px; border: 0; background: transparent; font: inherit; font-size: 0.8rem; font-weight: 600; color: #8A7A86; cursor: pointer; }
+.cr-quickadd__org button:hover { background: rgba(36, 20, 34, 0.05); }
+.cr-quickadd__org button.is-on { background: #241422; color: #fff; }
+.cr-quickadd__org .cr-orgicon { width: 18px; height: 18px; }
+.cr-quickadd__org button.is-on .cr-orgicon { filter: brightness(0) invert(1); }
+.cr-quickadd__file { display: grid; grid-template-columns: auto 1fr; column-gap: 0.5rem; align-items: center; text-align: left; padding: 0.55rem 0.7rem; border-radius: 12px; border: 1.5px dashed #E2D6C3; background: transparent; font: inherit; font-size: 0.88rem; font-weight: 600; color: #5C4D59; cursor: pointer; }
+.cr-quickadd__file:hover { background: #FFF8E8; border-color: #E0B33A; }
+.cr-quickadd__file .cr-art { grid-row: 1 / 3; }
+.cr-quickadd__file small { font-weight: 500; color: #9A8C96; font-size: 0.75rem; }
+.cr-quickadd__tip { color: #A99BA6; font-size: 0.74rem; text-align: center; }
+.cr-lboard__track.is-empty { justify-content: flex-start; }
+
+
+/* húzd ide – az egész idővonal fogadja a fájlokat */
+.cr-lboard { position: relative; }
+.cr-lboard__drop { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; border-radius: 24px; background: rgba(255, 248, 232, 0.86); border: 3px dashed #E0B33A; pointer-events: none; }
+.cr-lboard__drop span { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; border-radius: 999px; background: #241422; color: #fff; font-weight: 700; }
+.cr-lboard__up { margin: 0.3rem 0; }
+/* link-előnézetek a kártyán */
+.cr-res__yt { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #1b1b1b; }
+.cr-res__yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cr-res__ytplay { position: absolute; left: 50%; top: 50%; width: 54px; height: 38px; margin: -19px 0 0 -27px; border-radius: 12px; background: #FF0033; display: grid; place-items: center; color: #fff; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6); }
+.cr-res__ytplay svg { width: 18px; height: 18px; fill: currentColor; }
+.cr-res__ytname { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.9rem 0.7rem 0.45rem; background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); color: #fff; font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-res:has(.cr-res__yt) { width: 100%; }
+.cr-res__card { width: 100%; max-width: none; background: #fff; box-shadow: inset 0 0 0 1.5px #E7E0D5; padding: 0.55rem 0.7rem; }
+.cr-res__fav { width: 22px; height: 22px; border-radius: 6px; flex: none; }
+.cr-lcard__tools .cr-iconbtn--sm { width: 34px; height: 34px; }
+.cr-lcard__tools .cr-bankicon { width: 18px; height: 18px; }
+.cr-quickadd__go:disabled { opacity: 1; background: #EFE9E1; color: #B9AEB6; }
+.cr-res__card { min-width: 0; overflow: hidden; }
+.cr-res__card .cr-res__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-res__card small { display: none; }
+.cr-lcard .cr-tcard__title { overflow-wrap: anywhere; }
+/* a szerkesztőben a videó csak kis előnézet */
+.cr-prow .cr-res:has(.cr-res__yt) { width: min(320px, 100%); }

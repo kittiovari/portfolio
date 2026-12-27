@@ -92,6 +92,8 @@ const normalizeUrl = (u) => {
   try { return new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`).href } catch { return null }
 }
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
+// YouTube-azonosító (watch, youtu.be, shorts, embed)
+export const ytId = (u) => { try { const x = new URL(u); if (/youtu\.be$/.test(x.hostname)) return x.pathname.slice(1).split('/')[0] || null; if (/youtube\.com$/.test(x.hostname)) return x.searchParams.get('v') || (x.pathname.match(/^\/(shorts|embed|live)\/([\w-]{6,})/) || [])[2] || null } catch { /* */ } return null }
 const fmtSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} kB`)
 
 // Nagyítás: kép vagy PDF teljes méretben (a PDF-et a böngésző beépített nézegetője mutatja); Esc / háttér / X zár
@@ -141,9 +143,19 @@ export function Resource({ r, cls, onRemove }) {
         <Art name={fileArt(mime)} className="cr-art cr-art--sm" /><span className="cr-res__name">{r.name}</span>{r.size ? <small>{fmtSize(r.size)}</small> : null}
       </a>
     )
+  } else if (ytId(url)) {
+    // YouTube: bélyegkép + lejátszás jel, mint a Padleten
+    body = (
+      <a href={url} target="_blank" rel="noopener noreferrer" className="cr-res__yt" title={r.name || 'YouTube video'}>
+        <img src={`https://i.ytimg.com/vi/${ytId(url)}/hqdefault.jpg`} alt="" loading="lazy" />
+        <span className="cr-res__ytplay" aria-hidden="true"><Icon.play /></span>
+        <span className="cr-res__ytname">{r.name && r.name !== hostOf(url) ? r.name : 'YouTube'}</span>
+      </a>
+    )
   } else {
     body = (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="cr-res__chip cr-res__chip--link">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="cr-res__chip cr-res__chip--link cr-res__card">
+        <img className="cr-res__fav" src={`https://www.google.com/s2/favicons?sz=64&domain=${hostOf(url)}`} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
         <Art name="link" className="cr-art cr-art--sm" /><span className="cr-res__name">{r.name || hostOf(url)}</span><small>{hostOf(url)}</small>
       </a>
     )
@@ -323,13 +335,12 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
           <>
             <div className="cr-editing__head">
               <b>{i >= 0 ? `Step ${stepNo[it.id]} of ${flow.length}` : 'Extra task'} · {lessonLabel(key, { weekday: 'long', day: 'numeric', month: 'long' }, doc)}</b>
-              <small>{it.role === 'attendance' ? 'Fixed step – you can change its length or remove it.' : 'Title, length, how it is organised, description and files.'}</small>
             </div>
             {error && <p className="cr-hint is-neg" role="alert">{error}</p>}
             {busy > 0 && <p className="cr-hint" role="status">Uploading… ({busy})</p>}
             <ol className="cr-prows cr-prows--middle">
               {row(it, {
-                open: true, onToggle: () => {},
+                open: true, onToggle: () => {}, simple: true,
                 onRemove: it.role === 'hwreview' && it.forced && !prevHw ? () => { setItem(it.id, { forced: false }); onClose() } : () => { removeItem(it); onClose() },
                 onPark: (!it.role || it.role === 'warmer') && i >= 0 ? () => { update((d) => parkItem(d, key, it.id)); onClose() } : undefined,
               })}
@@ -560,7 +571,7 @@ function BoardField({ board, onChange, onRemove }) {
   )
 }
 
-function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, open, onToggle, onChange, onFiles, draggable, onRemove, onPark }) {
+function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, open, onToggle, onChange, onFiles, draggable, onRemove, onPark, simple = false }) {
   const controls = useDragControls()
   const fileRef = useRef(null)
   const taRef = useRef(null)
@@ -748,12 +759,12 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
           {/* lépésenkénti instrukciók – minden feladattípusnál (a jelenlét és a szorgalmi kivételével) */}
           {role !== 'extra' && showSteps && stepsBlock}
           {role !== 'extra' && boardBlock}
-          {!isHomeworkItem(item) && role !== 'extra' && (
+          {!simple && !isHomeworkItem(item) && role !== 'extra' && (
             <label className="cr-pfield">
               <input value={item.equipment || ''} placeholder="Equipment: coursebook, worksheet, speakers…" onChange={(e) => onChange({ equipment: e.target.value })} aria-label="Equipment" />
             </label>
           )}
-          {!role && !isHomeworkItem(item) && (
+          {!simple && !role && !isHomeworkItem(item) && (
             <div className="cr-pfield">
               <div className="cr-pcard__skills">
                 {TASK_TAGS.map((t) => (
@@ -1122,42 +1133,46 @@ function LessonProgress({ doc, lessonKey, segs }) {
 // ── Gyors hozzáadás az idővonalon: cím (vagy beillesztett link) + munkaforma, Enter → kész lépés ──
 // A részletek (fájl, videó/hang, instrukciók, tábla) a létrejött kártya Edit gombjával – vagy a „More” gombbal azonnal.
 const QUICK_ORGS = ['individual', 'pairs', 'groups']
+// rövid cím a linkhez: a domain két utolsó tagja (learnenglishteens.britishcouncil.org → britishcouncil.org)
+const siteOf = (u) => hostOf(u).split('.').slice(-2).join('.')
 const isUrl = (t) => /^https?:\/\/\S+$/i.test(t.trim())
-function QuickAdd({ onAdd, empty = false }) {
+function QuickAdd({ onAdd, onFiles }) {
   const [text, setText] = useState('')
   const [org, setOrg] = useState('')
   const ref = useRef(null)
-  const add = (more = false) => {
+  const fileRef = useRef(null)
+  const add = () => {
     const t = text.trim()
-    if (!t && !more) { ref.current?.focus(); return }
+    if (!t) { ref.current?.focus(); return }
     const it = { ...newItem(), org }
-    if (isUrl(t)) Object.assign(it, { aim: hostOf(t), resources: [{ id: uid(), type: 'link', url: t, name: hostOf(t) }] })
+    if (isUrl(t)) Object.assign(it, { aim: ytId(t) ? 'Video' : siteOf(t), resources: [{ id: uid(), type: 'link', url: t, name: ytId(t) ? 'YouTube' : hostOf(t) }] })
     else it.aim = t
-    onAdd(it, more)
+    onAdd(it)
     setText(''); setOrg('')
     ref.current?.focus()
   }
+  const files = (list) => { if (list?.length) { onFiles([...list], { title: text.trim(), org }); setText(''); setOrg('') } }
   return (
-    <li className={`cr-quickadd ${empty ? 'is-empty' : ''}`}>
+    <li className="cr-quickadd">
       <form onSubmit={(e) => { e.preventDefault(); add() }}>
-        <label className="cr-quickadd__in">
-          <Icon.plus />
-          <input ref={ref} value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a task – or paste a link" aria-label="New task title or link" />
-        </label>
-        <div className="cr-quickadd__org" role="radiogroup" aria-label="How it is organised">
-          {QUICK_ORGS.map((id) => {
-            const o = ORG_FORMS.find((x) => x.id === id)
-            return (
-              <button key={id} type="button" role="radio" aria-checked={org === id} className={org === id ? 'is-on' : ''} title={o.label} onClick={() => setOrg(org === id ? '' : id)}>
-                <OrgIcon id={id} /><span>{{ individual: 'Alone', pairs: 'Pairs', groups: 'Groups' }[id]}</span>
-              </button>
-            )
-          })}
-        </div>
-        <div className="cr-quickadd__btns">
-          <button type="submit" className="cr-btn cr-btn--sm cr-btn--primary">Add</button>
-          <button type="button" className="cr-btn cr-btn--sm" onClick={() => add(true)} title="Add, then attach files, video or audio, instructions or board text">Add + files…</button>
-        </div>
+        <span className="cr-quickadd__h"><Icon.plus />New task</span>
+        <span className="cr-quickadd__in">
+          <input ref={ref} value={text} onChange={(e) => setText(e.target.value)} placeholder="Title – or paste a link" aria-label="New task title or link"
+            onPaste={(e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); files(f) } }} />
+          <button type="submit" className="cr-quickadd__go" aria-label="Add" disabled={!text.trim()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg></button>
+        </span>
+        <span className="cr-quickadd__org" role="radiogroup" aria-label="How it is organised">
+          {QUICK_ORGS.map((id) => (
+            <button key={id} type="button" role="radio" aria-checked={org === id} className={org === id ? 'is-on' : ''} onClick={() => setOrg(org === id ? '' : id)}>
+              <OrgIcon id={id} />{{ individual: 'Alone', pairs: 'Pairs', groups: 'Groups' }[id]}
+            </button>
+          ))}
+        </span>
+        <button type="button" className="cr-quickadd__file" onClick={() => fileRef.current?.click()}>
+          <Art name="clip" className="cr-art cr-art--xs" />Upload a file<small>picture, PDF, audio, video</small>
+        </button>
+        <input ref={fileRef} type="file" multiple hidden onChange={(e) => { files(e.target.files); e.target.value = '' }} />
+        <small className="cr-quickadd__tip">…or drop files anywhere on the timeline</small>
       </form>
     </li>
   )
@@ -1232,7 +1247,34 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
     return { ...d, plans: { ...(d.plans || {}), [key]: { ...p, items: p.items.map((x) => (x.id === itemId ? { ...x, org: x.org === org ? '' : org } : x)) } } }
   })
   // gyors hozzáadás: a Next homework / Self-reflection elé, mint a tervezőben
-  const quickAdd = (it, more) => {
+  // fájlból feladat (feltöltés gombbal vagy az idővonalra húzva): fájlonként egy kártya, a fájl neve a cím
+  const [uploading, setUploading] = useState(0)
+  const [upErr, setUpErr] = useState('')
+  const [dropOn, setDropOn] = useState(false)
+  const patchItem = (id, fn) => update((d) => {
+    const p = withSkeleton(getPlan(d, key))
+    return { ...d, plans: { ...(d.plans || {}), [key]: { ...p, items: p.items.map((x) => (x.id === id ? { ...x, ...fn(x) } : x)) } } }
+  })
+  const fileTasks = async (files, opts = {}) => {
+    setUpErr('')
+    const one = files.length === 1 || opts.title
+    const made = one ? [{ ...newItem(), org: opts.org || '', aim: opts.title || files[0].name.replace(/\.[^.]+$/, '') }] : files.map((f) => ({ ...newItem(), aim: f.name.replace(/\.[^.]+$/, '') }))
+    made.forEach((it) => quickAdd(it))
+    for (let k = 0; k < files.length; k++) {
+      const target = one ? made[0] : made[k]
+      setUploading((n) => n + 1)
+      try {
+        const r = await uploadFile(cls, files[k])
+        patchItem(target.id, (x) => ({ resources: [...(x.resources || []), r] }))
+      } catch (e) { setUpErr(e.message || 'Upload failed') } finally { setUploading((n) => n - 1) }
+    }
+  }
+  const dropProps = key ? {
+    onDragOver: (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); setDropOn(true) } },
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDropOn(false) },
+    onDrop: (e) => { const f = [...(e.dataTransfer?.files || [])]; setDropOn(false); if (f.length) { e.preventDefault(); fileTasks(f) } },
+  } : {}
+  const quickAdd = (it) => {
     update((d) => {
       const p = withSkeleton(getPlan(d, key))
       const its = [...p.items]
@@ -1241,13 +1283,14 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
       return { ...d, plans: { ...(d.plans || {}), [key]: { ...p, items: its } } }
     })
     if (it.org === 'pairs' || it.org === 'groups') onOrgChange?.(it.org)
-    if (more) setStepEdit(it.id)
     setTimeout(() => track.current?.querySelector(`[data-step="${it.id}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }), 120)
   }
   let acc = 0
 
   return (
-    <section className="cr-lboard" aria-label="Lesson timeline">
+    <section className={`cr-lboard ${dropOn ? 'is-drop' : ''}`} aria-label="Lesson timeline" {...dropProps}>
+      {dropOn && <div className="cr-lboard__drop" aria-hidden="true"><span><Art name="clip" className="cr-art cr-art--sm" />Drop to add as a new task</span></div>}
+      {(uploading > 0 || upErr) && <p className={`cr-hint ${upErr ? 'is-neg' : ''} cr-lboard__up`} role="status">{upErr || `Uploading… (${uploading})`}</p>}
       <div className="cr-lboard__head">
         <span className="cr-lboard__calwrap">
           <button type="button" className="cr-lboard__calbtn" onClick={() => setCalOpen((o) => !o)} aria-expanded={calOpen} aria-label="Pick a lesson in the calendar" title="Pick a lesson in the calendar">
@@ -1332,7 +1375,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     {tags.length > 0 && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
                     <b className="cr-tcard__title">{title}</b>
                     {it.from && <small className="cr-lcard__from">↪ from {lessonLabel(it.from, undefined, doc)}</small>}
-                    {!isHomeworkItem(it) && it.role !== 'extra' && <span className={`cr-lcard__pts ${evs.length ? 'has' : ''}`}>
+                    {!isHomeworkItem(it) && it.role !== 'extra' && (!trackMode || it.role === 'attendance') && <span className={`cr-lcard__pts ${evs.length ? 'has' : ''}`}>
                       {it.role === 'attendance' ? attSummary(doc, splitKey(key).date)
                         : evs.length ? `${sum > 0 ? '+' : ''}${sum} pts · ${kids} student${kids === 1 ? '' : 's'}` : sel ? 'Give points above ↑' : 'No points yet'}
                     </span>}
@@ -1348,28 +1391,16 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     return (
                       <div className={`cr-lcard__detail ${full ? '' : 'is-compact'}`}>
                         {text && <RichText text={text} className="cr-tcard__note" />}
-                        {full && res.length > 0 && <div className="cr-tcard__res">{res.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
-                        {!full && res.length > 0 && <span className="cr-lcard__files"><Art name="clip" className="cr-art cr-art--xs" />{res.length} file{res.length === 1 ? '' : 's'} / link{res.length === 1 ? '' : 's'}</span>}
+                        {res.length > 0 && <div className="cr-tcard__res">{res.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
                         {full && eq && <p className="cr-tcard__meta"><span><Art name="bag" className="cr-art cr-art--xs" /> {eq}</span></p>}
-                        <button type="button" className="cr-link cr-lcard__more" aria-expanded={full} onClick={() => toggleOpen(it.id)}>{full ? 'Show less ▴' : 'Show more ▾'}</button>
+                        {(text.length > 90 || (eq && !full)) && <button type="button" className="cr-link cr-lcard__more" aria-expanded={full} onClick={() => toggleOpen(it.id)}>{full ? 'Show less ▴' : 'Show more ▾'}</button>}
                       </div>
                     )
                   })()}
                   {/* nem maradt rá idő → a következő órára (visszavonható) */}
                   {it.moved ? (
                     <p className="cr-lcard__moved">→ Moved to {lessonLabel(it.moved, undefined, doc)} <button className="cr-link" onClick={() => { if (sel) onSelect(null); update((d) => undoMove(d, key, it.id)) }}>Undo</button></p>
-                  ) : (!it.role || it.role === 'warmer') && (
-                    <div className="cr-lcard__later">
-                      {nextKeyAfter(doc, key) && (
-                        <button className="cr-link cr-lcard__next" title="No time left? Move this task to the next lesson" onClick={() => { if (sel) onSelect(null); update((d) => moveToNext(d, key, it.id)); showUndo({ key, itemId: it.id, title, to: nextKeyAfter(doc, key) }) }}>
-                          → Next lesson
-                        </button>
-                      )}
-                      <button className="cr-link cr-lcard__next" title="Not doing this now? Park it in the task bank and pick it later" onClick={() => { if (sel) onSelect(null); update((d) => parkItem(d, key, it.id)); showUndo({ key, itemId: it.id, title, bank: true }) }}>
-                        → Task bank
-                      </button>
-                    </div>
-                  )}
+                  ) : null}
                   {/* munkaforma – óra közben is átállítható */}
                   {/* a táblaíróból mentett szöveg – egy kattintással újra kivetíthető */}
                   {!it.moved && it.board?.text && (
@@ -1443,13 +1474,17 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                   })()}
                   {/* a sorrend a kártya tetején lévő fogantyúval húzható; a sorszámok és az idők követik */}
                   <div className="cr-lcard__tools">
+                    {!it.moved && (!it.role || it.role === 'warmer') && <>
+                      {nextKeyAfter(doc, key) && <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="Move to the next lesson" title="No time left? Move it to the next lesson" onClick={() => { if (sel) onSelect(null); update((d) => moveToNext(d, key, it.id)); showUndo({ key, itemId: it.id, title, to: nextKeyAfter(doc, key) }) }}><Icon.next /></button>}
+                      <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="Park in the task bank" title="Not now – park it in the task bank" onClick={() => { if (sel) onSelect(null); update((d) => parkItem(d, key, it.id)); showUndo({ key, itemId: it.id, title, bank: true }) }}><BankIcon className="cr-bankicon" /></button>
+                    </>}
                     <span className="cr-spacer" />
                     <button type="button" className="cr-btn cr-btn--sm" onClick={() => { onSelect(null); setStepEdit(it.id) }} title="Edit this step"><Icon.pencil />Edit</button>
                   </div>
                 </BoardCard>
               )
             })}
-            <QuickAdd key="__add" onAdd={quickAdd} />
+            <QuickAdd key="__add" onAdd={quickAdd} onFiles={fileTasks} />
             {/* jegyzet az órához: opcionális, a timeline jobb szélén – csak a tanárnak */}
             <LessonNotes key="__notes" doc={doc} update={update} lessonKey={key} label={lessonLabel(key, undefined, doc)} />
           </Reorder.Group>
@@ -1457,8 +1492,14 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
         </>
       ) : (
         <>
-          {key ? <ol className="cr-quickadd__solo"><QuickAdd onAdd={quickAdd} empty /></ol> : <p className="cr-hint cr-hint--center">Add your timetable in Class settings, then plan your first lesson.</p>}
-          {key && <div className="cr-lnotes__solo"><LessonNotes doc={doc} update={update} lessonKey={key} label={lessonLabel(key, undefined, doc)} as="div" /></div>}
+          {key ? (
+            <div className="cr-trackwrap">
+              <ol className="cr-timeline__track cr-lboard__track is-empty">
+                <QuickAdd onAdd={quickAdd} onFiles={fileTasks} />
+                <LessonNotes doc={doc} update={update} lessonKey={key} label={lessonLabel(key, undefined, doc)} />
+              </ol>
+            </div>
+          ) : <p className="cr-hint cr-hint--center">Add your timetable in Class settings, then plan your first lesson.</p>}
         </>
       )}
     </section>
