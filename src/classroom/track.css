@@ -807,3 +807,60 @@
 .cr-ico--spark.is-on .cr-ico__bell { fill: #F2B92C; stroke: #C98F0B; }
 .cr .cr-lane__btn:hover:not(:disabled) .cr-ico:not(.is-on) :is(.cr-ico__ring, .cr-ico__sep, .cr-ico__bell) { stroke: #6B5A69; }
 .cr-lanes__cols .cr-ico :is(.cr-ico__ring, .cr-ico__sep, .cr-ico__bell) { stroke: #6B5A69; }
+
+/* ── jelölő ikonok: színek ── */
+/* korona (kiválóság): arany · like (órai munka): kék, hogy ne keveredjen a koronával és a sárga lappal */
+.cr-ico--crown.is-on .cr-ico__body { fill: #F2B92C; stroke: #B8860B; }
+.cr-ico--crown.is-on .cr-ico__base { stroke: #B8860B; }
+.cr-ico--star.is-on .cr-ico__body { fill: #3B82F6; stroke: #2563C9; }
+
+/* ── jelölő ikonok: animáció a funkció szerint ──
+   bekapcsoláskor egyszer (is-anim), rámutatáskor finom előnézet */
+.cr-ico, .cr-ico * { transform-box: fill-box; }
+.cr-ico { transform-origin: 50% 60%; }
+
+/* házi kész: a füzet kinyílik-becsukódik, a pipa kirajzolódik */
+.cr-ico--hw.is-done.is-anim { animation: cr-ico-book 0.7s cubic-bezier(.3, 1.6, .5, 1); }
+.cr-ico--hw.is-done.is-anim .cr-ico__mark { stroke-dasharray: 12; stroke-dashoffset: 12; animation: cr-ico-draw 0.45s 0.2s ease-out forwards; }
+@keyframes cr-ico-book { 0% { transform: scale(0.7) rotate(-8deg); } 55% { transform: scale(1.18) rotate(3deg); } 100% { transform: none; } }
+@keyframes cr-ico-draw { to { stroke-dashoffset: 0; } }
+/* házi hiányzik: rosszalló fejrázás */
+.cr-ico--hw.is-missing.is-anim { animation: cr-ico-shake 0.6s ease-in-out; }
+@keyframes cr-ico-shake { 0%, 100% { transform: none; } 15% { transform: translateX(-3px) rotate(-6deg); } 35% { transform: translateX(3px) rotate(5deg); } 55% { transform: translateX(-2px) rotate(-3deg); } 75% { transform: translateX(1px) rotate(2deg); } }
+
+/* like: a hüvelykujj felpattan */
+.cr-ico--star { transform-origin: 30% 90%; }
+.cr-ico--star.is-anim { animation: cr-ico-like 0.75s cubic-bezier(.3, 1.7, .5, 1); }
+@keyframes cr-ico-like { 0% { transform: rotate(-35deg) scale(0.6); } 45% { transform: rotate(12deg) scale(1.25) translateY(-3px); } 70% { transform: rotate(-5deg) scale(0.95); } 100% { transform: none; } }
+
+/* joker: a bolondsapka billeg, a csengők csilingelnek */
+.cr-ico--spark { transform-origin: 50% 100%; }
+.cr-ico--spark.is-anim { animation: cr-ico-jest 0.9s ease-in-out; }
+.cr-ico--spark.is-anim .cr-ico__bell { animation: cr-ico-bell 0.3s ease-in-out 3; transform-origin: 50% 0; }
+@keyframes cr-ico-jest { 0%, 100% { transform: none; } 15% { transform: rotate(-16deg) translateY(-2px); } 35% { transform: rotate(13deg) translateY(-3px); } 55% { transform: rotate(-9deg); } 75% { transform: rotate(5deg); } }
+@keyframes cr-ico-bell { 0%, 100% { transform: none; } 50% { transform: translateY(1.5px) scale(1.25); } }
+
+/* kiválóság: a korona fentről a helyére ereszkedik és felcsillan */
+.cr-ico--crown.is-anim { animation: cr-ico-crown 0.8s cubic-bezier(.3, 1.5, .5, 1); }
+.cr-ico--crown.is-anim .cr-ico__body { animation: cr-ico-shine 0.8s 0.35s ease-out; }
+@keyframes cr-ico-crown { 0% { transform: translateY(-9px) scale(0.8); opacity: 0; } 50% { transform: translateY(1px) scale(1.12); opacity: 1; } 75% { transform: translateY(-1px); } 100% { transform: none; } }
+@keyframes cr-ico-shine { 0%, 100% { filter: none; } 40% { filter: brightness(1.35) drop-shadow(0 0 3px rgba(242, 185, 44, 0.9)); } }
+
+/* sárga lap: a játékvezető felmutatja */
+.cr-ico--card { transform-origin: 50% 100%; }
+.cr-ico--card.is-anim { animation: cr-ico-card 0.75s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes cr-ico-card { 0% { transform: translateY(6px) rotate(14deg) scale(0.8); } 50% { transform: translateY(-4px) rotate(-12deg) scale(1.15); } 75% { transform: translateY(0) rotate(-4deg); } 100% { transform: none; } }
+
+/* rámutatás: finom előnézet ugyanabból a mozdulatból */
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico--hw { transform: rotate(-6deg); }
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico--star { transform: rotate(-10deg) translateY(-1px); }
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico--spark { animation: cr-ico-jest-sm 1.2s ease-in-out infinite; }
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico--crown { transform: translateY(-2px); }
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico--card { transform: rotate(-8deg) translateY(-1px); }
+.cr .cr-lane__btn .cr-ico { transition: transform 0.2s ease; }
+@keyframes cr-ico-jest-sm { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-ico.is-anim, .cr-ico.is-anim *, .cr .cr-lane__btn:hover .cr-ico { animation: none !important; transform: none !important; }
+  .cr-ico--hw.is-done.is-anim .cr-ico__mark { stroke-dashoffset: 0; }
+}
