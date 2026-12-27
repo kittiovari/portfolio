@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { STEPS, JOKER_CAP, fmtSteps, trackFor } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
@@ -77,6 +77,51 @@ function TrackCell({ pct, fin, metro, className, onClick, children }) {
     return undefined
   }, [pct, fin, metro])
   return <div className={`${className} ${jump ? 'is-jump' : ''}`} style={{ '--p': shown }} onClick={onClick}>{children}</div>
+}
+
+// a jegyzetcímkék sosem lóghatnak ki a pályáról (a célvonalra / a jelölő ikonokra):
+// ha jobbra nem férnek el, az avatar bal oldalára kerülnek; ha ott sem, a hely szerint rövidülnek
+function LaneNotes({ left: pref, k, children }) {
+  const ref = useRef(null)
+  const [fit, setFit] = useState({ side: pref ? 'left' : 'right', max: null })
+  useLayoutEffect(() => {
+    const el = ref.current
+    const cell = el?.closest('.cr-lane__track')
+    if (!el || !cell) return
+    const measure = () => {
+      const keep = [el.className, el.style.maxWidth]
+      el.style.maxWidth = ''
+      el.classList.remove('is-left', 'is-tight')
+      const c = cell.getBoundingClientRect()
+      const fin = cell.querySelector('.cr-lane__end')?.getBoundingClientRect()
+      const limitR = (fin && fin.width ? fin.left : c.right) - 6
+      const r = el.getBoundingClientRect()
+      const roomR = limitR - r.left
+      el.classList.add('is-left')
+      const roomL = el.getBoundingClientRect().right - c.left - 6
+      el.className = keep[0]; el.style.maxWidth = keep[1]
+      const w = r.width
+      let next
+      if (!pref && w <= roomR) next = { side: 'right', max: null }
+      else if (w <= roomL) next = { side: 'left', max: null }
+      else if (w <= roomR) next = { side: 'right', max: null }
+      else if (roomL > roomR) next = { side: 'left', max: Math.max(60, Math.floor(roomL)) }
+      else next = { side: 'right', max: Math.max(60, Math.floor(roomR)) }
+      setFit((f) => (f.side === next.side && f.max === next.max ? f : next))
+    }
+    measure()
+    // az avatar (és vele a címkék) előrelépése animált: a végső helyen is újramérjük
+    const timers = [700, 1900, 2600].map((t) => setTimeout(measure, t))
+    el.addEventListener('transitionend', measure)
+    const ro = new ResizeObserver(measure)
+    ro.observe(cell)
+    return () => { ro.disconnect(); timers.forEach(clearTimeout); el.removeEventListener('transitionend', measure) }
+  }, [k, pref])
+  return (
+    <span ref={ref} className={`cr-lane__notes ${fit.side === 'left' ? 'is-left' : ''} ${fit.max ? 'is-tight' : ''}`} style={fit.max ? { maxWidth: fit.max } : undefined} aria-label="Notes for this lesson">
+      {children}
+    </span>
+  )
 }
 
 export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected, onToggle, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
@@ -159,7 +204,7 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
                   const notes = here.filter((x) => (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why))
                   if (!notes.length) return null
                   return (
-                    <span className={`cr-lane__notes ${pct > 60 ? 'is-left' : ''}`} aria-label="Notes for this lesson">
+                    <LaneNotes left={pct > 60} k={`${pct}|${notes.length}`}>
                       {notes.slice(0, 2).map((x, i) => (
                         <span key={i} className={`cr-lane__note is-${x.kind}`} title={x.why}>
                           {x.kind === 'bonus' ? <CrownIcon on /> : <SparkIcon on />}
@@ -168,7 +213,7 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
                         </span>
                       ))}
                       {notes.length > 2 && <span className="cr-lane__note is-more">+{notes.length - 2}</span>}
-                    </span>
+                    </LaneNotes>
                   )
                 })()}
                 <span className="cr-lane__end">{metro ? <Stamp city={cityOf(st.run)} small /> : <MedalIcon race={raceOf(st.run)} className="cr-lane__medal" />}</span>

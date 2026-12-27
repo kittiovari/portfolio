@@ -762,3 +762,5 @@
 .cr-boardfield__timer > span { font-weight: 700; color: #2B3A55; margin-right: 0.2rem; }
 .cr-boardfield__timer button { padding: 0.25rem 0.6rem; border-radius: 99px; border: 1px solid rgba(43, 58, 85, 0.2); background: #fff; font: inherit; font-weight: 600; color: #2B3A55; cursor: pointer; }
 .cr-boardfield__timer button.is-on { background: #2B3A55; border-color: #2B3A55; color: #fff; }
+.cr-lane__notes.is-tight { overflow: hidden; }
+.cr-lane__notes.is-tight .cr-lane__note { min-width: 0; flex-shrink: 1; }

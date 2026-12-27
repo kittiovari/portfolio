@@ -6,7 +6,13 @@ import { loadSchool, saveSchool } from '../lib/classroomStore.mjs'
 export default async (req) => {
   if (!hasSession(req, 'teacher')) return json(401, { error: 'locked' })
   try {
-    if (req.method === 'GET') return json(200, { school: await loadSchool() }, { Vary: 'Cookie' })
+    if (req.method === 'GET') {
+      // a régi (azonosító nélküli) szünetek is kapjanak stabil azonosítót – különben a szerkesztés mindegyiket egyszerre írná át
+      const school = await loadSchool()
+      const br = school?.calendar?.breaks
+      if (Array.isArray(br) && br.some((b) => !b?.id)) school.calendar = { ...school.calendar, breaks: br.map((b, i) => ({ ...b, id: b?.id || `br${i + 1}` })) }
+      return json(200, { school }, { Vary: 'Cookie' })
+    }
     if (req.method !== 'PUT') return json(405, { error: 'method' }, { Allow: 'GET, PUT' })
     if (!sameOrigin(req)) return json(403, { error: 'origin' })
     const text = await req.text()
@@ -17,7 +23,7 @@ export default async (req) => {
       calendar: {
         start: typeof s.calendar?.start === 'string' ? s.calendar.start.slice(0, 10) : '',
         end: typeof s.calendar?.end === 'string' ? s.calendar.end.slice(0, 10) : '',
-        breaks: (Array.isArray(s.calendar?.breaks) ? s.calendar.breaks : []).slice(0, 60).map((b) => ({ id: String(b.id || '').slice(0, 40), name: String(b.name || '').slice(0, 80), from: String(b.from || '').slice(0, 10), to: String(b.to || '').slice(0, 10) })),
+        breaks: (Array.isArray(s.calendar?.breaks) ? s.calendar.breaks : []).slice(0, 60).map((b, i) => ({ id: String(b.id || `br${i + 1}`).slice(0, 40), name: String(b.name || '').slice(0, 80), from: String(b.from || '').slice(0, 10), to: String(b.to || '').slice(0, 10) })),
       },
       shortDays: (Array.isArray(s.shortDays) ? s.shortDays : []).slice(0, 100).map((d) => String(d).slice(0, 10)),
       savedAt: Date.now(),

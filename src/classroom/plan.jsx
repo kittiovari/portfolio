@@ -1130,14 +1130,15 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   // a naptárban kiválasztott óra – az új pályarendszer jelölései ehhez az órához könyvelődnek
   useEffect(() => { onLessonChange?.(key) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   // ha a megnyitott óra terve törlődött, a tábla ne maradjon a már nem létező órán: ugrás a következőre
-  const wasPlanned = useRef(planned.includes(key))
+  // (csak ugyanannál az óránál: ha a naptárban egy tervezett óráról egy még üres órára váltunk, az nem törlés)
+  const wasPlanned = useRef({ key, on: planned.includes(key) })
   useEffect(() => {
     const now = planned.includes(key)
-    if (wasPlanned.current && !now && key !== current) {
+    if (wasPlanned.current.key === key && wasPlanned.current.on && !now && key !== current) {
       const fallback = current || planned.find((k) => !nowKey || k >= nowKey) || planned[planned.length - 1] || nowKey
       if (fallback && fallback !== key) setKey(fallback)
     }
-    wasPlanned.current = now
+    wasPlanned.current = { key, on: now }
   }, [planned.join('|'), key]) // eslint-disable-line react-hooks/exhaustive-deps
   const [kreta, setKreta] = useState(false)
   const [undo, setUndo] = useState(null) // { key, itemId, title, to | bank } – az imént áttolt / gyűjteménybe tett feladat
