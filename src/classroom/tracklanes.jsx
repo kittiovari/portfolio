@@ -128,7 +128,7 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
           <input type="checkbox" checked={allOn} onChange={() => onToggleAll(allOn ? [] : present.map((s) => s.id))} aria-label="Select everyone present" />
         </label>
         <div className="cr-lanes__title">
-          <h3>{metro ? <>Central line <span>· our line</span></> : <>15K track <span>· our race</span></>}</h3>
+          <h3>{metro ? <>Central line <span>· our line</span></> : <>{STEPS}K track <span>· our race</span></>}</h3>
           <small>Marking <b>{lessonName}</b></small>
         </div>
         <div className="cr-lanes__scale" aria-hidden="true">
@@ -188,7 +188,7 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
                   <TrackHistory st={st} metro={metro} max={10} />
                 </>}>
                   {notes.length > 0 && <i className="cr-lane__nb" aria-label={`${notes.length} note${notes.length === 1 ? '' : 's'} this lesson – hover to read`} />}
-                  <Mover pos={st.pos + st.finishes * STEPS} metro={metro}>
+                  <Mover pos={st.total} metro={metro}>
                     {metro ? (
                       <span className="cr-lane__car"><span className="cr-lane__win"><Avatar a={s.avatar} /></span><i className="cr-lane__door" /></span>
                     ) : <Avatar a={s.avatar} />}

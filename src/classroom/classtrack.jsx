@@ -33,7 +33,7 @@ export default function ClassTrack({ doc, cls }) {
   const fives = rows.reduce((n, r) => n + r.st.finishes, 0)
   const ones = rows.reduce((n, r) => n + r.st.ones, 0)
   const avg = rows.length ? rows.reduce((n, r) => n + r.st.pos, 0) / rows.length : 0
-  const close = rows.filter((r) => STEPS - r.st.pos <= 2).length
+  const close = rows.filter((r) => STEPS - r.st.pos <= 3).length
 
   const head = (id, label, title) => (
     <th scope="col" title={title}>

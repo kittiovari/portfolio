@@ -23,8 +23,14 @@
 
 import { lessonTimeline, splitKey, dayKey } from './model.js'
 
-export const STEPS = 15
-export const JOKER_CAP = 2
+// a pálya hossza: egy nagyon jól teljesítő diák kb. 3–4 hét alatt ér célba (heti 5–6 óra)
+export const STEPS = 30
+// az átállás előtt 15 lépéses volt a futam – az akkor megszerzett célba érések (és 5-ösök) érvényesek maradnak,
+// az akkor futó futam lépései megmaradnak, és már a 30 lépéses pályán folytatódnak
+export const OLD_STEPS = 15
+export const LONG_FROM = new Date('2026-12-28T00:00:00').getTime()
+export const runLength = (t) => (t < LONG_FROM ? OLD_STEPS : STEPS)
+export const JOKER_CAP = 4
 export const MISS_PER_ONE = 5
 // minden 5. sárga lap egy félévben = naplós 1-es órai munkára
 export const CARD_PER_ONE = 5
@@ -32,7 +38,7 @@ export const CARD_PER_ONE = 5
 export const EXCEL_PER_FIVE = 5
 export const HW_STEP = 0.5
 // röpdolgozat-kihagyás: 10 lépésért beváltható (vagy az 5. kiválóság helyett választható)
-export const QUIZ_STEPS = 10
+export const QUIZ_STEPS = 15
 
 // osztályonként választható tematika: 'metro' (útlevél + városbélyegek) | 'run' (éremfal)
 export const THEMES = ['metro', 'run']
@@ -200,7 +206,7 @@ export function trackOf(events = [], opts = {}) {
   const xc = latest('xc'), qu = latest('qu')
   const by = new Map()
   const get = (s) => {
-    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, grades: [], skips: [], checks: [], history: [], runFrom: 0, carry: 0 })
+    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, grades: [], skips: [], checks: [], history: [], runFrom: 0, carry: 0, base: 0 })
     return by.get(s)
   }
   for (let x of list) {
@@ -242,7 +248,7 @@ export function trackOf(events = [], opts = {}) {
       // 10 lépés beváltása az aktuális futamból (a célba érés nem vész el). A megtörtént beváltás mindig érvényes:
       // ha egy utólagos javítás miatt a beváltás idején már kevesebb lépés volt a futamban, csak annyi vonódik le,
       // és a tanár a To-do panelen jelzést kap (short).
-      const take = Math.max(0, Math.min(QUIZ_STEPS, st.total - st.finishes * STEPS))
+      const take = Math.max(0, Math.min(QUIZ_STEPS, st.total - st.base))
       const short = QUIZ_STEPS - take
       st.total -= take
       st.history.push({ ...x, gain: -take, ...(short ? { short } : {}) })
@@ -255,19 +261,20 @@ export function trackOf(events = [], opts = {}) {
     if (!gain) { st.history.push({ ...x, gain: 0 }); continue }
     st.total += gain
     st.history.push({ ...x, gain })
-    while (st.total >= (st.finishes + 1) * STEPS) {
+    while (st.total - st.base >= runLength(x.t)) {
+      st.base += runLength(x.t)
       st.finishes += 1
       st.finishTimes.push(x.t)
       st.grades.push({ type: 'finish', grade: 5, n: st.finishes, t: x.t, l: x.l, key: `finish|${st.finishes}` })
       st.jokers = 0 // új futam: újra jár a joker
       st.runFrom = st.history.length // az aktuális futam bejegyzései innen kezdődnek
-      st.carry = st.total - st.finishes * STEPS // a célba érő bejegyzésből átvitt rész
+      st.carry = st.total - st.base // a célba érő bejegyzésből átvitt rész
     }
   }
   for (const [s, st] of by) {
     st.skips = st.skips.map((k) => { const u = qu.get(`${s}|${k.key}`); return u?.val === 'used' ? { ...k, used: u.t, usedL: u.l } : k })
     st.skipsLeft = st.skips.filter((k) => !k.used).length
-    st.pos = st.total - st.finishes * STEPS
+    st.pos = st.total - st.base
     st.run = st.finishes + 1
     st.jokerRoom = JOKER_CAP - st.jokers
     st.ones = Math.floor(st.misses / MISS_PER_ONE)
@@ -278,7 +285,7 @@ export function trackOf(events = [], opts = {}) {
   return by
 }
 
-export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0 })
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
 // be van-e kapcsolva az új rendszer a csoportnál: trackLive (az eddigi pontbejegyzésekből számolva)
 // vagy trackFrom (onnantól az új, órai értékelés bejegyzései számítanak)

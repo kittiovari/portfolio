@@ -52,7 +52,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         <div>
           <small className="cr-my__kicker">{metro ? `Trip ${st.run} · Central line` : `Race ${st.run} · ${raceOf(st.run).name}`}</small>
           <h3 className="cr-my__title">
-            {left <= 0 ? 'At the finish!' : <><b>{fmtSteps(left)}</b> {unit} to {metro ? 'Stratford' : 'the finish'}</>}
+            {left <= 0 ? 'At the finish!' : <><b>{fmtSteps(left)}</b> {unit} to {metro ? STATIONS[STEPS] : 'the finish'}</>}
           </h3>
           <p className="cr-muted">{metro ? <>Next stop: <b>{nextStop}</b></> : <>You are at <b>{fmtSteps(st.pos)} km</b></>} · at the end: a grade 5 and {metro ? `a ${cityOf(st.run).city} stamp` : `a ${raceOf(st.run).name} medal`}</p>
         </div>

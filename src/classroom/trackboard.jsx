@@ -15,8 +15,11 @@ import './track.css'
 */
 
 // a csoport vonala: a Central line valódi megállói, nyugatról kelet felé (16 = indulás + 15)
-export const STATIONS = ['Holland Park', 'Notting Hill Gate', 'Queensway', 'Lancaster Gate', 'Marble Arch', 'Bond Street', 'Oxford Circus',
-  'Tottenham Court Road', 'Holborn', 'Chancery Lane', "St Paul's", 'Bank', 'Liverpool Street', 'Bethnal Green', 'Mile End', 'Stratford']
+// a Central line West Acton → Epping: STEPS + 1 állomás (lépésenként egy megálló)
+export const STATIONS = ['West Acton', 'North Acton', 'East Acton', 'White City', "Shepherd's Bush", 'Holland Park', 'Notting Hill Gate', 'Queensway',
+  'Lancaster Gate', 'Marble Arch', 'Bond Street', 'Oxford Circus', 'Tottenham Court Road', 'Holborn', 'Chancery Lane', "St Paul's", 'Bank',
+  'Liverpool Street', 'Bethnal Green', 'Mile End', 'Stratford', 'Leyton', 'Leytonstone', 'Snaresbrook', 'South Woodford', 'Woodford',
+  'Buckhurst Hill', 'Loughton', 'Debden', 'Theydon Bois', 'Epping']
 // a városbélyegek sorrendje (futamonként egy): angol nyelvű városok metróival
 export const CITIES = [
   { city: 'London', line: 'Central line', ink: '#C8372D' }, { city: 'Glasgow', line: 'Subway', ink: '#E0782F' },
@@ -118,7 +121,7 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
       <header className="cr-trk__head">
         <div>
           <p className="cr-trk__kicker">{label}</p>
-          <h2 className="cr-trk__title">{theme === 'metro' ? <>Central line <span>· our line</span></> : <>15K track <span>· our race</span></>}</h2>
+          <h2 className="cr-trk__title">{theme === 'metro' ? <>Central line <span>· our line</span></> : <>{STEPS}K track <span>· our race</span></>}</h2>
         </div>
         {arrivals.length > 0 && (
           <motion.div className="cr-trk__arrivals" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
@@ -143,7 +146,7 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
         <span><i className="cr-trk__lg cr-trk__lg--step" />1 {theme === 'metro' ? 'stop' : 'km'} = a classwork 👍 (no yellow card)</span>
         <span><i className="cr-trk__lg cr-trk__lg--half" />homework done = ½</span>
         <span><StarIcon className="cr-trk__lgstar" />extra-work joker in this {theme === 'metro' ? 'trip' : 'race'}</span>
-        <b>{theme === 'metro' ? 'Stratford = grade 5 + a city stamp' : 'Finish line = grade 5 + a medal'}</b>
+        <b>{theme === 'metro' ? `${STATIONS[STEPS]} = grade 5 + a city stamp` : 'Finish line = grade 5 + a medal'}</b>
         <RulesButton onClick={() => setRules(true)} />
       </footer>
       {rules && <TrackRules theme={theme} onClose={() => setRules(false)} />}
@@ -232,7 +235,7 @@ function Run({ students, doc, detail = false }) {
   return (
     <div className="cr-run" style={{ '--lanes': students.length || 1 }}>
       <div className="cr-run__kms" aria-hidden="true">
-        {Array.from({ length: STEPS + 1 }, (_, i) => <span key={i} style={{ '--x': i / STEPS }}>{i === 0 ? 'Start' : i}</span>)}
+        {Array.from({ length: STEPS + 1 }, (_, i) => <span key={i} style={{ '--x': i / STEPS }}>{i === 0 ? 'Start' : i === 1 && STEPS > 20 ? '' : i}</span>)}
       </div>
       <div className="cr-run__track">
         {students.map(({ s, st }, i) => {
@@ -280,7 +283,7 @@ export function TrackStrip({ doc, cls, pub = null, onOpen, teacher = false }) {
   return (
     <section className={`cr-strip cr-strip--${theme}`} aria-label={metro ? 'Our line' : 'Our race'} style={{ '--tall': Math.min(tall, 6) }}>
       <header className="cr-strip__head">
-        <h3>{metro ? <>Central line <span>· our line</span></> : <>15K track <span>· our race</span></>}</h3>
+        <h3>{metro ? <>Central line <span>· our line</span></> : <>{STEPS}K track <span>· our race</span></>}</h3>
         {left != null && <span className="cr-strip__meta"><b>{left}</b> lessons left</span>}
         <RulesButton onClick={() => setRules(true)} />
         <button type="button" className="cr-btn cr-btn--sm cr-strip__open" onClick={onOpen}>{metro ? 'Open the whole line' : 'Open the whole race'}</button>

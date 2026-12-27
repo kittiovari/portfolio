@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS } from './track.js'
-import { StarIcon, CardIcon, Stamp, MedalIcon, cityOf, raceOf } from './trackboard.jsx'
+import { StarIcon, CardIcon, Stamp, MedalIcon, cityOf, raceOf, STATIONS } from './trackboard.jsx'
 import { StarMark, SparkIcon, CrownIcon, TicketIcon } from './trackicons.jsx'
 
 /*
@@ -41,7 +41,7 @@ export default function TrackRules({ theme = 'metro', onClose }) {
           {metro ? <Stamp city={cityOf(1)} small /> : <MedalIcon race={raceOf(1)} className="cr-rules__medal" />}
           <div>
             <h2>How it works</h2>
-            <p>{metro ? <>Ride the Central line to <b>Stratford</b>: {STEPS} stops = a <b>grade 5</b> and a new city stamp in your passport.</> : <>Run the <b>15K</b>: reach the finish line for a <b>grade 5</b> and a new medal on your wall.</>}</p>
+            <p>{metro ? <>Ride the Central line to <b>{STATIONS[STEPS]}</b>: {STEPS} stops = a <b>grade 5</b> and a new city stamp in your passport.</> : <>Run the <b>{STEPS}K</b>: reach the finish line for a <b>grade 5</b> and a new medal on your wall.</>}</p>
           </div>
         </header>
 
@@ -85,7 +85,7 @@ export default function TrackRules({ theme = 'metro', onClose }) {
           </li>
           <li>
             <span className="cr-rules__ic">{metro ? <Stamp city={cityOf(2)} small /> : <MedalIcon race={raceOf(2)} className="cr-rules__medal cr-rules__medal--sm" />}</span>
-            <span><b>After {metro ? 'Stratford' : 'the finish'}</b><small>Extra {steps} carry over into your next {trip}. Every {metro ? 'stamp' : 'medal'} is a new level: new avatar items and privileges unlock.</small></span>
+            <span><b>After {metro ? STATIONS[STEPS] : 'the finish'}</b><small>Extra {steps} carry over into your next {trip}. Every {metro ? 'stamp' : 'medal'} is a new level: new avatar items and privileges unlock.</small></span>
           </li>
         </ul>
         <div className="cr-rules__foot"><button className="cr-btn cr-btn--primary" onClick={onClose}>Got it</button></div>
