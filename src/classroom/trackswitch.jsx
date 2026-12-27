@@ -11,6 +11,9 @@ import { cityOf, raceOf, Stamp, MedalIcon, StarIcon } from './trackboard.jsx'
   diákonként hány 5-ös (bélyeg / érem) jön ki, hol tart most a vonalon, és hány hiányzó házi
   van ebben a félévben (minden 5. = 1-es). Bekapcsoláskor csak doc.trackFrom és doc.trackTheme íródik.
 */
+// a bekapcsolás engedélyezése (amíg az órai értékelés új képernyői nem készek, csak az előnézet használható)
+const SWITCH_READY = false
+
 export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPreview }) {
   const [theme, setTheme] = useState(themeOf(doc, cls))
   const metro = theme === 'metro'
@@ -77,7 +80,9 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
         <button className="cr-btn" onClick={() => onPreview(theme)}>Preview the {metro ? 'line' : 'race'}</button>
         <span className="cr-spacer" />
         <button className="cr-btn" onClick={onClose}>Not yet</button>
-        <button className="cr-btn cr-btn--primary" onClick={() => onSwitch(theme)}>Switch on</button>
+        {/* Bekapcsolás csak akkor, ha a tanóra végi csillagos képernyő és az új házi-ellenőrzés is kész:
+            addig a régi bejegyzések az átállás után már nem számítanának, és senki nem tudna haladni. */}
+        <button className="cr-btn cr-btn--primary" disabled={!SWITCH_READY} title={SWITCH_READY ? undefined : 'Available soon – once the end-of-lesson star screen is ready'} onClick={() => SWITCH_READY && onSwitch(theme)}>{SWITCH_READY ? 'Switch on' : 'Switch on – coming soon'}</button>
       </div>
     </Sheet>
   )
