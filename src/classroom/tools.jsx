@@ -6,6 +6,7 @@ import { dayKey, fmtTime, isAbsent, makeGroups, makeGroupsByCount, shortName, sh
 
 export const TOOLS = [
   { id: 'session', label: 'Timer & music', color: '#6A4BC4', icon: Icon.timer },
+  { id: 'board', label: 'Board', color: '#2B3A55', icon: Icon.board },
   { id: 'random', label: 'Random student', color: '#3F7D4E', icon: Icon.shuffle },
   { id: 'groups', label: 'Group maker', color: '#B4443B', icon: Icon.people },
   // Directions + Think–Pair–Share egy eszközben (steps.jsx)

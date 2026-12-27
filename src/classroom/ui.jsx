@@ -138,6 +138,7 @@ export const Icon = {
   pause: svg('M9 6v12M15 6v12'),
   play: svg('M8 5.5v13l10.5-6.5z'),
   reset: svg('M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4'),
+  board: svg(<><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M7 8.5h7M7 11.5h10M9 16l-2 4M15 16l2 4" /></>),
   pencil: svg('M15.5 5.5l3 3L8 19H5v-3zM13.5 7.5l3 3'),
   trash: svg('M5 7h14M10 11v6M14 11v6M6.5 7l1 12.5h9l1-12.5M9.5 7V4.5h5V7'),
   download: svg('M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14'),

@@ -26,6 +26,7 @@ import Podium, { TrophyIcon } from '../classroom/podium.jsx'
 import TrackBoard from '../classroom/trackboard.jsx'
 import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackLanes from '../classroom/tracklanes.jsx'
+import { BoardWriter } from '../classroom/boardwriter.jsx'
 import TrackSwitch from '../classroom/trackswitch.jsx'
 import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
@@ -651,6 +652,7 @@ export default function Classroom({ clsId = null }) {
             <button className="cr-dockbtn" onClick={() => setModal({ kind: trackIsOn(doc) ? 'track' : 'trackswitch' })} disabled={!doc.students.length} title="Where is everyone on the way to the next grade 5?"><TrackIcon run={trackTheme(doc, cls) === 'run'} />{trackTheme(doc, cls) === 'run' ? 'Our race' : 'Our line'}</button>
             {!trackOn && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'podium' })} disabled={!doc.students.length} title="End of the lesson – who collected the most points today?"><TrophyIcon />Podium</button>}
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'board' })} title="Put any text on the board, big – with an optional timer"><Icon.board />Board</button>
             {/* gyors jegyzet óra közben (csak a tanárnak) */}
             <button className="cr-dockbtn cr-dockbtn--notes" onClick={() => setModal({ kind: 'notes' })} title="Quick note – things to do after the lesson">
               <Icon.pencil />Notes{openNotes(doc) > 0 && <i className="cr-dockbtn__n">{openNotes(doc)}</i>}
@@ -790,6 +792,7 @@ export default function Classroom({ clsId = null }) {
           <SessionSetup key="session" doc={doc} update={update} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined}
             onStart={(s) => { setSession(s); closeModal() }} />
         )}
+        {modal?.kind === 'tool' && modal.id === 'board' && <BoardWriter key="board" doc={doc} update={update} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} onClose={closeModal}
             onGive={(id) => givePoints([id])} />
