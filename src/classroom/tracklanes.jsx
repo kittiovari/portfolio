@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, fmtSteps, trackFor } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
@@ -36,14 +36,20 @@ function NotePop({ title, half = false, init = null, onGive, onClose }) {
   )
 }
 
+// Amíg teljes képernyős jelenet (vagy kiválósági döntés) látszik, a pálya „visszatartja” a mozgást:
+// az avatarok a jelenet bezárása után indulnak, kiemelve – így jól követhető, ki hová lépett.
+const Hold = createContext(false)
+
 // Előrelépéskor újraindítható animáció: a lépés után egy ideig 'is-go' (döcögés / futás), a végén ugrás.
 function Mover({ pos, metro, children }) {
+  const hold = useContext(Hold)
   const prev = useRef(pos)
   const [go, setGo] = useState(0)
   useEffect(() => {
+    if (hold) return
     if (pos > prev.current) setGo((n) => n + 1)
     prev.current = pos
-  }, [pos])
+  }, [pos, hold])
   useEffect(() => {
     if (!go) return undefined
     const t = setTimeout(() => setGo(0), metro ? 2200 : 1700)
@@ -65,7 +71,21 @@ function TrackCell({ pct, fin, metro, className, onClick, children }) {
   // a szint (kocsiszín / pályaburkolat) csak akkor vált, amikor a diák az új futam elején feltűnik
   const [lv, setLv] = useState(fin)
   const prevFin = useRef(fin)
+  const hold = useContext(Hold)
+  // kiemelés: a mozgás idejére a sáv és az avatar felragyog
+  const [moved, setMoved] = useState(0)
+  const prevPct = useRef(pct)
   useEffect(() => {
+    if (hold) return undefined
+    const changed = fin !== prevFin.current || pct > prevPct.current
+    prevPct.current = pct
+    if (!changed) return undefined
+    setMoved((n) => n + 1)
+    const t = setTimeout(() => setMoved(0), fin > prevFin.current ? (metro ? 4200 : 3600) : 2200)
+    return () => clearTimeout(t)
+  }, [pct, fin, metro, hold])
+  useEffect(() => {
+    if (hold) return undefined
     if (fin > prevFin.current) {
       prevFin.current = fin
       setJump(false); setShown(100)
@@ -78,15 +98,15 @@ function TrackCell({ pct, fin, metro, className, onClick, children }) {
     prevFin.current = fin
     setShown(pct); setLv(fin)
     return undefined
-  }, [pct, fin, metro])
+  }, [pct, fin, metro, hold])
   const sf = surfaceOf(lv)
   return (
-    <div className={`${className} ${jump ? 'is-jump' : ''} ${metro ? '' : `is-sf-${sf.id}`}`} style={{ '--p': shown, ...(metro ? carVars(carOf(lv)) : null) }}
+    <div className={`${className} ${jump ? 'is-jump' : ''} ${moved ? 'is-moved' : ''} ${metro ? '' : `is-sf-${sf.id}`}`} style={{ '--p': shown, ...(metro ? carVars(carOf(lv)) : null) }}
       data-level={metro ? carOf(lv).name : sf.name} onClick={onClick}>{children}</div>
   )
 }
 
-export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected, onToggle, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
+export default function TrackLanes({ hold = false, doc, map, metro, lesson, absentOn, selected, onToggle, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
   const [pop, setPop] = useState(null) // { sid, kind: 'extra' | 'excel' }
   // az órán utoljára megadott jegyzet (és érték) – a következő diáknál ezzel nyílik az ablak
   const [last, setLast] = useState({})
@@ -101,6 +121,7 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
   const lessonName = String(lesson).includes('@') ? lessonLabel(lesson, undefined, doc) : lessonLabel(date)
 
   return (
+    <Hold.Provider value={hold}>
     <section className={`cr-lanes cr-lanes--${metro ? 'metro' : 'run'}`} aria-label={metro ? 'Our line' : 'Our race'}>
       <header className="cr-lanes__head">
         <label className="cr-lanes__all" title={allOn ? 'Select nobody' : 'Select everyone present'}>
@@ -235,5 +256,6 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
         <small className="cr-muted">Tap a lane to select · hover an avatar for the history</small>
       </footer>
     </section>
+    </Hold.Provider>
   )
 }

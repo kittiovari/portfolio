@@ -1091,3 +1091,51 @@
 .cr .cr-lane__btn i.cr-lane__cc.is-crown.is-full { background: #3E8E63; color: #fff; }
 /* a fejléc ikonjai a színes változatot mutatják, halványan */
 .cr .cr-lanes__cols .cr-ico :is(.cr-ico__body, .cr-ico__base, .cr-ico__ring, .cr-ico__sep, .cr-ico__bell) { stroke: #8E7F92; }
+
+/* ── To-do: e-KRÉTA jegyek + saját teendők ── */
+.cr-kreta { margin-bottom: 0.6rem; padding-bottom: 0.5rem; border-bottom: 1px dashed rgba(36, 20, 34, 0.14); }
+.cr-kreta__h { display: flex; align-items: center; gap: 0.4rem; }
+.cr-kreta__h em { margin-left: auto; min-width: 1.2rem; padding: 0 0.4rem; border-radius: 99px; background: #6366E0; color: #fff; font-style: normal; font-weight: 800; text-align: center; }
+.cr-kreta__logo { display: inline-grid; place-items: center; width: 1rem; height: 1rem; border-radius: 4px; background: #2F5DA8; color: #fff; font-style: normal; font-weight: 900; font-size: 0.7rem; }
+.cr-kreta__row { display: flex; align-items: center; gap: 0.55rem; }
+.cr-kreta__grade { display: inline-grid; place-items: center; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 8px; font-size: 1rem; font-weight: 900; }
+.cr-kreta__grade.is-5 { background: #E1F1E7; color: #2F7550; box-shadow: inset 0 0 0 1.5px #BFE0CB; }
+.cr-kreta__grade.is-1 { background: #FBE6DE; color: #B4443B; box-shadow: inset 0 0 0 1.5px #F2C7B6; }
+.cr-kreta__txt { display: flex; flex-direction: column; min-width: 0; }
+.cr-kreta__txt small { color: #6B5A69; font-size: 0.78rem; }
+.cr-kreta__row.is-done { opacity: 0.55; }
+.cr-kreta__row.is-done .cr-kreta__txt b { text-decoration: line-through; }
+.cr-lnotes__kreta { color: #4B4EC4; font-weight: 700; }
+
+/* ── joker kártya 🃏 ── */
+.cr-ico .cr-ico__star { fill: none; stroke: #CBC0C8; stroke-width: 1.3; stroke-linejoin: round; }
+.cr-ico .cr-ico__pip { fill: #CBC0C8; stroke: none; }
+.cr .cr-lane__btn .cr-ico--spark .cr-ico__body { fill: #fff; }
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico--spark:not(.is-on) .cr-ico__star { stroke: #7A6A86; }
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico--spark:not(.is-on) .cr-ico__pip { fill: #7A6A86; }
+.cr .cr-lane__btn:has(.cr-ico--spark.is-on) { background: #FCE4EE; box-shadow: inset 0 0 0 1.5px #F5C0D4; }
+.cr-ico--spark.is-on .cr-ico__body, .cr .cr-ico--spark.is-on .cr-ico__body { fill: #fff; stroke: #C23A6E; stroke-width: 1.8; }
+.cr-ico--spark.is-on .cr-ico__sep, .cr .cr-lane__btn .cr-ico--spark.is-on .cr-ico__sep { fill: #E25A8C; stroke: #C23A6E; }
+.cr-ico--spark.is-on .cr-ico__star { fill: #F5C23A; stroke: #C9930E; }
+.cr-ico--spark.is-on .cr-ico__pip { fill: #C23A6E; }
+.cr-lanes__cols .cr-ico--spark .cr-ico__star { stroke: #8E7F92; }
+.cr-lanes__cols .cr-ico--spark .cr-ico__pip { fill: #8E7F92; }
+/* megadáskor: a kártya megfordul és felpattan; hoverkor finoman megbillen */
+.cr-ico--spark { transform-origin: 50% 70%; }
+.cr-ico--spark.is-anim { animation: cr-ico-flip 0.8s cubic-bezier(.3, 1.4, .5, 1); }
+.cr-ico--spark.is-anim .cr-ico__bell { animation: none; }
+@keyframes cr-ico-flip { 0% { transform: perspective(60px) rotateY(0) scale(0.8); } 45% { transform: perspective(60px) rotateY(180deg) translateY(-4px) scale(1.18); } 100% { transform: perspective(60px) rotateY(360deg) scale(1); } }
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico--spark { animation: cr-ico-card-tilt 1.4s ease-in-out infinite; }
+.cr .cr-lane__btn:hover:not(:disabled) .cr-ico--spark.is-anim { animation: cr-ico-flip 0.8s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes cr-ico-card-tilt { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { .cr-ico--spark.is-anim, .cr .cr-lane__btn:hover:not(:disabled) .cr-ico--spark { animation: none; } }
+
+/* ── a jelenet után induló mozgás kiemelése ── */
+.cr-lane__track.is-moved { z-index: 3; }
+.cr-lane__track.is-moved::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(90deg, rgba(255, 212, 59, 0) 0, rgba(255, 212, 59, 0.28) 50%, rgba(255, 212, 59, 0) 100%); background-size: 40% 100%; background-repeat: no-repeat; animation: cr-lane-sweep 1.4s ease-in-out; }
+@keyframes cr-lane-sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.cr-lanes--run .cr-lane__track.is-moved .cr-lane__me { box-shadow: 0 0 0 4px #FFD43B, 0 0 22px 6px rgba(255, 212, 59, 0.7), 0 3px 8px -3px rgba(36, 20, 34, 0.45); }
+.cr-lanes--metro .cr-lane__track.is-moved .cr-lane__car { box-shadow: inset 0 0 0 2px #241422, 0 0 0 3px #FFD43B, 0 0 22px 6px rgba(255, 212, 59, 0.65); }
+.cr-lane__track.is-moved .cr-lane__me { z-index: 4; }
+@media (prefers-reduced-motion: reduce) { .cr-lane__track.is-moved::after { animation: none; } }
+.cr-nowrap { white-space: nowrap; }

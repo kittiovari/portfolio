@@ -185,7 +185,7 @@ export function trackOf(events = [], opts = {}) {
   const list = entriesOf(events, opts).sort((a, b) => a.t - b.t)
   const by = new Map()
   const get = (s) => {
-    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, history: [], runFrom: 0, carry: 0 })
+    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, grades: [], history: [], runFrom: 0, carry: 0 })
     return by.get(s)
   }
   for (let x of list) {
@@ -193,7 +193,10 @@ export function trackOf(events = [], opts = {}) {
     if (x.kind === 'nohw') {
       st.missesAll += 1
       // a hiányzó házi félévente számít (minden MISS_PER_ONE. = 1-es)
-      if ((day(x.t) >= split) === inSecond) st.misses += 1
+      if ((day(x.t) >= split) === inSecond) {
+        st.misses += 1
+        if (st.misses % MISS_PER_ONE === 0) st.grades.push({ type: 'hw1', grade: 1, n: st.misses / MISS_PER_ONE, t: x.t, l: x.l, key: `hw1|${split}|${st.misses / MISS_PER_ONE}` })
+      }
       st.history.push({ ...x, gain: 0 })
       continue
     }
@@ -202,13 +205,17 @@ export function trackOf(events = [], opts = {}) {
       // félévi számláló: az 5. lapnál 1-es, és a számláló újraindul
       if ((day(x.t) >= split) === inSecond) {
         st.cardCount += 1
-        if (st.cardCount >= CARD_PER_ONE) { st.cardOnes += 1; st.cardCount = 0 }
+        if (st.cardCount >= CARD_PER_ONE) {
+          st.cardOnes += 1; st.cardCount = 0
+          st.grades.push({ type: 'card1', grade: 1, n: st.cardOnes, t: x.t, l: x.l, key: `card1|${split}|${st.cardOnes}` })
+        }
       }
       st.history.push({ ...x, gain: 0 })
       continue
     }
     if (x.kind === 'bonus' && (x.v > 0 || x.cancel) && (day(x.t) >= split) === inSecond) {
       st.excels += 1
+      if (st.excels % EXCEL_PER_FIVE === 0) st.grades.push({ type: 'excel5', grade: 5, n: st.excels / EXCEL_PER_FIVE, t: x.t, l: x.l, key: `excel5|${split}|${st.excels / EXCEL_PER_FIVE}` })
       // a diák döntése: a kiválósággal kiüt egy (még 1-esbe nem számított) sárga lapot – ilyenkor nincs +½
       if (x.cancel && st.cardCount > 0) { st.cardCount -= 1; st.cardsCancelled += 1; x = { ...x, cancels: true } }
     }
@@ -220,6 +227,7 @@ export function trackOf(events = [], opts = {}) {
     while (st.total >= (st.finishes + 1) * STEPS) {
       st.finishes += 1
       st.finishTimes.push(x.t)
+      st.grades.push({ type: 'finish', grade: 5, n: st.finishes, t: x.t, l: x.l, key: `finish|${st.finishes}` })
       st.jokers = 0 // új futam: újra jár a joker
       st.runFrom = st.history.length // az aktuális futam bejegyzései innen kezdődnek
       st.carry = st.total - st.finishes * STEPS // a célba érő bejegyzésből átvitt rész
@@ -237,7 +245,7 @@ export function trackOf(events = [], opts = {}) {
   return by
 }
 
-export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, history: [], runFrom: 0, carry: 0 })
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], history: [], runFrom: 0, carry: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
 // be van-e kapcsolva az új rendszer a csoportnál: trackLive (az eddigi pontbejegyzésekből számolva)
 // vagy trackFrom (onnantól az új, órai értékelés bejegyzései számítanak)

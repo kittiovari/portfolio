@@ -116,6 +116,14 @@ export default function Classroom({ clsId = null }) {
   const [flashes, setFlashes] = useState([])
   // kiválóság-döntésre váró diákok (sárga lap kiütése vagy +½)
   const [choice, setChoice] = useState([])
+  // a pálya mozgását a jelenetek bezárása (és egy rövid kifakulás) után engedjük el – így jól látható
+  const sceneOn = flashes.length > 0 || choice.length > 0
+  const [laneHold, setLaneHold] = useState(false)
+  useEffect(() => {
+    if (sceneOn) { setLaneHold(true); return undefined }
+    const t = setTimeout(() => setLaneHold(false), 500)
+    return () => clearTimeout(t)
+  }, [sceneOn])
   const pushFlash = (f) => setFlashes((q) => [...q, { key: `${Date.now()}-${Math.random()}`, ...f }])
   const [muted, setMutedState] = useState(isMuted())
   const [session, setSession] = useState(null) // futó „Időzítő és zene”
@@ -250,17 +258,17 @@ export default function Classroom({ clsId = null }) {
         if (b.finishes > a.finishes) finishers.push(who(id, { finishes: b.finishes }))
         if (kind === 'card') {
           cardInfo[id] = { n: b.cardOnes > a.cardOnes ? CARD_PER_ONE : b.cardCount, one: b.cardOnes > a.cardOnes }
-          if (b.cardOnes > a.cardOnes) msgs.push(`${nm(id)}: ${CARD_PER_ONE}th yellow card – grade 1 for classwork into e-KRÉTA`)
+          if (b.cardOnes > a.cardOnes) msgs.push(`${nm(id)}: ${CARD_PER_ONE}th yellow card – grade 1 for classwork added to To-do (e-KRÉTA)`)
           else msgs.push(`${nm(id)}: ${cardInfo[id].n}/${CARD_PER_ONE} yellow cards this semester – an excellence cancels one`)
         }
         if (kind === 'excel') {
           excelInfo[id] = { n: (b.excels % EXCEL_PER_FIVE) || (b.excels ? EXCEL_PER_FIVE : 0), five: b.excelFives > a.excelFives, cancel: b.cardsCancelled > a.cardsCancelled ? b.cardCount : null }
           if (b.cardsCancelled > a.cardsCancelled) msgs.push(`${nm(id)}: excellence cancels a yellow card – now ${b.cardCount}/${CARD_PER_ONE}`)
-          if (b.excelFives > a.excelFives) msgs.push(`👑 ${nm(id)}: ${EXCEL_PER_FIVE}th excellence – grade 5 for classwork into e-KRÉTA`)
+          if (b.excelFives > a.excelFives) msgs.push(`👑 ${nm(id)}: ${EXCEL_PER_FIVE}th excellence – grade 5 for classwork added to To-do (e-KRÉTA)`)
           else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${EXCEL_PER_FIVE} excellence this semester`)
         }
-        if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 into e-KRÉTA`)
-        if (b.ones > a.ones) msgs.push(`${nm(id)}: ${MISS_PER_ONE}th missing homework – grade 1 into e-KRÉTA`)
+        if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
+        if (b.ones > a.ones) msgs.push(`${nm(id)}: ${MISS_PER_ONE}th missing homework – grade 1 added to To-do (e-KRÉTA)`)
         else if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses % MISS_PER_ONE}/${MISS_PER_ONE} towards a grade 1`)
         if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${trackTheme(doc, cls) === 'run' ? 'race' : 'trip'}`)
       }
@@ -566,7 +574,7 @@ export default function Classroom({ clsId = null }) {
 
       <main className="cr-main">
         {view === 'students' && trackOn && mode !== 'attendance' ? (
-          <TrackLanes doc={doc} map={trackMap} metro={trackTheme(doc, cls) === 'metro'} lesson={markLesson}
+          <TrackLanes hold={sceneOn || laneHold} doc={doc} map={trackMap} metro={trackTheme(doc, cls) === 'metro'} lesson={markLesson}
             absentOn={(id) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[id] === 'absent'}
             selected={selected}
             onToggle={(id) => setSelected((set) => { const n = new Set(set); n.has(id) ? n.delete(id) : n.add(id); return n })}

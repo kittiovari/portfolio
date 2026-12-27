@@ -47,15 +47,17 @@ export function StarMark({ on = false, className = '' }) {
   )
 }
 
-// szorgalmi joker: udvari bolond sapkája – két lelógó, csengős csúcs (nem keverhető a koronával)
+// szorgalmi joker: joker kártya 🃏 (jól látható, nem keverhető a koronával)
 export function SparkIcon({ on = false, className = '' }) {
   const anim = useAnim(on)
   return (
     <svg viewBox="0 0 24 24" className={`cr-ico cr-ico--spark ${on ? 'is-on' : ''} ${anim} ${className}`} aria-hidden="true">
-      <path d="M6 17.3C5.4 11.4 6.4 6.6 9.8 4.6 7.2 5.2 4.4 7.6 3.1 11c3.6-.9 7.1 0 8.9 2.3 1.8-2.3 5.3-3.2 8.9-2.3-1.3-3.4-4.1-5.8-6.7-6.4 3.4 2 4.4 6.8 3.8 12.7z" className="cr-ico__body" />
-      <rect x="5" y="17.3" width="14" height="3.1" rx="1.2" className="cr-ico__body" />
-      <circle cx="3.1" cy="12.6" r="1.6" className="cr-ico__bell" />
-      <circle cx="20.9" cy="12.6" r="1.6" className="cr-ico__bell" />
+      {/* joker kártya 🃏: hátul egy második lap, elöl a joker csillaggal és sarokjelekkel */}
+      <rect x="8.6" y="2.6" width="11.6" height="16" rx="2" transform="rotate(10 14.4 10.6)" className="cr-ico__sep" />
+      <rect x="3.6" y="4.4" width="12.4" height="17" rx="2.2" transform="rotate(-8 9.8 12.9)" className="cr-ico__body" />
+      <path d="M9.8 8.6l1.15 2.45 2.65.3-1.97 1.8.55 2.6-2.38-1.36-2.38 1.36.55-2.6-1.97-1.8 2.65-.3z" transform="rotate(-8 9.8 12.9)" className="cr-ico__star" />
+      <circle cx="6.4" cy="7.3" r="0.9" className="cr-ico__pip" />
+      <circle cx="13.3" cy="18.4" r="0.9" className="cr-ico__pip" />
     </svg>
   )
 }
