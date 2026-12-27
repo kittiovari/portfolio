@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { pickName } from './model.js'
+import { SparkIcon } from './trackicons.jsx'
 import { STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, lessonsLeftOf, trackFromPublic } from './track.js'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
@@ -145,7 +146,7 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
       <footer className="cr-trk__legend">
         <span><i className="cr-trk__lg cr-trk__lg--step" />1 {theme === 'metro' ? 'stop' : 'km'} = a classwork 👍 (no yellow card)</span>
         <span><i className="cr-trk__lg cr-trk__lg--half" />homework done = ½</span>
-        <span><StarIcon className="cr-trk__lgstar" />extra-work joker in this {theme === 'metro' ? 'trip' : 'race'}</span>
+        <span><SparkIcon on className="cr-trk__lgstar" />extra-work joker in this {theme === 'metro' ? 'trip' : 'race'}</span>
         <b>{theme === 'metro' ? `${STATIONS[STEPS]} = grade 5 + a city stamp` : 'Finish line = grade 5 + a medal'}</b>
         <RulesButton onClick={() => setRules(true)} />
       </footer>
@@ -216,7 +217,7 @@ function Metro({ students, doc, detail = false }) {
             {list.map(({ s, st }, i) => (
               <motion.div key={s.id} className="cr-rider" initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + ci * 0.04 + i * 0.05 }}>
                 {(() => {
-                  const face = <span className="cr-rider__face"><Avatar a={s.avatar} />{st.jokers > 0 && <StarIcon className="cr-rider__star" />}{st.finishes > 0 && <i className="cr-rider__fives" title={detail ? undefined : `${st.finishes} stamp${st.finishes === 1 ? '' : 's'}`}>{st.finishes}</i>}</span>
+                  const face = <span className="cr-rider__face"><Avatar a={s.avatar} />{st.jokers > 0 && <SparkIcon on className="cr-rider__star" />}{st.finishes > 0 && <i className="cr-rider__fives" title={detail ? undefined : `${st.finishes} stamp${st.finishes === 1 ? '' : 's'}`}>{st.finishes}</i>}</span>
                   return detail ? <HoverInfo content={<TrackHistory st={st} metro />}>{face}</HoverInfo> : face
                 })()}
                 <b>{pickName(s, doc.students)}</b>
@@ -294,8 +295,8 @@ export function TrackStrip({ doc, cls, pub = null, onOpen, teacher = false }) {
             <span key={p} className="cr-strip__col" style={{ '--x': p / STEPS }}>
               {list.slice(0, 6).map(({ s, st }) => (
                 teacher
-                  ? <HoverInfo key={s.id} className="cr-strip__face" content={<><b className="cr-thist__who">{pickName(s, doc.students)}</b><TrackHistory st={st} metro={metro} max={10} /></>}><Avatar a={s.avatar} />{st.jokers > 0 && <StarIcon className="cr-strip__star" />}</HoverInfo>
-                  : <span key={s.id} className="cr-strip__face" title={`${pickName(s, doc.students)} · ${fmtSteps(st.pos)}`}><Avatar a={s.avatar} />{st.jokers > 0 && <StarIcon className="cr-strip__star" />}</span>
+                  ? <HoverInfo key={s.id} className="cr-strip__face" content={<><b className="cr-thist__who">{pickName(s, doc.students)}</b><TrackHistory st={st} metro={metro} max={10} /></>}><Avatar a={s.avatar} />{st.jokers > 0 && <SparkIcon on className="cr-strip__star" />}</HoverInfo>
+                  : <span key={s.id} className="cr-strip__face" title={`${pickName(s, doc.students)} · ${fmtSteps(st.pos)}`}><Avatar a={s.avatar} />{st.jokers > 0 && <SparkIcon on className="cr-strip__star" />}</span>
               ))}
               {list.length > 6 && <small>+{list.length - 6}</small>}
             </span>

@@ -3,10 +3,10 @@ import Avatar from './Avatar.jsx'
 import { LEVELS } from './levels.js'
 import { LevelBadge, LockMark, RewardMark, REWARDS, unlocksAt } from './progress.jsx'
 import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
-import { STATIONS, cityOf, raceOf, StarIcon, MedalIcon, Stamp } from './trackboard.jsx'
+import { STATIONS, cityOf, raceOf, MedalIcon, Stamp } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import TrackEditor from './trackedit.jsx'
-import { SparkIcon, CrownIcon } from './trackicons.jsx'
+import { SparkIcon, CrownIcon, StarMark } from './trackicons.jsx'
 import './track.css'
 
 /*
@@ -70,7 +70,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
               {i === STEPS ? '5' : null}
             </span>
           ))}
-          <span className="cr-my__me" style={{ '--x': st.pos / STEPS }}><Avatar a={avatar} />{st.jokers > 0 && <StarIcon className="cr-my__mestar" />}</span>
+          <span className="cr-my__me" style={{ '--x': st.pos / STEPS }}><Avatar a={avatar} />{st.jokers > 0 && <SparkIcon on className="cr-my__mestar" />}</span>
           <span className="cr-my__ends"><small>{STATIONS[0]}</small><small>{STATIONS[STEPS]}</small></span>
         </div>
       ) : (
@@ -78,7 +78,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
           <div className="cr-my__kms">{Array.from({ length: STEPS + 1 }, (_, i) => <span key={i} style={{ '--x': i / STEPS }}>{i === 0 ? 'Start' : i === STEPS ? 'Finish' : i % 5 ? '' : `${i} km`}</span>)}</div>
           <div className="cr-my__track">
             <i className="cr-my__trail" />
-            <span className="cr-my__me" style={{ '--x': st.pos / STEPS }}><Avatar a={avatar} />{st.jokers > 0 && <StarIcon className="cr-my__mestar" />}</span>
+            <span className="cr-my__me" style={{ '--x': st.pos / STEPS }}><Avatar a={avatar} />{st.jokers > 0 && <SparkIcon on className="cr-my__mestar" />}</span>
             <span className="cr-my__finish" aria-hidden="true" />
           </div>
         </div>
@@ -87,7 +87,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
       <div className="cr-my__stats">
         <div className="cr-my__stat">
           <small>Jokers this {metro ? 'trip' : 'race'}</small>
-          <span className="cr-my__stars">{Array.from({ length: JOKER_CAP }, (_, i) => <StarIcon key={i} filled={i < st.jokers} className={`cr-my__star ${i < st.jokers ? '' : 'is-off'}`} />)}</span>
+          <span className="cr-my__stars">{Array.from({ length: JOKER_CAP }, (_, i) => <SparkIcon key={i} on={i < st.jokers} className={`cr-my__star ${i < st.jokers ? '' : 'is-off'}`} />)}</span>
           <p>{st.jokerRoom > 0 ? `${fmtSteps(st.jokerRoom)} more ${st.jokerRoom > 1 ? 'steps' : 'step'} from extra work` : 'Full – new jokers on your next ' + (metro ? 'trip' : 'race')}</p>
         </div>
         <div className={`cr-my__stat ${st.missesLeft <= 1 ? 'is-warn' : ''}`}>
@@ -125,7 +125,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
               const gain = x.gain || 0
               return (
                 <li key={i} className={`is-${x.kind}`}>
-                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarIcon className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <SparkIcon on className="cr-my__ic" /> : x.kind === 'bonus' ? <CrownIcon on className="cr-my__ic" /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
+                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarMark on className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <SparkIcon on className="cr-my__ic" /> : x.kind === 'bonus' ? <CrownIcon on className="cr-my__ic" /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
                   <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{x.edited ? ' · edited by the teacher' : (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why) ? ` · ${x.why}` : m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
                   <em className={gain ? 'is-plus' : x.kind === 'nohw' ? 'is-miss' : ''}>{gain ? `+${fmtSteps(gain)}` : x.kind === 'nohw' ? `${'●'}` : '–'}</em>
                 </li>

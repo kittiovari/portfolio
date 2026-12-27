@@ -3,7 +3,8 @@ import Avatar from './Avatar.jsx'
 import { Sheet } from './ui.jsx'
 import { pickName, fullName, sortStudents } from './model.js'
 import { STEPS, MISS_PER_ONE, trackOf, trackFor, themeOf, fmtSteps } from './track.js'
-import { cityOf, raceOf, Stamp, MedalIcon, StarIcon } from './trackboard.jsx'
+import { cityOf, raceOf, Stamp, MedalIcon } from './trackboard.jsx'
+import { SparkIcon } from './trackicons.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
 
 /*
@@ -69,7 +70,7 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
                 <td><span className="cr-tsw__who"><span className="cr-tsw__face"><Avatar a={s.avatar} /></span><span title={fullName(s)}>{pickName(s, doc.students)}</span></span></td>
                 <td><span className="cr-tsw__fives">{st.finishes ? <><b>{st.finishes}</b><span className="cr-tsw__pips">{Array.from({ length: Math.min(st.finishes, 8) }, (_, i) => <i key={i} style={{ background: metro ? cityOf(i + 1).ink : raceOf(i + 1).fill }} />)}</span></> : <span className="cr-muted">–</span>}</span></td>
                 <td><HoverInfo content={<TrackHistory st={st} metro={metro} />}><span className="cr-tsw__bar"><i style={{ width: `${(st.pos / STEPS) * 100}%` }} /></span><b className="cr-tsw__pos">{fmtSteps(st.pos)}</b></HoverInfo></td>
-                <td><HoverInfo content={<TrackHistory st={st} only="joker" metro={metro} />}>{st.jokers ? <span className="cr-tsw__jk"><StarIcon className="cr-tsw__star" />{fmtSteps(st.jokers)}</span> : <span className="cr-muted">–</span>}</HoverInfo></td>
+                <td><HoverInfo content={<TrackHistory st={st} only="joker" metro={metro} />}>{st.jokers ? <span className="cr-tsw__jk"><SparkIcon on className="cr-tsw__star" />{fmtSteps(st.jokers)}</span> : <span className="cr-muted">–</span>}</HoverInfo></td>
                 <td>{st.misses ? <>{st.misses}<small className="cr-muted"> · {st.missesLeft} to the next 1</small></> : <span className="cr-muted">0</span>}</td>
                 <td>{st.ones ? <b className="cr-tsw__one">{st.ones}</b> : <span className="cr-muted">–</span>}</td>
               </tr>

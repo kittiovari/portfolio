@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { lessonTimeline, lessonLabel, splitKey, dayKey } from './model.js'
 import { trackOf, trackFor, trackOpts, fixEvent, fmtSteps, JOKER_CAP } from './track.js'
-import { StarIcon } from './trackboard.jsx'
+import { StarMark } from './trackicons.jsx'
 
 /*
   Utólagos javítás (csak tanár): óránként a lecke-pont és a házi állapota, a jokerek értéke,
@@ -19,7 +19,7 @@ function Seg({ value, options, onPick, label }) {
       {options.map(([id, text, title]) => (
         <button key={id} type="button" role="radio" aria-checked={value === id} title={title}
           className={`${value === id ? 'is-on' : ''} is-${id}`} onClick={() => value !== id && onPick(id)}>
-          {id === 'point' ? <StarIcon className="cr-ted__ic" /> : id === 'card' ? <i className="cr-ted__card" /> : null}{text}
+          {id === 'point' ? <StarMark on className="cr-ted__ic" /> : id === 'card' ? <i className="cr-ted__card" /> : null}{text}
         </button>
       ))}
     </span>
