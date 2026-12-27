@@ -53,7 +53,7 @@ export default function CardFlash({ students, onDone }) {
           {students.slice(0, 8).map((s) => (
             <span key={s.id} className={`cr-cflash__st ${s.one ? 'is-one' : ''}`}><span className="cr-cflash__av"><Avatar a={s.avatar} /></span><b>{s.name}</b>
               {s.n > 0 && (
-                <span className="cr-cflash__count" aria-label={`${s.n} of 5 yellow cards this semester`}>
+                <span className="cr-cflash__count" aria-label={`${s.n} of 5 yellow cards`}>
                   {Array.from({ length: 5 }, (_, i) => (
                     <motion.i key={i} className={i < s.n ? 'is-on' : ''} initial={i === s.n - 1 && !still ? { scale: 0, rotate: -40 } : false}
                       animate={{ scale: 1, rotate: -8 }} transition={{ delay: 1.1, type: 'spring', stiffness: 400, damping: 14 }} />
@@ -67,7 +67,7 @@ export default function CardFlash({ students, onDone }) {
         </div>
         {ones.length > 0 && (
           <motion.p className="cr-cflash__one" initial={still ? false : { scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.4, type: 'spring' }}>
-            5th yellow card this semester – grade 1 for classwork{many ? `: ${ones.map((s) => s.name).join(', ')}` : ''}
+            5th yellow card – grade 1 for classwork{many ? `: ${ones.map((s) => s.name).join(', ')}` : ''}
           </motion.p>
         )}
         <p>No classwork 👍 this lesson – nobody steps back on the track.</p>

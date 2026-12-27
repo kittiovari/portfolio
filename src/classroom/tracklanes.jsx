@@ -225,9 +225,9 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
                   {pop?.sid === s.id && pop.kind === 'extra' && <NotePop title="Extra work joker" init={lastOf('extra')} onGive={(x) => { remember('extra', x); mark('extra', x) }} onClose={() => setPop(null)} />}
                 </span>
                 <span className="cr-lane__popwrap">
-                  <Tip head={`Excellence · +½ · ${(st.excels % EXCEL_PER_FIVE) || (st.excels ? EXCEL_PER_FIVE : 0)}/${EXCEL_PER_FIVE} this semester`} lines={[
+                  <Tip head={`Excellence · +½ · ${(st.excels % EXCEL_PER_FIVE) || (st.excels ? EXCEL_PER_FIVE : 0)}/${EXCEL_PER_FIVE}`} lines={[
                     excels ? `Given this lesson${excels > 1 ? ` ×${excels}` : ''}` : 'None this lesson',
-                    `Every ${EXCEL_PER_FIVE}th excellence in a semester = grade 5 for classwork${st.excelFives ? ` (${st.excelFives}× so far)` : ''}`,
+                    `Every ${EXCEL_PER_FIVE}th excellence = grade 5 for classwork${st.excelFives ? ` (${st.excelFives}× so far)` : ''}`,
                     ...(st.cardCount ? [`Also cancels a yellow card (${st.cardCount}/${CARD_PER_ONE} now)`] : []),
                     off ? 'Absent – can’t be marked' : 'Click: give +½',
                   ]}>
@@ -235,9 +235,9 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
                     onClick={() => mark('excel', { note: '' })}><CrownIcon on={excels > 0} />{st.excels > 0 && <i className={`cr-lane__cc is-crown ${st.excels % EXCEL_PER_FIVE === 0 ? 'is-full' : ''}`}>{(st.excels % EXCEL_PER_FIVE) || EXCEL_PER_FIVE}/{EXCEL_PER_FIVE}</i>}</button>
                   </Tip>
                 </span>
-                <Tip head={`Yellow card · ${st.cardCount}/${CARD_PER_ONE} this semester`} lines={[
+                <Tip head={`Yellow card · ${st.cardCount}/${CARD_PER_ONE}`} lines={[
                   card ? 'Given this lesson – no classwork 👍' : 'Not given',
-                  `Every ${CARD_PER_ONE}th yellow card in a semester = grade 1 for classwork${st.cardOnes ? ` (${st.cardOnes}× so far)` : ''}`,
+                  `Every ${CARD_PER_ONE}th yellow card = grade 1 for classwork${st.cardOnes ? ` (${st.cardOnes}× so far)` : ''}`,
                   `An excellence cancels one${st.cardsCancelled ? ` · ${st.cardsCancelled} cancelled so far` : ''}`,
                   'Never a step back – just no 👍 for this lesson',
                   off ? 'Absent – can’t be marked' : card ? 'Click: remove' : 'Click: give (any time in the lesson)',

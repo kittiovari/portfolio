@@ -61,7 +61,7 @@ export default function TrackRules({ theme = 'metro', onClose }) {
           </li>
           <li>
             <span className="cr-rules__ic"><CrownIcon on /></span>
-            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence in a semester: <b>you choose</b> – a grade 5 for classwork or a mini test skip.</small></span>
+            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence <b>you choose</b> – a grade 5 for classwork or a mini test skip.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><TicketIcon on /></span>
@@ -73,11 +73,11 @@ export default function TrackRules({ theme = 'metro', onClose }) {
         <ul className="cr-rules__list cr-rules__list--small">
           <li>
             <span className="cr-rules__ic"><CardIcon /></span>
-            <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards. But every {CARD_PER_ONE}th yellow card in a semester is a <b>grade 1 for classwork</b>; the count starts again in the second semester. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
+            <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards. But every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><i className="cr-rules__hw is-miss" /></span>
-            <span><b>Missing homework</b><small>You don’t move forward, and every {MISS_PER_ONE}th missing homework in a semester is a <b>grade 1</b>. The count starts again in the second semester. Only you and your teacher can see it.</small></span>
+            <span><b>Missing homework</b><small>You don’t move forward, and every {MISS_PER_ONE}th missing homework is a <b>grade 1</b>. Only you and your teacher can see it.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><i className="cr-rules__away" /></span>

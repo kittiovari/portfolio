@@ -31,7 +31,7 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
       <p className="cr-tsw__lead">
         All points so far in <b>{label}</b> are recalculated with the new rules: a lesson point for the top of the lesson
         without a <i>Disruptive</i> entry, ½ for every homework done, and every extra task as a joker. Each finished line is a
-        grade 5; every 5th missing homework this semester is a grade 1. Nothing is saved until you switch it on.
+        grade 5; every 5th missing homework is a grade 1. Nothing is saved until you switch it on.
       </p>
       <p className="cr-tsw__note">After switching on, the old points stop: use <b>Mark</b> at the bottom of the page – pick students, then Homework, Classwork star, Extra work, Excellence or Yellow card.</p>
 
@@ -59,7 +59,7 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
               <th>Grade 5s<small>{metro ? 'stamps' : 'medals'}</small></th>
               <th>Starts at<small>of {STEPS} {metro ? 'stops' : 'km'}</small></th>
               <th>Joker<small>this {metro ? 'trip' : 'race'}</small></th>
-              <th>Missing homework<small>this semester</small></th>
+              <th>Missing homework</th>
               <th>Grade 1s</th>
             </tr>
           </thead>
@@ -77,7 +77,7 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
           </tbody>
         </table>
       </div>
-      <p className="cr-hint">Missing homework counts only in the current semester (every {MISS_PER_ONE}th = a grade 1); the counter starts again in the second semester. Students never see this table – each one sees only their own line with their personal code.</p>
+      <p className="cr-hint">Missing homework counts all year (every {MISS_PER_ONE}th = a grade 1); the counter does not reset at the semester. Students never see this table – each one sees only their own line with their personal code.</p>
 
       <div className="cr-form__actions">
         <button className="cr-btn" onClick={() => onPreview(theme)}>Preview the {metro ? 'line' : 'race'}</button>

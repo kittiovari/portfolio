@@ -11,10 +11,10 @@ import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark } from './trackicons.j
 
 export const MARKS = [
   { id: 'hw', label: 'Homework done', gain: '+½', hint: 'Homework done – half a step' },
-  { id: 'nohw', label: 'Missing homework', gain: '', hint: 'Counts towards a grade 1 (every 5th this semester) – no step back' },
+  { id: 'nohw', label: 'Missing homework', gain: '', hint: 'Counts towards a grade 1 (every 5th) – no step back' },
   { id: 'point', label: 'Classwork', gain: '+1', hint: '👍 for the lesson – not with a yellow card', star: true },
   { id: 'extra', label: 'Extra work', gain: '+½ / +1', hint: 'Joker – you can give it several times, with a note', note: true },
-  { id: 'excel', label: 'Excellence', gain: '+½', hint: 'Teacher’s bonus for standing out – every 5th this semester is a grade 5 for classwork' },
+  { id: 'excel', label: 'Excellence', gain: '+½', hint: 'Teacher’s bonus for standing out – every 5th is a grade 5 for classwork' },
   { id: 'card', label: 'Yellow card', gain: '', hint: 'No lesson point today – any time during the lesson' },
 ]
 

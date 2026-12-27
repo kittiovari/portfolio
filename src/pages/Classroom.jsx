@@ -260,7 +260,7 @@ export default function Classroom({ clsId = null }) {
         if (kind === 'card') {
           cardInfo[id] = { n: b.cardOnes > a.cardOnes ? CARD_PER_ONE : b.cardCount, one: b.cardOnes > a.cardOnes }
           if (b.cardOnes > a.cardOnes) msgs.push(`${nm(id)}: ${CARD_PER_ONE}th yellow card – grade 1 for classwork added to To-do (e-KRÉTA)`)
-          else msgs.push(`${nm(id)}: ${cardInfo[id].n}/${CARD_PER_ONE} yellow cards this semester – an excellence cancels one`)
+          else msgs.push(`${nm(id)}: ${cardInfo[id].n}/${CARD_PER_ONE} yellow cards – an excellence cancels one`)
         }
         if (kind === 'excel') {
           excelInfo[id] = { n: (b.excels % EXCEL_PER_FIVE) || (b.excels ? EXCEL_PER_FIVE : 0), five: b.excelFives > a.excelFives, cancel: b.cardsCancelled > a.cardsCancelled ? b.cardCount : null }
@@ -270,7 +270,7 @@ export default function Classroom({ clsId = null }) {
             const g = b.grades.filter((x) => x.type === 'excel5').at(-1)
             if (g) fives.push({ id, lesson: l, mode: 'five', gkey: g.key })
           }
-          else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${EXCEL_PER_FIVE} excellence this semester`)
+          else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${EXCEL_PER_FIVE} excellence`)
         }
         if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
         if (b.ones > a.ones) msgs.push(`${nm(id)}: ${MISS_PER_ONE}th missing homework – grade 1 added to To-do (e-KRÉTA)`)
@@ -340,8 +340,15 @@ export default function Classroom({ clsId = null }) {
       msg = `↩ ${nm}: mini test skip not used after all – ${st.skipsLeft + 1} saved`
     }
     if (!ev) return
+    // a visszaadott lépésekkel célba érhet – ilyenkor ugyanúgy jár a célba érés jelenete és az 5-ös
+    const after = trackFor(trackOf([...doc.events, ev], trackOpts(doc)), id)
     update((d) => ({ ...d, events: [...d.events, ev] }))
-    play('positive')
+    if (after.finishes > st.finishes) {
+      setChoice((q) => q.filter((c) => !(c.id === id && c.mode === 'quiz')))
+      const x = doc.students.find((y) => y.id === id)
+      pushFlash({ type: 'finish', students: [{ id, avatar: x?.avatar, name: nm, finishes: after.finishes }], metro: trackTheme(doc, cls) !== 'run' })
+      msg += ` · 🎉 reached the finish – grade 5 added to To-do (e-KRÉTA)`
+    } else play('positive')
     setNotice(msg)
   }
 

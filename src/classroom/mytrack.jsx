@@ -91,12 +91,12 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
           <p>{st.jokerRoom > 0 ? `${fmtSteps(st.jokerRoom)} more ${st.jokerRoom > 1 ? 'steps' : 'step'} from extra work` : 'Full – new jokers on your next ' + (metro ? 'trip' : 'race')}</p>
         </div>
         <div className={`cr-my__stat ${st.missesLeft <= 1 ? 'is-warn' : ''}`}>
-          <small>Missing homework · this semester</small>
+          <small>Missing homework</small>
           <span className="cr-my__dots">{Array.from({ length: MISS_PER_ONE }, (_, i) => <i key={i} className={i < st.misses % MISS_PER_ONE ? 'is-on' : ''} />)}</span>
-          <p><b>{st.misses % MISS_PER_ONE} of {MISS_PER_ONE}</b> · the 5th one means a grade 1{st.ones ? <><br />Grade 1s this semester: {st.ones}</> : null}</p>
+          <p><b>{st.misses % MISS_PER_ONE} of {MISS_PER_ONE}</b> · the 5th one means a grade 1{st.ones ? <><br />Grade 1s so far: {st.ones}</> : null}</p>
         </div>
         <div className="cr-my__stat">
-          <small>Excellence · this semester</small>
+          <small>Excellence</small>
           <span className="cr-my__dots">{Array.from({ length: EXCEL_PER_FIVE }, (_, i) => <i key={i} className={i < st.excels % EXCEL_PER_FIVE ? 'is-on is-crown' : ''} />)}</span>
           <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · the 5th one: a grade 5 or a mini test skip – you choose</p>
         </div>
@@ -105,9 +105,9 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
           <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps or a 5th excellence for one</p>
         </div>
         <div className={`cr-my__stat ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-warn' : ''}`}>
-          <small>Yellow cards · this semester</small>
+          <small>Yellow cards</small>
           <span className="cr-my__dots">{Array.from({ length: CARD_PER_ONE }, (_, i) => <i key={i} className={i < st.cardCount ? 'is-on is-card' : ''} />)}</span>
-          <p><b>{st.cardCount} of {CARD_PER_ONE}</b> · the 5th one means a grade 1 for classwork · an excellence cancels one{st.cardOnes ? <><br />Grade 1s this semester: {st.cardOnes}</> : null}</p>
+          <p><b>{st.cardCount} of {CARD_PER_ONE}</b> · the 5th one means a grade 1 for classwork · an excellence cancels one{st.cardOnes ? <><br />Grade 1s so far: {st.cardOnes}</> : null}</p>
         </div>
         <div className="cr-my__stat">
           <small>Level</small>

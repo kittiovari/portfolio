@@ -91,8 +91,8 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
           <details className="cr-xchoice__more">
             <summary>Details</summary>
             <dl>
-              <div><dt><CardMark on />Yellow cards this semester</dt><dd>{st.cardCount}/{CARD_PER_ONE}{st.cardOnes ? ` · ${st.cardOnes}× grade 1 so far` : ''}</dd></div>
-              <div><dt><CrownIcon on />Excellence this semester</dt><dd>{excelNow}/{EXCEL_PER_FIVE}{cur.mode === 'card' ? ' with this one' : ''}{st.excelFives ? ` · ${st.excelFives}× reached 5` : ''}</dd></div>
+              <div><dt><CardMark on />Yellow cards</dt><dd>{st.cardCount}/{CARD_PER_ONE}{st.cardOnes ? ` · ${st.cardOnes}× grade 1 so far` : ''}</dd></div>
+              <div><dt><CrownIcon on />Excellence</dt><dd>{excelNow}/{EXCEL_PER_FIVE}{cur.mode === 'card' ? ' with this one' : ''}{st.excelFives ? ` · ${st.excelFives}× reached 5` : ''}</dd></div>
               <div><dt><TicketIcon on />Mini test skips</dt><dd>{st.skipsLeft || 0} saved{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''}</dd></div>
               <div><dt>{metro ? 'This trip' : 'This race'}</dt><dd>{fmtSteps(st.pos)}/{STEPS} steps{st.finishes ? ` · ${st.finishes} ${metro ? 'stamps' : 'medals'}` : ''}</dd></div>
             </dl>

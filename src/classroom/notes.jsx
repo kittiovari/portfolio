@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Sheet, Icon } from './ui.jsx'
 import { uid, pickName, lessonLabel } from './model.js'
-import { trackIsOn, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE } from './track.js'
+import { trackIsOn, fmtSteps, QUIZ_STEPS, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE } from './track.js'
 import { useTrack } from './trackboard.jsx'
 
 /*
@@ -64,9 +64,9 @@ export function QuickNotes({ doc, update, onClose, context = '' }) {
 */
 const GRADE_WHAT = {
   finish: (g) => `Reached the finish (no. ${g.n})`,
-  excel5: (g) => `${g.n * EXCEL_PER_FIVE}th excellence this semester – classwork (chose the grade)`,
-  hw1: (g) => `${g.n * MISS_PER_ONE}th missing homework this semester`,
-  card1: (g) => `${g.n * CARD_PER_ONE}th yellow card this semester – classwork`,
+  excel5: (g) => `${g.n * EXCEL_PER_FIVE}th excellence – classwork (chose the grade)`,
+  hw1: (g) => `${g.n * MISS_PER_ONE}th missing homework`,
+  card1: (g) => `${g.n * CARD_PER_ONE}th yellow card – classwork`,
 }
 
 // az összes naplóba írandó jegy (nyitott és beírt), a legújabb elöl
@@ -75,10 +75,16 @@ export function kretaItems(doc, map) {
   const out = []
   for (const s of doc.students || []) {
     const st = map.get(s.id)
-    if (!st?.grades?.length) continue
+    if (!st?.grades?.length && !st?.checks?.length) continue
     for (const g of st.grades) {
       const key = `${s.id}|${g.key}`
       out.push({ key, sid: s.id, name: pickName(s, doc.students), avatar: s.avatar, grade: g.grade, what: GRADE_WHAT[g.type]?.(g) || g.type, t: g.t, l: g.l, done: doc.kreta?.[key] || 0 })
+    }
+    // ellenőrizendő: egy utólagos javítás miatt a mini teszt kihagyás beváltásakor már nem volt 10 lépés a futamban
+    for (const c of st.checks || []) {
+      const key = `${s.id}|${c.key}`
+      out.push({ key, sid: s.id, name: pickName(s, doc.students), avatar: s.avatar, grade: '!', check: true,
+        what: `Mini test skip swap – after a later correction only ${fmtSteps(c.take)} of ${QUIZ_STEPS} steps were on the track. Keep it, or give the skip back with 🎟`, t: c.t, l: c.l, done: doc.kreta?.[key] || 0 })
     }
   }
   // a pályarendszer bekapcsolása előtti, régi jegyek nem kellenek a listára
@@ -95,8 +101,8 @@ function KretaList({ items, onTick }) {
   const row = (x) => (
     <li key={x.key} className={`cr-kreta__row ${x.done ? 'is-done' : ''}`}>
       <button type="button" className={`cr-note__tick ${x.done ? 'is-on' : ''}`} onClick={() => onTick(x.key, !x.done)} aria-pressed={!!x.done}
-        aria-label={x.done ? 'Mark as not entered' : 'Mark as entered in e-KRÉTA'} title={x.done ? 'Entered – click to undo' : 'Entered in e-KRÉTA'}>{x.done ? <Icon.check /> : null}</button>
-      <b className={`cr-kreta__grade is-${x.grade}`} aria-label={`Grade ${x.grade}`}>{x.grade}</b>
+        aria-label={x.check ? (x.done ? 'Mark as not checked' : 'Mark as checked') : x.done ? 'Mark as not entered' : 'Mark as entered in e-KRÉTA'} title={x.check ? (x.done ? 'Checked – click to undo' : 'Checked') : x.done ? 'Entered – click to undo' : 'Entered in e-KRÉTA'}>{x.done ? <Icon.check /> : null}</button>
+      <b className={`cr-kreta__grade is-${x.check ? 'check' : x.grade}`} aria-label={x.check ? 'Check' : `Grade ${x.grade}`}>{x.grade}</b>
       <span className="cr-kreta__txt"><b>{x.name}</b><small>{x.what} · {fmtDay(x.t)}</small></span>
     </li>
   )

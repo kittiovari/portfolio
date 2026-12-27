@@ -126,7 +126,7 @@ export default function ExcelFlash({ students, onDone }) {
             </span>
             <b>{s.name}</b>
             {s.n > 0 && (
-              <span className={`cr-xflash__count ${s.five ? 'is-five' : ''}`} aria-label={`${s.n} of 5 this semester`}>
+              <span className={`cr-xflash__count ${s.five ? 'is-five' : ''}`} aria-label={`${s.n} of 5`}>
                 {Array.from({ length: 5 }, (_, k) => (
                   <motion.i key={k} className={k < s.n ? 'is-on' : ''} initial={k === s.n - 1 && !still ? { scale: 0, y: -30 } : false}
                     animate={{ scale: 1, y: 0 }} transition={{ delay: 1.2 + i * 0.1, type: 'spring', stiffness: 380, damping: 12 }}><Crown /></motion.i>
@@ -147,7 +147,7 @@ export default function ExcelFlash({ students, onDone }) {
         )}
         {students.some((s) => s.five) && (
           <motion.p className="cr-xflash__five" initial={still ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.5, type: 'spring', stiffness: 300, damping: 12 }}>
-            5th excellence this semester – grade 5 or a mini test skip!{many ? ` ${students.filter((s) => s.five).map((s) => s.name).join(', ')}` : ''}
+            5th excellence – grade 5 or a mini test skip!{many ? ` ${students.filter((s) => s.five).map((s) => s.name).join(', ')}` : ''}
           </motion.p>
         )}
       </motion.div>
