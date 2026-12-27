@@ -105,7 +105,7 @@ export default function ClassTrack({ doc, cls }) {
           </tbody>
         </table>
       </div>
-      {rules && <TrackRules theme={metro ? 'metro' : 'run'} onClose={() => setRules(false)} />}
+      {rules && <TrackRules theme={metro ? 'metro' : 'run'} doc={doc} onClose={() => setRules(false)} />}
     </div>
   )
 }

@@ -184,7 +184,7 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
         <b>{theme === 'metro' ? `${STATIONS[STEPS]} = grade 5 + a city stamp` : 'Finish line = grade 5 + a medal'}</b>
         <RulesButton onClick={() => setRules(true)} />
       </footer>
-      {rules && <TrackRules theme={theme} onClose={() => setRules(false)} />}
+      {rules && <TrackRules theme={theme} doc={doc} left={pub?.left} onClose={() => setRules(false)} />}
     </div>
   )
 }
@@ -342,7 +342,7 @@ export function TrackStrip({ doc, cls, pub = null, onOpen, teacher = false }) {
         </span>
         <span className="cr-strip__ends"><small>{metro ? STATIONS[0] : 'Start'}</small><small>{metro ? STATIONS[STEPS] : 'Finish'}</small></span>
       </button>
-      {rules && <TrackRules theme={theme} onClose={() => setRules(false)} />}
+      {rules && <TrackRules theme={theme} doc={doc} left={pub?.left} onClose={() => setRules(false)} />}
     </section>
   )
 }

@@ -30,7 +30,7 @@ export const STEPS = 30
 export const OLD_STEPS = 15
 export const LONG_FROM = new Date('2026-12-28T00:00:00').getTime()
 export const runLength = (t) => (t < LONG_FROM ? OLD_STEPS : STEPS)
-export const JOKER_CAP = 4
+export const JOKER_CAP = 10
 export const MISS_PER_ONE = 5
 // minden 5. sárga lap egy félévben = naplós 1-es órai munkára
 export const CARD_PER_ONE = 5
@@ -313,6 +313,17 @@ export const fmtSteps = (n) => {
   const w = Math.floor(n + 1e-9)
   const half = n - w >= 0.5 - 1e-9
   return half ? (w ? `${w}½` : '½') : String(w)
+}
+
+// Tempó: a legjobb diák óránként 1½ lépést gyűjt (👍 + házi); jokerből futamonként legfeljebb JOKER_CAP jön.
+// Ebből: hány óra / hét egy 5-ös, és hány 5-ös szerezhető még a tanévben (a kiválóság-5-ösök nélkül).
+export const BEST_PER_LESSON = 1.5
+export function paceOf(perWeek = 5, left = null) {
+  const plain = Math.ceil(STEPS / BEST_PER_LESSON)
+  const joker = Math.ceil((STEPS - JOKER_CAP) / BEST_PER_LESSON)
+  const wk = (n) => Math.round((n / Math.max(1, perWeek)) * 2) / 2
+  const max = left == null ? null : Math.floor((left * BEST_PER_LESSON) / (STEPS - JOKER_CAP))
+  return { plain, joker, plainWeeks: wk(plain), jokerWeeks: wk(joker), max }
 }
 
 // hátralévő órák a tanév végéig (az órarend szerint)

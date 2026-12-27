@@ -141,7 +141,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
           <RulesButton onClick={() => setRules(true)} />
         </span>
       </div>
-      {rules && <TrackRules theme={themeOf(doc, cls)} onClose={() => setRules(false)} />}
+      {rules && <TrackRules theme={themeOf(doc, cls)} doc={doc} onClose={() => setRules(false)} />}
     </section>
   )
 }

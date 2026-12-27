@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
+import TrackRules, { RulesButton } from './trackrules.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
 import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark, TicketIcon } from './trackicons.jsx'
 import { carOf, surfaceOf, carVars } from './levelstyles.js'
@@ -120,6 +121,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
   const date = splitKey(lesson).date
   const present = students.filter((s) => !absentOn(s.id))
   const allOn = present.length > 0 && present.every((s) => selected.has(s.id))
+  const [rules, setRules] = useState(false)
   const lessonName = board ? '' : String(lesson).includes('@') ? lessonLabel(lesson, undefined, doc) : lessonLabel(date)
 
   return (
@@ -132,6 +134,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
         {!board && <div className="cr-lanes__title">
           <h3>{metro ? <>Central line <span>· our line</span></> : <>{STEPS}K track <span>· our race</span></>}</h3>
           <small>Marking <b>{lessonName}</b></small>
+          <RulesButton className="cr-lanes__rules" onClick={() => setRules(true)} />
         </div>}
         <div className="cr-lanes__scale" aria-hidden="true">
           {Array.from({ length: STEPS + 1 }, (_, i) => (
@@ -260,6 +263,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
           )
         })}
       </ul>
+      {rules && <TrackRules theme={metro ? 'metro' : 'run'} doc={doc} onClose={() => setRules(false)} />}
       {!board && <footer className="cr-lanes__foot">
         <button type="button" className="cr-btn cr-btn--sm" onClick={onAttendance}>Attendance</button>
         <button type="button" className="cr-btn cr-btn--sm" onClick={onClass}>Whole class</button>

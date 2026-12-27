@@ -1203,3 +1203,37 @@
 .cr-lanes:not(.is-board) .cr-lane__name b { font-size: 1.05rem; }
 .cr-lanes:not(.is-board) .cr-lane__name small { font-size: 0.8rem; }
 @media (max-width: 900px) { .cr-lanes:not(.is-board) { --face: 46px; --who: 9.5rem; } .cr-lanes:not(.is-board) .cr-lane__face { width: 38px; height: 38px; } }
+
+/* ── szabálykönyv: ikon → nyíl → egy szó ── */
+.cr-lanes__title { display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap; }
+.cr-lanes__rules { margin-left: auto; align-self: center; background: #FFF6D6; border-color: #F2D27A; font-weight: 700; }
+.cr-book { display: grid; gap: 1rem; margin: 0.4rem 0 1rem; }
+.cr-book__rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem 1rem; }
+.cr-book__rows li { display: grid; grid-template-columns: 2.4rem 1.6rem auto 1fr; align-items: center; gap: 0.5rem; padding: 0.45rem 0.7rem; border-radius: 14px; background: #F3F8EE; }
+.cr-book__rows li.is-bad { background: #FBF0EC; }
+.cr-book__ic { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; }
+.cr-book__ic > svg, .cr-book__ic > i { width: 2rem; height: 2rem; }
+.cr-book__arrow { width: 1.6rem; height: 0.8rem; fill: none; stroke: #9A8C96; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cr-book__out { font-size: 1.15rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.3rem; }
+.cr-book__rows small { color: #6E5F6B; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+.cr-book__five { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 0.2rem; border-radius: 7px; background: #2F8F5B; color: #fff; font-weight: 800; font-size: 0.85rem; line-height: 1; }
+.cr-book__five.is-one { background: #C8372D; }
+.cr-book__mini { width: 1.1rem !important; height: 1.1rem !important; vertical-align: middle; }
+.cr-book__pace { border: 2px dashed #E4D7C2; border-radius: 16px; padding: 0.7rem 0.9rem; }
+.cr-book__pace h4 { margin: 0 0 0.5rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8A7A86; }
+.cr-book__lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.cr-book__lanes > div { display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 0.45rem; padding: 0.5rem 0.6rem; border-radius: 12px; background: #FBF7F0; }
+.cr-book__lanes > div > span { grid-row: 1 / 3; display: inline-flex; align-items: center; gap: 0.15rem; }
+.cr-book__lanes > div > span > svg, .cr-book__lanes > div > span > i { width: 1.5rem; height: 1.5rem; }
+.cr-book__lanes > div > .cr-book__arrow { grid-row: 1 / 3; }
+.cr-book__lanes b { font-size: 1.05rem; }
+.cr-book__lanes small { grid-column: 3; color: #6E5F6B; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+.cr-book__lanes > div.is-max { background: #EAF6EE; }
+.cr-book__lanes > div.is-max b { color: #1F6E43; }
+.cr-rules__more { margin-top: 0.4rem; }
+.cr-rules__more > summary { cursor: pointer; font-weight: 700; color: #6E5F6B; padding: 0.4rem 0; }
+@media (max-width: 760px) { .cr-book__rows, .cr-book__lanes { grid-template-columns: 1fr; } }
+.cr-rules__overlay .cr-rules { display: block; width: min(880px, 100%); }
+.cr-book__ic > i.cr-rules__hw, .cr-book__lanes > div > span > i.cr-rules__hw { width: 1.15rem; height: 1.15rem; }
+.cr-book__ic > * { flex: none; }
+.cr-book__ic:has(> .cr-stamp) { zoom: 0.6; width: 4rem; height: 4rem; }
