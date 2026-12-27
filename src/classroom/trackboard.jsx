@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
-import { pickName, lessonTimeline, dayKey, splitKey } from './model.js'
-import { STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps } from './track.js'
+import { pickName } from './model.js'
+import { STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, lessonsLeftOf, trackFromPublic } from './track.js'
 import './track.css'
 
 /*
@@ -38,12 +38,7 @@ export const raceOf = (run) => RACES[(run - 1) % RACES.length]
 const RECENT = 7 * 864e5
 
 // hátralévő órák a tanév végéig (az órarend szerint)
-export function lessonsLeft(doc) {
-  const today = dayKey()
-  const end = doc?.calendar?.end
-  if (!end) return null
-  return lessonTimeline(doc).filter((k) => { const d = splitKey(k).date; return d >= today && d <= end }).length
-}
+export const lessonsLeft = lessonsLeftOf
 
 export function useTrack(doc) {
   return useMemo(() => trackOf(doc?.events || [], trackOpts(doc)), [doc])
@@ -88,23 +83,26 @@ export function Stamp({ city, small = false, date }) {
 }
 
 function useFullscreen(onClose) {
+  const close = useRef(onClose)
+  close.current = onClose
   useEffect(() => {
     try { document.documentElement.requestFullscreen?.().catch(() => {}) } catch { /* nem támogatott */ }
-    const esc = (e) => { if (e.key === 'Escape') onClose() }
+    const esc = (e) => { if (e.key === 'Escape') close.current() }
     document.addEventListener('keydown', esc)
     return () => {
       document.removeEventListener('keydown', esc)
       try { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}) } catch { /* nem támogatott */ }
     }
-  }, [onClose])
+  }, [])
 }
 
-export default function TrackBoard({ doc, cls, label, onClose }) {
+export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
   useFullscreen(onClose)
-  const map = useTrack(doc)
+  const own = useTrack(pub ? null : doc)
+  const map = useMemo(() => (pub ? trackFromPublic(pub) : own), [pub, own])
   const theme = themeOf(doc, cls)
   const students = useMemo(() => doc.students.map((s) => ({ s, st: trackFor(map, s.id) })), [doc.students, map])
-  const left = lessonsLeft(doc)
+  const left = pub ? pub.left : lessonsLeft(doc)
   const now = Date.now()
   const arrivals = students.filter(({ st }) => st.finishTimes.length && now - st.finishTimes[st.finishTimes.length - 1] < RECENT)
   const finishedAll = students.reduce((n, { st }) => n + st.finishes, 0)
@@ -216,5 +214,48 @@ function Run({ students, doc }) {
         })}
       </div>
     </div>
+  )
+}
+
+// ── Kompakt pálya a közös diáknézetben (a tile-rács fölött); kattintásra a teljes nézet nyílik ──
+export function TrackStrip({ doc, cls, pub, onOpen }) {
+  const theme = themeOf(doc, cls)
+  const metro = theme === 'metro'
+  const map = useMemo(() => trackFromPublic(pub), [pub])
+  const cols = useMemo(() => {
+    const by = new Map()
+    for (const s of doc.students) {
+      const st = trackFor(map, s.id)
+      const p = Math.min(STEPS, Math.round(st.pos * 2) / 2)
+      by.set(p, [...(by.get(p) || []), { s, st }])
+    }
+    return [...by.entries()].sort((a, b) => a[0] - b[0])
+  }, [doc.students, map])
+  const tall = Math.max(1, ...cols.map(([, l]) => l.length))
+  const done = doc.students.reduce((n, s) => n + trackFor(map, s.id).finishes, 0)
+  return (
+    <section className={`cr-strip cr-strip--${theme}`} aria-label={metro ? 'Our line' : 'Our race'} style={{ '--tall': Math.min(tall, 6) }}>
+      <header className="cr-strip__head">
+        <h3>{metro ? <>Central line <span>· our line</span></> : <>15K track <span>· our race</span></>}</h3>
+        <span className="cr-strip__meta"><b>{done}</b> {metro ? 'stamps' : 'medals'} so far{pub.left != null ? <> · <b>{pub.left}</b> lessons left</> : null}</span>
+        <button type="button" className="cr-btn cr-btn--sm cr-strip__open" onClick={onOpen}>{metro ? 'Open the whole line' : 'Open the whole race'}</button>
+      </header>
+      <button type="button" className="cr-strip__body" onClick={onOpen} aria-label={metro ? 'Open the whole line' : 'Open the whole race'}>
+        <span className="cr-strip__riders">
+          {cols.map(([p, list]) => (
+            <span key={p} className="cr-strip__col" style={{ '--x': p / STEPS }}>
+              {list.slice(0, 6).map(({ s, st }) => (
+                <span key={s.id} className="cr-strip__face" title={`${pickName(s, doc.students)} · ${fmtSteps(st.pos)}`}><Avatar a={s.avatar} />{st.jokers > 0 && <StarIcon className="cr-strip__star" />}</span>
+              ))}
+              {list.length > 6 && <small>+{list.length - 6}</small>}
+            </span>
+          ))}
+        </span>
+        <span className="cr-strip__rail">
+          {Array.from({ length: STEPS + 1 }, (_, i) => <i key={i} className={i === STEPS ? 'is-end' : ''} style={{ '--x': i / STEPS }}>{i === STEPS ? '5' : null}</i>)}
+        </span>
+        <span className="cr-strip__ends"><small>{metro ? STATIONS[0] : 'Start'}</small><small>{metro ? STATIONS[STEPS] : 'Finish'}</small></span>
+      </button>
+    </section>
   )
 }

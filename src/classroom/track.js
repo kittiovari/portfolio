@@ -15,6 +15,8 @@
 // Átállás: doc.trackFrom (ms). Az előtte keletkezett, régi pontokat egyszer, szabály szerint
 // számoljuk át (legacyEntries) – így senki nem indul nulláról, és semmit nem kell átírni a tárolóban.
 
+import { lessonTimeline, splitKey, dayKey } from './model.js'
+
 export const STEPS = 15
 export const JOKER_CAP = 2
 export const MISS_PER_ONE = 5
@@ -164,4 +166,33 @@ export const fmtSteps = (n) => {
   const w = Math.floor(n + 1e-9)
   const half = n - w >= 0.5 - 1e-9
   return half ? (w ? `${w}½` : '½') : String(w)
+}
+
+// hátralévő órák a tanév végéig (az órarend szerint)
+export function lessonsLeftOf(doc) {
+  const today = dayKey()
+  const end = doc?.calendar?.end
+  if (!end) return null
+  return lessonTimeline(doc).filter((k) => { const d = splitKey(k).date; return d >= today && d <= end }).length
+}
+
+// A közös (osztályjelszavas) diáknézet pályája: CSAK a pozíció, a célba érések és a futambeli jokerek –
+// hiányzó házi, sárga lap és előzmények nem kerülnek ki.
+export function publicTrack(doc, events) {
+  const map = trackOf(events, trackOpts(doc))
+  const riders = {}
+  for (const s of doc?.students || []) {
+    const st = trackFor(map, s.id)
+    riders[s.id] = { pos: st.pos, finishes: st.finishes, jokers: st.jokers, ...(st.finishTimes.length ? { last: st.finishTimes[st.finishTimes.length - 1] } : {}) }
+  }
+  return { left: lessonsLeftOf(doc), riders }
+}
+
+// a publicTrack eredményéből a pályarajzhoz szükséges forma (diák → állás)
+export function trackFromPublic(pub) {
+  const map = new Map()
+  for (const [sid, r] of Object.entries(pub?.riders || {})) {
+    map.set(sid, { ...emptyTrack(), pos: r.pos || 0, finishes: r.finishes || 0, jokers: r.jokers || 0, finishTimes: r.last ? [r.last] : [] })
+  }
+  return map
 }

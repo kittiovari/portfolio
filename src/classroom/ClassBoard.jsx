@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Avatar, { ClassAvatar, AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { AvatarEditor } from './StudentModal.jsx'
@@ -21,6 +21,7 @@ import { ErrorState } from './ErrorState.jsx'
 import { TrophyIcon } from './podium.jsx'
 import { MyJourney, MyCollection } from './mytrack.jsx'
 import { themeOf as trackTheme } from './track.js'
+import TrackBoard, { TrackStrip } from './trackboard.jsx'
 import './Classroom.css'
 
 /*
@@ -55,6 +56,8 @@ export default function ClassBoard({ cls }) {
   const [who, setWho] = useState(null) // „Ki vagy?” – a beadás előtt a saját avatar kiválasztása
   const [meTab, setMeTab] = useState('report') // a saját lap fülei: report | passport | privileges
   const [archiveOpen, setArchiveOpen] = useState(false) // „Extra work archive” ablak
+  const [trackOpen, setTrackOpen] = useState(false) // a teljes pálya (metró / futás)
+  const closeTrack = useCallback(() => setTrackOpen(false), [])
 
   const [tick, setTick] = useState(0) // „Try again” → újratöltés
   useEffect(() => {
@@ -240,7 +243,8 @@ export default function ClassBoard({ cls }) {
       )}
 
       <div className="cr-main">
-        {data.podium?.places?.length > 0 && <StudentPodium podium={data.podium} students={data.students} doc={publicDoc} />}
+        {data.track && <TrackStrip doc={{ ...publicDoc, students: data.students }} cls={cls} pub={data.track} onOpen={() => setTrackOpen(true)} />}
+        {!data.track && data.podium?.places?.length > 0 && <StudentPodium podium={data.podium} students={data.students} doc={publicDoc} />}
         {!students.length ? (
           <p className="cr-hint cr-hint--center">Your class will appear here soon.</p>
         ) : (
@@ -255,6 +259,8 @@ export default function ClassBoard({ cls }) {
           </div>
         )}
       </div>
+
+      {trackOpen && data.track && <TrackBoard doc={{ ...publicDoc, students: data.students }} cls={cls} pub={data.track} label={data.label || ''} onClose={closeTrack} />}
 
       {/* évszakos tájkép a lap alján – ugyanaz, mint a tanári oldalon */}
       <SeasonScene />

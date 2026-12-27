@@ -24,6 +24,7 @@ import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor, ExtraPoints
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import Podium, { TrophyIcon } from '../classroom/podium.jsx'
 import TrackBoard from '../classroom/trackboard.jsx'
+import TrackSwitch from '../classroom/trackswitch.jsx'
 import { themeOf as trackTheme } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
@@ -564,7 +565,7 @@ export default function Classroom({ clsId = null }) {
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'toolkit' })}><Icon.grid />Toolkit</button>
             <button className="cr-dockbtn" onClick={() => { setMode('select'); setSelected(new Set()) }} disabled={!doc.students.length} title="Pick students one by one, then give points"><Icon.checkbox />Select</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
-            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'track' })} disabled={!doc.students.length} title="Where is everyone on the way to the next grade 5?"><TrackIcon run={trackTheme(doc, cls) === 'run'} />{trackTheme(doc, cls) === 'run' ? 'Our race' : 'Our line'}</button>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: Number.isFinite(doc.trackFrom) ? 'track' : 'trackswitch' })} disabled={!doc.students.length} title="Where is everyone on the way to the next grade 5?"><TrackIcon run={trackTheme(doc, cls) === 'run'} />{trackTheme(doc, cls) === 'run' ? 'Our race' : 'Our line'}</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'podium' })} disabled={!doc.students.length} title="End of the lesson – who collected the most points today?"><TrophyIcon />Podium</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
             {/* gyors jegyzet óra közben (csak a tanárnak) */}
@@ -693,7 +694,10 @@ export default function Classroom({ clsId = null }) {
             })()} />
         )}
         {modal?.kind === 'podium' && <Podium key="podium" doc={doc} day={modal.day} onClose={closeModal} />}
-        {modal?.kind === 'track' && <TrackBoard key="track" doc={doc} cls={cls} label={meta.label} onClose={closeModal} />}
+        {modal?.kind === 'track' && <TrackBoard key="track" doc={modal.theme ? { ...doc, trackTheme: modal.theme } : doc} cls={cls} label={meta.label} onClose={modal.back ? () => setModal({ kind: 'trackswitch' }) : closeModal} />}
+        {modal?.kind === 'trackswitch' && <TrackSwitch key="trackswitch" doc={doc} cls={cls} label={meta.label} onClose={closeModal}
+          onPreview={(theme) => setModal({ kind: 'track', theme, back: true })}
+          onSwitch={(theme) => { update((d) => ({ ...d, trackFrom: Date.now(), trackTheme: theme })); setModal({ kind: 'track' }) }} />}
         {modal?.kind === 'notes' && <QuickNotes key="notes" doc={doc} update={update} onClose={closeModal} context={activeStep?.title || ''} />}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}
