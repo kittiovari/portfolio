@@ -537,6 +537,29 @@ const AIM_PLACEHOLDER = {
   extra: 'Extra task (optional) – e.g. write a short story',
 }
 
+const BOARD_MINS = [0, 1, 2, 3, 5, 10]
+function BoardField({ board, onChange, onRemove }) {
+  const secs = Number(board.secs) || 0
+  return (
+    <div className="cr-boardfield">
+      <div className="cr-boardfield__head">
+        <Icon.board /><b>Board</b><small>shown big, full screen – the Board button on the lesson card projects it</small>
+        <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={onRemove} aria-label="Remove board text" title="Remove"><Icon.trash /></button>
+      </div>
+      <textarea rows={3} value={board.text || ''} autoFocus={!board.text} placeholder={'e.g. Pairs: compare your lists\n(new lines stay new lines)'} maxLength={2000}
+        onChange={(e) => onChange({ ...board, text: e.target.value })} aria-label="Board text" />
+      <div className="cr-boardfield__timer" role="radiogroup" aria-label="Timer">
+        <span>Timer</span>
+        {BOARD_MINS.map((m) => (
+          <button key={m} type="button" role="radio" aria-checked={secs === m * 60} className={secs === m * 60 ? 'is-on' : ''}
+            onClick={() => onChange({ ...board, secs: m ? m * 60 : undefined })}>{m ? `${m} min` : 'none'}</button>
+        ))}
+        {secs > 0 && !BOARD_MINS.includes(secs / 60) && <button type="button" role="radio" aria-checked className="is-on">{Math.round(secs / 6) / 10} min</button>}
+      </div>
+    </div>
+  )
+}
+
 function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, open, onToggle, onChange, onFiles, draggable, onRemove, onPark }) {
   const controls = useDragControls()
   const fileRef = useRef(null)
@@ -557,9 +580,21 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
   const stepsBtn = !showSteps && (
     <button type="button" className="cr-compose__btn" onClick={() => setStepsOn(true)} title="Step-by-step instructions on the board, with optional timers"><Icon.list className="cr-art cr-art--sm" />Instructions</button>
   )
+  // Board: a táblaíróra kivetíthető szöveg (opcionális időzítővel) – egy gombnyomással hozzáadható
+  const [boardOn, setBoardOn] = useState(false)
+  const showBoard = boardOn || Boolean(item.board)
+  const removeBoard = () => {
+    if ((item.board?.text || '').trim() && !window.confirm('Remove the board text from this task?')) return
+    onChange({ board: null })
+    setBoardOn(false)
+  }
+  const boardBtn = !showBoard && (
+    <button type="button" className="cr-compose__btn" onClick={() => { setBoardOn(true); onChange({ board: { text: '' } }) }} title="Text to put on the board, big and full screen – with an optional timer"><Icon.board className="cr-art cr-art--sm" />Board</button>
+  )
+  const boardBlock = showBoard && <BoardField board={item.board || { text: '' }} onChange={(b) => onChange({ board: b })} onRemove={removeBoard} />
   const stepsBlock = showSteps
     ? <StepsEditor item={item} onChange={onChange} doc={doc} defaultOpen={!hasSteps(item)} onRemove={removeSteps} />
-    : <div className="cr-stepsadd">{stepsBtn}</div>
+    : <div className="cr-stepsadd">{stepsBtn}{boardBtn}</div>
   const [over, setOver] = useState(false)
   const role = item.role
   const locked = role === 'hwreview' && Boolean(review) // az előző óra házijából jön
@@ -665,12 +700,14 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
           ))}
           <OrgPicker item={item} onChange={onChange} />
           {stepsBlock}
+          {boardBlock}
         </div>
       )}
 
       {open && role === 'reflection' && (
         <div className="cr-prow__details">
           {stepsBlock}
+          {boardBlock}
         </div>
       )}
 
@@ -700,6 +737,7 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
                 <button className="cr-compose__btn" onClick={() => setLinkForm({ url: '', name: '' })} title="Add a link"><Art name="link" className="cr-art cr-art--sm" />Link</button>
                 <button className="cr-compose__btn" onClick={() => fileRef.current?.click()} title="Attach a file, image or audio – or drop / paste it here"><Art name="clip" className="cr-art cr-art--sm" />File</button>
                 {role !== 'extra' && stepsBtn}
+                {role !== 'extra' && boardBtn}
                 <input ref={fileRef} type="file" multiple hidden
                   accept="image/*,audio/*,video/mp4,video/webm,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.txt,.zip"
                   onChange={(e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) onFiles(f) }} />
@@ -709,6 +747,7 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
           {role === 'extra' && <ExtraTaskSetup item={item} cls={cls} onChange={onChange} />}
           {/* lépésenkénti instrukciók – minden feladattípusnál (a jelenlét és a szorgalmi kivételével) */}
           {role !== 'extra' && showSteps && stepsBlock}
+          {role !== 'extra' && boardBlock}
           {!isHomeworkItem(item) && role !== 'extra' && (
             <label className="cr-pfield">
               <input value={item.equipment || ''} placeholder="Equipment: coursebook, worksheet, speakers…" onChange={(e) => onChange({ equipment: e.target.value })} aria-label="Equipment" />

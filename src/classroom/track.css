@@ -751,3 +751,14 @@
 .cr-bw__saved { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 0.9rem; border-radius: 99px; background: #2F7A4A; color: #fff; font-weight: 700; font-size: 0.9rem; }
 .cr-bw__saved svg { width: 16px; height: 16px; }
 .cr-bw__tools:has(.cr-bw__saved), .cr-bw__tools:has(.is-open) { opacity: 1; }
+
+/* óratervkészítő: Board mező egy feladatnál */
+.cr-boardfield { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.6rem; padding: 0.7rem 0.8rem; border-radius: 14px; background: #EEF1F6; border: 1px solid rgba(43, 58, 85, 0.14); }
+.cr-boardfield__head { display: flex; align-items: center; gap: 0.4rem; color: #2B3A55; }
+.cr-boardfield__head svg { width: 17px; height: 17px; }
+.cr-boardfield__head small { flex: 1; min-width: 0; font-size: 0.74rem; color: #6B5A69; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-boardfield textarea { width: 100%; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid rgba(43, 58, 85, 0.2); background: #fff; font: inherit; font-weight: 600; resize: vertical; }
+.cr-boardfield__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-size: 0.8rem; }
+.cr-boardfield__timer > span { font-weight: 700; color: #2B3A55; margin-right: 0.2rem; }
+.cr-boardfield__timer button { padding: 0.25rem 0.6rem; border-radius: 99px; border: 1px solid rgba(43, 58, 85, 0.2); background: #fff; font: inherit; font-weight: 600; color: #2B3A55; cursor: pointer; }
+.cr-boardfield__timer button.is-on { background: #2B3A55; border-color: #2B3A55; color: #fff; }
