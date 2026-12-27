@@ -154,6 +154,23 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
                     ) : <Avatar a={s.avatar} />}
                   </Mover>
                 </HoverInfo>
+                {(() => {
+                  // az órán kapott szorgalmi / kiválósági pontok jegyzetei – előnézet a pályán, az avatar mellett
+                  const notes = here.filter((x) => (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why))
+                  if (!notes.length) return null
+                  return (
+                    <span className={`cr-lane__notes ${pct > 60 ? 'is-left' : ''}`} aria-label="Notes for this lesson">
+                      {notes.slice(0, 2).map((x, i) => (
+                        <span key={i} className={`cr-lane__note is-${x.kind}`} title={x.why}>
+                          {x.kind === 'bonus' ? <CrownIcon on /> : <SparkIcon on />}
+                          <span>{x.why}</span>
+                          <em>+{fmtSteps(x.v)}</em>
+                        </span>
+                      ))}
+                      {notes.length > 2 && <span className="cr-lane__note is-more">+{notes.length - 2}</span>}
+                    </span>
+                  )
+                })()}
                 <span className="cr-lane__end">{metro ? <Stamp city={cityOf(st.run)} small /> : <MedalIcon race={raceOf(st.run)} className="cr-lane__medal" />}</span>
               </TrackCell>
               <div className="cr-lane__ctl" aria-label={`Marks for ${pickName(s, doc.students)}`}>

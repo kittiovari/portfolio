@@ -653,3 +653,18 @@
 .cr-lanes__cols .cr-lane__tipwrap { cursor: help; padding: 2px; }
 .cr-lane__track.is-jump .cr-lane__me, .cr-lane__track.is-jump .cr-lane__done { transition: none !important; }
 .cr-lanes--metro .cr-lane__done, .cr-lanes--run .cr-lane__done { transition: width 1s ease; }
+
+/* jegyzet-cédulák az avatar mellett (az adott óra szorgalmi / kiválósági pontjai) */
+.cr-lane__notes { position: absolute; top: 50%; z-index: 3; display: flex; gap: 4px; translate: 0 -50%; pointer-events: none;
+  left: calc(var(--face) * 0.5 + (100% - var(--face) * 1.05) * var(--p) / 100 + var(--face) * 0.62); transition: left 1s ease; }
+.cr-lanes--run .cr-lane__notes { left: calc(var(--face) * 0.5 + (100% - var(--fin) - var(--face) * 0.5) * var(--p) / 100 + var(--face) * 0.62); }
+.cr-lanes--metro .cr-lane__notes { left: calc(var(--face) * 0.5 + (100% - var(--face) * 1.05) * var(--p) / 100 + var(--face) * 1.0); }
+.cr-lane__notes.is-left { translate: calc(-100% - var(--face) * 1.24) -50%; flex-direction: row-reverse; }
+.cr-lanes--metro .cr-lane__notes.is-left { translate: calc(-100% - var(--face) * 2) -50%; }
+.cr-lane__note { display: inline-flex; align-items: center; gap: 4px; max-width: 220px; padding: 3px 8px 3px 5px; border-radius: 999px; background: #fff; box-shadow: 0 3px 8px -4px rgba(36, 20, 34, 0.5), 0 0 0 1px rgba(36, 20, 34, 0.08); font-size: 0.76rem; font-weight: 600; color: #241422; white-space: nowrap; }
+.cr-lane__note span { overflow: hidden; text-overflow: ellipsis; }
+.cr-lane__note em { font-style: normal; font-weight: 800; color: #237A74; }
+.cr-lane__note.is-bonus em { color: #6A47B3; }
+.cr-lane__note .cr-ico { width: 15px; height: 15px; flex: 0 0 auto; }
+.cr-lane__note.is-more { padding: 3px 8px; color: #6B5A69; }
+.cr-lane.is-absent .cr-lane__notes { display: none; }
