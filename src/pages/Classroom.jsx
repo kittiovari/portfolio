@@ -792,7 +792,7 @@ export default function Classroom({ clsId = null }) {
           <SessionSetup key="session" doc={doc} update={update} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined}
             onStart={(s) => { setSession(s); closeModal() }} />
         )}
-        {modal?.kind === 'tool' && modal.id === 'board' && <BoardWriter key="board" onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined} />}
+        {modal?.kind === 'tool' && modal.id === 'board' && <BoardWriter key="board" onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} onClose={closeModal}
             onGive={(id) => givePoints([id])} />
