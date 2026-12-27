@@ -80,19 +80,19 @@
   width: clamp(40px, 4vw, 64px); background: var(--green); color: #fff; display: grid; place-items: center;
   font-family: var(--font-heading); font-weight: 800; font-style: normal; font-size: clamp(1.1rem, 2vw, 1.9rem);
 }
-.cr-metro__riders { flex: 1; margin-top: 0.8rem; min-height: 14rem; }
+.cr-metro__riders { flex: 1; margin-top: 0.8rem; min-height: 10rem; }
 .cr-metro__col {
   position: absolute; top: 0; left: calc(var(--x) * 100%); transform: translateX(-50%);
-  width: calc(var(--face) * 1.25); display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  --sub: 1; width: calc(var(--face) * 1.3 * var(--sub)); display: grid; grid-template-columns: repeat(var(--sub), 1fr); justify-items: center; align-content: start; gap: calc(var(--face) * 0.06) 0;
 }
-.cr-metro__col.is-half { top: calc(var(--face) * 1.05); }
+.cr-metro__col.is-half { top: calc(var(--face) * 0.55); }
 .cr-rider { display: flex; flex-direction: column; align-items: center; width: 100%; }
 .cr-rider__face { position: relative; display: block; width: var(--face); }
 .cr-rider__face .cr-avatar { display: block; width: 100%; height: auto; }
 .cr-rider__star { position: absolute; top: -4px; right: -10px; width: 46%; height: auto; filter: drop-shadow(0 1px 0 #fff); }
-.cr-rider b { max-width: calc(var(--face) * 1.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-heading); font-weight: 700; font-size: clamp(0.66rem, 0.95vw, 0.95rem); line-height: 1.15; text-align: center; }
-.cr-rider__fives { position: absolute; left: -10px; bottom: 0; min-width: 1.6em; height: 1.6em; padding: 0 0.2em; box-sizing: border-box; border-radius: 99px; display: grid; place-items: center; background: var(--green); color: #fff; border: 2px solid #fff; font-style: normal; font-family: var(--font-heading); font-weight: 800; font-size: clamp(0.7rem, 0.95vw, 0.95rem); }
-.cr-rider small { font-size: clamp(0.6rem, 0.8vw, 0.78rem); color: var(--muted); line-height: 1.1; white-space: nowrap; }
+.cr-rider b { max-width: calc(var(--face) * 1.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-heading); font-weight: 700; font-size: max(0.6rem, calc(var(--face) * 0.24)); line-height: 1.15; text-align: center; }
+.cr-rider__fives { position: absolute; left: -10px; bottom: 0; min-width: 1.6em; height: 1.6em; padding: 0 0.2em; box-sizing: border-box; border-radius: 99px; display: grid; place-items: center; background: var(--green); color: #fff; border: 2px solid #fff; font-style: normal; font-family: var(--font-heading); font-weight: 800; font-size: max(0.6rem, calc(var(--face) * 0.22)); }
+.cr-rider small { font-size: max(0.55rem, calc(var(--face) * 0.19)); color: var(--muted); line-height: 1.1; white-space: nowrap; }
 
 /* ── futás ── */
 .cr-run { --who: clamp(9rem, 15vw, 15rem); flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -294,3 +294,60 @@
 .cr-tsw__star { width: 1rem; height: 1rem; }
 .cr-tsw__one { color: #B4443B; }
 @media (max-width: 760px) { .cr-tsw__sum { grid-template-columns: 1fr 1fr; } .cr-tsw__theme { grid-template-columns: 1fr; } }
+
+/* ── „How it works” – a szabályok ablaka ── */
+.cr-rulesbtn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.85rem; border-radius: 99px; border: 1px solid rgba(36, 20, 34, 0.15); background: #fff; color: #241422; font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
+.cr-rulesbtn:hover { border-color: rgba(36, 20, 34, 0.35); }
+.cr-rulesbtn svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.cr-rules__overlay { z-index: 1200; }
+.cr-rules { position: relative; width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 1.6rem 1.7rem 1.3rem; border-radius: 26px; background: #FFFDF8; color: #241422; box-shadow: 0 30px 60px -20px rgba(36, 20, 34, 0.45); outline: none; }
+.cr-rules__close { top: 0.9rem; right: 0.9rem; }
+.cr-rules__head { display: flex; align-items: center; gap: 1rem; padding-right: 2.5rem; margin-bottom: 1.1rem; }
+.cr-rules__head h2 { margin: 0 0 0.2rem; font-family: var(--font-heading); font-size: 1.7rem; }
+.cr-rules__head p { margin: 0; color: #4A3A48; line-height: 1.45; }
+.cr-rules__head .cr-stamp.is-small { width: 4rem; height: 4rem; }
+.cr-rules__medal { width: 2.8rem; height: 4rem; flex-shrink: 0; }
+.cr-rules__medal--sm { width: 1.5rem; height: 2.1rem; }
+.cr-rules__h { margin: 1rem 0 0.4rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: #6B5A69; }
+.cr-rules__list { display: flex; flex-direction: column; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.cr-rules__list li { display: flex; align-items: flex-start; gap: 0.85rem; padding: 0.7rem 0.85rem; border-radius: 16px; background: #fff; border: 1px solid rgba(36, 20, 34, 0.08); }
+.cr-rules--metro .cr-rules__list:not(.cr-rules__list--small) li { background: #FDF3EC; border-color: rgba(200, 55, 45, 0.15); }
+.cr-rules--run .cr-rules__list:not(.cr-rules__list--small) li { background: #EEF5EF; border-color: rgba(63, 125, 78, 0.18); }
+.cr-rules__list li > span:last-child { display: flex; flex-direction: column; gap: 0.15rem; }
+.cr-rules__list b { font-size: 1rem; }
+.cr-rules__list small { font-size: 0.88rem; line-height: 1.45; color: #4A3A48; }
+.cr-rules__list--small li { padding: 0.55rem 0.85rem; }
+.cr-rules__list--small b { font-size: 0.92rem; }
+.cr-rules__list--small small { font-size: 0.84rem; }
+.cr-rules__ic { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; flex-shrink: 0; }
+.cr-rules__ic svg { width: 1.7rem; height: 1.7rem; }
+.cr-rules__ic .cr-stamp.is-small { width: 2.2rem; height: 2.2rem; border-width: 2px; }
+.cr-rules__ic .cr-stamp.is-small .cr-stamp__in b { font-size: 0.32rem; }
+.cr-rules__ic .cr-stamp.is-small .cr-stamp__in strong { font-size: 0.65rem; }
+.cr-rules__hw { display: block; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #3F7D4E; border: 2px solid #241422; }
+.cr-rules__hw.is-miss { background: #D9774F; }
+.cr-rules__away { display: block; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #E9E4EA; border: 2px dashed rgba(36, 20, 34, 0.4); }
+.cr-rules__foot { display: flex; justify-content: flex-end; margin-top: 1.1rem; }
+.cr-trk__legend .cr-rulesbtn { margin-left: 0.5rem; }
+.cr-strip__head .cr-rulesbtn { margin-left: auto; }
+.cr-strip__head .cr-rulesbtn + .cr-strip__open { margin-left: 0; }
+.cr-my__foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+/* ── buborék: mikor és miért lépett előre ── */
+.cr-hoverinfo { cursor: help; outline: none; }
+.cr-hoverinfo:focus-visible { border-radius: 8px; box-shadow: 0 0 0 2px #2E5C8A; }
+.cr-run__hover { display: block; }
+.cr-tip { position: fixed; z-index: 1300; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 0.7rem 0.8rem; border-radius: 14px; background: #241422; color: #FBF6EC; box-shadow: 0 16px 36px -12px rgba(36, 20, 34, 0.55); font-family: var(--font-body, Inter, sans-serif); font-size: 0.82rem; line-height: 1.3; pointer-events: none; text-align: left; white-space: normal; }
+.cr-thist__h { display: block; margin-bottom: 0.4rem; font-family: var(--font-heading); font-size: 0.92rem; }
+.cr-thist__empty { color: rgba(251, 246, 236, 0.7); }
+.cr-thist ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.3rem; }
+.cr-thist li { display: grid; grid-template-columns: 5.6rem 1fr auto; gap: 0.5rem; align-items: baseline; }
+.cr-thist__d { color: rgba(251, 246, 236, 0.65); font-size: 0.76rem; white-space: nowrap; }
+.cr-thist__w { display: flex; flex-direction: column; font-weight: 600; }
+.cr-thist__w small { font-weight: 400; font-size: 0.74rem; color: rgba(251, 246, 236, 0.72); }
+.cr-thist li em { font-style: normal; font-weight: 800; font-family: var(--font-heading); color: #9BD3A8; }
+.cr-thist li.is-card em { color: #E0B33A; }
+.cr-thist li.is-joker .cr-thist__w { color: #F2D27A; }
+.cr-thist__more { display: block !important; color: rgba(251, 246, 236, 0.6); font-size: 0.75rem; }
+.cr-thist li.is-carry .cr-thist__w { font-weight: 500; font-style: italic; }
+.cr-tsw__note { margin: -0.4rem 0 1rem; padding: 0.55rem 0.8rem; border-radius: 12px; background: #EEF5EF; color: #2F5E3B; font-size: 0.88rem; }

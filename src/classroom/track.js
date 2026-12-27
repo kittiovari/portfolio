@@ -52,7 +52,7 @@ export function legacyEntries(events, skills, before) {
     if (e.xw || e.src === 'x' || key === 'extra_hw') {
       // szorgalmi: a beadás (xs-) és a kézi szorgalmi pont egy-egy joker; a hibátlansági bónusz nem
       if (e.src === 'x' && !String(e.id || '').startsWith('xs-')) continue
-      out.push({ s: e.s, t: e.t, kind: 'joker', v: 1 })
+      out.push({ s: e.s, t: e.t, kind: 'joker', v: 1, why: e.sn || e.n || 'Extra work', old: true })
       continue
     }
     const g = e.l || day(e.t)
@@ -72,9 +72,10 @@ export function legacyEntries(events, skills, before) {
     const ranked = [...here].map((s) => perf.get(s) || 0).sort((a, b) => b - a)
     const cut = ranked[Math.max(0, Math.ceil(ranked.length / 3) - 1)] || 0
     for (const s of here) {
-      if ((perf.get(s) || 0) > 0 && perf.get(s) >= cut && !bad.has(s)) out.push({ s, t, kind: 'lesson', v: 1, l: g })
-      if (hw.has(s)) out.push({ s, t, kind: 'hw', v: HW_STEP, l: g })
-      else if (miss.has(s)) out.push({ s, t, kind: 'nohw', v: 0, l: g })
+      if ((perf.get(s) || 0) > 0 && perf.get(s) >= cut && !bad.has(s)) out.push({ s, t, kind: 'lesson', v: 1, l: g, why: `Top of the lesson (${perf.get(s)} old points)`, old: true })
+      else if (bad.has(s) && (perf.get(s) || 0) >= cut && cut > 0) out.push({ s, t, kind: 'card', v: 0, l: g, why: 'Disruptive behaviour – no lesson point', old: true })
+      if (hw.has(s)) out.push({ s, t, kind: 'hw', v: HW_STEP, l: g, old: true })
+      else if (miss.has(s)) out.push({ s, t, kind: 'nohw', v: 0, l: g, old: true })
     }
   }
   return out
@@ -89,10 +90,10 @@ export function newEntries(events, from) {
     else if (e.tr === 'hw') out.push({ s: e.s, t: e.t, kind: 'hw', v: HW_STEP, l: e.l })
     else if (e.tr === 'nohw') out.push({ s: e.s, t: e.t, kind: 'nohw', v: 0, l: e.l })
     else if (e.tr === 'card') out.push({ s: e.s, t: e.t, kind: 'card', v: 0, l: e.l })
-    else if (e.tr === 'joker') out.push({ s: e.s, t: e.t, kind: 'joker', v: e.v === 0.5 ? 0.5 : 1 })
+    else if (e.tr === 'joker') out.push({ s: e.s, t: e.t, kind: 'joker', v: e.v === 0.5 ? 0.5 : 1, why: e.sn || (e.n && e.n !== 'Extra work' ? e.n : '') || 'Extra work' })
     // szorgalmi beadás az átállás után: csak ha a tanár már eldöntette, mennyit ér (jk)
     else if (e.src === 'x' && String(e.id || '').startsWith('xs-') && (e.jk === 0.5 || e.jk === 1) && (e.jt || e.t) >= from) {
-      out.push({ s: e.s, t: e.jt || e.t, kind: 'joker', v: e.jk })
+      out.push({ s: e.s, t: e.jt || e.t, kind: 'joker', v: e.jk, why: e.sn || 'Extra task' })
     }
   }
   return out
@@ -120,7 +121,7 @@ export function trackOf(events = [], opts = {}) {
   const list = entriesOf(events, opts).sort((a, b) => a.t - b.t)
   const by = new Map()
   const get = (s) => {
-    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, history: [] })
+    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, history: [], runFrom: 0, carry: 0 })
     return by.get(s)
   }
   for (const x of list) {
@@ -142,6 +143,8 @@ export function trackOf(events = [], opts = {}) {
       st.finishes += 1
       st.finishTimes.push(x.t)
       st.jokers = 0 // új futam: újra jár a joker
+      st.runFrom = st.history.length // az aktuális futam bejegyzései innen kezdődnek
+      st.carry = st.total - st.finishes * STEPS // a célba érő bejegyzésből átvitt rész
     }
   }
   for (const st of by.values()) {
@@ -154,8 +157,11 @@ export function trackOf(events = [], opts = {}) {
   return by
 }
 
-export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, history: [] })
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, history: [], runFrom: 0, carry: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
+// be van-e kapcsolva az új rendszer a csoportnál: trackLive (az eddigi pontbejegyzésekből számolva)
+// vagy trackFrom (onnantól az új, órai értékelés bejegyzései számítanak)
+export const trackIsOn = (doc) => Number.isFinite(doc?.trackFrom) || doc?.trackLive === true
 export const trackOpts = (doc) => ({ skills: doc?.skills, from: Number.isFinite(doc?.trackFrom) ? doc.trackFrom : undefined, calendar: doc?.calendar })
 
 // a szint (avatar-elemek, kiváltságok): a célba érések száma, legfeljebb 5

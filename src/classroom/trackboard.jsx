@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { pickName } from './model.js'
 import { STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, lessonsLeftOf, trackFromPublic } from './track.js'
+import TrackRules, { RulesButton } from './trackrules.jsx'
+import { HoverInfo, TrackHistory } from './trackinfo.jsx'
 import './track.css'
 
 /*
@@ -97,6 +99,7 @@ function useFullscreen(onClose) {
 }
 
 export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
+  const [rules, setRules] = useState(false)
   useFullscreen(onClose)
   const own = useTrack(pub ? null : doc)
   const map = useMemo(() => (pub ? trackFromPublic(pub) : own), [pub, own])
@@ -134,20 +137,42 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
         </div>
       </header>
 
-      {theme === 'metro' ? <Metro students={students} doc={doc} /> : <Run students={students} doc={doc} />}
+      {theme === 'metro' ? <Metro students={students} doc={doc} detail={!pub} /> : <Run students={students} doc={doc} detail={!pub} />}
 
       <footer className="cr-trk__legend">
         <span><i className="cr-trk__lg cr-trk__lg--step" />1 {theme === 'metro' ? 'stop' : 'km'} = a lesson point (star, no yellow card)</span>
         <span><i className="cr-trk__lg cr-trk__lg--half" />homework done = ½</span>
         <span><StarIcon className="cr-trk__lgstar" />extra-work joker in this {theme === 'metro' ? 'trip' : 'race'}</span>
         <b>{theme === 'metro' ? 'Stratford = grade 5 + a city stamp' : 'Finish line = grade 5 + a medal'}</b>
+        <RulesButton onClick={() => setRules(true)} />
       </footer>
+      {rules && <TrackRules theme={theme} onClose={() => setRules(false)} />}
     </div>
   )
 }
 
+// Elrendezés: a lehető legnagyobb arcméret, amivel mindenki kifér a jelmagyarázat fölé.
+// Egy utas ≈ face × 1.3 széles és face × 1.62 magas (arc + név + lépésszám); a fél megállón állók
+// oszlopa face × 0.55-tel lejjebb kezdődik. Egy zsúfolt megálló több aloszlopra bomlik, ha a
+// szomszédos (foglalt) megállókig van hely.
+function fitLayout({ h, w }, cols) {
+  const xs = cols.map(([p]) => (p / STEPS) * w)
+  const room = xs.map((x, i) => Math.min(i ? x - xs[i - 1] : x * 2, i < xs.length - 1 ? xs[i + 1] - x : (w - x) * 2 + 40))
+  const best = Math.min(78, Math.max(34, window.innerWidth * 0.038))
+  const plan = (face) => cols.map(([p, list], i) => {
+    const sub = Math.max(1, Math.min(list.length, Math.floor(room[i] / (face * 1.3))))
+    const rows = Math.ceil(list.length / sub)
+    return { sub, need: rows * face * 1.62 + (p % 1 ? face * 0.55 : 0) }
+  })
+  for (let face = Math.floor(best); face > 18; face -= 1) {
+    const pl = plan(face)
+    if (pl.every((c) => c.need <= h - 6)) return { face, subs: pl.map((c) => c.sub) }
+  }
+  return { face: 18, subs: plan(18).map((c) => c.sub) }
+}
+
 // ── metró: egy közös vonal, a megállóknál oszlopokban az utasok ──
-function Metro({ students, doc }) {
+function Metro({ students, doc, detail = false }) {
   const cols = useMemo(() => {
     const by = new Map()
     for (const x of students) {
@@ -156,8 +181,22 @@ function Metro({ students, doc }) {
     }
     return [...by.entries()].sort((a, b) => a[0] - b[0])
   }, [students])
+  // az arcok mérete a legmagasabb oszlophoz igazodik, hogy mindenki kiférjen a jelmagyarázat fölé
+  const ridersRef = useRef(null)
+  const [box, setBox] = useState(null)
+  useLayoutEffect(() => {
+    const el = ridersRef.current
+    if (!el) return undefined
+    const measure = () => setBox({ h: el.clientHeight, w: el.clientWidth })
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const fit = useMemo(() => (box ? fitLayout(box, cols) : null), [box, cols])
+  const face = fit?.face
   return (
-    <div className="cr-metro">
+    <div className="cr-metro" style={face ? { '--face': `${face}px` } : undefined}>
       <div className="cr-metro__names">
         {STATIONS.map((n, i) => (
           <span key={n} className="cr-metro__name" style={{ '--x': i / STEPS }}><b>{i === 0 ? 'Start' : i}</b>{n}</span>
@@ -168,12 +207,15 @@ function Metro({ students, doc }) {
           <i key={n} className={`cr-metro__stop ${i === STEPS ? 'is-end' : ''}`} style={{ '--x': i / STEPS }}>{i === STEPS ? '5' : null}</i>
         ))}
       </div>
-      <div className="cr-metro__riders">
+      <div className="cr-metro__riders" ref={ridersRef}>
         {cols.map(([p, list], ci) => (
-          <div key={p} className={`cr-metro__col ${p % 1 ? 'is-half' : ''}`} style={{ '--x': p / STEPS }}>
+          <div key={p} className={`cr-metro__col ${p % 1 ? 'is-half' : ''}`} style={{ '--x': p / STEPS, '--sub': fit?.subs[ci] || 1 }}>
             {list.map(({ s, st }, i) => (
               <motion.div key={s.id} className="cr-rider" initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + ci * 0.04 + i * 0.05 }}>
-                <span className="cr-rider__face"><Avatar a={s.avatar} />{st.jokers > 0 && <StarIcon className="cr-rider__star" />}{st.finishes > 0 && <i className="cr-rider__fives" title={`${st.finishes} stamp${st.finishes === 1 ? '' : 's'}`}>{st.finishes}</i>}</span>
+                {(() => {
+                  const face = <span className="cr-rider__face"><Avatar a={s.avatar} />{st.jokers > 0 && <StarIcon className="cr-rider__star" />}{st.finishes > 0 && <i className="cr-rider__fives" title={detail ? undefined : `${st.finishes} stamp${st.finishes === 1 ? '' : 's'}`}>{st.finishes}</i>}</span>
+                  return detail ? <HoverInfo content={<TrackHistory st={st} metro />}>{face}</HoverInfo> : face
+                })()}
                 <b>{pickName(s, doc.students)}</b>
                 <small>{fmtSteps(st.pos)}</small>
               </motion.div>
@@ -186,7 +228,7 @@ function Metro({ students, doc }) {
 }
 
 // ── futás: mindenkinek saját sáv ──
-function Run({ students, doc }) {
+function Run({ students, doc, detail = false }) {
   return (
     <div className="cr-run" style={{ '--lanes': students.length || 1 }}>
       <div className="cr-run__kms" aria-hidden="true">
@@ -205,7 +247,7 @@ function Run({ students, doc }) {
                 <motion.i className="cr-run__trail" initial={{ width: 0 }} animate={{ width: `${(lessonPart / STEPS) * 100}%` }} transition={{ duration: 0.9, delay: 0.1 + i * 0.03 }} />
                 {st.jokers > 0 && st.pos > 0 && <motion.i className="cr-run__joker" style={{ left: `${(lessonPart / STEPS) * 100}%` }} initial={{ width: 0 }} animate={{ width: `${(Math.min(st.pos, st.jokers) / STEPS) * 100}%` }} transition={{ duration: 0.5, delay: 1 + i * 0.03 }} />}
                 <span className="cr-run__runner" style={{ left: `max(calc(var(--face) * 0.4), ${(st.pos / STEPS) * 100}%)`, animationDelay: `${0.5 + i * 0.03}s` }}>
-                  <Avatar a={s.avatar} />
+                  {detail ? <HoverInfo className="cr-run__hover" content={<TrackHistory st={st} metro={false} />}><Avatar a={s.avatar} /></HoverInfo> : <Avatar a={s.avatar} />}
                   <small>{fmtSteps(st.pos)}</small>
                 </span>
               </span>
@@ -219,6 +261,7 @@ function Run({ students, doc }) {
 
 // ── Kompakt pálya a közös diáknézetben (a tile-rács fölött); kattintásra a teljes nézet nyílik ──
 export function TrackStrip({ doc, cls, pub, onOpen }) {
+  const [rules, setRules] = useState(false)
   const theme = themeOf(doc, cls)
   const metro = theme === 'metro'
   const map = useMemo(() => trackFromPublic(pub), [pub])
@@ -237,6 +280,7 @@ export function TrackStrip({ doc, cls, pub, onOpen }) {
       <header className="cr-strip__head">
         <h3>{metro ? <>Central line <span>· our line</span></> : <>15K track <span>· our race</span></>}</h3>
         {pub.left != null && <span className="cr-strip__meta"><b>{pub.left}</b> lessons left</span>}
+        <RulesButton onClick={() => setRules(true)} />
         <button type="button" className="cr-btn cr-btn--sm cr-strip__open" onClick={onOpen}>{metro ? 'Open the whole line' : 'Open the whole race'}</button>
       </header>
       <button type="button" className="cr-strip__body" onClick={onOpen} aria-label={metro ? 'Open the whole line' : 'Open the whole race'}>
@@ -255,6 +299,7 @@ export function TrackStrip({ doc, cls, pub, onOpen }) {
         </span>
         <span className="cr-strip__ends"><small>{metro ? STATIONS[0] : 'Start'}</small><small>{metro ? STATIONS[STEPS] : 'Finish'}</small></span>
       </button>
+      {rules && <TrackRules theme={theme} onClose={() => setRules(false)} />}
     </section>
   )
 }

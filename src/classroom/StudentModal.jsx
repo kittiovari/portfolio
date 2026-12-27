@@ -5,7 +5,7 @@ import { Art, SkillArt, ART_CHOICES } from './art.jsx'
 import { ReportPanel } from './report.jsx'
 import { LevelCard, LockMark, RewardMark } from './progress.jsx'
 import { MyJourney, MyCollection } from './mytrack.jsx'
-import { themeOf as trackTheme } from './track.js'
+import { themeOf as trackTheme, trackIsOn } from './track.js'
 import { Passport, ClassPassports } from './passport.jsx'
 import { PrivilegeEditor } from './privmenu.jsx'
 import { LEVELS, lockLevel, levelIndex, positiveTotal } from './levels.js'
@@ -19,7 +19,7 @@ import {
 */
 export function TargetModal({ cls, doc, target, points, onAward, update, onClose, initialTab = 'give', homeworkMode = false, absentIds = [], classLabel = '', onExtraTask = null, onExtraPoints = null }) {
   const student = target.type === 'student' ? doc.students.find((s) => s.id === target.id) : null
-  const trackOn = Number.isFinite(doc.trackFrom) && target.type === 'student'
+  const trackOn = trackIsOn(doc) && target.type === 'student'
   const [tab, setTab] = useState(initialTab === 'give' ? (trackOn ? 'journey' : 'report') : initialTab)
   if (target.type === 'student' && !student) return null
 

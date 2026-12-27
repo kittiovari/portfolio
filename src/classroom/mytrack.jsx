@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { LEVELS } from './levels.js'
 import { LevelBadge, LockMark, RewardMark, REWARDS, unlocksAt } from './progress.jsx'
 import { STEPS, JOKER_CAP, MISS_PER_ONE, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
 import { STATIONS, cityOf, raceOf, StarIcon, MedalIcon, Stamp } from './trackboard.jsx'
+import TrackRules, { RulesButton } from './trackrules.jsx'
 import './track.css'
 
 /*
@@ -30,6 +31,7 @@ const LINE = {
 }
 
 export function MyJourney({ doc, cls, sid, avatar, teacher = false }) {
+  const [rules, setRules] = useState(false)
   const st = useMyTrack(doc, sid)
   const metro = themeOf(doc, cls) === 'metro'
   const left = STEPS - st.pos
@@ -113,7 +115,11 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false }) {
           </ul>
         </div>
       )}
-      {!teacher && <p className="cr-my__note">Only you can see this page. On the class screen everyone sees just the line itself – your missing homework never shows there.</p>}
+      <div className="cr-my__foot">
+        {!teacher ? <p className="cr-my__note">Only you can see this page. On the class screen everyone sees just the line itself – your missing homework never shows there.</p> : <span />}
+        <RulesButton onClick={() => setRules(true)} />
+      </div>
+      {rules && <TrackRules theme={themeOf(doc, cls)} onClose={() => setRules(false)} />}
     </section>
   )
 }

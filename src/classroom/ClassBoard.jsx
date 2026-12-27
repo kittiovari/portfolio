@@ -270,7 +270,7 @@ export default function ClassBoard({ cls }) {
         {open && me && open.student?.id === me.id && (() => {
           const mine = true
           const doc = mine ? myDoc : publicDoc
-          const trackOn = Number.isFinite(data.trackFrom)
+          const trackOn = Number.isFinite(data.trackFrom) || data.trackLive === true
           const myAvatar = data.students.find((x) => x.id === me.id)?.avatar
           const sum = open.ids.reduce((a, id) => a + doc.events.filter((e) => e.s === id).reduce((x, e) => x + e.v, 0), 0)
           return (
