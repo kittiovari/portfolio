@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Avatar, { ClassAvatar, AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { AvatarEditor } from './StudentModal.jsx'
@@ -19,6 +19,9 @@ import { StudentMessages, unreadFromTeacher } from './inbox.jsx'
 import { levelIndex, positiveTotal } from './levels.js'
 import { ErrorState } from './ErrorState.jsx'
 import { TrophyIcon } from './podium.jsx'
+import { MyJourney, MyCollection } from './mytrack.jsx'
+import { themeOf as trackTheme } from './track.js'
+import TrackBoard, { TrackStrip } from './trackboard.jsx'
 import './Classroom.css'
 
 /*
@@ -53,6 +56,8 @@ export default function ClassBoard({ cls }) {
   const [who, setWho] = useState(null) // „Ki vagy?” – a beadás előtt a saját avatar kiválasztása
   const [meTab, setMeTab] = useState('report') // a saját lap fülei: report | passport | privileges
   const [archiveOpen, setArchiveOpen] = useState(false) // „Extra work archive” ablak
+  const [trackOpen, setTrackOpen] = useState(false) // a teljes pálya (metró / futás)
+  const closeTrack = useCallback(() => setTrackOpen(false), [])
 
   const [tick, setTick] = useState(0) // „Try again” → újratöltés
   useEffect(() => {
@@ -91,6 +96,7 @@ export default function ClassBoard({ cls }) {
     students: [], events: data.events,
     skills: { positive: (data.skills || []).filter((k) => k.value > 0), negative: (data.skills || []).filter((k) => k.value < 0) },
     calendar: data.calendar || {}, units: data.units || [], shortDays: data.shortDays || [], resets: {},
+    trackTheme: data.trackTheme || null, trackFrom: data.trackFrom ?? undefined,
   }), [data])
   const myDoc = useMemo(() => publicDoc && me && ({
     ...publicDoc, students: data.students.filter((s) => s.id === me.id), events: me.events, resets: { [me.id]: me.resets || {} },
@@ -237,7 +243,8 @@ export default function ClassBoard({ cls }) {
       )}
 
       <div className="cr-main">
-        {data.podium?.places?.length > 0 && <StudentPodium podium={data.podium} students={data.students} doc={publicDoc} />}
+        {data.track && <TrackStrip doc={{ ...publicDoc, students: data.students }} cls={cls} pub={data.track} onOpen={() => setTrackOpen(true)} />}
+        {!data.track && data.podium?.places?.length > 0 && <StudentPodium podium={data.podium} students={data.students} doc={publicDoc} />}
         {!students.length ? (
           <p className="cr-hint cr-hint--center">Your class will appear here soon.</p>
         ) : (
@@ -253,6 +260,8 @@ export default function ClassBoard({ cls }) {
         )}
       </div>
 
+      {trackOpen && data.track && <TrackBoard doc={{ ...publicDoc, students: data.students }} cls={cls} pub={data.track} label={data.label || ''} onClose={closeTrack} />}
+
       {/* évszakos tájkép a lap alján – ugyanaz, mint a tanári oldalon */}
       <SeasonScene />
 
@@ -261,6 +270,8 @@ export default function ClassBoard({ cls }) {
         {open && me && open.student?.id === me.id && (() => {
           const mine = true
           const doc = mine ? myDoc : publicDoc
+          const trackOn = Number.isFinite(data.trackFrom)
+          const myAvatar = data.students.find((x) => x.id === me.id)?.avatar
           const sum = open.ids.reduce((a, id) => a + doc.events.filter((e) => e.s === id).reduce((x, e) => x + e.v, 0), 0)
           return (
             <Sheet key="rep" onClose={() => { setOpen(null); setEditing(null) }} wide className="cr-target cr-readonly">
@@ -272,7 +283,7 @@ export default function ClassBoard({ cls }) {
                   )}
                 </span>
                 <h2>{open.title}</h2>
-                <span className={`cr-chip ${sum < 0 ? 'cr-chip--neg' : ''}`}><b>{sum}</b> point{Math.abs(sum) === 1 ? '' : 's'}</span>
+                {!trackOn && <span className={`cr-chip ${sum < 0 ? 'cr-chip--neg' : ''}`}><b>{sum}</b> point{Math.abs(sum) === 1 ? '' : 's'}</span>}
               </header>
               <div className="cr-target__content">
                 {mine && editing ? (
@@ -289,14 +300,15 @@ export default function ClassBoard({ cls }) {
                 ) : (
                   <>
                     <div className="cr-seg cr-seg--mine" role="tablist" aria-label="My page">
-                      {[['report', 'Report'], ['passport', 'Passport'], ...(myExtras.length ? [['tasks', 'Extra tasks']] : []), ['privileges', 'Privileges'], ['messages', 'Messages']].map(([id, label]) => (
+                      {[['report', trackOn ? 'My journey' : 'Report'], ['passport', trackOn && trackTheme(publicDoc, cls) === 'run' ? 'Medals' : 'Passport'], ...(myExtras.length ? [['tasks', 'Extra tasks']] : []), ['privileges', 'Privileges'], ['messages', 'Messages']].map(([id, label]) => (
                         <button key={id} role="tab" aria-selected={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab(id)}>{label}
                           {id === 'messages' && unreadFromTeacher(me.msgs) > 0 && meTab !== 'messages' ? <i className="cr-tabdot" aria-label="New reply" /> : null}
                           {id === 'tasks' && myOpen > 0 && meTab !== 'tasks' ? <i className="cr-tabdot" aria-label="Not handed in yet" /> : null}
                         </button>
                       ))}
                     </div>
-                    {!['privileges', 'messages', 'tasks'].includes(meTab) && <LevelCard events={me.events} own avatar={data.students.find((x) => x.id === me.id)?.avatar} />}
+                    {trackOn && meTab === 'report' && <MyJourney doc={doc} cls={cls} sid={me.id} avatar={myAvatar} />}
+                    {!trackOn && !['privileges', 'messages', 'tasks'].includes(meTab) && <LevelCard events={me.events} own avatar={data.students.find((x) => x.id === me.id)?.avatar} />}
                     {meTab === 'tasks' && myExtras.length > 0
                       ? (
                         <div className="cr-mytasks">
@@ -310,8 +322,11 @@ export default function ClassBoard({ cls }) {
                       ? <StudentMessages cls={cls} code={ssGet(codeKey(cls))} me={me} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />
                       : meTab === 'privileges'
                       ? <PrivilegeShop cls={cls} code={ssGet(codeKey(cls))} me={me} privileges={data.privileges || []} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />
+                      : meTab === 'passport' && trackOn
+                      ? <MyCollection doc={doc} cls={cls} sid={me.id} avatar={myAvatar} />
                       : meTab === 'passport'
                       ? <Passport events={me.events} name={fullName(data.students.find((x) => x.id === me.id) || open.student)} classLabel={data.label || ''} own nextTask={nextTask && { title: nextTask.item.aim || 'Extra task', onOpen: () => setTask(nextTask) }} />
+                      : trackOn ? null
                       : <ReportPanel doc={doc} update={null} ids={open.ids} isClass={false} studentId={mine ? me.id : null} publicView={!mine} />}
                   </>
                 )}

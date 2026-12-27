@@ -41,7 +41,7 @@ export default async (req, context) => {
       return json(200, { ok: true, avatar: a }, { 'Cache-Control': 'no-store' })
     }
     const events = all
-      .map((e) => ({ id: e.id, s: e.s, k: e.k, n: e.n, i: e.i, v: e.v, t: e.t, l: e.l, sn: e.sn, auto: e.auto, redeem: e.redeem, src: e.src, sp: e.sp, xw: e.xw }))
+      .map((e) => ({ id: e.id, s: e.s, k: e.k, n: e.n, i: e.i, v: e.v, t: e.t, l: e.l, sn: e.sn, auto: e.auto, redeem: e.redeem, src: e.src, sp: e.sp, xw: e.xw, tr: e.tr, jk: e.jk, jt: e.jt }))
     const attendance = Object.entries(doc.attendance || {})
       .filter(([, m]) => m?.[s.id]).map(([date, m]) => ({ date, status: m[s.id] }))
     const subs = Object.fromEntries(Object.entries(work.subs).map(([k, v]) => [k, publicSub(v)]))

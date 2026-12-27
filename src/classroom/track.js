@@ -1,0 +1,198 @@
+// Az új pontrendszer („a pálya”) – a kliens ÉS a szerver is ezt használja.
+//
+// Szabályok:
+//   • órai pont (max. 1 / óra): csillag (hibátlan munka vagy legjobb eredmény) ÉS nincs sárga lap
+//   • megcsinált házi: ½ lépés · hiányzó házi: nem lép, de számít (minden 5. = naplós 1-es, félévente nullázódik)
+//   • szorgalmi joker: ½ vagy 1 lépés, futamonként legfeljebb JOKER_CAP – az órai ponttól független
+//   • STEPS lépés = célba érés = naplós 5-ös; a túllépés átvihető, a futam a félév végén is folytatódik
+//   • nincs pontlevonás
+//
+// Események (doc.events), az új típusok a `tr` mezővel:
+//   { tr: 'lesson', v: 1, l }   órai pont          { tr: 'hw', v: 0.5, l }   megcsinált házi
+//   { tr: 'nohw', v: 0, l }     hiányzó házi       { tr: 'card', v: 0, l }   sárga lap
+//   { tr: 'joker', v, xw: 1 }   kézi szorgalmi     szorgalmi beadás (src 'x', id 'xs-…'): jk = ½ | 1, ha a tanár döntött
+//
+// Átállás: doc.trackFrom (ms). Az előtte keletkezett, régi pontokat egyszer, szabály szerint
+// számoljuk át (legacyEntries) – így senki nem indul nulláról, és semmit nem kell átírni a tárolóban.
+
+import { lessonTimeline, splitKey, dayKey } from './model.js'
+
+export const STEPS = 15
+export const JOKER_CAP = 2
+export const MISS_PER_ONE = 5
+export const HW_STEP = 0.5
+
+// osztályonként választható tematika: 'metro' (útlevél + városbélyegek) | 'run' (éremfal)
+export const THEMES = ['metro', 'run']
+export const themeOf = (doc, cls) => (THEMES.includes(doc?.trackTheme) ? doc.trackTheme : cls === '9d' ? 'run' : 'metro')
+
+const day = (t) => {
+  const d = new Date(t)
+  const z = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`
+}
+const keyMap = (skills) => {
+  const m = new Map()
+  for (const k of [...(skills?.positive || []), ...(skills?.negative || [])]) if (k?.id && k.key) m.set(k.id, k.key)
+  return m
+}
+
+// ── A régi (pontos) bejegyzések átszámolása, óránként ──
+// órai pont: a diák az adott órán a csoport felső harmadában volt (a teljesítménypontok alapján), és nem kapott
+// „Disruptive behaviour” bejegyzést · házi: hw_done / perfect_hw = ½, no_hw = hiányzó · szorgalmi: 1 joker
+const NOT_PERF = new Set(['hw_done', 'no_hw', 'perfect_hw', 'extra_hw', 'quizlet', 'late'])
+export function legacyEntries(events, skills, before) {
+  const keyOf = keyMap(skills)
+  const out = []
+  const groups = new Map()
+  for (const e of events) {
+    if (!e || e.tr || !(e.t < before)) continue
+    if (e.redeem) continue
+    const key = keyOf.get(e.k) || ''
+    if (e.xw || e.src === 'x' || key === 'extra_hw') {
+      // szorgalmi: a beadás (xs-) és a kézi szorgalmi pont egy-egy joker; a hibátlansági bónusz nem
+      if (e.src === 'x' && !String(e.id || '').startsWith('xs-')) continue
+      out.push({ s: e.s, t: e.t, kind: 'joker', v: 1 })
+      continue
+    }
+    const g = e.l || day(e.t)
+    if (!groups.has(g)) groups.set(g, [])
+    groups.get(g).push({ e, key })
+  }
+  for (const [g, list] of groups) {
+    const t = Math.max(...list.map((x) => x.e.t))
+    const perf = new Map(), bad = new Set(), hw = new Set(), miss = new Set(), here = new Set()
+    for (const { e, key } of list) {
+      here.add(e.s)
+      if (key === 'disruptive') bad.add(e.s)
+      if (key === 'hw_done' || key === 'perfect_hw') hw.add(e.s)
+      if (key === 'no_hw') miss.add(e.s)
+      if (!NOT_PERF.has(key) && e.v > 0) perf.set(e.s, (perf.get(e.s) || 0) + e.v)
+    }
+    const ranked = [...here].map((s) => perf.get(s) || 0).sort((a, b) => b - a)
+    const cut = ranked[Math.max(0, Math.ceil(ranked.length / 3) - 1)] || 0
+    for (const s of here) {
+      if ((perf.get(s) || 0) > 0 && perf.get(s) >= cut && !bad.has(s)) out.push({ s, t, kind: 'lesson', v: 1, l: g })
+      if (hw.has(s)) out.push({ s, t, kind: 'hw', v: HW_STEP, l: g })
+      else if (miss.has(s)) out.push({ s, t, kind: 'nohw', v: 0, l: g })
+    }
+  }
+  return out
+}
+
+// ── Az új bejegyzések ──
+export function newEntries(events, from) {
+  const out = []
+  for (const e of events) {
+    if (!e) continue
+    if (e.tr === 'lesson') out.push({ s: e.s, t: e.t, kind: 'lesson', v: 1, l: e.l })
+    else if (e.tr === 'hw') out.push({ s: e.s, t: e.t, kind: 'hw', v: HW_STEP, l: e.l })
+    else if (e.tr === 'nohw') out.push({ s: e.s, t: e.t, kind: 'nohw', v: 0, l: e.l })
+    else if (e.tr === 'card') out.push({ s: e.s, t: e.t, kind: 'card', v: 0, l: e.l })
+    else if (e.tr === 'joker') out.push({ s: e.s, t: e.t, kind: 'joker', v: e.v === 0.5 ? 0.5 : 1 })
+    // szorgalmi beadás az átállás után: csak ha a tanár már eldöntette, mennyit ér (jk)
+    else if (e.src === 'x' && String(e.id || '').startsWith('xs-') && (e.jk === 0.5 || e.jk === 1) && (e.jt || e.t) >= from) {
+      out.push({ s: e.s, t: e.jt || e.t, kind: 'joker', v: e.jk })
+    }
+  }
+  return out
+}
+
+export const entriesOf = (events = [], { skills, from } = {}) => {
+  const cut = Number.isFinite(from) ? from : Infinity
+  return [...legacyEntries(events, skills, cut), ...(Number.isFinite(from) ? newEntries(events, from) : [])]
+}
+
+// a félév határa (a második félév első napja): doc.calendar.semester, különben január 23.
+export function semesterSplit(calendar, now = Date.now()) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(calendar?.semester || '')) return calendar.semester
+  const d = new Date(now)
+  const y = d.getMonth() >= 7 ? d.getFullYear() + 1 : d.getFullYear()
+  return `${y}-01-23`
+}
+
+// ── Egy diák (vagy mindenki) állása ──
+// eredmény diákonként: { total, pos, run, finishes, finishTimes[], jokers, jokerRoom, misses, ones, missesLeft, history[] }
+export function trackOf(events = [], opts = {}) {
+  const now = opts.now || Date.now()
+  const split = semesterSplit(opts.calendar, now)
+  const inSecond = day(now) >= split
+  const list = entriesOf(events, opts).sort((a, b) => a.t - b.t)
+  const by = new Map()
+  const get = (s) => {
+    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, history: [] })
+    return by.get(s)
+  }
+  for (const x of list) {
+    const st = get(x.s)
+    if (x.kind === 'nohw') {
+      st.missesAll += 1
+      // a hiányzó házi félévente számít (minden MISS_PER_ONE. = 1-es)
+      if ((day(x.t) >= split) === inSecond) st.misses += 1
+      st.history.push({ ...x, gain: 0 })
+      continue
+    }
+    if (x.kind === 'card') { st.history.push({ ...x, gain: 0 }); continue }
+    let gain = x.v
+    if (x.kind === 'joker') { gain = Math.max(0, Math.min(x.v, JOKER_CAP - st.jokers)); st.jokers += gain }
+    if (!gain) { st.history.push({ ...x, gain: 0 }); continue }
+    st.total += gain
+    st.history.push({ ...x, gain })
+    while (st.total >= (st.finishes + 1) * STEPS) {
+      st.finishes += 1
+      st.finishTimes.push(x.t)
+      st.jokers = 0 // új futam: újra jár a joker
+    }
+  }
+  for (const st of by.values()) {
+    st.pos = st.total - st.finishes * STEPS
+    st.run = st.finishes + 1
+    st.jokerRoom = JOKER_CAP - st.jokers
+    st.ones = Math.floor(st.misses / MISS_PER_ONE)
+    st.missesLeft = MISS_PER_ONE - (st.misses % MISS_PER_ONE)
+  }
+  return by
+}
+
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, history: [] })
+export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
+export const trackOpts = (doc) => ({ skills: doc?.skills, from: Number.isFinite(doc?.trackFrom) ? doc.trackFrom : undefined, calendar: doc?.calendar })
+
+// a szint (avatar-elemek, kiváltságok): a célba érések száma, legfeljebb 5
+export const levelFromTrack = (st) => Math.min(5, st?.finishes || 0)
+
+// tört lépés kiírása: 7.5 → „7½”
+export const fmtSteps = (n) => {
+  const w = Math.floor(n + 1e-9)
+  const half = n - w >= 0.5 - 1e-9
+  return half ? (w ? `${w}½` : '½') : String(w)
+}
+
+// hátralévő órák a tanév végéig (az órarend szerint)
+export function lessonsLeftOf(doc) {
+  const today = dayKey()
+  const end = doc?.calendar?.end
+  if (!end) return null
+  return lessonTimeline(doc).filter((k) => { const d = splitKey(k).date; return d >= today && d <= end }).length
+}
+
+// A közös (osztályjelszavas) diáknézet pályája: CSAK a pozíció, a célba érések és a futambeli jokerek –
+// hiányzó házi, sárga lap és előzmények nem kerülnek ki.
+export function publicTrack(doc, events) {
+  const map = trackOf(events, trackOpts(doc))
+  const riders = {}
+  for (const s of doc?.students || []) {
+    const st = trackFor(map, s.id)
+    riders[s.id] = { pos: st.pos, finishes: st.finishes, jokers: st.jokers, ...(st.finishTimes.length ? { last: st.finishTimes[st.finishTimes.length - 1] } : {}) }
+  }
+  return { left: lessonsLeftOf(doc), riders }
+}
+
+// a publicTrack eredményéből a pályarajzhoz szükséges forma (diák → állás)
+export function trackFromPublic(pub) {
+  const map = new Map()
+  for (const [sid, r] of Object.entries(pub?.riders || {})) {
+    map.set(sid, { ...emptyTrack(), pos: r.pos || 0, finishes: r.finishes || 0, jokers: r.jokers || 0, finishTimes: r.last ? [r.last] : [] })
+  }
+  return map
+}
