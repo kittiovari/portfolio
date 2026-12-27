@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import LessonCalendar from './lessoncal.jsx'
 import { createPortal } from 'react-dom'
 import { Reorder, useDragControls } from 'framer-motion'
 import { Sheet, Icon } from './ui.jsx'
@@ -1126,6 +1127,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   }, [active?.itemId])
 
   const changeLesson = (k) => { setKey(k); onSelect(null); setStepEdit(null) }
+  const [calOpen, setCalOpen] = useState(false)
   // húzás után: az idővonal új sorrendje, a nem látható lépések (szorgalmi, rejtett review) a helyükön
   const reorderBoard = (ids) => update((d) => {
     const p = withSkeleton(getPlan(d, key))
@@ -1149,9 +1151,14 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   return (
     <section className="cr-lboard" aria-label="Lesson timeline">
       <div className="cr-lboard__head">
-        <CalendarArt className="cr-lboard__icon" />
+        <span className="cr-lboard__calwrap">
+          <button type="button" className="cr-lboard__calbtn" onClick={() => setCalOpen((o) => !o)} aria-expanded={calOpen} aria-label="Pick a lesson in the calendar" title="Pick a lesson in the calendar">
+            <CalendarArt className="cr-lboard__icon" />
+          </button>
+          {calOpen && <LessonCalendar doc={doc} value={key} onPick={changeLesson} onClose={() => setCalOpen(false)} />}
+        </span>
         <div className="cr-lboard__main">
-          {options.length > 0 && key ? (
+          {key ? (
             <LessonPicker doc={doc} value={key} options={options.includes(key) ? options : [key, ...options]} nextKey={nowKey} planned={(k) => planned.includes(k)} onChange={changeLesson} />
           ) : (
             <b className="cr-lboard__none">No lessons yet</b>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { lessonLabel, splitKey } from './model.js'
+import { lessonLabel, splitKey, dayKey } from './model.js'
 import { StarIcon } from './trackboard.jsx'
 
 /*
@@ -40,6 +40,7 @@ export default function TrackMarkBar({ lesson, lessonOptions = [], onLesson, cou
             {lessonOptions.map((k) => <option key={k} value={k}>{name(k)}</option>)}
           </select>
         ) : <b className="cr-tmark__lesson is-static">{name(lesson)}</b>}
+        {splitKey(lesson).date > dayKey() && <small className="cr-tmark__future">upcoming lesson – pick another one with the calendar icon above</small>}
       </div>
       <div className="cr-tmark__btns">
         {MARKS.map((m) => (
