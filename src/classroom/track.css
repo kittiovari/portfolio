@@ -387,3 +387,40 @@
 @media (max-width: 640px) {
   .cr-ted__rows li { grid-template-columns: 1fr; }
 }
+
+/* ── tanári oldal: a pálya mindig látszik + órai jelölés ── */
+.cr-main--track .cr-strip { max-width: none; margin: 0.4rem 0 0.6rem; }
+.cr-thist__who { display: block; font-family: var(--font-heading); font-size: 1rem; margin-bottom: 0.15rem; }
+.cr-badge--trk { background: #241422; color: #FBF6EC; font-family: var(--font-heading); min-width: 2.1em; }
+.cr-badge--trk.is-zero { background: #E9E2D6; color: #6B5A69; }
+.cr-tmark { margin: 0.4rem 0 0.6rem; padding: 0.9rem 1rem; border-radius: 20px; background: #fff; border: 2px solid #241422; box-shadow: 0 14px 30px -22px rgba(36, 20, 34, 0.5); }
+.cr-tmark__top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.7rem; font-size: 0.95rem; }
+.cr-tmark__for { color: #6B5A69; }
+.cr-tmark__for b { color: #241422; }
+.cr-tmark__lesson { font: inherit; font-weight: 700; color: #241422; border: 1px solid rgba(36, 20, 34, 0.2); border-radius: 999px; padding: 0.25rem 0.7rem; background: #FBF6EC; }
+.cr-tmark__lesson.is-static { border-color: transparent; }
+.cr-tmark__btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cr-tmark__btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.9rem; border-radius: 14px; border: 1.5px solid rgba(36, 20, 34, 0.14); background: #FBF6EC; font: inherit; font-weight: 700; font-size: 0.92rem; color: #241422; cursor: pointer; transition: transform 0.12s, background 0.12s; }
+.cr-tmark__btn:hover:not(:disabled) { transform: translateY(-1px); background: #fff; border-color: rgba(36, 20, 34, 0.35); }
+.cr-tmark__btn:disabled { opacity: 0.45; cursor: default; }
+.cr-tmark__btn em { font-style: normal; font-family: var(--font-heading); font-size: 0.85rem; color: #2F7A4A; background: #E4F1E7; border-radius: 999px; padding: 0.05rem 0.45rem; }
+.cr-tmark__btn.is-open { background: #241422; color: #fff; border-color: #241422; }
+.cr-tmark__btn.is-open em { background: rgba(255, 255, 255, 0.15); color: #fff; }
+.cr-tmark__btn.is-nohw { color: #9B4A2A; }
+.cr-tmark__btn.is-card { margin-left: auto; background: #FFF6D8; border-color: rgba(224, 179, 58, 0.55); }
+.cr-tmark__ic { width: 18px; height: 18px; }
+.cr-tmark__card { display: inline-block; width: 12px; height: 16px; border-radius: 3px; background: #E0B33A; box-shadow: inset 0 0 0 1px rgba(36, 20, 34, 0.25); transform: rotate(-8deg); }
+.cr-tmark__dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; }
+.cr-tmark__dot.is-done { background: #2F7A4A; }
+.cr-tmark__dot.is-miss { background: #fff; box-shadow: inset 0 0 0 2.5px #C8643B; }
+.cr-tmark__half { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #7A5BC0; color: #fff; font-size: 0.75rem; font-weight: 800; }
+.cr-tmark__note { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed rgba(36, 20, 34, 0.18); }
+.cr-tmark__note .cr-input { flex: 1 1 18rem; }
+@media (max-width: 720px) { .cr-tmark__btn.is-card { margin-left: 0; } }
+.cr-rules__half { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #7A5BC0; color: #fff; font-style: normal; font-size: 0.78rem; font-weight: 800; }
+.cr-my__half { width: 1.15rem; height: 1.15rem; font-size: 0.7rem; }
+.cr .cr-main.cr-main--mark { position: sticky; top: 76px; z-index: 20; padding-top: 0.4rem; padding-bottom: 0.2rem; }
+.cr .cr-input { box-sizing: border-box; min-width: 0; padding: 0.6rem 0.85rem; border-radius: 12px; border: 1.5px solid rgba(36, 20, 34, 0.18); background: #fff; font: inherit; font-size: 0.95rem; color: #241422; }
+.cr .cr-input:focus { outline: none; border-color: #241422; box-shadow: 0 0 0 3px rgba(36, 20, 34, 0.08); }
+.cr .cr-tmark__btn.is-open { background: #241422; color: #fff; border-color: #241422; }
+.cr .cr-tmark__btn.is-open span { color: #fff; }

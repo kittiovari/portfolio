@@ -1078,7 +1078,7 @@ function LessonProgress({ doc, lessonKey, segs }) {
   )
 }
 
-export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onPodium, onOrgChange }) {
+export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onPodium, onOrgChange, onLessonChange = null, trackMode = false }) {
   const today = dayKey()
   const nowKey = nextLessonKey(doc)
   const planned = plannedKeys(doc)
@@ -1086,6 +1086,8 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const options = [...new Set([...planned, ...(current ? [current] : [])])].sort()
   const initial = current || planned.find((k) => !nowKey || k >= nowKey) || planned[planned.length - 1] || nowKey
   const [key, setKey] = useState(initial)
+  // a naptárban kiválasztott óra – az új pályarendszer jelölései ehhez az órához könyvelődnek
+  useEffect(() => { onLessonChange?.(key) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   // ha a megnyitott óra terve törlődött, a tábla ne maradjon a már nem létező órán: ugrás a következőre
   const wasPlanned = useRef(planned.includes(key))
   useEffect(() => {
@@ -1290,7 +1292,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     </button>
                   )}
                   {/* pontadás ehhez a lépéshez */}
-                  {!it.moved && stepSkills(doc, it).length > 0 && (
+                  {!trackMode && !it.moved && stepSkills(doc, it).length > 0 && (
                     <button className="cr-btn cr-btn--primary cr-btn--sm cr-lcard__action" onClick={() => {
                       const step = { key, itemId: it.id, title, role: it.role || null }
                       onSelect(step)
@@ -1298,7 +1300,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     }}>✓ Give points</button>
                   )}
                   {/* Overall evaluation: az óra dobogósai (a nap pontjai alapján) */}
-                  {!it.moved && it.role === 'reflection' && onPodium && (
+                  {!trackMode && !it.moved && it.role === 'reflection' && onPodium && (
                     <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" disabled={!doc.students.length}
                       title="Who collected the most points in this lesson?" onClick={() => onPodium(splitKey(key).date)}>
                       <TrophyIcon className="cr-lcard__trophy" />Podium

@@ -48,7 +48,7 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
     return [...keys].sort().reverse().map((l) => ({ l, ...(byL.get(l) || {}), absent: doc.attendance?.[splitKey(l).date]?.[sid] === 'absent' }))
   }, [doc, sid, st])
 
-  const jokers = st.history.filter((x) => x.kind === 'joker').slice().reverse()
+  const jokers = st.history.filter((x) => x.kind === 'joker' || x.kind === 'bonus').slice().reverse()
 
   const apply = (fix) => {
     const next = [...doc.events, fix]
@@ -80,8 +80,8 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
           {rows.slice(0, more * PAGE).map((r) => (
             <li key={r.l} className={r.edited ? 'is-edited' : ''}>
               <span className="cr-ted__when"><b>{label(r.l)}</b>{r.absent ? <small className="cr-ted__abs">Absent</small> : r.edited ? <small>edited</small> : null}</span>
-              <Seg label="Lesson point" value={r.lp || 'none'} options={LP} onPick={(val) => apply(fixEvent({ s: sid, slot: 'lp', l: r.l, val }))} />
-              <Seg label="Homework" value={r.hw || 'excused'} options={HW} onPick={(val) => apply(fixEvent({ s: sid, slot: 'hw', l: r.l, val }))} />
+              <Seg label="Lesson point" value={r.lp || 'none'} options={LP} onPick={(val) => apply(fixEvent({ ed: true, s: sid, slot: 'lp', l: r.l, val }))} />
+              <Seg label="Homework" value={r.hw || 'excused'} options={HW} onPick={(val) => apply(fixEvent({ ed: true, s: sid, slot: 'hw', l: r.l, val }))} />
             </li>
           ))}
         </ul>
@@ -89,14 +89,14 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
       </div>
 
       <div className="cr-ted__block">
-        <h5>Extra work jokers <small className="cr-muted">at most {JOKER_CAP} steps per {metro ? 'trip' : 'race'}</small></h5>
+        <h5>Extra work & excellence <small className="cr-muted">jokers: at most {JOKER_CAP} steps per {metro ? 'trip' : 'race'}</small></h5>
         {jokers.length ? (
           <ul className="cr-ted__rows">
             {jokers.map((x) => (
               <li key={x.ref || x.t}>
-                <span className="cr-ted__when"><b>{new Date(x.t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b><small>{x.why}{x.gain < x.v ? (x.gain ? ` · counts ${fmtSteps(x.gain)} (limit)` : ' · over the limit') : ''}</small></span>
-                <Seg label="Joker value" value={String(x.v)} options={[['0.5', '+½', 'Half a step'], ['1', '+1', 'One step'], ['0', 'Remove', 'Remove this joker']]}
-                  onPick={(val) => x.ref && apply(fixEvent({ s: sid, slot: 'jk', ref: x.ref, val: Number(val), note: x.why }))} />
+                <span className="cr-ted__when"><b>{new Date(x.t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b><small>{x.kind === 'bonus' ? `Excellence${x.why ? ` · ${x.why}` : ''}` : x.why}{x.gain < x.v ? (x.gain ? ` · counts ${fmtSteps(x.gain)} (limit)` : ' · over the limit') : ''}</small></span>
+                <Seg label="Value" value={String(x.v)} options={x.kind === 'bonus' ? [['0.5', '+½', 'Half a step'], ['0', 'Remove', 'Remove this excellence point']] : [['0.5', '+½', 'Half a step'], ['1', '+1', 'One step'], ['0', 'Remove', 'Remove this joker']]}
+                  onPick={(val) => x.ref && apply(fixEvent({ ed: true, s: sid, slot: x.kind === 'bonus' ? 'bx' : 'jk', ref: x.ref, l: x.l, val: Number(val), note: x.why }))} />
               </li>
             ))}
           </ul>
@@ -105,7 +105,7 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
           e.preventDefault()
           const at = new Date(`${add.date}T12:00:00`).getTime()
           if (!Number.isFinite(at)) return
-          apply(fixEvent({ s: sid, slot: 'jk', val: add.v, note: add.note.trim() || 'Extra work', at }))
+          apply(fixEvent({ ed: true, s: sid, slot: 'jk', val: add.v, note: add.note.trim() || 'Extra work', at }))
           setAdd((a) => ({ ...a, note: '' }))
         }}>
           <input className="cr-input" placeholder="Extra work (optional note)" value={add.note} maxLength={120} onChange={(e) => setAdd((a) => ({ ...a, note: e.target.value }))} />

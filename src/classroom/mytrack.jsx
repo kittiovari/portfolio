@@ -25,10 +25,11 @@ export function useMyTrack(doc, sid, own = null) {
 }
 
 const LINE = {
-  lesson: { label: 'Lesson point', sub: 'Star, no yellow card' },
+  lesson: { label: 'Classwork star' },
+  bonus: { label: 'Excellence' },
   hw: { label: 'Homework done' },
   nohw: { label: 'Missing homework' },
-  card: { label: 'Yellow card', sub: 'No lesson point that day' },
+  card: { label: 'Yellow card', sub: 'No classwork star that day' },
   joker: { label: 'Extra work' },
 }
 
@@ -109,8 +110,8 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
               const gain = x.gain || 0
               return (
                 <li key={i} className={`is-${x.kind}`}>
-                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarIcon className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <StarIcon className="cr-my__ic" filled={false} /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
-                  <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{x.edited ? ' · edited by the teacher' : m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
+                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarIcon className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <StarIcon className="cr-my__ic" filled={false} /> : x.kind === 'bonus' ? <i className="cr-rules__half cr-my__half">½</i> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
+                  <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{x.edited ? ' · edited by the teacher' : (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why) ? ` · ${x.why}` : m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
                   <em className={gain ? 'is-plus' : x.kind === 'nohw' ? 'is-miss' : ''}>{gain ? `+${fmtSteps(gain)}` : x.kind === 'nohw' ? `${'●'}` : '–'}</em>
                 </li>
               )

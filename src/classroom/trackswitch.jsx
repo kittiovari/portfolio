@@ -33,7 +33,7 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
         without a <i>Disruptive</i> entry, ½ for every homework done, and every extra task as a joker. Each finished line is a
         grade 5; every 5th missing homework this semester is a grade 1. Nothing is saved until you switch it on.
       </p>
-      <p className="cr-tsw__note">After switching on, keep giving points the usual way – the line moves with them. The new end-of-lesson star screen will replace them later.</p>
+      <p className="cr-tsw__note">After switching on, the old points stop: use <b>Mark</b> at the bottom of the page – pick students, then Homework, Classwork star, Extra work, Excellence or Yellow card.</p>
 
       <div className="cr-tsw__theme" role="radiogroup" aria-label="Theme">
         {[['metro', 'Tube line', 'City stamps in a passport'], ['run', 'Running track', 'A medal for every race']].map(([id, name, sub]) => (

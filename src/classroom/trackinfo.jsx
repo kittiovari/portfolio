@@ -11,7 +11,7 @@ const fmtDay = (x) => {
   const d = x.l ? new Date(`${String(x.l).slice(0, 10)}T12:00:00`) : new Date(x.t)
   return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 }
-const LABEL = { lesson: 'Lesson point', hw: 'Homework done', joker: 'Extra work joker', card: 'Yellow card', nohw: 'Missing homework' }
+const LABEL = { lesson: 'Classwork star', hw: 'Homework done', joker: 'Extra work joker', bonus: 'Excellence', card: 'Yellow card', nohw: 'Missing homework' }
 
 // az aktuális futam bejegyzései (legújabb elöl); only: csak egy fajta (pl. 'joker')
 // jokernél az egész év (a korábbi futamokéi is, jelölve), különben csak az aktuális futam
@@ -35,7 +35,7 @@ export function TrackHistory({ st, only = null, metro = true, max = 14 }) {
         {shown.map((x, i) => (
           <li key={i} className={`is-${x.kind}`}>
             <span className="cr-thist__d">{fmtDay(x)}</span>
-            <span className="cr-thist__w">{LABEL[x.kind] || x.kind}{x.why && !/^extra (work|task)$/i.test(x.why) ? <small>{x.why}</small> : null}{only === 'joker' && x.trip < (st.finishes || 0) + 1 ? <small>{metro ? 'Trip' : 'Race'} {x.trip} (finished)</small> : null}{x.kind === 'joker' && x.gain < x.v ? <small>{x.gain ? `limit reached – counts ${fmtSteps(x.gain)}` : 'limit reached – does not count'}</small> : null}</span>
+            <span className="cr-thist__w">{LABEL[x.kind] || x.kind}{x.why && !/^(extra (work|task)|classwork)$/i.test(x.why) ? <small>{x.why}</small> : null}{only === 'joker' && x.trip < (st.finishes || 0) + 1 ? <small>{metro ? 'Trip' : 'Race'} {x.trip} (finished)</small> : null}{x.kind === 'joker' && x.gain < x.v ? <small>{x.gain ? `limit reached – counts ${fmtSteps(x.gain)}` : 'limit reached – does not count'}</small> : null}</span>
             <em>{x.gain ? `+${fmtSteps(x.gain)}` : '–'}</em>
           </li>
         ))}

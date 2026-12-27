@@ -48,15 +48,19 @@ export default function TrackRules({ theme = 'metro', onClose }) {
         <ul className="cr-rules__list">
           <li>
             <span className="cr-rules__ic"><StarIcon /></span>
-            <span><b>Lesson point · +1 {step}</b><small>Earn a <b>star</b> at the end of the lesson – your work is flawless <i>or</i> you have the best result in the group – <b>and</b> no yellow card. At most 1 per lesson.</small></span>
+            <span><b>Classwork star · +1 {step}</b><small>Great work in the lesson – flawless <i>or</i> the best in the group – <b>and</b> no yellow card. At most 1 per lesson.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><i className="cr-rules__hw" /></span>
-            <span><b>Homework done · +½ {step}</b><small>Checked at the start of every lesson.</small></span>
+            <span><b>Homework done · +½ {step}</b><small>Whenever homework is checked.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><StarIcon filled={false} /></span>
-            <span><b>Extra work joker · +½ or +1 {step}</b><small>A short task is worth ½, a big one 1. Up to {JOKER_CAP} {steps} from jokers on each {trip}. It counts even on a day you already got your lesson point.</small></span>
+            <span><b>Extra work joker · +½ or +1 {step}</b><small>A short task is worth ½, a big one 1 – you can get more than one in a lesson. Up to {JOKER_CAP} {steps} from jokers on each {trip}. It counts even on a day you already got your classwork star.</small></span>
+          </li>
+          <li>
+            <span className="cr-rules__ic"><i className="cr-rules__half">½</i></span>
+            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out.</small></span>
           </li>
         </ul>
 
@@ -64,7 +68,7 @@ export default function TrackRules({ theme = 'metro', onClose }) {
         <ul className="cr-rules__list cr-rules__list--small">
           <li>
             <span className="cr-rules__ic"><CardIcon /></span>
-            <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no lesson point that day. Nothing is taken away – you never move backwards.</small></span>
+            <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no classwork star that day. Nothing is taken away – you never move backwards.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><i className="cr-rules__hw is-miss" /></span>

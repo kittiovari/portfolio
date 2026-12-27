@@ -23,9 +23,10 @@ import SeasonScene from '../classroom/SeasonScene.jsx'
 import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor, ExtraPointsSheet } from '../classroom/extratask.jsx'
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import Podium, { TrophyIcon } from '../classroom/podium.jsx'
-import TrackBoard from '../classroom/trackboard.jsx'
+import TrackBoard, { TrackStrip } from '../classroom/trackboard.jsx'
+import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackSwitch from '../classroom/trackswitch.jsx'
-import { themeOf as trackTheme, trackIsOn } from '../classroom/track.js'
+import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
 import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, ruleHas, pointsBy, sortStudents, uid } from '../classroom/model.js'
@@ -140,6 +141,10 @@ export default function Classroom({ clsId = null }) {
   }, [toast])
 
   const points = useMemo(() => (doc ? pointsBy(doc.events) : {}), [doc])
+  // ── Az új pályarendszer (ha a csoportnál be van kapcsolva) ──
+  const trackOn = !!doc && trackIsOn(doc)
+  const trackMap = useMemo(() => (doc && trackIsOn(doc) ? trackOf(doc.events, trackOpts(doc)) : new Map()), [doc])
+  const [boardLesson, setBoardLesson] = useState(null) // a naptárban kiválasztott óra – ide könyvelünk
   // minden hook a korai visszatérés előtt (különben egy törölt/eltűnt osztálynál összeomlik az oldal)
   const [notice, setNotice] = useState(null)
   useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 2600); return () => clearTimeout(id) }, [notice])
@@ -152,6 +157,7 @@ export default function Classroom({ clsId = null }) {
 
   // ── Pont adása (egy vagy több diáknak) ──
   const award = (ids, skill, label, forStep = null, counts = null) => {
+    if (trackOn) return // az új rendszerben nincs feladathoz kötött pontadás
     // a hiányzónak jelölt diák semmilyen módon nem kaphat pontot
     ids = ids.filter((id) => !absent(id))
     if (!ids.length) return
@@ -175,6 +181,7 @@ export default function Classroom({ clsId = null }) {
   // az útlevélben is lépést ér (xw, sp)
   const awardExtra = (ids, { skill, note, steps }) => {
     if (!ids.length) return
+    if (trackOn) return markTrack('extra', ids, { note, v: 1 })
     const now = Date.now()
     const evs = ids.map((s) => ({ id: uid(), s, k: skill.id, n: note ? `Extra work: ${note}` : 'Extra work', i: skill.icon, v: skill.value, t: now, sn: note ? `Extra task: ${note}` : 'Extra work', xw: 1, sp: steps }))
     update((d) => ({ ...d, events: [...d.events, ...evs] }))
@@ -183,6 +190,58 @@ export default function Classroom({ clsId = null }) {
     setToast({ key: now, student: one, label: one ? fullName(one) : `${ids.length} students`, skill, count: ids.length, step: note || null })
     setFloats((f) => [...f, ...ids.map((s) => ({ key: `${now}-${s}`, s, v: skill.value }))])
     setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
+  }
+
+  // ── Az új rendszer órai jelölése (tömegesen is) – mindig a kiválasztott órához könyvelve ──
+  const markLesson = boardLesson || today
+  const markTrack = (kind, ids, { note = '', v = 1 } = {}) => {
+    if (!doc || !ids.length) return
+    const l = markLesson
+    const date = String(l).slice(0, 10)
+    const isAbsent = (id) => doc.attendance?.[date]?.[id] === 'absent'
+    const here = ids.filter((id) => !isAbsent(id))
+    const skippedAbsent = ids.length - here.length
+    // a ma kiosztott (vagy a kiválasztott órához tartozó) időpont: múltbeli órához az óra ideje
+    const at = date === today ? Date.now() : lessonTime(l)
+    const hasCard = (id) => trackFor(trackMap, id).history.some((x) => x.kind === 'card' && x.l === l)
+    let target = here
+    let blocked = []
+    if (kind === 'point') { blocked = here.filter(hasCard); target = here.filter((id) => !hasCard(id)) }
+    const evs = target.map((s) => (
+      kind === 'hw' ? fixEvent({ s, slot: 'hw', l, val: 'done' })
+        : kind === 'nohw' ? fixEvent({ s, slot: 'hw', l, val: 'missing' })
+          : kind === 'point' ? fixEvent({ s, slot: 'lp', l, val: 'point' })
+            : kind === 'card' ? fixEvent({ s, slot: 'lp', l, val: 'card', note })
+              : kind === 'extra' ? fixEvent({ s, slot: 'jk', l, val: v === 0.5 ? 0.5 : 1, note: note || 'Extra work', at })
+                : fixEvent({ s, slot: 'bx', l, val: 0.5, note, at })
+    ))
+    const nm = (id) => { const st = doc.students.find((x) => x.id === id); return st ? pickName(st, doc.students) : '' }
+    const msgs = []
+    if (evs.length) {
+      const after = trackOf([...doc.events, ...evs], trackOpts(doc))
+      for (const id of target) {
+        const a = trackFor(trackMap, id), b = trackFor(after, id)
+        if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 into e-KRÉTA`)
+        if (b.ones > a.ones) msgs.push(`${nm(id)}: ${MISS_PER_ONE}th missing homework – grade 1 into e-KRÉTA`)
+        else if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses % MISS_PER_ONE}/${MISS_PER_ONE} towards a grade 1`)
+        if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${trackTheme(doc, cls) === 'run' ? 'race' : 'trip'}`)
+      }
+      update((d) => ({ ...d, events: [...d.events, ...evs] }))
+      play(kind === 'nohw' || kind === 'card' ? 'negative' : 'positive')
+      const gain = { hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: '+½', nohw: '✗', card: '▮' }[kind]
+      const now = Date.now()
+      setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
+      setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
+    }
+    const what = { hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork star', extra: 'Extra work joker', excel: 'Excellence +½', card: 'Yellow card' }[kind]
+    const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
+    const tail = [
+      ...(blocked.length ? [`no classwork star with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
+      ...(skippedAbsent ? [`${skippedAbsent} absent – skipped`] : []),
+      ...msgs,
+    ]
+    setNotice([head, ...tail].join(' · '))
+    setSelected(new Set())
   }
 
   const presentIds = doc ? doc.students.filter((s) => !absent(s.id)).map((s) => s.id) : []
@@ -244,7 +303,7 @@ export default function Classroom({ clsId = null }) {
       setNotice(`${nameOf(s)} is marked absent – change it in Attendance`)
     } else if (picking) {
       setSelected((set) => { const n = new Set(set); n.has(s.id) ? n.delete(s.id) : n.add(s.id); return n })
-    } else if (activeStep) {
+    } else if (activeStep && !trackOn) {
       givePoints([s.id])
     } else {
       setModal({ kind: 'target', target: { type: 'student', id: s.id } })
@@ -367,7 +426,7 @@ export default function Classroom({ clsId = null }) {
         onClick={() => onStudent(s)}
         aria-pressed={picking ? sel : undefined}
         aria-disabled={mode !== 'attendance' && a === 'absent' ? true : undefined}
-        aria-label={`${nameOf(s)} ${s.last}, ${p} point${Math.abs(p) === 1 ? '' : 's'}${a && a !== 'present' ? `, ${ATTENDANCE[a].label}` : ''}`}
+        aria-label={`${nameOf(s)} ${s.last}, ${trackOn ? `at ${fmtSteps(trackFor(trackMap, s.id).pos)}` : `${p} point${Math.abs(p) === 1 ? '' : 's'}`}${a && a !== 'present' ? `, ${ATTENDANCE[a].label}` : ''}`}
       >
         <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
         {mode === 'attendance' ? (
@@ -375,7 +434,9 @@ export default function Classroom({ clsId = null }) {
         ) : picking ? (
           <span className={`cr-tick ${sel ? 'is-on' : ''}`}>{sel && <Icon.check />}</span>
         ) : (
-          <span className={`cr-badge ${p < 0 ? 'is-neg' : p === 0 ? 'is-zero' : ''}`}>{p}</span>
+          trackOn
+            ? (() => { const st = trackFor(trackMap, s.id); return <span className={`cr-badge cr-badge--trk ${st.pos ? '' : 'is-zero'}`} title={`${fmtSteps(st.pos)} of 15 · ${st.finishes} finished`}>{fmtSteps(st.pos)}</span> })()
+            : <span className={`cr-badge ${p < 0 ? 'is-neg' : p === 0 ? 'is-zero' : ''}`}>{p}</span>
         )}
         {mode !== 'attendance' && a && <span className={`cr-att cr-att--mini cr-att--${a}`} title={ATTENDANCE[a].label}><AttIcon /></span>}
         <span className="cr-tile__last">{s.last || ' '}</span>
@@ -384,7 +445,7 @@ export default function Classroom({ clsId = null }) {
           {floats.filter((f) => f.s === s.id).map((f) => (
             <motion.span key={f.key} className={`cr-float ${f.v < 0 ? 'is-neg' : ''}`}
               initial={{ opacity: 0, y: 6, scale: 0.6 }} animate={{ opacity: 1, y: -26, scale: 1 }} exit={{ opacity: 0, y: -40 }}
-              transition={{ duration: 0.5 }}>{f.v > 0 ? `+${f.v}` : f.v}</motion.span>
+              transition={{ duration: 0.5 }}>{f.label || (f.v > 0 ? `+${f.v}` : f.v)}</motion.span>
           ))}
         </AnimatePresence>
       </motion.button>
@@ -400,7 +461,8 @@ export default function Classroom({ clsId = null }) {
         {(
           <LessonBoard key={cls} doc={doc} update={update} cls={cls} active={activeStep} onSelect={setActiveStep}
             onMakeGroups={(size, date) => setModal({ kind: 'tool', id: 'groups', size, date, fromBoard: true })}
-            onCheckHomework={() => setModal({ kind: 'homework', preselect: [] })}
+            onCheckHomework={() => (trackOn ? (setMode('select'), setSelected(new Set(presentIds))) : setModal({ kind: 'homework', preselect: [] }))}
+            trackMode={trackOn} onLessonChange={setBoardLesson}
             onTakeAttendance={(date, key, itemId) => setModal({ kind: 'attendance', date, key, itemId })}
             onGivePoints={startAward}
             work={studentWork.work} onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
@@ -411,7 +473,7 @@ export default function Classroom({ clsId = null }) {
             onOpenQuizlet={() => setModal({ kind: 'settings', tab: 'quizlet' })}
             onQuizlet={({ ids, skill, step }) => {
               const names = ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
-              award(ids, skill, names, step)
+              if (!trackOn) award(ids, skill, names, step)
               // a unit szókészlete feltöltve (a diákoldalon ez a legújabb szókészlet dátuma)
               const u = unitOn(doc, String(step?.key || dayKey()).slice(0, 10))
               if (u) update((d) => {
@@ -424,6 +486,18 @@ export default function Classroom({ clsId = null }) {
         )}
       </div>
 
+      {trackOn && mode !== 'select' && (
+        <div className="cr-main cr-main--track">
+          <TrackStrip doc={doc} cls={cls} teacher onOpen={() => setModal({ kind: 'track' })} />
+        </div>
+      )}
+      {trackOn && mode === 'select' && (
+        <div className="cr-main cr-main--track cr-main--mark">
+          <TrackMarkBar doc={doc} count={selected.size} lesson={markLesson}
+            lessonOptions={[...new Set([...todaysLessons(doc), ...(boardLesson ? [boardLesson] : [])])].sort()}
+            onLesson={setBoardLesson} onMark={(kind, x) => markTrack(kind, [...selected], x)} />
+        </div>
+      )}
       <div className="cr-subbar" ref={unitsRef}>
         {mode === 'award' && aw ? (
           <div className="cr-awbar">
@@ -449,7 +523,7 @@ export default function Classroom({ clsId = null }) {
             <button role="tab" aria-selected={view === 'groups'} className={view === 'groups' ? 'is-active' : ''} onClick={() => setView('groups')}>{pairsSaved ? 'Pairs' : 'Groups'}</button>
           </div>
         {mode === 'attendance' && <p className="cr-modehint">Attendance – tap a student: present → absent → late → left early</p>}
-        {mode === 'select' && <p className="cr-modehint">Select who gets points ({selected.size})</p>}
+        {mode === 'select' && !trackOn && <p className="cr-modehint">Select who gets points ({selected.size})</p>}
       </div>
 
       <main className="cr-main">
@@ -459,11 +533,11 @@ export default function Classroom({ clsId = null }) {
               className={`cr-tile cr-tile--class ${mode !== 'normal' ? 'is-dim' : ''}`}
               onClick={() => picking
                 ? setSelected(selected.size === presentIds.length ? new Set() : new Set(presentIds))
-                : mode === 'normal' && (activeStep ? givePoints([]) : setModal({ kind: 'target', target: { type: 'class' } }))}
+                : mode === 'normal' && (activeStep && !trackOn ? givePoints([]) : setModal({ kind: 'target', target: { type: 'class' } }))}
               disabled={mode === 'attendance'}
             >
               <span className="cr-tile__art"><ClassAvatar /></span>
-              {mode === 'normal' && <span className={`cr-badge ${classTotal < 0 ? 'is-neg' : ''}`}>{classTotal}</span>}
+              {mode === 'normal' && !trackOn && <span className={`cr-badge ${classTotal < 0 ? 'is-neg' : ''}`}>{classTotal}</span>}
               <span className="cr-tile__first">{picking ? (selected.size === presentIds.length && presentIds.length ? 'Nobody' : 'Everyone') : 'Class'}</span>
             </button>
             {sortStudents(doc.students).map(studentTile)}
@@ -484,7 +558,7 @@ export default function Classroom({ clsId = null }) {
               const tap = () => {
                 if (!ids.length) return
                 if (picking) return setSelected((p) => { const n = new Set(p); ids.forEach((id) => (on ? n.delete(id) : n.add(id))); return n })
-                return activeStep ? givePoints(ids) : setModal({ kind: 'target', target: { type: 'multi', ids, title: g.name } })
+                return activeStep && !trackOn ? givePoints(ids) : setModal({ kind: 'target', target: { type: 'multi', ids, title: g.name } })
               }
               return (
                 <div key={g.id} role="button" tabIndex={0} aria-pressed={picking ? on : undefined}
@@ -513,7 +587,7 @@ export default function Classroom({ clsId = null }) {
                           {floats.filter((fl) => fl.s === st.id).map((fl) => (
                             <motion.span key={fl.key} className={`cr-float ${fl.v < 0 ? 'is-neg' : ''}`}
                               initial={{ opacity: 0, y: 6, scale: 0.6 }} animate={{ opacity: 1, y: -26, scale: 1 }} exit={{ opacity: 0, y: -40 }}
-                              transition={{ duration: 0.5 }}>{fl.v > 0 ? `+${fl.v}` : fl.v}</motion.span>
+                              transition={{ duration: 0.5 }}>{fl.label || (fl.v > 0 ? `+${fl.v}` : fl.v)}</motion.span>
                           ))}
                         </AnimatePresence>
                       </div>
@@ -551,7 +625,7 @@ export default function Classroom({ clsId = null }) {
           onEdit={(k, itemId) => setModal({ kind: 'tool', id: 'today', key: k, open: itemId || null })} onOpenSettings={() => setModal({ kind: 'settings' })}
           onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
           onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })}
-          onExtraPoints={() => setModal({ kind: 'xpoints' })}
+          onExtraPoints={() => (trackOn ? (setMode('select'), setSelected(new Set())) : setModal({ kind: 'xpoints' }))}
           onRunSteps={(x) => setModal({ kind: 'steps', ...x })} />
       </div>
 
@@ -563,10 +637,10 @@ export default function Classroom({ clsId = null }) {
         {mode === 'normal' && (
           <>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'toolkit' })}><Icon.grid />Toolkit</button>
-            <button className="cr-dockbtn" onClick={() => { setMode('select'); setSelected(new Set()) }} disabled={!doc.students.length} title="Pick students one by one, then give points"><Icon.checkbox />Select</button>
+            <button className={`cr-dockbtn ${trackOn ? 'cr-dockbtn--primary' : ''}`} onClick={() => { setMode('select'); setSelected(new Set()) }} disabled={!doc.students.length} title={trackOn ? 'Pick students, then mark homework, classwork, extra work, excellence or a yellow card' : 'Pick students one by one, then give points'}><Icon.checkbox />{trackOn ? 'Mark' : 'Select'}</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: trackIsOn(doc) ? 'track' : 'trackswitch' })} disabled={!doc.students.length} title="Where is everyone on the way to the next grade 5?"><TrackIcon run={trackTheme(doc, cls) === 'run'} />{trackTheme(doc, cls) === 'run' ? 'Our race' : 'Our line'}</button>
-            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'podium' })} disabled={!doc.students.length} title="End of the lesson – who collected the most points today?"><TrophyIcon />Podium</button>
+            {!trackOn && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'podium' })} disabled={!doc.students.length} title="End of the lesson – who collected the most points today?"><TrophyIcon />Podium</button>}
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
             {/* gyors jegyzet óra közben (csak a tanárnak) */}
             <button className="cr-dockbtn cr-dockbtn--notes" onClick={() => setModal({ kind: 'notes' })} title="Quick note – things to do after the lesson">
@@ -602,14 +676,14 @@ export default function Classroom({ clsId = null }) {
             <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => setSelected(new Set(presentIds))}>Everyone</button>
             <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => setSelected(new Set())}>Nobody</button>
             <span className="cr-spacer" />
-            <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => { setMode('normal'); setSelected(new Set()) }}>Cancel</button>
-            <button className="cr-dockbtn cr-dockbtn--primary" disabled={!selected.size}
+            <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => { setMode('normal'); setSelected(new Set()) }}>{trackOn ? 'Done' : 'Cancel'}</button>
+            {!trackOn && <button className="cr-dockbtn cr-dockbtn--primary" disabled={!selected.size}
               onClick={() => {
                 // kijelölt feladatnál a kijelölt diákok a feladathoz kötve kapnak pontot (jelenlét / házi: a saját lépése)
                 const ids = [...selected]; setMode('normal'); setSelected(new Set()); givePoints(ids)
               }}>
               <Icon.plus />Give points ({selected.size})
-            </button>
+            </button>}
           </>
         )}
       </nav>
@@ -621,7 +695,7 @@ export default function Classroom({ clsId = null }) {
             absentIds={doc.students.filter((s) => absent(s.id)).map((s) => s.id)}
             onAward={(ids, sk, label) => award(modal.target.type === 'class' ? presentIds : ids, sk, label)}
             onExtraTask={(ids) => setModal({ kind: 'xedit', task: null, preselect: ids })}
-            onExtraPoints={(ids) => setModal({ kind: 'xpoints', preselect: ids })} />
+            onExtraPoints={(ids) => (trackOn ? (setModal(null), setMode('select'), setSelected(new Set(ids))) : setModal({ kind: 'xpoints', preselect: ids }))} />
         )}
         {modal?.kind === 'points' && (() => {
           const step = modal.step || activeStep
@@ -646,7 +720,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'attendance' && (
           <AttendanceWizard key="attendance" doc={doc} date={modal.date} onClose={closeModal}
             onSave={(map) => {
-              const late = ruleHas(doc, 'attendance', 'late') ? skillByKey(doc, 'late') : null
+              const late = !trackOn && ruleHas(doc, 'attendance', 'late') ? skillByKey(doc, 'late') : null
               const lateIds = Object.keys(map).filter((id) => map[id] === 'late')
               update((d) => {
                 // korábbi automatikus késés-pontok törlése ennél az óránál, majd az újak
@@ -697,7 +771,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'track' && <TrackBoard key="track" doc={modal.theme ? { ...doc, trackTheme: modal.theme } : doc} cls={cls} label={meta.label} onClose={modal.back ? () => setModal({ kind: 'trackswitch' }) : closeModal} />}
         {modal?.kind === 'trackswitch' && <TrackSwitch key="trackswitch" doc={doc} cls={cls} label={meta.label} onClose={closeModal}
           onPreview={(theme) => setModal({ kind: 'track', theme, back: true })}
-          onSwitch={(theme) => { update((d) => ({ ...d, trackLive: true, trackTheme: theme })); setModal({ kind: 'track' }) }} />}
+          onSwitch={(theme) => { update((d) => ({ ...d, trackLive: true, trackFrom: Date.now(), trackTheme: theme })); setModal({ kind: 'track' }) }} />}
         {modal?.kind === 'notes' && <QuickNotes key="notes" doc={doc} update={update} onClose={closeModal} context={activeStep?.title || ''} />}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}
