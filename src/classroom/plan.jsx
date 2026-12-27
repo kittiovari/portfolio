@@ -650,12 +650,12 @@ function PlanRow({ item, step, start, cls, doc, hwNo, review, maxMinutes = 45, o
         {role !== 'extra' && <span className="cr-prow__step">{step}</span>}
         {role !== 'extra' && <span className="cr-prow__time">
           <span className="cr-prow__min">
-            <input type="number" min={stepsMin} max={maxMinutes} value={item.minutes}
-              onChange={(e) => onChange({ minutes: Math.max(stepsMin, Math.min(maxMinutes, Math.round(Number(e.target.value) || 0))) })}
+            <input type="number" min={stepsMin} max={maxMinutes} value={item.minutes ?? ''} placeholder="–"
+              onChange={(e) => onChange({ minutes: e.target.value === '' && !stepsMin ? '' : Math.max(stepsMin, Math.min(maxMinutes, Math.round(Number(e.target.value) || 0))) })}
               title={stepsMin ? `Min. ${stepsMin} min (the instructions' timers) · max. ${maxMinutes} min (lesson length)` : `Max. ${maxMinutes} min (lesson length)`} aria-label="Minutes" />
             <small>min</small>
           </span>
-          {start && <small className="cr-prow__clock" title={`Ends at ${start}`}>→{start}</small>}
+          {!simple && start && Number(item.minutes) > 0 && <small className="cr-prow__clock" title={`Ends at ${start}`}>→{start}</small>}
         </span>}
         {/* a lépés ikonja – ugyanaz, mint az órai idővonal kártyáján */}
         <span className="cr-prow__aimwrap">
@@ -1106,8 +1106,6 @@ function LessonProgress({ doc, lessonKey, segs }) {
   const state = date > today || (date === today && elapsed < 0) ? 'before' : elapsed >= length ? 'done' : 'live'
   const pct = state === 'done' ? 100 : state === 'live' ? Math.max(0, Math.min(100, (elapsed / length) * 100)) : 0
   // a most zajló lépés (a lépések sorrendi idői szerint)
-  let acc = 0
-  const cur = state === 'live' ? segs.findIndex((x) => (acc += x.m) > elapsed && x.m > 0) : -1
   const text = state === 'live' ? `${elapsed} min elapsed · ${length - elapsed} min left`
     : state === 'done' ? 'Lesson finished'
       : date === today ? `Starts in ${toMin(start) - nowMin} min` : `${length} min lesson`
@@ -1115,13 +1113,12 @@ function LessonProgress({ doc, lessonKey, segs }) {
     <div className={`cr-lprog is-${state}`} role="progressbar" aria-valuemin={0} aria-valuemax={length} aria-valuenow={Math.max(0, Math.min(length, elapsed))} aria-label="Lesson progress">
       <div className="cr-lprog__row">
         <b>{start}</b>
-        <span className="cr-lprog__text">{text}{cur >= 0 ? <> · <em>{segs[cur].title}</em></> : null}</span>
+        <span className="cr-lprog__text">{text}</span>
         <b>{end}</b>
       </div>
       <div className="cr-lprog__bar">
         <div className="cr-lprog__segs" aria-hidden="true">
-          {segs.filter((x) => x.m > 0).map((x) => <span key={x.id} style={{ flexGrow: x.m, background: x.color }} title={`${x.title} – ${x.m} min`} />)}
-          {length - segs.reduce((n, x) => n + x.m, 0) > 0 && <span className="cr-lprog__free" style={{ flexGrow: length - segs.reduce((n, x) => n + x.m, 0) }} />}
+          <span className="cr-lprog__free" style={{ flexGrow: 1 }} />
         </div>
         <i className="cr-lprog__fill" style={{ width: `${pct}%` }} aria-hidden="true" />
         {state === 'live' && <i className="cr-lprog__now" style={{ left: `${pct}%` }} aria-hidden="true" />}
@@ -1144,7 +1141,7 @@ function QuickAdd({ onAdd, onFiles }) {
   const add = () => {
     const t = text.trim()
     if (!t) { ref.current?.focus(); return }
-    const it = { ...newItem(), org }
+    const it = { ...newItem(), minutes: '', org }
     if (isUrl(t)) Object.assign(it, { aim: ytId(t) ? 'Video' : siteOf(t), resources: [{ id: uid(), type: 'link', url: t, name: ytId(t) ? 'YouTube' : hostOf(t) }] })
     else it.aim = t
     onAdd(it)
@@ -1258,7 +1255,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const fileTasks = async (files, opts = {}) => {
     setUpErr('')
     const one = files.length === 1 || opts.title
-    const made = one ? [{ ...newItem(), org: opts.org || '', aim: opts.title || files[0].name.replace(/\.[^.]+$/, '') }] : files.map((f) => ({ ...newItem(), aim: f.name.replace(/\.[^.]+$/, '') }))
+    const made = one ? [{ ...newItem(), minutes: '', org: opts.org || '', aim: opts.title || files[0].name.replace(/\.[^.]+$/, '') }] : files.map((f) => ({ ...newItem(), minutes: '', aim: f.name.replace(/\.[^.]+$/, '') }))
     made.forEach((it) => quickAdd(it))
     for (let k = 0; k < files.length; k++) {
       const target = one ? made[0] : made[k]
@@ -1371,7 +1368,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     <span className="cr-tcard__badge"><Art name={stepArt(it)} className="cr-art" /></span>
                     {/* nagy sorszám a kártya bal felső sarkában, félig kilógva */}
                     <span className="cr-lcard__no" aria-hidden="true">{i + 1}</span>
-                    <span className="cr-tcard__kind"><span className="sr-only">Step {i + 1} · </span>{start && Number(it.minutes) > 0 ? `${start}–${addMinutes(start, Number(it.minutes))} · ` : ''}{it.minutes} min</span>
+                    {Number(it.minutes) > 0 && <span className="cr-tcard__kind"><span className="sr-only">Step {i + 1} · </span>{it.minutes} min</span>}
                     {tags.length > 0 && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
                     <b className="cr-tcard__title">{title}</b>
                     {it.from && <small className="cr-lcard__from">↪ from {lessonLabel(it.from, undefined, doc)}</small>}
