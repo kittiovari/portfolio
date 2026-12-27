@@ -93,7 +93,9 @@ export default function TrackLanes({ doc, map, metro, lesson, absentOn, selected
                 <i className="cr-lane__done" />
                 {metro && <span className="cr-lane__stops">{Array.from({ length: STEPS + 1 }, (_, i) => <i key={i} style={{ '--x': i / STEPS }} className={i <= st.pos ? 'is-past' : ''} />)}</span>}
                 <HoverInfo className="cr-lane__me" content={<><b className="cr-thist__who">{pickName(s, doc.students)}</b><TrackHistory st={st} metro={metro} max={10} /></>}>
-                  <Avatar a={s.avatar} />
+                  {metro ? (
+                    <span className="cr-lane__car"><span className="cr-lane__win"><Avatar a={s.avatar} /></span><i className="cr-lane__door" /></span>
+                  ) : <Avatar a={s.avatar} />}
                 </HoverInfo>
                 <span className="cr-lane__end">{metro ? <Stamp city={cityOf(st.run)} small /> : <MedalIcon race={raceOf(st.run)} className="cr-lane__medal" />}</span>
               </div>

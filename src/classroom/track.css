@@ -557,3 +557,51 @@
 .cr-tmark__ic.cr-ico { width: 20px; height: 20px; }
 .cr-rules__ic .cr-ico { width: 26px; height: 26px; }
 .cr-my__ic.cr-ico { width: 20px; height: 20px; }
+
+/* ── futópálya: a pálya kitölti a sávot, fehér sávvonalak, egybefüggő célvonal ── */
+.cr-lanes--run { --fin: 1.7rem; --track: #C9694A; }
+.cr-lanes--run .cr-lanes__scale { margin: 0 var(--fin) 0 calc(var(--face) * 0.5); }
+.cr-lanes--run .cr-lane { padding: 0; border-top: 0; border-radius: 0; }
+.cr-lanes--run .cr-lane > :not(.cr-lane__track) { padding-block: 0.25rem; }
+.cr-lanes--run .cr-lane__track { height: auto; align-self: stretch; min-height: calc(var(--face) + 14px); background: var(--track); border-bottom: 2px solid rgba(255, 255, 255, 0.75); }
+.cr-lanes--run .cr-lane:first-child .cr-lane__track { border-top-left-radius: 14px; }
+.cr-lanes--run .cr-lane:last-child .cr-lane__track { border-bottom-left-radius: 14px; border-bottom: 0; }
+.cr-lanes--run .cr-lane__track::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--face) * 0.5); right: var(--fin); background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.3) 2px, transparent 2px); background-size: calc(100% / 15) 100%; pointer-events: none; }
+.cr-lanes--run .cr-lane__rail { display: none; }
+.cr-lanes--run .cr-lane__done { left: 0; width: calc(var(--face) * 0.5 + (100% - var(--fin) - var(--face) * 0.5) * var(--p) / 100); height: 30%; border-radius: 0 99px 99px 0; background: #F4D9CF; opacity: 0.75; }
+.cr-lanes--run .cr-lane__me { left: calc(var(--face) * 0.5 + (100% - var(--fin) - var(--face) * 0.5) * var(--p) / 100); }
+.cr .cr-lanes--run .cr-lane__end { top: 0; bottom: 0; right: 0; translate: none; width: var(--fin); height: auto; border-radius: 0; opacity: 1;
+  background-color: #fff; background-image: linear-gradient(45deg, #241422 25%, transparent 25%, transparent 75%, #241422 75%), linear-gradient(45deg, #241422 25%, transparent 25%, transparent 75%, #241422 75%);
+  background-size: 0.85rem 0.85rem; background-position: 0 0, 0.425rem 0.425rem; }
+.cr-lanes--run .cr-lane.is-selected .cr-lane__track { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.9); }
+.cr-lanes--run .cr-lane.is-absent { opacity: 1; filter: none; }
+.cr-lanes--run .cr-lane.is-absent > * { opacity: 0.45; filter: grayscale(1); }
+
+/* ── metró: az avatar metrókocsi ablakában utazik ── */
+.cr-lanes--metro .cr-lane__me { width: calc(var(--face) * 1.55); height: calc(var(--face) * 1.02); background: none; box-shadow: none; border-radius: 0; }
+.cr-lane__car { position: relative; display: block; width: 100%; height: 100%; border-radius: 10px 22px 7px 7px; background: linear-gradient(180deg, #F7F3EC 0 60%, #C8372D 60% 78%, #1F2E6E 78%); box-shadow: inset 0 0 0 2px #241422, 0 4px 8px -4px rgba(36, 20, 34, 0.5); overflow: hidden; }
+.cr-lane__win { position: absolute; left: 12%; top: 12%; width: 52%; height: 50%; border-radius: 6px 6px 3px 3px; background: #CFE3F0; box-shadow: inset 0 0 0 1.5px #241422; overflow: hidden; display: grid; place-items: start center; }
+.cr .cr-lanes--metro .cr-lane__win svg, .cr .cr-lanes--metro .cr-lane__win .cr-avatar { width: 100%; height: auto; margin-top: 4%; }
+.cr-lane__door { position: absolute; right: 10%; top: 12%; width: 18%; height: 66%; border-radius: 3px 3px 0 0; background: #CFE3F0; box-shadow: inset 0 0 0 1.5px #241422; }
+.cr-lane__car::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #241422; }
+.cr-lanes--metro .cr-lane__me::before, .cr-lanes--metro .cr-lane__me::after { content: ''; position: absolute; bottom: -4px; width: 8px; height: 8px; border-radius: 50%; background: #241422; z-index: 1; }
+.cr-lanes--metro .cr-lane__me::before { left: 20%; }
+.cr-lanes--metro .cr-lane__me::after { right: 20%; }
+.cr-lanes--metro .cr-lane__track { height: calc(var(--face) * 1.02 + 14px); }
+.cr-lane__win { left: 7%; top: 9%; width: 64%; height: 55%; place-items: start center; }
+.cr .cr-lanes--metro .cr-lane__win svg, .cr .cr-lanes--metro .cr-lane__win .cr-avatar { width: 125%; max-width: none; margin-top: 2%; }
+.cr-lane__door { right: 8%; width: 15%; top: 9%; }
+.cr-lanes--metro .cr-lane__end { right: -10px; }
+.cr-lane__win { top: 8%; height: 64%; width: 62%; place-items: center; }
+.cr .cr-lanes--metro .cr-lane__win svg, .cr .cr-lanes--metro .cr-lane__win .cr-avatar { width: 92%; margin-top: 14%; }
+.cr-lanes--metro .cr-lane__end { right: -4px; }
+.cr-lanes--metro .cr-lane__track { margin-right: 18px; }
+.cr-lanes--metro .cr-lanes__scale { margin-right: calc(var(--face) * 0.55 + 18px); }
+.cr .cr-lanes--metro .cr-lane__win svg, .cr .cr-lanes--metro .cr-lane__win .cr-avatar { width: auto; height: 96%; margin: 0; }
+.cr-lane__win { place-items: end center; }
+.cr .cr-lanes--metro .cr-lane__me .cr-lane__win svg.cr-avatar { width: auto; height: 100%; margin: 0; }
+.cr-lanes--metro .cr-lane__win > svg.cr-avatar { width: auto !important; height: 100% !important; margin: 0 !important; }
+.cr-lanes--metro .cr-lane__win > svg.cr-avatar { height: calc(var(--face) * 0.62) !important; width: calc(var(--face) * 0.554) !important; }
+.cr-lanes--metro .cr-lane__me { width: calc(var(--face) * 1.85); height: calc(var(--face) * 1.22); }
+.cr-lanes--metro .cr-lane__track { height: calc(var(--face) * 1.22 + 16px); }
+.cr-lanes--metro .cr-lane__win > svg.cr-avatar { height: calc(var(--face) * 0.8) !important; width: calc(var(--face) * 0.715) !important; }
