@@ -20,6 +20,7 @@ import {
   ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, nameOf, sortStudents,
 } from './model.js'
 import Avatar from './Avatar.jsx'
+import { LessonNotes } from './notes.jsx'
 
 /*
   Óraterv – osztályonként, naponként (előre több alkalomra is).
@@ -1346,11 +1347,16 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                 </BoardCard>
               )
             })}
+            {/* jegyzet az órához: opcionális, a timeline jobb szélén – csak a tanárnak */}
+            <LessonNotes key="__notes" doc={doc} update={update} lessonKey={key} label={lessonLabel(key, undefined, doc)} />
           </Reorder.Group>
           </div>
         </>
       ) : (
-        <p className="cr-hint cr-hint--center">{key ? 'This lesson has no plan yet.' : 'Add your timetable in Class settings, then plan your first lesson.'}</p>
+        <>
+          <p className="cr-hint cr-hint--center">{key ? 'This lesson has no plan yet.' : 'Add your timetable in Class settings, then plan your first lesson.'}</p>
+          {key && <div className="cr-lnotes__solo"><LessonNotes doc={doc} update={update} lessonKey={key} label={lessonLabel(key, undefined, doc)} as="div" /></div>}
+        </>
       )}
     </section>
   )

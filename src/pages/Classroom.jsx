@@ -13,7 +13,6 @@ import { PlanEditor, ClassSettings, LessonBoard, OrgIcon, ExtraTasksPanel } from
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
 import { TimetableSheet } from '../classroom/timetable.jsx'
 import { StepsRun, DirectionsTool, hasSteps } from '../classroom/steps.jsx'
-import { QuickNotes, openNotes } from '../classroom/notes.jsx'
 import { autoConnect } from '../classroom/spotify.js'
 import { useClassroom } from '../classroom/useClassroom.js'
 import { SkillArt } from '../classroom/art.jsx'
@@ -653,10 +652,6 @@ export default function Classroom({ clsId = null }) {
             {!trackOn && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'podium' })} disabled={!doc.students.length} title="End of the lesson – who collected the most points today?"><TrophyIcon />Podium</button>}
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'board' })} title="Put any text on the board, big – with an optional timer"><Icon.board />Board</button>
-            {/* gyors jegyzet óra közben (csak a tanárnak) */}
-            <button className="cr-dockbtn cr-dockbtn--notes" onClick={() => setModal({ kind: 'notes' })} title="Quick note – things to do after the lesson">
-              <Icon.pencil />Notes{openNotes(doc) > 0 && <i className="cr-dockbtn__n">{openNotes(doc)}</i>}
-            </button>
           </>
         )}
         {mode === 'attendance' && (
@@ -783,7 +778,6 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'trackswitch' && <TrackSwitch key="trackswitch" doc={doc} cls={cls} label={meta.label} onClose={closeModal}
           onPreview={(theme) => setModal({ kind: 'track', theme, back: true })}
           onSwitch={(theme) => { update((d) => ({ ...d, trackLive: true, trackFrom: Date.now(), trackTheme: theme })); setModal({ kind: 'track' }) }} />}
-        {modal?.kind === 'notes' && <QuickNotes key="notes" doc={doc} update={update} onClose={closeModal} context={activeStep?.title || ''} />}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}
         {modal?.kind === 'group' && <GroupEditor key={`group-${modal.group?.id || 'new'}`} doc={doc} group={modal.group} update={update} onClose={closeModal} />}
