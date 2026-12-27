@@ -29,7 +29,7 @@ const LINE = {
   joker: { label: 'Extra work' },
 }
 
-export function MyJourney({ doc, cls, sid, avatar }) {
+export function MyJourney({ doc, cls, sid, avatar, teacher = false }) {
   const st = useMyTrack(doc, sid)
   const metro = themeOf(doc, cls) === 'metro'
   const left = STEPS - st.pos
@@ -113,13 +113,13 @@ export function MyJourney({ doc, cls, sid, avatar }) {
           </ul>
         </div>
       )}
-      <p className="cr-my__note">Only you can see this page. On the class screen everyone sees just the line itself – your missing homework never shows there.</p>
+      {!teacher && <p className="cr-my__note">Only you can see this page. On the class screen everyone sees just the line itself – your missing homework never shows there.</p>}
     </section>
   )
 }
 
 // az útlevél (bélyegek) / az éremfal + a szinthez kötött avatar-jutalmak
-export function MyCollection({ doc, cls, sid, avatar }) {
+export function MyCollection({ doc, cls, sid, avatar, teacher = false }) {
   const st = useMyTrack(doc, sid)
   const metro = themeOf(doc, cls) === 'metro'
   const slots = Math.max(5, Math.ceil((st.finishes + 1) / 5) * 5)
@@ -127,7 +127,7 @@ export function MyCollection({ doc, cls, sid, avatar }) {
   return (
     <section className={`cr-coll cr-coll--${metro ? 'metro' : 'run'}`} aria-label={metro ? 'My passport' : 'My medal wall'}>
       <header className="cr-coll__head">
-        <h3>{metro ? 'My passport' : 'My medal wall'}</h3>
+        <h3>{teacher ? (metro ? 'Passport' : 'Medal wall') : (metro ? 'My passport' : 'My medal wall')}</h3>
         <span className="cr-muted">{st.finishes} {metro ? (st.finishes === 1 ? 'stamp' : 'stamps') : (st.finishes === 1 ? 'medal' : 'medals')} · each one is a grade 5</span>
       </header>
       <div className="cr-coll__grid">

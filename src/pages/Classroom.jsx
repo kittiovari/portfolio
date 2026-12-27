@@ -617,7 +617,7 @@ export default function Classroom({ clsId = null }) {
       {/* Modálok és eszközök */}
       <AnimatePresence>
         {modal?.kind === 'target' && (
-          <TargetModal key={`target-${modal.target.type}-${modal.target.id || (modal.target.ids || []).join('.')}`} classLabel={meta.label} doc={archives.events.length ? { ...doc, events: [...archives.events, ...doc.events] } : doc} target={modal.target} points={points} update={update} onClose={closeModal}
+          <TargetModal cls={cls} key={`target-${modal.target.type}-${modal.target.id || (modal.target.ids || []).join('.')}`} classLabel={meta.label} doc={archives.events.length ? { ...doc, events: [...archives.events, ...doc.events] } : doc} target={modal.target} points={points} update={update} onClose={closeModal}
             absentIds={doc.students.filter((s) => absent(s.id)).map((s) => s.id)}
             onAward={(ids, sk, label) => award(modal.target.type === 'class' ? presentIds : ids, sk, label)}
             onExtraTask={(ids) => setModal({ kind: 'xedit', task: null, preselect: ids })}

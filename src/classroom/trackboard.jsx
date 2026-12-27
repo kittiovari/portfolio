@@ -129,7 +129,7 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
           </motion.div>
         )}
         <div className="cr-trk__stats">
-          <div><b>{finishedAll}</b><small>{theme === 'metro' ? 'stamps so far' : 'medals so far'}</small></div>
+          {!pub && <div><b>{finishedAll}</b><small>{theme === 'metro' ? 'stamps so far' : 'medals so far'}</small></div>}
           {left != null && <div><b>{left}</b><small>lessons left this year</small></div>}
         </div>
       </header>
@@ -232,12 +232,11 @@ export function TrackStrip({ doc, cls, pub, onOpen }) {
     return [...by.entries()].sort((a, b) => a[0] - b[0])
   }, [doc.students, map])
   const tall = Math.max(1, ...cols.map(([, l]) => l.length))
-  const done = doc.students.reduce((n, s) => n + trackFor(map, s.id).finishes, 0)
   return (
     <section className={`cr-strip cr-strip--${theme}`} aria-label={metro ? 'Our line' : 'Our race'} style={{ '--tall': Math.min(tall, 6) }}>
       <header className="cr-strip__head">
         <h3>{metro ? <>Central line <span>· our line</span></> : <>15K track <span>· our race</span></>}</h3>
-        <span className="cr-strip__meta"><b>{done}</b> {metro ? 'stamps' : 'medals'} so far{pub.left != null ? <> · <b>{pub.left}</b> lessons left</> : null}</span>
+        {pub.left != null && <span className="cr-strip__meta"><b>{pub.left}</b> lessons left</span>}
         <button type="button" className="cr-btn cr-btn--sm cr-strip__open" onClick={onOpen}>{metro ? 'Open the whole line' : 'Open the whole race'}</button>
       </header>
       <button type="button" className="cr-strip__body" onClick={onOpen} aria-label={metro ? 'Open the whole line' : 'Open the whole race'}>

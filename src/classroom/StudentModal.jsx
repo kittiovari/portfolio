@@ -4,6 +4,8 @@ import { Sheet, Icon } from './ui.jsx'
 import { Art, SkillArt, ART_CHOICES } from './art.jsx'
 import { ReportPanel } from './report.jsx'
 import { LevelCard, LockMark, RewardMark } from './progress.jsx'
+import { MyJourney, MyCollection } from './mytrack.jsx'
+import { themeOf as trackTheme } from './track.js'
 import { Passport, ClassPassports } from './passport.jsx'
 import { PrivilegeEditor } from './privmenu.jsx'
 import { LEVELS, lockLevel, levelIndex, positiveTotal } from './levels.js'
@@ -15,9 +17,10 @@ import {
   Diák / egész osztály / kijelölt diákok paneljei.
   target: { type: 'student', id } | { type: 'class' } | { type: 'multi', ids, title }
 */
-export function TargetModal({ doc, target, points, onAward, update, onClose, initialTab = 'give', homeworkMode = false, absentIds = [], classLabel = '', onExtraTask = null, onExtraPoints = null }) {
+export function TargetModal({ cls, doc, target, points, onAward, update, onClose, initialTab = 'give', homeworkMode = false, absentIds = [], classLabel = '', onExtraTask = null, onExtraPoints = null }) {
   const student = target.type === 'student' ? doc.students.find((s) => s.id === target.id) : null
-  const [tab, setTab] = useState(initialTab === 'give' ? 'report' : initialTab)
+  const trackOn = Number.isFinite(doc.trackFrom) && target.type === 'student'
+  const [tab, setTab] = useState(initialTab === 'give' ? (trackOn ? 'journey' : 'report') : initialTab)
   if (target.type === 'student' && !student) return null
 
   const ids = target.type === 'student' ? [student.id] : target.type === 'multi' ? target.ids : doc.students.map((s) => s.id)
@@ -27,9 +30,10 @@ export function TargetModal({ doc, target, points, onAward, update, onClose, ini
   const title = student ? fullName(student) : target.type === 'class' ? 'Class' : target.title
 
   const tabs = [
+    ...(trackOn ? [{ id: 'journey', label: 'Journey', icon: <Icon.sun /> }, { id: 'collection', label: trackTheme(doc, cls) === 'run' ? 'Medals' : 'Passport', icon: <Icon.eye /> }] : []),
     { id: 'report', label: 'Report', icon: <Icon.list /> },
     ...(target.type === 'class' ? [{ id: 'levels', label: 'Levels & passports', icon: <Icon.sun /> }, { id: 'rules', label: 'Point rules', icon: <Icon.pencil /> }, { id: 'members', label: 'Students', icon: <Icon.people /> }, { id: 'avatars', label: 'Avatars', icon: <Icon.eye /> }] : []),
-    ...(student ? [{ id: 'progress', label: 'Level & passport', icon: <Icon.sun /> }, { id: 'custom', label: 'Customise', icon: <Icon.pencil /> }] : []),
+    ...(student && !trackOn ? [{ id: 'progress', label: 'Level & passport', icon: <Icon.sun /> }, { id: 'custom', label: 'Customise', icon: <Icon.pencil /> }] : []),
   ]
 
   return (
@@ -37,7 +41,7 @@ export function TargetModal({ doc, target, points, onAward, update, onClose, ini
       <header className="cr-target__head">
         <span className="cr-target__avatar">{student ? <Avatar a={student.avatar} /> : <ClassAvatar />}</span>
         <h2>{title}</h2>
-        <span className={`cr-chip ${total < 0 ? 'cr-chip--neg' : ''}`}><b>{total}</b> point{Math.abs(total) === 1 ? '' : 's'}</span>
+        {!trackOn && <span className={`cr-chip ${total < 0 ? 'cr-chip--neg' : ''}`}><b>{total}</b> point{Math.abs(total) === 1 ? '' : 's'}</span>}
         {student && absentIds.includes(student.id) && <span className="cr-chip cr-chip--absent">Absent</span>}
         {target.type === 'multi' && <span className="cr-chip cr-chip--muted">{ids.length} student{ids.length === 1 ? '' : 's'}</span>}
         {target.type !== 'class' && (onExtraTask || onExtraPoints) && (
@@ -56,6 +60,8 @@ export function TargetModal({ doc, target, points, onAward, update, onClose, ini
           ))}
         </nav>
         <div className="cr-target__content">
+          {tab === 'journey' && trackOn && <MyJourney doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher />}
+          {tab === 'collection' && trackOn && <MyCollection doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher />}
           {tab === 'levels' && <ClassPassports doc={doc} classLabel={classLabel} />}
           {tab === 'rules' && <PointRules doc={doc} update={update} />}
           {tab === 'members' && <ClassMembers doc={doc} update={update} />}
