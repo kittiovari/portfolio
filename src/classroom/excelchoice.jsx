@@ -33,7 +33,7 @@ function optionsOf(cur, metro) {
       title: 'Mini test skip',
       opts: [
         { key: 'buy', cls: 'is-quiz', ic: <span className="cr-xchoice__minus">−{QUIZ_STEPS}</span>, b: `Swap ${QUIZ_STEPS} steps for a skip`, disabled: !can,
-          small: can ? `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos - QUIZ_STEPS)}/${STEPS} ${unit}` : `needs ${QUIZ_STEPS} steps on this ${metro ? 'trip' : 'race'} · now ${fmtSteps(st.pos)}` },
+          small: can ? `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos - QUIZ_STEPS)}/${STEPS} ${unit}` : `needs ${QUIZ_STEPS} steps on this ${'level'} · now ${fmtSteps(st.pos)}` },
         { key: 'use', cls: 'is-step', ic: <TicketIcon on />, b: 'Use a skip for today’s mini test', disabled: !st.skipsLeft,
           small: st.skipsLeft ? `${st.skipsLeft} → ${st.skipsLeft - 1} left` : 'no skip saved yet' },
       ],
@@ -94,7 +94,7 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
               <div><dt><CardMark on />Yellow cards</dt><dd>{st.cardCount}/{CARD_PER_ONE}{st.cardOnes ? ` · ${st.cardOnes}× grade 1 so far` : ''}</dd></div>
               <div><dt><CrownIcon on />Excellence</dt><dd>{excelNow}/{EXCEL_PER_FIVE}{cur.mode === 'card' ? ' with this one' : ''}{st.excelFives ? ` · ${st.excelFives}× reached 5` : ''}</dd></div>
               <div><dt><TicketIcon on />Mini test skips</dt><dd>{st.skipsLeft || 0} saved{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''}</dd></div>
-              <div><dt>{metro ? 'This trip' : 'This race'}</dt><dd>{fmtSteps(st.pos)}/{STEPS} steps{st.finishes ? ` · ${st.finishes} ${metro ? 'stamps' : 'medals'}` : ''}</dd></div>
+              <div><dt>{'This level'}</dt><dd>{fmtSteps(st.pos)}/{STEPS} steps · level {st.run}</dd></div>
             </dl>
             <p className="cr-xchoice__note">{o.note}</p>
           </details>

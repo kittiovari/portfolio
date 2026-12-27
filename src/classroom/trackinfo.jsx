@@ -25,7 +25,7 @@ export function tripLines(st, only = null) {
 
 export function TrackHistory({ st, only = null, metro = true, max = 14 }) {
   const lines = tripLines(st, only)
-  const trip = metro ? 'trip' : 'race'
+  const trip = 'level'
   const shown = lines.slice(0, max)
   return (
     <div className="cr-thist">

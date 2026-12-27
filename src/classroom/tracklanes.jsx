@@ -149,7 +149,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head="Excellence · +½" lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
           <Tip head="Yellow card" lines={['No classwork 👍 that lesson – never a step back']}><CardMark /></Tip>
-          <Tip head={`Mini test skip · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${metro ? 'trip' : 'race'} for a skip`, `Every ${EXCEL_PER_FIVE}th excellence can be a skip too`, 'Saved until used']}><TicketIcon /></Tip>
+          <Tip head={`Mini test skip · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${'level'} for a skip`, `Every ${EXCEL_PER_FIVE}th excellence can be a skip too`, 'Saved until used']}><TicketIcon /></Tip>
         </div>}
       </header>
 
@@ -175,7 +175,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
               </label>}
               <button type="button" className="cr-lane__who" onClick={() => onOpen?.(s)} disabled={board} title={board ? undefined : 'Open the student’s page'}>
                 <span className="cr-lane__name"><b>{pickName(s, doc.students)}</b>
-                  <small>{off ? 'absent' : <>{st.finishes > 0 && <>{st.finishes} {metro ? (st.finishes === 1 ? 'stamp' : 'stamps') : (st.finishes === 1 ? 'medal' : 'medals')} · </>}{fmtSteps(st.pos)}/{STEPS}{st.jokers > 0 && <span className="cr-lane__jk" title={`Extra work jokers this ${metro ? 'trip' : 'race'}: ${fmtSteps(st.jokers)} of ${JOKER_CAP}`}>{'\u00a0·\u00a0'}<SparkIcon on />{fmtSteps(st.jokers)}/{JOKER_CAP}</span>}</>}</small>
+                  <small>{off ? 'absent' : <><span title={`${st.finishes} ${metro ? 'stamps' : 'medals'} so far`}>Level {st.run}</span>{st.jokers > 0 && <span className="cr-lane__jk" title={`Extra work jokers this ${'level'}: ${fmtSteps(st.jokers)} of ${JOKER_CAP}`}>{'\u00a0·\u00a0'}<SparkIcon on />{fmtSteps(st.jokers)}/{JOKER_CAP}</span>}</>}</small>
                 </span>
               </button>
               <TrackCell className="cr-lane__track" pct={pct} fin={st.finishes} metro={metro} onClick={() => !off && !board && onToggle(s.id)}>
@@ -252,7 +252,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
                 </Tip>
                 <Tip head="Mini test skip" lines={[
                   st.skipsLeft ? `${st.skipsLeft} saved – click to use one or get another` : `None saved yet`,
-                  st.pos >= QUIZ_STEPS ? `Can swap ${QUIZ_STEPS} steps now (${fmtSteps(st.pos)} → ${fmtSteps(st.pos - QUIZ_STEPS)})` : `Swap needs ${QUIZ_STEPS} steps on this ${metro ? 'trip' : 'race'} (now ${fmtSteps(st.pos)})`,
+                  st.pos >= QUIZ_STEPS ? `Can swap ${QUIZ_STEPS} steps now (${fmtSteps(st.pos)} → ${fmtSteps(st.pos - QUIZ_STEPS)})` : `Swap needs ${QUIZ_STEPS} steps on this ${'level'} (now ${fmtSteps(st.pos)})`,
                   `Every ${EXCEL_PER_FIVE}th excellence can also be a skip`,
                 ]}>
                   <button type="button" disabled={off || !(st.skipsLeft || st.pos >= QUIZ_STEPS || st.skips?.some((k) => k.used && k.usedL === lesson))} className={`cr-lane__btn cr-lane__quiz ${st.skipsLeft ? 'is-on' : st.pos >= QUIZ_STEPS ? 'is-ready' : ''}`} aria-label="Mini test skip"

@@ -17,7 +17,7 @@ export default function ClassTrack({ doc, cls }) {
   const metro = themeOf(doc, cls) === 'metro'
   const [sort, setSort] = useState('progress') // progress | name | fives | misses
   const [rules, setRules] = useState(false)
-  const trip = metro ? 'trip' : 'race'
+  const trip = 'level'
 
   const rows = useMemo(() => sortStudents(doc.students).map((s) => {
     const st = trackFor(map, s.id)

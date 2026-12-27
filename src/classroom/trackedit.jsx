@@ -89,7 +89,7 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
       </div>
 
       <div className="cr-ted__block">
-        <h5>Extra work & excellence <small className="cr-muted">jokers: at most {JOKER_CAP} steps per {metro ? 'trip' : 'race'}</small></h5>
+        <h5>Extra work & excellence <small className="cr-muted">jokers: at most {JOKER_CAP} steps per {'level'}</small></h5>
         {jokers.length ? (
           <ul className="cr-ted__rows">
             {jokers.map((x) => (

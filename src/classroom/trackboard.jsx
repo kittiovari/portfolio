@@ -180,7 +180,7 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
       <footer className="cr-trk__legend">
         <span><StarMark on className="cr-trk__lgstar" />1 {theme === 'metro' ? 'stop' : 'km'} = a classwork 👍 (no yellow card)</span>
         <span><HwIcon state="done" className="cr-trk__lgstar" />homework done = ½</span>
-        <span><SparkIcon on className="cr-trk__lgstar" />extra-work joker in this {theme === 'metro' ? 'trip' : 'race'}</span>
+        <span><SparkIcon on className="cr-trk__lgstar" />extra-work joker in this {'level'}</span>
         <b>{theme === 'metro' ? `${STATIONS[STEPS]} = grade 5 + a city stamp` : 'Finish line = grade 5 + a medal'}</b>
         <RulesButton onClick={() => setRules(true)} />
       </footer>

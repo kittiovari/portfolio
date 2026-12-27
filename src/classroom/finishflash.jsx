@@ -89,7 +89,7 @@ function MetroScene({ students, still }) {
       <motion.div className="cr-fflash__txt" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: still ? 0 : 1.9 }}>
         <h2>{many ? `${students.length} at the end of the line – grade 5!` : 'End of the line – grade 5!'}</h2>
         {many ? <p>{students.map((s) => s.name).join(', ')} · each gets a city stamp and a new carriage</p>
-          : <p>{city.city} stamp collected · next trip: <b>{next.city}</b></p>}
+          : <p>{city.city} stamp collected · next level: <b>{next.city}</b></p>}
         {repaint && !many && <span className="cr-fflash__lvl" style={{ '--c': car.stripe }}>New carriage: {car.name}</span>}
       </motion.div>
     </div>
@@ -137,7 +137,7 @@ function RunScene({ students, still }) {
       <motion.div className="cr-fflash__txt" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: still ? 0 : 1.9 }}>
         <h2>{many ? `${students.length} finishers – grade 5!` : 'Finish – grade 5!'}</h2>
         {many ? <p>{students.map((s) => s.name).join(', ')} · each gets a medal and a new track</p>
-          : <p>{race.name} medal won · next race: <b>{next.name}</b></p>}
+          : <p>{race.name} medal won · next level: <b>{next.name}</b></p>}
         {resurface && !many && <span className="cr-fflash__lvl">New track: {sfNew.name}</span>}
       </motion.div>
     </div>

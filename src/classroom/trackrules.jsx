@@ -38,7 +38,7 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
       <ul className="cr-book__rows">
         <Row ic={<StarMark on />} out="+1" note="1 / lesson" />
         <Row ic={<HwIcon state="done" />} out="+½" note="homework" />
-        <Row ic={<SparkIcon on />} out="+½ / +1" note={`max ${JOKER_CAP} / ${metro ? 'trip' : 'race'}`} />
+        <Row ic={<SparkIcon on />} out="+½ / +1" note={`max ${JOKER_CAP} / ${'level'}`} />
         <Row ic={<CrownIcon on />} out="+½" note={<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /> · cancels <CardIcon className="cr-book__mini" /></>} />
         <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
         <Row ic={<CardIcon />} out="no 👍" note={<>×{CARD_PER_ONE} → <One /></>} bad />
@@ -61,7 +61,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
   const metro = theme === 'metro'
   const step = metro ? 'stop' : 'km'
   const steps = metro ? 'stops' : 'km'
-  const trip = metro ? 'trip' : 'race'
+  const trip = 'level'
   const ref = useRef(null)
   const perWeek = doc?.schedule?.length || 5
   const left = leftIn ?? (doc ? lessonsLeftOf(doc) : null)

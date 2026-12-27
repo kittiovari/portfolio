@@ -86,9 +86,9 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
 
       <div className="cr-my__stats">
         <div className="cr-my__stat">
-          <small>Jokers this {metro ? 'trip' : 'race'}</small>
+          <small>Jokers this {'level'}</small>
           <span className="cr-my__stars">{Array.from({ length: JOKER_CAP }, (_, i) => <SparkIcon key={i} on={i < st.jokers} className={`cr-my__star ${i < st.jokers ? '' : 'is-off'}`} />)}</span>
-          <p>{st.jokerRoom > 0 ? `${fmtSteps(st.jokerRoom)} more ${st.jokerRoom > 1 ? 'steps' : 'step'} from extra work` : 'Full – new jokers on your next ' + (metro ? 'trip' : 'race')}</p>
+          <p>{st.jokerRoom > 0 ? `${fmtSteps(st.jokerRoom)} more ${st.jokerRoom > 1 ? 'steps' : 'step'} from extra work` : 'Full – new jokers on your next ' + 'level'}</p>
         </div>
         <div className={`cr-my__stat ${st.missesLeft <= 1 ? 'is-warn' : ''}`}>
           <small>Missing homework</small>

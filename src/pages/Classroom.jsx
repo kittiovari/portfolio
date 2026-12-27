@@ -275,7 +275,7 @@ export default function Classroom({ clsId = null }) {
         if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
         if (b.ones > a.ones) msgs.push(`${nm(id)}: ${MISS_PER_ONE}th missing homework – grade 1 added to To-do (e-KRÉTA)`)
         else if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses % MISS_PER_ONE}/${MISS_PER_ONE} towards a grade 1`)
-        if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${trackTheme(doc, cls) === 'run' ? 'race' : 'trip'}`)
+        if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${'level'}`)
       }
       update((d) => ({ ...d, events: [...d.events, ...evs] }))
       if (kind === 'card') {
@@ -673,7 +673,9 @@ export default function Classroom({ clsId = null }) {
               const tap = () => {
                 if (!ids.length) return
                 if (picking) return setSelected((p) => { const n = new Set(p); ids.forEach((id) => (on ? n.delete(id) : n.add(id))); return n })
-                return activeStep && !trackOn ? givePoints(ids) : setModal({ kind: 'target', target: { type: 'multi', ids, title: g.name } })
+                // eredménykövetővel: a csoport tagjai kijelölődnek a pályán – ott jelölhetők egyszerre (nincs régi pont)
+                if (trackOn) { setSelected(new Set(ids)); setView('students'); return }
+                return activeStep ? givePoints(ids) : setModal({ kind: 'target', target: { type: 'multi', ids, title: g.name } })
               }
               return (
                 <div key={g.id} role="button" tabIndex={0} aria-pressed={picking ? on : undefined}

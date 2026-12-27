@@ -59,7 +59,7 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
               <th>Student</th>
               <th>Grade 5s<small>{metro ? 'stamps' : 'medals'}</small></th>
               <th>Starts at<small>of {STEPS} {metro ? 'stops' : 'km'}</small></th>
-              <th>Joker<small>this {metro ? 'trip' : 'race'}</small></th>
+              <th>Joker<small>this {'level'}</small></th>
               <th>Missing homework</th>
               <th>Grade 1s</th>
             </tr>
