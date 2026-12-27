@@ -250,7 +250,7 @@ export default function TrackLanes({ hold = false, onQuiz, doc, map, metro, less
                   st.pos >= QUIZ_STEPS ? `Can swap ${QUIZ_STEPS} steps now (${fmtSteps(st.pos)} → ${fmtSteps(st.pos - QUIZ_STEPS)})` : `Swap needs ${QUIZ_STEPS} steps on this ${metro ? 'trip' : 'race'} (now ${fmtSteps(st.pos)})`,
                   `Every ${EXCEL_PER_FIVE}th excellence can also be a skip`,
                 ]}>
-                  <button type="button" disabled={off || !(st.skipsLeft || st.pos >= QUIZ_STEPS)} className={`cr-lane__btn cr-lane__quiz ${st.skipsLeft ? 'is-on' : st.pos >= QUIZ_STEPS ? 'is-ready' : ''}`} aria-label="Mini test skip"
+                  <button type="button" disabled={off || !(st.skipsLeft || st.pos >= QUIZ_STEPS || st.skips?.some((k) => k.used && k.usedL === lesson))} className={`cr-lane__btn cr-lane__quiz ${st.skipsLeft ? 'is-on' : st.pos >= QUIZ_STEPS ? 'is-ready' : ''}`} aria-label="Mini test skip"
                     onClick={() => onQuiz?.(s.id)}><TicketIcon on={st.skipsLeft > 0 || st.pos >= QUIZ_STEPS} />{st.skipsLeft > 0 && <i className="cr-lane__cc is-quiz">{st.skipsLeft}</i>}</button>
                 </Tip>
               </div>

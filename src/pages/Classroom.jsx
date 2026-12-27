@@ -321,6 +321,23 @@ export default function Classroom({ clsId = null }) {
       if (!k) return
       ev = fixEvent({ s: id, slot: 'qu', ref: k.key, val: 'used', l })
       msg = `🎟 ${nm} uses a mini test skip today · ${st.skipsLeft - 1} left`
+    } else if (pick === 'giveback') {
+      // a legutóbb szerzett, fel nem használt kihagyás visszaadása: 10 lépés vissza a pályára, ill. az 5-ös újra jár
+      const k = [...st.skips].reverse().find((x) => !x.used)
+      if (!k) return
+      if (k.from === 'steps') {
+        ev = fixEvent({ s: id, slot: 'qs', ref: k.key.slice('steps|'.length), val: 0 })
+        msg = `↩ ${nm} gave back a mini test skip – ${QUIZ_STEPS} steps back on the track`
+      } else {
+        ev = fixEvent({ s: id, slot: 'xc', ref: k.key, val: 'grade' })
+        msg = `↩ ${nm} gave back a mini test skip – grade 5 for classwork added to To-do (e-KRÉTA)`
+      }
+    } else if (pick === 'unuse') {
+      // a felhasználás visszavonása (pl. mégsem írtak mini tesztet)
+      const k = [...st.skips].filter((x) => x.used).sort((a, b) => b.used - a.used)[0]
+      if (!k) return
+      ev = fixEvent({ s: id, slot: 'qu', ref: k.key, val: 0, l })
+      msg = `↩ ${nm}: mini test skip not used after all – ${st.skipsLeft + 1} saved`
     }
     if (!ev) return
     update((d) => ({ ...d, events: [...d.events, ev] }))
@@ -728,7 +745,7 @@ export default function Classroom({ clsId = null }) {
             queue={choice.map((c) => ({ ...c, mode: c.mode || 'card' })).map((c) => { const st = doc.students.find((x) => x.id === c.id); return st ? { ...c, avatar: st.avatar, name: pickName(st, doc.students), st: trackFor(trackMap, c.id) } : null }).filter(Boolean)}
             onPick={(id, pick) => {
               const cur = choice.find((x) => x.id === id) || {}
-              setChoice((q) => q.filter((x) => !(x.id === id && (x.mode || 'card') === (cur.mode || 'card'))))
+              if (pick !== 'giveback' && pick !== 'unuse') setChoice((q) => q.filter((x) => !(x.id === id && (x.mode || 'card') === (cur.mode || 'card'))))
               if ((cur.mode || 'card') === 'card') markTrack('excel', [id], { cancel: pick === 'cancel', decided: true })
               else redeem(id, cur.mode, pick, cur.gkey)
             }}

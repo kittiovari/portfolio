@@ -1165,3 +1165,7 @@
 .cr-thist li.is-spend em { color: #2F6DB5; }
 .cr-lanes__cols, .cr-lane__ctl { grid-template-columns: repeat(6, 1fr); }
 @media (max-width: 760px) { .cr-lanes { --ctl: 15.5rem; } }
+.cr-xchoice__back { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.cr-xchoice__back button { display: inline-flex; flex-direction: column; align-items: center; padding: 0.45rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 12px; background: rgba(255, 255, 255, 0.08); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.cr-xchoice__back button:hover { background: rgba(255, 255, 255, 0.16); }
+.cr-xchoice__back small { font-weight: 500; opacity: 0.75; font-size: 0.8rem; }

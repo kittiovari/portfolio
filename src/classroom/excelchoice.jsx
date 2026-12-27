@@ -98,6 +98,15 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
             </dl>
             <p className="cr-xchoice__note">{o.note}</p>
           </details>
+          {cur.mode === 'quiz' && (st.skipsLeft > 0 || st.skips?.some((k) => k.used)) && (() => {
+            const last = [...(st.skips || [])].reverse().find((k) => !k.used)
+            return (
+              <span className="cr-xchoice__back">
+                {last && <button type="button" onClick={() => onPick(cur.id, 'giveback')}>↩ Give back a skip <small>{last.from === 'steps' ? `+${QUIZ_STEPS} steps back on the track` : 'the grade 5 goes to e-KRÉTA instead'}</small></button>}
+                {st.skips?.some((k) => k.used) && <button type="button" onClick={() => onPick(cur.id, 'unuse')}>↩ Undo the last use <small>the skip is saved again</small></button>}
+              </span>
+            )
+          })()}
           <button type="button" className="cr-xchoice__skip" onClick={() => onClose()}>Not now{queue.length > 1 ? ` · ${queue.length - 1} more waiting` : ''}</button>
         </motion.div>
       </AnimatePresence>
