@@ -1273,7 +1273,6 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
         </div>
         {/* műveletek: ikonos gombok (a név a súgóban / képernyőolvasónak) */}
         <span className="cr-lboard__tools" role="group" aria-label="Lesson plan actions">
-          <button type="button" className="cr-iconbtn" onClick={() => onEdit(key)} aria-label={isPlanned ? 'Edit plan' : 'Plan this lesson'} title={isPlanned ? 'Edit plan' : 'Plan this lesson'}><Icon.pencil /></button>
           {isPlanned && <button type="button" className="cr-iconbtn" onClick={() => setKreta(true)} aria-label="E-Kréta" title="E-Kréta – copy the lesson text, download files"><Icon.download /></button>}
           <button type="button" className="cr-iconbtn cr-inboxbtn" onClick={() => setBankOpen(true)} aria-label="Task bank" title="Task bank – tasks that did not fit into a lesson">
             <BankIcon className="cr-bankicon" />
@@ -1281,13 +1280,13 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
           </button>
         </span>
         {/* Új óraterv: a sor jobb szélén – a következő, még be nem tervezett órához */}
-        <button type="button" className="cr-iconbtn cr-lboard__new" aria-label="New plan" title="New plan – the next unplanned lesson" onClick={() => {
+        <button type="button" className="cr-iconbtn cr-lboard__new" aria-label="Next empty lesson" title="Jump to the next lesson without tasks" onClick={() => {
           const from = nowKey || today
           const free = lessonTimeline(doc).find((k) => k >= from && !planned.includes(k))
-          onEdit(free || nowKey || today)
+          changeLesson(free || nowKey || today)
         }}><Icon.plus /></button>
       </div>
-      {stepEdit && <PlanEditorBody key={stepEdit} doc={doc} update={update} cls={cls} initialKey={key} stepId={stepEdit} onClose={() => setStepEdit(null)} onBack={() => { setStepEdit(null); onEdit(key) }} />}
+      {stepEdit && <PlanEditorBody key={stepEdit} doc={doc} update={update} cls={cls} initialKey={key} stepId={stepEdit} onClose={() => setStepEdit(null)} />}
       {bankOpen && <BankSheet doc={doc} update={update} lessonKey={key} onClose={() => setBankOpen(false)} />}
       {kreta && key && <KretaSheet doc={doc} cls={cls} lessonKey={key} onClose={() => setKreta(false)} />}
       {undo && (

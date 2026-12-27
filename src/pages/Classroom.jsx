@@ -151,7 +151,7 @@ export default function Classroom({ clsId = null }) {
   // feladat kijelölésekor a munkaformához illő nézet az elsődleges (pár/csoport → a beosztás, egyéb → a diáklista);
   // a fülekkel bármikor átváltható, és kijelölés nélkül a legutóbbi nézet marad
   useEffect(() => {
-    if (activeStep && stepOrgNow) setView(stepOrgNow === 'pairs' || stepOrgNow === 'groups' ? 'groups' : 'students')
+    if (activeStep && stepOrgNow && !trackIsOn(doc)) setView(stepOrgNow === 'pairs' || stepOrgNow === 'groups' ? 'groups' : 'students')
   }, [activeStep?.key, activeStep?.itemId]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!toast) return
@@ -560,6 +560,19 @@ export default function Classroom({ clsId = null }) {
     )
   }
 
+  const lanesEl = trackOn ? (
+    <TrackLanes hold={sceneOn || laneHold} doc={doc} map={trackMap} metro={trackTheme(doc, cls) === 'metro'} lesson={markLesson}
+            absentOn={(id) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[id] === 'absent'}
+            selected={selected}
+            onToggle={(id) => setSelected((set) => { const n = new Set(set); n.has(id) ? n.delete(id) : n.add(id); return n })}
+            onToggleAll={(ids) => setSelected(new Set(ids))}
+            onOpen={(st) => setModal({ kind: 'target', target: { type: 'student', id: st.id } })}
+            onMark={markTrack}
+            onQuiz={(id) => setChoice((q) => q.some((x) => x.id === id && x.mode === 'quiz') ? q : [...q, { id, lesson: markLesson, mode: 'quiz' }])}
+            onClass={() => setModal({ kind: 'target', target: { type: 'class' } })}
+            onAdd={() => setModal({ kind: 'add' })}
+            onAttendance={() => setModal({ kind: 'attendance', date: String(markLesson).slice(0, 10), key: String(markLesson).includes('@') ? markLesson : undefined })} />
+  ) : null
   return (
     <AvatarThemeContext.Provider value={doc?.avatarTheme || 'monsters'}>
     <div className={`cr cr--${mode}`}>
@@ -631,17 +644,7 @@ export default function Classroom({ clsId = null }) {
 
       <main className="cr-main">
         {view === 'students' && trackOn && mode !== 'attendance' ? (
-          <TrackLanes hold={sceneOn || laneHold} doc={doc} map={trackMap} metro={trackTheme(doc, cls) === 'metro'} lesson={markLesson}
-            absentOn={(id) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[id] === 'absent'}
-            selected={selected}
-            onToggle={(id) => setSelected((set) => { const n = new Set(set); n.has(id) ? n.delete(id) : n.add(id); return n })}
-            onToggleAll={(ids) => setSelected(new Set(ids))}
-            onOpen={(st) => setModal({ kind: 'target', target: { type: 'student', id: st.id } })}
-            onMark={markTrack}
-            onQuiz={(id) => setChoice((q) => q.some((x) => x.id === id && x.mode === 'quiz') ? q : [...q, { id, lesson: markLesson, mode: 'quiz' }])}
-            onClass={() => setModal({ kind: 'target', target: { type: 'class' } })}
-            onAdd={() => setModal({ kind: 'add' })}
-            onAttendance={() => setModal({ kind: 'attendance', date: String(markLesson).slice(0, 10), key: String(markLesson).includes('@') ? markLesson : undefined })} />
+          lanesEl
         ) : view === 'students' ? ((
           <div className="cr-grid">
             <button
@@ -734,6 +737,8 @@ export default function Classroom({ clsId = null }) {
             )}
           </div>
         )}
+        {/* az eredménykövető pályája a párok/csoportok alatt is mindig látszik */}
+        {view === 'groups' && trackOn && mode !== 'attendance' && <div className="cr-lanes__under">{lanesEl}</div>}
       </main>
 
       {/* Szorgalmi feladatok: dedikált hely a diákok (avatarok) alatt */}
