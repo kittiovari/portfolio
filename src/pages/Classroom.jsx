@@ -11,6 +11,7 @@ import { TeamGameTool } from '../classroom/teamgame.jsx'
 import { SpeakingTool } from '../classroom/speaking.jsx'
 import { CorrectMeTool } from '../classroom/correctme.jsx'
 import { GamesMenu } from '../classroom/games.jsx'
+import { WordScreenTool } from '../classroom/wordscreen.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
 import { StepsRun, hasSteps } from '../classroom/steps.jsx'
@@ -553,7 +554,7 @@ export default function Classroom({ clsId = null }) {
         {(
           <>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
-            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'games' })} title="Class games – team game, speaking time, Correct me!"><Icon.trophy />Games</button>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'games' })} title="Class games – team game, speaking time, word screen, Correct me!"><Icon.trophy />Games</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'board' })} title="Put any text on the board, big – with an optional timer"><Icon.board />Board</button>
           </>
@@ -602,6 +603,7 @@ export default function Classroom({ clsId = null }) {
             onGive={(id) => { closeModal(); setView('students'); setSelected(new Set([id])) }} />
         )}
         {modal?.kind === 'games' && <GamesMenu key="games" onClose={closeModal} onPick={(id) => setModal({ kind: 'tool', id })} />}
+        {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key="words" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key="speak" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'game' && (

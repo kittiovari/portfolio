@@ -1,0 +1,197 @@
+import { useEffect, useMemo, useState } from 'react'
+import { FullScreen, play } from './ui.jsx'
+import { unitOn, unitsSorted } from './quizlet.js'
+import { useGameData } from './teamgame.jsx'
+import './wordscreen.css'
+
+// Szóképernyő a kivetítőre a unit szólistájából: Anagrams, Gapped words, Kim's game, Mystery word, Hot seat, Notebook bingo.
+// Szűrhető leckékre, a booster szavak bekapcsolhatók, és az előző unit szavai bekeverhetők (ismétlés).
+const MODES = [
+  { id: 'anagram', label: 'Anagrams', n: 8 },
+  { id: 'gap', label: 'Gapped words', n: 8 },
+  { id: 'kim', label: 'Kim’s game', n: 10 },
+  { id: 'mystery', label: 'Mystery word', n: 1 },
+  { id: 'taboo', label: 'Hot seat', n: 1 },
+  { id: 'bingo', label: 'Notebook bingo', n: 16 },
+]
+const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || null
+const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
+const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
+
+function scramble(w) {
+  const word = clean(w).toUpperCase()
+  return word.split(' ').map((p) => {
+    if (p.length < 3) return p
+    let s = p
+    for (let k = 0; k < 8 && s === p; k++) s = shuffle(p.split('')).join('')
+    return s
+  }).join('  ')
+}
+// kb. a betűk fele marad (az első és minden második), a többi üres hely: f _ e _ z e
+function Gapped({ w }) {
+  return (
+    <span className="cr-ws__gap">
+      {clean(w).split(' ').map((p, n) => (
+        <span key={n} className="cr-ws__gapword">
+          {p.split('').map((c, i) => (i % 2 === 0 || !/[a-z]/i.test(c) ? <span key={i} className="cr-ws__l">{c}</span> : <span key={i} className="cr-ws__l is-blank" />))}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+export function WordScreenTool({ doc, day, onClose }) {
+  const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 0 && n <= 8))]
+  const now = unitNo(unitOn(doc, day)?.name)
+  const [unit, setUnit] = useState(now >= 0 && now <= 8 ? now : units[units.length - 1] || 1)
+  const [data] = useGameData(unit)
+  const [prev] = useGameData(unit > 0 ? unit - 1 : null)
+  const [mode, setMode] = useState(MODES[0])
+  const [booster, setBooster] = useState(false)
+  const [mix, setMix] = useState(false)
+  const lessons = [...new Set((data?.words || []).map((w) => w.l))]
+  const [off, setOff] = useState([])
+  useEffect(() => { setOff([]) }, [unit])
+  const pool = useMemo(() => {
+    const mine = (data?.words || []).filter((w) => !off.includes(w.l) && (booster || !w.x))
+    const old = mix ? (prev?.words || []).filter((w) => !w.x) : []
+    return [...mine, ...shuffle(old).slice(0, Math.ceil(mine.length / 3))]
+  }, [data, prev, off, booster, mix])
+
+  const [words, setWords] = useState([])
+  const [open, setOpen] = useState({}) // felfedett elemek
+  const [hints, setHints] = useState(false) // magyar jelentések a lista alatt
+  const deal = () => { setWords(shuffle(pool).slice(0, mode.n)); setOpen({}); setStage('show') }
+  // Kim's game / bingo / mystery állapota
+  const [stage, setStage] = useState('show')
+  const [gone, setGone] = useState(null)
+  const [called, setCalled] = useState([])
+  const [letters, setLetters] = useState(0)
+  useEffect(() => { setWords(shuffle(pool).slice(0, mode.n)); setOpen({}); setStage('show'); setGone(null); setCalled([]); setLetters(0) }, [pool, mode])
+
+  const reveal = (k) => setOpen((o) => ({ ...o, [k]: true }))
+  const next = () => { setWords(shuffle(pool.filter((w) => !words.includes(w))).slice(0, mode.n)); setOpen({}); setLetters(0) }
+  const word = words[0]
+
+  return (
+    <FullScreen color="#1F4E79" onClose={onClose} className="cr-ws">
+      <div className="cr-ws__wrap">
+        <div className="cr-ws__modes" role="tablist">
+          {MODES.map((m) => <button key={m.id} role="tab" aria-selected={mode.id === m.id} className={mode.id === m.id ? 'is-on' : ''} onClick={() => setMode(m)}>{m.label}</button>)}
+        </div>
+        <div className="cr-ws__opts">
+          <select value={unit} onChange={(e) => setUnit(Number(e.target.value))} aria-label="Unit">
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n ? `Unit ${n}` : 'Intro'}</option>)}
+          </select>
+          {lessons.map((l) => <button key={l} className={`cr-ws__chip${off.includes(l) ? '' : ' is-on'}`} onClick={() => setOff((o) => (o.includes(l) ? o.filter((x) => x !== l) : [...o, l]))}>{l}</button>)}
+          <button className={`cr-ws__chip${booster ? ' is-on' : ''}`} onClick={() => setBooster((b) => !b)}>+ booster</button>
+          {unit > 1 && <button className={`cr-ws__chip${mix ? ' is-on' : ''}`} onClick={() => setMix((b) => !b)}>Mix in Unit {unit - 1}</button>}
+          <span className="cr-ws__count">{pool.length} words</span>
+        </div>
+
+        {!data && <p className="cr-ws__msg">Loading words…</p>}
+        {data && !pool.length && <p className="cr-ws__msg">No words – switch a lesson on.</p>}
+
+        {data && pool.length > 0 && (mode.id === 'anagram' || mode.id === 'gap') && (
+          <>
+            <ol className="cr-ws__grid">
+              {words.map((w, k) => (
+                <li key={w.w + k}>
+                  <button onClick={() => reveal(k)}>
+                    <i>{k + 1}</i>
+                    {mode.id === 'anagram' ? <b>{scramble(w.w)}</b> : <Gapped w={w.w} />}
+                    <span className={open[k] ? 'is-open' : ''}>{open[k] ? clean(w.w) : 'click to reveal'}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className="cr-ws__btns">
+              <button className="cr-ws__go" onClick={deal}>↻ New {mode.n} words</button>
+              <button className="cr-ws__ghost" onClick={() => setOpen(Object.fromEntries(words.map((_, k) => [k, true])))}>Reveal all</button>
+              <button className={`cr-ws__ghost${hints ? ' is-on' : ''}`} onClick={() => setHints((h) => !h)}>Hungarian hints</button>
+            </div>
+            {hints && <ol className="cr-ws__hints">{words.map((w, k) => <li key={k}>{k + 1}. {w.hu}</li>)}</ol>}
+          </>
+        )}
+
+        {data && pool.length > 0 && mode.id === 'kim' && (
+          <>
+            <p className="cr-ws__lead">{stage === 'show' ? 'Look at the words for 30 seconds. Then close your eyes!' : stage === 'hidden' ? 'Which word is missing?' : `It was: ${clean(gone.w)}`}</p>
+            <ul className="cr-ws__kim">
+              {words.map((w, k) => (
+                <li key={w.w + k} className={gone === w ? (stage === 'answer' ? 'is-back' : 'is-gone') : ''}>{gone === w && stage === 'hidden' ? '?' : clean(w.w)}</li>
+              ))}
+            </ul>
+            <div className="cr-ws__btns">
+              {stage === 'show' && <button className="cr-ws__go" onClick={() => { setGone(words[Math.floor(Math.random() * words.length)]); setWords(shuffle(words)); setStage('hidden'); play('pick') }}>Eyes closed – take one away</button>}
+              {stage === 'hidden' && <button className="cr-ws__go" onClick={() => setStage('answer')}>Show the missing word</button>}
+              {stage === 'answer' && <button className="cr-ws__go" onClick={() => { setGone(null); deal() }}>↻ New round</button>}
+            </div>
+          </>
+        )}
+
+        {data && pool.length > 0 && mode.id === 'mystery' && word && (
+          <div className="cr-ws__one">
+            <p className="cr-ws__lead">Guess the word! <small>{clean(word.w).replace(/[^ ]/g, '').length ? `${clean(word.w).split(' ').length} words · ` : ''}{word.c}</small></p>
+            <p className="cr-ws__mystery">
+              {clean(word.w).split('').map((c, k) => {
+                const idx = clean(word.w).slice(0, k).replace(/ /g, '').length
+                return c === ' ' ? <span key={k} className="is-space" /> : <span key={k}>{open.all || idx < letters ? c : ''}</span>
+              })}
+            </p>
+            {open.hu && <p className="cr-ws__hu">„{word.hu}”</p>}
+            <div className="cr-ws__btns">
+              <button className="cr-ws__go" onClick={() => setLetters((n) => n + 1)} disabled={open.all}>Show a letter</button>
+              <button className="cr-ws__ghost" onClick={() => reveal('hu')}>Hungarian hint</button>
+              <button className="cr-ws__ghost" onClick={() => { reveal('all'); play('positive') }}>Reveal</button>
+              <button className="cr-ws__ghost" onClick={next}>Next word →</button>
+            </div>
+          </div>
+        )}
+
+        {data && pool.length > 0 && mode.id === 'taboo' && word && (
+          <div className="cr-ws__one">
+            <p className="cr-ws__lead">Hot seat: sit with your back to the board. The class explains – in English, without saying the word!</p>
+            <p className="cr-ws__big">{clean(word.w)}</p>
+            <p className="cr-ws__hu is-small">{word.c} · {word.l}</p>
+            <div className="cr-ws__btns">
+              <button className="cr-ws__go" onClick={() => { play('positive'); next() }}>✓ Got it – next word</button>
+              <button className="cr-ws__ghost" onClick={next}>Skip</button>
+            </div>
+          </div>
+        )}
+
+        {data && pool.length > 0 && mode.id === 'bingo' && (
+          <>
+            {stage === 'show' ? (
+              <>
+                <p className="cr-ws__lead">Draw a 3 × 3 grid in your notebook and write in 9 of these words.</p>
+                <ul className="cr-ws__kim is-bingo">{words.map((w, k) => <li key={w.w + k}>{clean(w.w)}</li>)}</ul>
+                <div className="cr-ws__btns">
+                  <button className="cr-ws__go" onClick={() => { setCalled([]); setStage('call') }}>Ready – start calling</button>
+                  <button className="cr-ws__ghost" onClick={deal}>↻ Other words</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="cr-ws__lead">I say it in Hungarian – cross out the English word!</p>
+                {called.length > 0 && <p className="cr-ws__big is-hu">„{words[called[called.length - 1]].hu}”</p>}
+                <ul className="cr-ws__called">
+                  {called.slice(0, -1).map((k) => <li key={k}><b>{clean(words[k].w)}</b> {words[k].hu}</li>)}
+                  {called.length > 0 && open[`c${called.length}`] && <li className="is-last"><b>{clean(words[called[called.length - 1]].w)}</b></li>}
+                </ul>
+                <div className="cr-ws__btns">
+                  {called.length < words.length
+                    ? <button className="cr-ws__go" onClick={() => { const left = words.map((_, k) => k).filter((k) => !called.includes(k)); setCalled([...called, left[Math.floor(Math.random() * left.length)]]); play('pick') }}>{called.length ? 'Next word' : 'First word'} ({called.length}/{words.length})</button>
+                    : <span className="cr-ws__msg">All words called.</span>}
+                  {called.length > 0 && <button className="cr-ws__ghost" onClick={() => reveal(`c${called.length}`)}>Show the English</button>}
+                  <button className="cr-ws__ghost" onClick={() => setStage('show')}>Back to the list</button>
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </FullScreen>
+  )
+}
