@@ -5,7 +5,7 @@ import Avatar, { AvatarThemeContext } from '../classroom/Avatar.jsx'
 import { Icon, play, isMuted, setMuted } from '../classroom/ui.jsx'
 import { ErrorState } from '../classroom/ErrorState.jsx'
 import { classSlugOf } from '../lib/unlock.js'
-import { TargetModal, AddStudents, GroupEditor, AttendanceWizard } from '../classroom/StudentModal.jsx'
+import { TargetModal, GroupEditor, AttendanceWizard } from '../classroom/StudentModal.jsx'
 import { RandomTool, GroupMakerTool } from '../classroom/tools.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
@@ -439,7 +439,6 @@ export default function Classroom({ clsId = null }) {
             onMark={markTrack}
             onQuiz={(id) => setChoice((q) => q.some((x) => x.id === id && x.mode === 'quiz') ? q : [...q, { id, lesson: markLesson, mode: 'quiz' }])}
             onClass={() => setModal({ kind: 'target', target: { type: 'class' } })}
-            onAdd={() => setModal({ kind: 'add' })}
             onAttendance={() => setModal({ kind: 'attendance', date: String(markLesson).slice(0, 10), key: String(markLesson).includes('@') ? markLesson : undefined })} />
   )
   return (
@@ -635,7 +634,6 @@ export default function Classroom({ clsId = null }) {
               return { title: t, onGo: () => setModal({ kind: 'steps', item: n, title: t, key: modal.key }) }
             })()} />
         )}
-        {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}
         {modal?.kind === 'group' && <GroupEditor key={`group-${modal.group?.id || 'new'}`} doc={doc} group={modal.group} update={update} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'session' && (

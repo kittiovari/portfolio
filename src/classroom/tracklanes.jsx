@@ -109,7 +109,7 @@ function TrackCell({ pct, fin, metro, className, onClick, children }) {
 
 // board: a kivetíthető tábla – ugyanazok a sávok, jelölések, kijelölés és gombok nélkül (csak nézet)
 const NONE = new Set()
-export default function TrackLanes({ board = false, hold = false, onQuiz, onFreeHw, doc, map, metro, lesson = '', absentOn = () => false, selected = NONE, onToggle = () => {}, onToggleAll, onOpen, onMark, onClass, onAdd, onAttendance }) {
+export default function TrackLanes({ board = false, hold = false, onQuiz, onFreeHw, doc, map, metro, lesson = '', absentOn = () => false, selected = NONE, onToggle = () => {}, onToggleAll, onOpen, onMark, onClass, onAttendance }) {
   const [pop, setPop] = useState(null) // { sid, kind: 'extra' | 'excel' }
   // az órán utoljára megadott jegyzet (és érték) – a következő diáknál ezzel nyílik az ablak
   const [last, setLast] = useState({})
@@ -157,7 +157,6 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
       {!board && <div className="cr-lanes__bar">
         <button type="button" className="cr-btn cr-btn--sm" onClick={onAttendance}>Attendance</button>
         <button type="button" className="cr-btn cr-btn--sm" onClick={onClass}>Whole class</button>
-        <button type="button" className="cr-btn cr-btn--sm" onClick={onAdd}>Add students</button>
         <small className="cr-muted">Tap a lane to select · hover an avatar for the history</small>
       </div>}
 

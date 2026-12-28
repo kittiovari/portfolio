@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Avatar, { AvatarThemePicker, ClassAvatar, useAvatarTheme, themeOf, themeColors, themeBodies, AVATAR_THEMES, HEADWEAR, HAIR_COLORS } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { Art } from './art.jsx'
@@ -19,6 +19,7 @@ export function TargetModal({ cls, doc, target, update, onClose, absentIds = [],
   const student = target.type === 'student' ? doc.students.find((s) => s.id === target.id) : null
   const isClass = target.type === 'class'
   const [tab, setTab] = useState(student ? 'journey' : 'overview')
+  const [addAt, setAddAt] = useState(0)
   if (target.type === 'student' && !student) return null
 
   const ids = student ? [student.id] : doc.students.map((s) => s.id)
@@ -34,6 +35,7 @@ export function TargetModal({ cls, doc, target, update, onClose, absentIds = [],
         <span className="cr-target__avatar">{student ? <Avatar a={student.avatar} /> : <ClassAvatar />}</span>
         <h2>{title}</h2>
         {student && absentIds.includes(student.id) && <span className="cr-chip cr-chip--absent">Absent</span>}
+        {isClass && <span className="cr-target__xt"><button className="cr-btn cr-btn--sm" onClick={() => { setTab('members'); setAddAt(Date.now()) }}><Icon.plus />Add students</button></span>}
         {!isClass && (onExtraTask || onExtraPoints) && (
           <span className="cr-target__xt">
             {onExtraPoints && <button className="cr-btn cr-btn--sm" onClick={() => onExtraPoints(ids)} title="Mark extra work on the track"><Art name="extra_hw" className="cr-art cr-art--xs" />Extra points</button>}
@@ -53,7 +55,7 @@ export function TargetModal({ cls, doc, target, update, onClose, absentIds = [],
           {tab === 'journey' && student && <MyJourney doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher update={update} />}
           {tab === 'collection' && student && <MyCollection doc={doc} cls={cls} sid={student.id} avatar={student.avatar} teacher />}
           {tab === 'overview' && isClass && <ClassTrack doc={doc} cls={cls} />}
-          {tab === 'members' && <ClassMembers doc={doc} update={update} />}
+          {tab === 'members' && <ClassMembers doc={doc} update={update} focusAdd={addAt} />}
           {tab === 'avatars' && <ClassAvatars doc={doc} cls={cls} update={update} />}
         </div>
       </div>
@@ -153,34 +155,6 @@ export function AvatarEditor({ value, onChange, level = null, current = null, te
   )
 }
 
-// ── Diákok felvétele (több név egyszerre) ──
-export function AddStudents({ update, onClose }) {
-  const [text, setText] = useState('')
-  const parsed = text.split(/\r?\n/).map(parseName).filter(Boolean)
-  const submit = (e) => {
-    e.preventDefault()
-    if (!parsed.length) return
-    update((d) => ensureCodes({ ...d, students: [...d.students, ...parsed.map((p) => ({ id: uid(), ...p, avatar: randomAvatar() }))] }))
-    onClose()
-  }
-  return (
-    <Sheet title="Add students" onClose={onClose}>
-      <form className="cr-form" onSubmit={submit}>
-        <label className="cr-field">
-          <span>One name per line (Surname First name)</span>
-          <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Kovács Anna\nNagy Bence\nSzabó L. Dóra'} autoFocus />
-        </label>
-        <p className="cr-hint">Data minimisation: a first name and surname initial is enough (e.g. “K. Anna”). Data is encrypted and only accessible with the teacher password.</p>
-        <div className="cr-form__actions">
-          <span className="cr-muted">{parsed.length ? `${parsed.length} student${parsed.length === 1 ? '' : 's'}` : ''}</span>
-          <span className="cr-spacer" />
-          <button type="button" className="cr-btn" onClick={onClose}>Cancel</button>
-          <button type="submit" className="cr-btn cr-btn--primary" disabled={!parsed.length}>Add</button>
-        </div>
-      </form>
-    </Sheet>
-  )
-}
 
 // ── Csoport szerkesztése ──
 export function GroupEditor({ doc, group, update, onClose }) {
@@ -320,8 +294,11 @@ export function AttendanceWizard({ doc, date, preselect = null, onSave, onClose 
 }
 
 // ── Class panel: tagok – szerkesztés, törlés, felvétel ──
-export function ClassMembers({ doc, update }) {
+export function ClassMembers({ doc, update, focusAdd = 0 }) {
   const [text, setText] = useState('')
+  const addRef = useRef(null)
+  // az „Add students” gomb: a felvételi mezőhöz görget és belekattint
+  useEffect(() => { if (focusAdd && addRef.current) { addRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' }); addRef.current.focus({ preventScroll: true }) } }, [focusAdd])
   const [copied, setCopied] = useState(false)
   const copyCodes = async () => {
     const t = sortStudents(doc.students).map((s) => `${fullName(s)}\t${s.code || ''}`).join('\n')
@@ -364,7 +341,7 @@ export function ClassMembers({ doc, update }) {
       </ul>
       <form className="cr-form" onSubmit={(e) => { e.preventDefault(); if (!parsed.length) return; update((d) => ensureCodes({ ...d, students: [...d.students, ...parsed.map((p) => ({ id: uid(), ...p, avatar: randomAvatar() }))] })); setText('') }}>
         <label className="cr-field"><span>Add students – one per line (Surname First name)</span>
-          <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Kovács Anna\nNagy Bence'} />
+          <textarea ref={addRef} rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Kovács Anna\nNagy Bence'} />
         </label>
         <div className="cr-form__actions"><span className="cr-spacer" /><button className="cr-btn cr-btn--primary" type="submit" disabled={!parsed.length}><Icon.plus />Add {parsed.length || ''}</button></div>
       </form>
