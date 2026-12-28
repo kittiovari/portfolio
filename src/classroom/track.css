@@ -1456,3 +1456,11 @@
 .cr-aflash__wing.is-l { right: 58%; transform-origin: 100% 52%; }
 .cr-aflash__wing.is-r { left: 58%; transform-origin: 0% 52%; }
 .cr-aflash__halo { left: 50%; right: auto; width: 46%; margin-left: -23%; }
+/* szabálykönyv: címke + részletek pirulákban, tördelés nélkül */
+.cr-book__txt { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; min-width: 0; }
+.cr-book__rows .cr-book__txt > small { font-size: 0.9rem; color: #4E4049; font-weight: 600; }
+.cr-book__chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.cr-book__chip { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; padding: 0.1rem 0.55rem; border-radius: 99px; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(36, 20, 34, 0.08); color: #6E5F6B; font-size: 0.78rem; font-weight: 600; line-height: 1.5; }
+.cr-book__chip .cr-book__five { min-width: 1.15rem; height: 1.15rem; font-size: 0.72rem; border-radius: 5px; }
+.cr-book__rows li.is-bad .cr-book__chip { background: rgba(255, 255, 255, 0.7); }
+.cr-book__lanes small { flex-wrap: nowrap; white-space: nowrap; }

@@ -20,10 +20,15 @@ export function RulesButton({ onClick, className = '' }) {
 
 // A szabálykönyv: ikon → nyíl → egy szó. Minden szabály egy sor, a részletek lenyithatók.
 const Arrow = () => <svg className="cr-book__arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h20M16 1l5 5-5 5" /></svg>
-function Row({ ic, out, note, bad = false }) {
+// note: egy rövid címke; chips: a részletek kis „pirulákban”, egy sorban alatta
+function Row({ ic, out, note, chips, bad = false }) {
   return (
     <li className={bad ? 'is-bad' : ''}>
-      <span className="cr-book__ic">{ic}</span><Arrow /><b className="cr-book__out">{out}</b>{note && <small>{note}</small>}
+      <span className="cr-book__ic">{ic}</span><Arrow /><b className="cr-book__out">{out}</b>
+      <span className="cr-book__txt">
+        {note && <small>{note}</small>}
+        {chips && <span className="cr-book__chips">{chips.map((c, i) => <span key={i} className="cr-book__chip">{c}</span>)}</span>}
+      </span>
     </li>
   )
 }
@@ -47,24 +52,24 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
     <div className="cr-book">
       {/* csoportok: mit érint a szabály – egy-egy szóval */}
       <Group label="Classwork" tone="work">
-        <Row ic={<StarMark on />} out="+1" note="1 / lesson" />
-        <Row ic={<SparkIcon on />} out="+½ / +1" note={`extra work · max ${JOKER_CAP} / level`} />
-        <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note={<>excellence · ×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /> · cancels <CardIcon className="cr-book__mini" /></>} />
+        <Row ic={<StarMark on />} out="+1" note="classwork" chips={['1 / lesson']} />
+        <Row ic={<SparkIcon on />} out="+½ / +1" note="extra work" chips={[`max ${JOKER_CAP} / level`]} />
+        <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note="excellence" chips={[<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /></>, <>cancels <CardIcon className="cr-book__mini" /></>]} />
       </Group>
       <Group label="Homework" tone="hw">
         <Row ic={<HwIcon state="done" />} out="+½" note="done" />
         <Row ic={<HwIcon state="perfect" />} out="+1" note="flawless" />
         <Row ic={<HwIcon state="missing" />} out="0" note="just counted" />
-        <Row ic={<FreeHwIcon />} out="0" note={<>free homework · not done → <CardIcon className="cr-book__mini" /></>} bad />
+        <Row ic={<FreeHwIcon />} out="0" note="free homework" chips={[<>not done → <CardIcon className="cr-book__mini" /></>]} bad />
       </Group>
       <Group label="Behaviour" tone="bad">
-        <Row ic={<Cards n={1} />} out="no 👍" note="1st card in a lesson" bad />
-        <Row ic={<Cards n={2} />} out={<>+ <FreeHwIcon className="cr-book__mini" /></>} note="2nd card · free homework" bad />
-        <Row ic={<Cards n={3} />} out="❄ 0" note="3rd card · lesson frozen + free homework" bad />
-        <Row ic={<CardIcon />} out={<>×{CARD_PER_ONE} → <One /></>} note="all cards add up" bad />
+        <Row ic={<Cards n={1} />} out="no 👍" note="1st card" chips={['in a lesson']} bad />
+        <Row ic={<Cards n={2} />} out={<>+ <FreeHwIcon className="cr-book__mini" /></>} note="2nd card" chips={['free homework']} bad />
+        <Row ic={<Cards n={3} />} out="❄ 0" note="3rd card" chips={['frozen + free homework']} bad />
+        <Row ic={<CardIcon />} out={<>×{CARD_PER_ONE} → <One /></>} note="all cards" chips={['add up']} bad />
       </Group>
       <Group label="Goals" tone="goal">
-        <Row ic={metro ? <Stamp city={cityOf(1)} small /> : <MedalIcon race={raceOf(1)} className="cr-rules__medal cr-rules__medal--sm" />} out={<>{STEPS} = <Five /></>} note={`${goal} · extra carries on`} />
+        <Row ic={metro ? <Stamp city={cityOf(1)} small /> : <MedalIcon race={raceOf(1)} className="cr-rules__medal cr-rules__medal--sm" />} out={<>{STEPS} = <Five /></>} note={goal} chips={['extra carries on']} />
         <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
       </Group>
       <div className="cr-book__pace" aria-label="Pace">
@@ -72,7 +77,7 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
         <div className="cr-book__lanes">
           <div><span><StarMark on /><HwIcon state="done" /></span><Arrow /><b>{p.plain} lessons</b><small>≈ {p.plainWeeks} weeks → <Five /></small></div>
           <div><span><StarMark on /><HwIcon state="done" /><SparkIcon on /></span><Arrow /><b>{p.joker} lessons</b><small>≈ {p.jokerWeeks} weeks → <Five /></small></div>
-          {p.max != null && <div className="is-max"><span><Five /></span><Arrow /><b>max {p.max}</b><small>{left} lessons left this year · + every {EXCEL_PER_FIVE}th <CrownIcon on className="cr-book__mini" /></small></div>}
+          {p.max != null && <div className="is-max"><span><Five /></span><Arrow /><b>max {p.max}</b><small>{left} lessons left · +1 per {EXCEL_PER_FIVE}  <CrownIcon on className="cr-book__mini" /></small></div>}
         </div>
       </div>
     </div>
