@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { FullScreen, play } from './ui.jsx'
+import { FullScreen } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
 import { TeamScore } from './teamscore.jsx'
 import { diff } from './textdiff.js'
+import { useBurst } from './celebrate.jsx'
 import './correctme.css'
 
 // Correct me: a nyelvtani mondatbankból egy mondat a kivetítőn – vagy helyes, vagy hibás.
@@ -34,10 +35,11 @@ export function CorrectMeTool({ doc, day, onClose, onWin }) {
     setI(0); setShown(0)
   }
   // egy lépés előre: válasz → (hibásnál) javítás → következő mondat
+  const [burst, fire] = useBurst()
   const step = () => {
     if (!deck) return
     const w = deck[i].wrong
-    if (shown === 0) { setShown(1); play(w ? 'negative' : 'positive'); return }
+    if (shown === 0) { setShown(1); fire(w ? 'oops' : 'yes', w ? 'Wrong!' : 'Right!'); return }
     if (shown === 1 && w) { setShown(2); return }
     if (i < deck.length - 1) { setI(i + 1); setShown(0) }
   }
@@ -112,6 +114,7 @@ export function CorrectMeTool({ doc, day, onClose, onWin }) {
         </div>
       </div>
       <TeamScore doc={doc} day={day} game="Correct me!" onWin={onWin} />
+      {burst}
     </FullScreen>
   )
 }

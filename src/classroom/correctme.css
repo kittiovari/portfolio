@@ -26,3 +26,8 @@
 .cr-cm__fix .is-fix { color: #1E7A44; background: #D9F2E2; border-radius: 10px; padding: 0 0.15em; }
 .cr-cm__fix { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.28em; }
 .cr-cm__fix del { color: #B4443B; font-size: 0.6em; align-self: center; text-decoration-thickness: 3px; }
+/* nagyobb betűk a kivetítőn */
+.cr-cm__lead { font-size: 1.4rem; }
+.cr-cm__sent { font-size: clamp(2.6rem, 5.8vw, 5rem); }
+.cr-cm__ask { font-size: 1.9rem; }
+.cr-cm .cr-cm__go { font-size: 1.35rem; }

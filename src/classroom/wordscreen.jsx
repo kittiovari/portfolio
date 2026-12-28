@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Art } from './art.jsx'
+import { useBurst } from './celebrate.jsx'
 import { FullScreen, play } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
@@ -9,12 +10,13 @@ import './wordscreen.css'
 // Szóképernyő a kivetítőre a unit szólistájából: Anagrams, Gapped words, Kim's game, Mystery word, Hot seat, Notebook bingo.
 // Szűrhető leckékre, a booster szavak bekapcsolhatók, és az előző unit szavai bekeverhetők (ismétlés).
 const MODES = [
-  { id: 'anagram', label: 'Anagrams', n: 8 },
-  { id: 'gap', label: 'Gapped words', n: 8 },
-  { id: 'kim', label: 'Kim’s game', n: 8 },
-  { id: 'mystery', label: 'Mystery word', n: 1 },
-  { id: 'taboo', label: 'Hot seat', n: 1 },
-  { id: 'bingo', label: 'Notebook bingo', n: 16 },
+  // minden játéknak saját háttérszíne és illusztrációja
+  { id: 'anagram', label: 'Anagrams', n: 8, color: '#5B3A8C', art: 'creative' },
+  { id: 'gap', label: 'Gapped words', n: 8, color: '#1F6B6B', art: 'writing' },
+  { id: 'kim', label: 'Kim’s game', n: 8, color: '#8C4A1F', art: 'question' },
+  { id: 'mystery', label: 'Mystery word', n: 1, color: '#2B3F8C', art: 'question' },
+  { id: 'taboo', label: 'Hot seat', n: 1, color: '#A0384E', art: 'seat' },
+  { id: 'bingo', label: 'Notebook bingo', n: 16, color: '#1F4E79', art: 'vocabulary' },
 ]
 const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || null
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
@@ -75,6 +77,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
   // bingo iránya: HU→EN (magyarul mondom, angolt húznak ki) · EN→HU · Definition→EN (az angol definíció oszlopból, ha már megvan)
   const [dir, setDir] = useState('hu')
   const [hideCalled, setHideCalled] = useState(false)
+  const [burst, fire] = useBurst()
   const [srcOpen, setSrcOpen] = useState(false) // a szóforrás panelje (unit, leckék, booster)
   const hasDefs = usable.some((w) => w.d)
   const onCard = (w) => (dir === 'en' ? w.hu : clean(w.w)) // ezt írják a füzetbe
@@ -86,7 +89,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
   const word = words[0]
 
   return (
-    <FullScreen color="#1F4E79" onClose={onClose} className="cr-ws">
+    <FullScreen color={mode.color} onClose={onClose} className="cr-ws">
       <div className="cr-ws__wrap">
         <div className="cr-ws__modes" role="tablist">
           {MODES.map((m) => <button key={m.id} role="tab" aria-selected={mode.id === m.id} className={mode.id === m.id ? 'is-on' : ''} onClick={() => setMode(m)}>{m.label}</button>)}
@@ -125,16 +128,16 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
                 <li key={w.w + k}>
                   <button onClick={() => reveal(k)}>
                     <i>{k + 1}</i>
-                    {mode.id === 'anagram' ? <b>{scramble(w.w)}</b> : <Gapped w={w.w} />}
-                    <span className={open[k] ? 'is-open' : ''}>{open[k] ? clean(w.w) : 'click to reveal'}</span>
+                    {mode.id === 'anagram' ? <b style={{ fontSize: `min(2.8rem, ${(24 / clean(w.w).length).toFixed(2)}vw)` }}>{scramble(w.w)}</b> : <Gapped w={w.w} />}
+                    <span className={open[k] ? 'is-open' : ''}>{open[k] ? clean(w.w) : 'Show answer'}</span>
                   </button>
                 </li>
               ))}
             </ol>
             <div className="cr-ws__btns">
               <button className="cr-ws__go" onClick={deal}>↻ New {mode.n} words</button>
-              <button className="cr-ws__ghost" onClick={() => setOpen(Object.fromEntries(words.map((_, k) => [k, true])))}>Reveal all</button>
-              <button className={`cr-ws__ghost${hints ? ' is-on' : ''}`} onClick={() => setHints((h) => !h)}>Hungarian hints</button>
+              <button className="cr-ws__ghost" onClick={() => setOpen(Object.fromEntries(words.map((_, k) => [k, true])))}>Show all answers</button>
+              <button className={`cr-ws__ghost${hints ? ' is-on' : ''}`} onClick={() => setHints((h) => !h)}>Show hints</button>
             </div>
             {hints && <ol className="cr-ws__hints">{words.map((w, k) => <li key={k}>{k + 1}. {w.hu}</li>)}</ol>}
           </>
@@ -150,7 +153,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
             </ul>
             <div className="cr-ws__btns">
               {stage === 'show' && <button className="cr-ws__go" onClick={() => { setGone(words[Math.floor(Math.random() * words.length)]); setWords(shuffle(words)); setStage('hidden'); play('pick') }}>Eyes closed – take one away</button>}
-              {stage === 'hidden' && <button className="cr-ws__go" onClick={() => setStage('answer')}>Show the missing word</button>}
+              {stage === 'hidden' && <button className="cr-ws__go" onClick={() => { setStage('answer'); fire('yes', clean(gone.w)) }}>Show answer</button>}
               {stage === 'answer' && <button className="cr-ws__go" onClick={() => { setGone(null); deal() }}>↻ New round</button>}
             </div>
           </>
@@ -158,6 +161,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
 
         {data && pool.length > 0 && mode.id === 'mystery' && word && (
           <div className="cr-ws__one">
+            <Art name={mode.art} className="cr-art cr-ws__cardart" />
             <p className="cr-ws__lead">Guess the word! <small>{clean(word.w).replace(/[^ ]/g, '').length ? `${clean(word.w).split(' ').length} words · ` : ''}{word.c}</small></p>
             <p className="cr-ws__mystery">
               {(() => {
@@ -172,8 +176,8 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
             {open.hu && <p className="cr-ws__hu">„{word.hu}”</p>}
             <div className="cr-ws__btns">
               <button className="cr-ws__go" onClick={() => setLetters((n) => n + 1)} disabled={open.all}>Show a letter</button>
-              <button className="cr-ws__ghost" onClick={() => reveal('hu')}>Hungarian hint</button>
-              <button className="cr-ws__ghost" onClick={() => { reveal('all'); play('positive') }}>Reveal</button>
+              <button className="cr-ws__ghost" onClick={() => reveal('hu')}>Show hints</button>
+              <button className="cr-ws__ghost" onClick={() => { reveal('all'); fire('yes') }}>Show answer</button>
               <button className="cr-ws__ghost" onClick={next}>Next word →</button>
             </div>
           </div>
@@ -181,11 +185,12 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
 
         {data && pool.length > 0 && mode.id === 'taboo' && word && (
           <div className="cr-ws__one">
+            <Art name={mode.art} className="cr-art cr-ws__cardart" />
             <p className="cr-ws__lead">Hot seat: sit with your back to the board. The class explains – in English, without saying the word!</p>
             <p className="cr-ws__big">{clean(word.w)}</p>
             <p className="cr-ws__hu is-small">{word.c} · {word.l}</p>
             <div className="cr-ws__btns">
-              <button className="cr-ws__go" onClick={() => { play('positive'); next() }}>✓ Got it – next word</button>
+              <button className="cr-ws__go" onClick={() => { fire('yes', 'Got it!'); next() }}>✓ Got it – next word</button>
               <button className="cr-ws__ghost" onClick={next}>Skip</button>
             </div>
           </div>
@@ -236,7 +241,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
                   {called.length < words.length
                     ? <button className="cr-ws__go" onClick={() => { const left = words.map((_, k) => k).filter((k) => !called.includes(k)); setCalled([...called, left[Math.floor(Math.random() * left.length)]]); play('pick') }}>{called.length ? 'Next word' : 'First word'} ({called.length}/{words.length})</button>
                     : <span className="cr-ws__msg">All words called.</span>}
-                  {called.length > 0 && <button className="cr-ws__ghost" onClick={() => reveal(`e${called[called.length - 1]}`)}>{dir === 'en' ? 'Show the Hungarian' : 'Show the English'}</button>}
+                  {called.length > 0 && <button className="cr-ws__ghost" onClick={() => reveal(`e${called[called.length - 1]}`)}>Show answer</button>}
                   <button className="cr-ws__ghost" onClick={() => setStage('show')}>Back to the list</button>
                 </div>
               </>
@@ -245,6 +250,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
         )}
       </div>
       <TeamScore doc={doc} day={day} game={`Word games · ${mode.label}`} onWin={onWin} />
+        {burst}
     </FullScreen>
   )
 }

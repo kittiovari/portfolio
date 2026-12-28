@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { FullScreen } from './ui.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
+import { Finale, useBurst } from './celebrate.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
-import { GAME_STEP } from './track.js'
 import './teamgame.css'
 
 // Csapatjáték (Jeopardy) a kivetítőre: a unit kérdései a szerverről (/api/curriculum?games=n),
@@ -110,46 +110,26 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
       </FullScreen>
     )
   }
-  return <Board data={data} game={game} setGame={setGame} byId={byId} onWin={onWin} onClose={onClose} />
+  return <Board data={data} game={game} setGame={setGame} byId={byId} students={doc.students} onWin={onWin} onClose={onClose} />
 }
 
-function Board({ data, game, setGame, byId, onWin, onClose }) {
+function Board({ data, game, setGame, byId, students, onWin, onClose }) {
   const { teams, turn, done, q, qs } = game
   const cats = [...new Set(qs.map((x) => x.cat))]
   const pts = [...new Set(qs.map((x) => x.pts))].sort((a, b) => a - b)
   const find = (c, p) => qs.find((x) => x.cat === c && x.pts === p)
   const left = qs.filter((x) => !done[`${x.cat}|${x.pts}`]).length
   const [given, setGiven] = useState(false)
+  const [burst, fire] = useBurst() // „Yes!” / „Oops!” jelenet a válasz után
 
   if (game.ended) {
-    const top = Math.max(...teams.map((t) => t.score))
-    const win = teams.filter((t) => t.score === top && top > 0)
-    const ids = win.flatMap((t) => t.ids)
     return (
-      <FullScreen color="#2A2350" onClose={onClose} className="cr-tg">
-        <div className="cr-tg__end">
-          <p className="cr-full__kicker">Unit {data.n} · Jeopardy</p>
-          <p className="cr-tg__winner">{win.length ? `${win.map((t) => t.name).join(' & ')} win${win.length > 1 ? '' : 's'}!` : 'No winner this time'}</p>
-          <div className="cr-tg__scores is-final">
-            {[...teams].sort((a, b) => b.score - a.score).map((t) => (
-              <div key={t.id} className={`cr-tg__score${win.includes(t) ? ' is-win' : ''}`} style={{ '--tc': t.color }}>
-                <span>{t.name}</span><b>{t.score}</b>
-                <i>{t.ids.map((id) => <Avatar key={id} a={byId[id].avatar} />)}</i>
-              </div>
-            ))}
-          </div>
-          {ids.length > 0 && (
-            <button className="cr-tg__go" disabled={given}
-              onClick={() => { onWin(ids, `Jeopardy · Unit ${data.n}`); setGiven(true) }}>
-              {given ? `✓ +½ given to ${ids.length}` : `Give +${GAME_STEP === 0.5 ? '½' : GAME_STEP} game win to ${ids.length} student${ids.length > 1 ? 's' : ''}`}
-            </button>
-          )}
-          <button className="cr-tg__link" onClick={() => setGame({ ...game, ended: false })}>Back to the board</button>
-        </div>
-      </FullScreen>
+      <Finale title={`Unit ${data.n} · Jeopardy`} teams={teams} byId={byId} nameOf={(st) => projName(st, students)}
+        given={given} onGive={(ids) => { onWin(ids, `Jeopardy · Unit ${data.n}`); setGiven(true) }}
+        onBack={() => setGame({ ...game, ended: false })} onClose={onClose} />
     )
   }
-  if (q) return <Question q={q} game={game} setGame={setGame} />
+  if (q) return <Question q={q} game={game} setGame={setGame} fire={fire} burst={burst} />
   return (
     <FullScreen color="#2A2350" onClose={onClose} className="cr-tg">
       <div className="cr-tg__board">
@@ -181,6 +161,7 @@ function Board({ data, game, setGame, byId, onWin, onClose }) {
         </div>
         <Scores teams={teams} turn={turn} />
       </div>
+      {burst}
     </FullScreen>
   )
 }
@@ -197,7 +178,7 @@ function Scores({ teams, turn }) {
   )
 }
 
-function Question({ q, game, setGame }) {
+function Question({ q, game, setGame, fire, burst }) {
   const { teams } = game
   const [shown, setShown] = useState(false)
   const [left, setLeft] = useState(SECONDS)
@@ -233,15 +214,16 @@ function Question({ q, game, setGame }) {
         <p className="cr-tg__text">{q.q}</p>
         {shown
           ? <p className="cr-tg__ans">{q.a}</p>
-          : <button className="cr-tg__reveal" onClick={() => setShown(true)}>Show the answer <kbd>Space</kbd></button>}
+          : <button className="cr-tg__reveal" onClick={() => setShown(true)}>Show answer <kbd>Space</kbd></button>}
         <div className="cr-tg__btns">
-          <button className="cr-tg__ok" onClick={() => close(q.team)}>✓ Correct · +{q.pts} {team.name.replace('Team ', '')}</button>
+          <button className="cr-tg__ok" onClick={() => { fire('yes', `+${q.pts}!`); close(q.team) }}>✓ Correct · +{q.pts} {team.name.replace('Team ', '')}</button>
           {thief != null
-            ? <button className="cr-tg__no" onClick={() => { setStealing(true); setShown(false); setLeft(Math.round(SECONDS / 2)); setGame({ ...game, q: { ...q, team: thief, tried } }) }}>✗ Wrong · {teams[thief].name} can steal</button>
-            : <button className="cr-tg__no" onClick={() => close(-1)}>✗ Wrong · nobody gets it</button>}
+            ? <button className="cr-tg__no" onClick={() => { fire('oops'); setStealing(true); setShown(false); setLeft(Math.round(SECONDS / 2)); setGame({ ...game, q: { ...q, team: thief, tried } }) }}>✗ Wrong · {teams[thief].name} can steal</button>
+            : <button className="cr-tg__no" onClick={() => { fire('oops'); close(-1) }}>✗ Wrong · nobody gets it</button>}
           {thief != null && <button className="cr-tg__link" onClick={() => close(-1)}>Nobody gets it</button>}
         </div>
       </div>
+      {burst}
     </FullScreen>
   )
 }

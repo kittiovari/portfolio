@@ -56,3 +56,9 @@
 .cr-tg .cr-tg__ok, .cr-tg .cr-tg__no { border: 0; border-radius: 999px; padding: 0.85rem 1.6rem; font-weight: 800; font-size: 1.1rem; cursor: pointer; }
 .cr-tg__ok { background: #fff; color: #1E6B3A; }
 .cr-tg__no { background: rgba(0, 0, 0, 0.25); color: #fff; }
+/* nagyobb betűk a kivetítőn */
+.cr-tg__cat { font-size: clamp(1.2rem, 1.9vw, 1.6rem); }
+.cr-tg__text { font-size: clamp(2.4rem, 5.2vw, 4.4rem); }
+.cr-tg__ans { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
+.cr-tg .cr-tg__ok, .cr-tg .cr-tg__no { font-size: 1.25rem; }
+.cr-tg__who, .cr-tg__time { font-size: 2rem; }

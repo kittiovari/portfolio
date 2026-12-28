@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { play } from './ui.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
+import { Finale, useBurst } from './celebrate.jsx'
 import './teamscore.css'
 
 // Opcionális Team A / Team B pontszámláló bármelyik osztályjátékhoz.
@@ -16,10 +16,11 @@ export function TeamScore({ doc, day, game, onWin }) {
   const [split, setSplit] = useState(null)
   const [score, setScore] = useState([0, 0])
   const [given, setGiven] = useState(false)
+  const [burst, fire] = useBurst()
   const draw = () => setSplit(makeGroupsByCount(present.map((s) => s.id), 2))
   const open = () => { if (!split) draw(); setStage('setup') }
   const move = (id) => setSplit(([a, b]) => (a.includes(id) ? [a.filter((x) => x !== id), [...b, id]] : [[...a, id], b.filter((x) => x !== id)]))
-  const add = (t, d) => { setScore((s) => s.map((v, i) => (i === t ? Math.max(0, v + d) : v))); if (d > 0) play('positive') }
+  const add = (t, d) => { setScore((s) => s.map((v, i) => (i === t ? Math.max(0, v + d) : v))); if (d > 0) fire('yes', `+1 ${TEAMS[t][0].replace('Team ', '')}`) }
   const top = Math.max(...score)
   const win = top > 0 ? [0, 1].filter((i) => score[i] === top) : []
   const give = () => {
@@ -54,15 +55,8 @@ export function TeamScore({ doc, day, game, onWin }) {
 
   if (stage === 'end') {
     return (
-      <div className="cr-ts__sheet" role="dialog" aria-label="Result">
-        <p className="cr-ts__title">{win.length === 2 ? 'It’s a draw!' : win.length ? `${TEAMS[win[0]][0]} wins!` : 'No points yet'}</p>
-        <p className="cr-ts__final">{TEAMS.map(([name, color], t) => <span key={name} style={{ '--tc': color }}>{name} <b>{score[t]}</b></span>)}</p>
-        <div className="cr-ts__row">
-          {win.length > 0 && <button className="cr-ts__go" onClick={give} disabled={given}>{given ? '✓ +½ given' : `Game win +½ · ${win.flatMap((i) => split[i]).length} students`}</button>}
-          <button className="cr-ts__ghost" onClick={reset}>New game</button>
-          <button className="cr-ts__ghost" onClick={() => setStage('on')}>Back</button>
-        </div>
-      </div>
+      <Finale title={game} teams={TEAMS.map(([name, color], t) => ({ name, color, score: score[t], ids: split[t] }))} byId={byId} nameOf={(st) => projName(st, doc.students)}
+        given={given} onGive={give} onNew={reset} onBack={() => setStage('on')} />
     )
   }
 
@@ -77,6 +71,7 @@ export function TeamScore({ doc, day, game, onWin }) {
       ))}
       <button className="cr-ts__ghost" onClick={() => setStage('setup')}>Teams</button>
       <button className="cr-ts__go" onClick={() => setStage('end')}>Finish</button>
+      {burst}
     </div>
   )
 }
