@@ -150,7 +150,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)}`} lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
           <Tip head="Yellow card" lines={['No classwork 👍 that lesson – never a step back']}><CardMark /></Tip>
-          <Tip head={`Mini test skip · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${'level'} for a skip`, 'Saved until used']}><TicketIcon /></Tip>
+          <Tip head={`Mini test retake · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${'level'} for a retake`, 'Saved until used · the better result counts']}><TicketIcon /></Tip>
         </div>}
       </header>
 
@@ -294,7 +294,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
                     </div>
                   )}
                 </span>
-                <Tip head="Mini test skip" lines={[
+                <Tip head="Mini test retake" lines={[
                   st.skipsLeft ? `${st.skipsLeft} saved – click to use one or get another` : `None saved yet`,
                   st.pos >= QUIZ_STEPS ? `Can swap ${QUIZ_STEPS} steps now (${fmtSteps(st.pos)} → ${fmtSteps(st.pos - QUIZ_STEPS)})` : `Swap needs ${QUIZ_STEPS} steps on this ${'level'} (now ${fmtSteps(st.pos)})`,
                 ]}>

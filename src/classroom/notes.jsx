@@ -40,7 +40,7 @@ export function kretaItems(doc, map) {
     for (const c of st.checks || []) {
       const key = `${s.id}|${c.key}`
       out.push({ key, sid: s.id, name: pickName(s, doc.students), avatar: s.avatar, grade: '!', check: true,
-        what: `Mini test skip swap – after a later correction only ${fmtSteps(c.take)} of ${QUIZ_STEPS} steps were on the track. Keep it, or give the skip back with 🎟`, t: c.t, l: c.l, done: doc.kreta?.[key] || 0 })
+        what: `Mini test retake swap – after a later correction only ${fmtSteps(c.take)} of ${QUIZ_STEPS} steps were on the track. Keep it, or give the retake back with 🎟`, t: c.t, l: c.l, done: doc.kreta?.[key] || 0 })
     }
   }
   // a pályarendszer bekapcsolása előtti, régi jegyek nem kellenek a listára

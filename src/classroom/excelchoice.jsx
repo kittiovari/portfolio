@@ -20,14 +20,14 @@ function optionsOf(cur, metro) {
     const can = st.pos >= QUIZ_STEPS
     return {
       icon: <TicketIcon on className="cr-xchoice__crown is-ticket" />,
-      title: 'Mini test skip',
+      title: 'Mini test retake',
       opts: [
-        { key: 'buy', cls: 'is-quiz', ic: <span className="cr-xchoice__minus">−{QUIZ_STEPS}</span>, b: `Swap ${QUIZ_STEPS} steps for a skip`, disabled: !can,
+        { key: 'buy', cls: 'is-quiz', ic: <span className="cr-xchoice__minus">−{QUIZ_STEPS}</span>, b: `Swap ${QUIZ_STEPS} steps for a retake`, disabled: !can,
           small: can ? `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos - QUIZ_STEPS)}/${STEPS} ${unit}` : `needs ${QUIZ_STEPS} steps on this ${'level'} · now ${fmtSteps(st.pos)}` },
-        { key: 'use', cls: 'is-step', ic: <TicketIcon on />, b: 'Use a skip for today’s mini test', disabled: !st.skipsLeft,
-          small: st.skipsLeft ? `${st.skipsLeft} → ${st.skipsLeft - 1} left` : 'no skip saved yet' },
+        { key: 'use', cls: 'is-step', ic: <TicketIcon on />, b: 'Retake today’s mini test', disabled: !st.skipsLeft,
+          small: st.skipsLeft ? `${st.skipsLeft} → ${st.skipsLeft - 1} left` : 'no retake saved yet' },
       ],
-      note: `A skip comes from ${QUIZ_STEPS} steps on the track.`,
+      note: `A retake comes from ${QUIZ_STEPS} steps on the track. The better result counts.`,
     }
   }
   return {
@@ -83,7 +83,7 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
             <dl>
               <div><dt><CardMark on />Yellow cards</dt><dd>{st.cardCount}/{CARD_PER_ONE}{st.cardOnes ? ` · ${st.cardOnes}× grade 1 so far` : ''}</dd></div>
               <div><dt><CrownIcon on />Excellence</dt><dd>{excelNow}/{PRAISE_AT}{cur.mode === 'card' ? ' with this one' : ''}{st.praises ? ` · ${PRAISE_LABEL.toLowerCase()} ×${st.praises}` : ''}</dd></div>
-              <div><dt><TicketIcon on />Mini test skips</dt><dd>{st.skipsLeft || 0} saved{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''}</dd></div>
+              <div><dt><TicketIcon on />Mini test retakes</dt><dd>{st.skipsLeft || 0} saved{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''}</dd></div>
               <div><dt>{'This level'}</dt><dd>{fmtSteps(st.pos)}/{STEPS} steps · level {st.run}</dd></div>
             </dl>
             <p className="cr-xchoice__note">{o.note}</p>
@@ -92,8 +92,8 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
             const last = [...(st.skips || [])].reverse().find((k) => !k.used)
             return (
               <span className="cr-xchoice__back">
-                {last && <button type="button" onClick={() => onPick(cur.id, 'giveback')}>↩ Give back a skip <small>{last.from === 'steps' ? `+${QUIZ_STEPS} steps back on the track` : 'the grade 5 goes to e-KRÉTA instead'}</small></button>}
-                {st.skips?.some((k) => k.used) && <button type="button" onClick={() => onPick(cur.id, 'unuse')}>↩ Undo the last use <small>the skip is saved again</small></button>}
+                {last && <button type="button" onClick={() => onPick(cur.id, 'giveback')}>↩ Give back a retake <small>{last.from === 'steps' ? `+${QUIZ_STEPS} steps back on the track` : 'the grade 5 goes to e-KRÉTA instead'}</small></button>}
+                {st.skips?.some((k) => k.used) && <button type="button" onClick={() => onPick(cur.id, 'unuse')}>↩ Undo the last use <small>the retake is saved again</small></button>}
               </span>
             )
           })()}

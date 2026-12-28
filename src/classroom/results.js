@@ -5,6 +5,7 @@
       scores: { [sid]: { [testId]: { [partId]: number } } },
       notes:  { [sid]: { [testId]: string } },   // a tanár rövid visszajelzése
     }
+  Újraírás (Mini test retake): scores[sid]['<testId>~retake'] – ugyanígy részenként; a jobbik összpontszám számít.
   A diák csak a SAJÁT eredményeit kapja meg (resultsFor – a szerveren szűrve).
 */
 export const SKILLS = [
@@ -24,11 +25,19 @@ export function resultsFor(doc, sid) {
   const mine = r.scores?.[sid] || {}
   return r.tests
     .filter((t) => mine[t.id] && Object.keys(mine[t.id]).length)
-    .map((t) => ({
-      id: t.id, name: t.name, date: t.date || null, kind: t.kind || 'unit',
-      parts: (t.parts || []).map((p) => ({ id: p.id, skill: p.skill, label: p.label || skillOf(p.skill).label, max: Number(p.max) || 0, score: mine[t.id][p.id] ?? null })),
-      note: r.notes?.[sid]?.[t.id] || '',
-    }))
+    .map((t) => {
+      const partsOf = (sc) => (t.parts || []).map((p) => ({ id: p.id, skill: p.skill, label: p.label || skillOf(p.skill).label, max: Number(p.max) || 0, score: sc?.[p.id] ?? null }))
+      const first = partsOf(mine[t.id])
+      const re = mine[`${t.id}~retake`] && Object.keys(mine[`${t.id}~retake`]).length ? partsOf(mine[`${t.id}~retake`]) : null
+      const sum = (ps) => ps.reduce((a, p) => a + (Number(p.score) || 0), 0)
+      const better = re && sum(re) > sum(first)
+      return {
+        id: t.id, name: t.name, date: t.date || null, kind: t.kind || 'unit',
+        parts: better ? re : first,
+        ...(re ? { retake: { better, first: sum(first), second: sum(re) } } : {}),
+        note: r.notes?.[sid]?.[t.id] || '',
+      }
+    })
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
 }
 

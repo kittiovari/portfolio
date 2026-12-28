@@ -284,24 +284,24 @@ export default function Classroom({ clsId = null }) {
     if (pick === 'buy') {
       if (st.pos < QUIZ_STEPS) return
       ev = fixEvent({ s: id, slot: 'qs', l, val: 'steps', at })
-      msg = `🎟 ${nm}: ${QUIZ_STEPS} steps swapped for a mini test skip`
+      msg = `🎟 ${nm}: ${QUIZ_STEPS} steps swapped for a mini test retake`
     } else if (pick === 'use') {
       const k = st.skips.find((x) => !x.used)
       if (!k) return
       ev = fixEvent({ s: id, slot: 'qu', ref: k.key, val: 'used', l })
-      msg = `🎟 ${nm} uses a mini test skip today · ${st.skipsLeft - 1} left`
+      msg = `🎟 ${nm} retakes today’s mini test · ${st.skipsLeft - 1} left`
     } else if (pick === 'giveback') {
       // a legutóbb szerzett, fel nem használt kihagyás visszaadása: 10 lépés vissza a pályára
       const k = [...st.skips].reverse().find((x) => !x.used)
       if (!k) return
       ev = fixEvent({ s: id, slot: 'qs', ref: k.key.slice('steps|'.length), val: 0 })
-      msg = `↩ ${nm} gave back a mini test skip – ${QUIZ_STEPS} steps back on the track`
+      msg = `↩ ${nm} gave back a mini test retake – ${QUIZ_STEPS} steps back on the track`
     } else if (pick === 'unuse') {
       // a felhasználás visszavonása (pl. mégsem írtak mini tesztet)
       const k = [...st.skips].filter((x) => x.used).sort((a, b) => b.used - a.used)[0]
       if (!k) return
       ev = fixEvent({ s: id, slot: 'qu', ref: k.key, val: 0, l })
-      msg = `↩ ${nm}: mini test skip not used after all – ${st.skipsLeft + 1} saved`
+      msg = `↩ ${nm}: mini test retake not used after all – ${st.skipsLeft + 1} saved`
     }
     if (!ev) return
     // a visszaadott lépésekkel célba érhet – ilyenkor ugyanúgy jár a célba érés jelenete és az 5-ös

@@ -88,7 +88,7 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
       </section>
       <Group label="Goals" tone="goal">
         <Row ic={metro ? <Stamp city={cityOf(1)} small /> : <MedalIcon race={raceOf(1)} className="cr-rules__medal cr-rules__medal--sm" />} out={<>{STEPS} = <Five /></>} note={goal} chips={['extra carries on']} />
-        <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
+        <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="retake" />
       </Group>
       <div className="cr-book__pace" aria-label="Pace">
         <h4>Pace · {perWeek} lessons a week</h4>
@@ -155,7 +155,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
           </li>
           <li>
             <span className="cr-rules__ic"><TicketIcon on /></span>
-            <span><b>Mini test skip · −{QUIZ_STEPS} {steps}</b><small>Swap {QUIZ_STEPS} {steps} of your current {trip} for a skip. It’s saved until you use it.</small></span>
+            <span><b>Mini test retake · −{QUIZ_STEPS} {steps}</b><small>Swap {QUIZ_STEPS} {steps} of your current {trip} for a retake: write the mini test again and the better result counts. It’s saved until you use it.</small></span>
           </li>
         </ul>
 

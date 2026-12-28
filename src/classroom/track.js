@@ -176,7 +176,7 @@ export function applyFixes(entries, events) {
       // kiválóság, amivel a diák egy sárga lapot váltott be (nincs +½)
       else if (f.val === 'cancel') out.push({ ...base, kind: 'bonus', v: 0, cancel: true, ref: f.ref, l: f.l, why: f.note || '' })
     } else if (f.slot === 'qs') {
-      if (f.val === 'steps') out.push({ ...base, kind: 'spend', v: -QUIZ_STEPS, ref: f.ref, l: f.l, why: 'Mini test skip' })
+      if (f.val === 'steps') out.push({ ...base, kind: 'spend', v: -QUIZ_STEPS, ref: f.ref, l: f.l, why: 'Mini test retake' })
     } else if (f.val === 0.5 || f.val === 1) {
       out.push({ ...base, kind: 'joker', v: f.val, ref: f.ref, l: f.l || old?.l, why: f.note || old?.why || 'Extra work' })
     }

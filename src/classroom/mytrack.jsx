@@ -116,7 +116,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         </div>
         <div className="cr-my__stat is-goal">
           <em className="cr-my__area">Goals</em>
-          <small>Mini test skips</small>
+          <small>Mini test retakes</small>
           <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps for one</p>
         </div>
         <div className="cr-my__stat is-goal">
