@@ -1592,6 +1592,6 @@ function LessonUnit({ doc, lessonKey }) {
   if (!u) return null
   const end = unitEnd(doc, u)
   const code = (t) => String(t || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''
-  const cur = code(getPlan(doc, lessonKey)?.title) || code(doc.syllabus?.[lessonKey]?.t)
+  const cur = code(getPlan(doc, lessonKey)?.title) || doc.syllabus?.[lessonKey]?.secs?.[0] || code(doc.syllabus?.[lessonKey]?.t)
   return <UnitBar unit={{ name: u.name || 'Unit', from: u.from, ...(end < '9999' ? { to: end } : {}) }} info={info} current={cur} />
 }
