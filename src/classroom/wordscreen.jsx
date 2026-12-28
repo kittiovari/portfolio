@@ -71,7 +71,9 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
   const deal = () => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show') }
   // Kim's game / bingo / mystery állapota
   const [stage, setStage] = useState('show')
-  const [gone, setGone] = useState(null)
+  const [gone, setGone] = useState([]) // Kim's game: az eltüntetett szavak
+  const [take, setTake] = useState(1) // egyszerre hány szó tűnjön el (1–3)
+  const [round, setRound] = useState(1)
   const [called, setCalled] = useState([])
   const [letters, setLetters] = useState(0)
   // bingo iránya: HU→EN (magyarul mondom, angolt húznak ki) · EN→HU · Definition→EN (az angol definíció oszlopból, ha már megvan)
@@ -82,7 +84,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
   const hasDefs = usable.some((w) => w.d)
   const onCard = (w) => (dir === 'en' ? w.hu : clean(w.w)) // ezt írják a füzetbe
   const clue = (w) => (dir === 'en' ? clean(w.w) : dir === 'def' ? w.d || '—' : w.hu) // ezt mondom / vetítem
-  useEffect(() => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show'); setGone(null); setCalled([]); setLetters(0) }, [usable, mode])
+  useEffect(() => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show'); setGone([]); setRound(1); setCalled([]); setLetters(0) }, [usable, mode])
 
   const reveal = (k) => setOpen((o) => ({ ...o, [k]: true }))
   const next = () => { setWords(shuffle(usable.filter((w) => !words.includes(w))).slice(0, mode.n)); setOpen({}); setLetters(0) }
@@ -146,17 +148,28 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
 
         {data && pool.length > 0 && mode.id === 'kim' && (
           <>
-            <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />{stage === 'show' ? 'Remember the words!' : stage === 'hidden' ? 'Which word is missing?' : 'Did you remember?'}</p>
-            <p className="cr-ws__lead">{stage === 'show' ? 'Look at the words for 30 seconds. Then close your eyes!' : stage === 'hidden' ? 'Which word is missing?' : `It was: ${clean(gone.w)}`}</p>
+            <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />{stage === 'show' ? 'Remember the words!' : stage === 'hidden' ? (gone.length > 1 ? `Which ${gone.length} words are missing?` : 'Which word is missing?') : 'Did you remember?'}{round > 1 && <span className="cr-ws__round">Round {round}</span>}</p>
+            <p className="cr-ws__lead">{stage === 'show' ? 'Look at the words for 30 seconds. Then close your eyes!' : stage === 'hidden' ? 'Open your eyes!' : `It was: ${gone.map((w) => clean(w.w)).join(', ')}`}</p>
             <ul className="cr-ws__kim">
               {words.map((w, k) => (
-                <li key={w.w + k} className={gone === w ? (stage === 'answer' ? 'is-back' : 'is-gone') : ''}>{gone === w && stage === 'hidden' ? '?' : clean(w.w)}</li>
+                <li key={w.w + k} className={gone.includes(w) ? (stage === 'answer' ? 'is-back' : 'is-gone') : ''}>{gone.includes(w) && stage === 'hidden' ? '?' : clean(w.w)}</li>
               ))}
             </ul>
             <div className="cr-ws__btns">
-              {stage === 'show' && <button className="cr-ws__go" onClick={() => { setGone(words[Math.floor(Math.random() * words.length)]); setWords(shuffle(words)); setStage('hidden'); play('pick') }}>Eyes closed – take one away</button>}
-              {stage === 'hidden' && <button className="cr-ws__go" onClick={() => { setStage('answer'); fire('yes', clean(gone.w)) }}>Show answer</button>}
-              {stage === 'answer' && <button className="cr-ws__go" onClick={() => { setGone(null); deal() }}>↻ New round</button>}
+              {stage !== 'hidden' && (
+                <span className="cr-ws__seg cr-ws__take" role="group" aria-label="Words to take away">
+                  {[1, 2, 3].map((n) => <button key={n} className={take === n ? 'is-on' : ''} onClick={() => setTake(n)}>{n}</button>)}
+                </span>
+              )}
+              {stage !== 'hidden' && (
+                <button className="cr-ws__go" onClick={() => {
+                  const mix = shuffle(words)
+                  setGone(shuffle(mix).slice(0, take)); setWords(mix); setStage('hidden'); play('pick')
+                  if (stage === 'answer') setRound((r) => r + 1)
+                }}>Eyes closed – {stage === 'show' ? (take === 1 ? 'take one away' : `take ${take} away`) : (take === 1 ? 'take another away' : `take ${take} more away`)}</button>
+              )}
+              {stage === 'hidden' && <button className="cr-ws__go" onClick={() => { setStage('answer'); fire('yes', gone.map((w) => clean(w.w)).join(' + ')) }}>Show answer</button>}
+              {stage === 'answer' && <button className="cr-ws__ghost" onClick={() => { setGone([]); setRound(1); deal() }}>↻ New words</button>}
             </div>
           </>
         )}
