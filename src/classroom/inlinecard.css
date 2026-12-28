@@ -46,8 +46,6 @@ textarea.cr-inl--note { min-height: 4.5em; }
 .cr-xtcard__steps { display: inline-flex; gap: 0.1rem; }
 .cr-xtcard__steps button { padding: 0.15rem; border: none; background: none; cursor: pointer; border-radius: 6px; }
 .cr-xtcard__steps button:hover { background: rgba(36, 20, 34, 0.05); }
-.cr-xtcard__who { margin-left: auto; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid rgba(36, 20, 34, 0.15); background: #fff; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--muted); cursor: pointer; }
-.cr-xtcard__who.is-some { background: #F2ECFA; color: #5E3F99; border-color: #CDBCEB; }
 .cr-xtcard > .cr-xtassign__grid, .cr-xtcard > .cr-xtassign, .cr-xtcard > .cr-xtdone { margin: 0 1rem; }
 .cr-xtpanel__add { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; min-height: 120px; margin: 0; cursor: pointer; font: inherit; font-weight: 700; color: var(--muted); }
 .cr-xtpanel__add:hover { color: var(--ink); background: #fff; }

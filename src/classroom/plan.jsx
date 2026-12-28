@@ -18,10 +18,7 @@ import { QuizletSettings, TestsSettings } from './quizletui.jsx'
 import { helpersOn, quizletOn, testsOnLesson, testKindLabel, unitOn, unitEnd } from './quizlet.js'
 import { UnitBar, useUnitInfo } from './unitbar.jsx'
 import { InlineText, InlineNote, InlineMinutes, TagPicker, AddRes } from './inlinecard.jsx'
-import {
-  ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, nameOf, sortStudents,
-} from './model.js'
-import Avatar from './Avatar.jsx'
+import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas } from './model.js'
 import { LessonNotes } from './notes.jsx'
 
 
@@ -1454,7 +1451,6 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
 
 export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
   const [showOld, setShowOld] = useState(false)
-  const [picking, setPicking] = useState(null) // melyiknél nyitott a „kinek szól” választó
   const [fresh, setFresh] = useState(null) // az épp létrehozott kártya: a címe rögtön szerkeszthető
   const [undo, setUndo] = useState(null)
   const [upErr, setUpErr] = useState('')
@@ -1507,7 +1503,6 @@ export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
   }
   const card = (t) => {
     const xt = t.it.xt || {}
-    const to = Array.isArray(t.it.to) ? t.it.to : []
     return (
       <li key={t.id} className={`cr-tcard cr-lcard cr-xtcard ${closed(t) ? 'is-closed' : ''}`} style={{ '--tg': '#8A6BBE' }}>
         <div className="cr-xtcard__top">
@@ -1524,19 +1519,6 @@ export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
             ))}</div>
           )}
         </div>
-        {picking === t.id && (
-          <div className="cr-xtassign__grid" role="group" aria-label="Who is it for">
-            <button type="button" className={`cr-qpick ${!to.length ? 'is-on' : ''}`} onClick={() => patch(t, () => ({ to: [] }))}><span>Whole class</span></button>
-            {sortStudents(doc.students).map((s) => {
-              const on = to.includes(s.id)
-              return (
-                <button key={s.id} type="button" className={`cr-qpick ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => patch(t, (it) => { const cur = Array.isArray(it.to) ? it.to : []; return { to: on ? cur.filter((x) => x !== s.id) : [...cur, s.id] } })}>
-                  <Avatar a={s.avatar} /><span>{nameOf(s)}</span>
-                </button>
-              )
-            })}
-          </div>
-        )}
         <div className="cr-lcard__tools">
           <AddRes onFile={(f) => attach(t, f)} onLink={(r) => patch(t, (x) => ({ resources: [...(x.resources || []), r] }))} />
           <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => setXt(t, { current: closed(t) })}
@@ -1545,11 +1527,6 @@ export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
           </button>
           <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-lcard__del" aria-label="Delete this extra task" title="Delete – you can undo it for a few seconds" onClick={() => remove(t)}><Icon.trash /></button>
           <span className="cr-spacer" />
-          {t.key === 'x' ? (
-            <button type="button" className={`cr-xtcard__who ${to.length ? 'is-some' : ''}`} aria-expanded={picking === t.id} onClick={() => setPicking(picking === t.id ? null : t.id)}>
-              {to.length ? `Just for ${to.length}` : 'Whole class'} ▾
-            </button>
-          ) : <small className="cr-muted">{lessonLabel(t.key, { weekday: 'short', day: 'numeric', month: 'short' }, doc)}</small>}
         </div>
       </li>
     )
