@@ -77,7 +77,7 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
         <div className="cr-book__lanes">
           <div><span><StarMark on /><HwIcon state="done" /></span><Arrow /><b>{p.plain} lessons</b><small>≈ {p.plainWeeks} weeks → <Five /></small></div>
           <div><span><StarMark on /><HwIcon state="done" /><SparkIcon on /></span><Arrow /><b>{p.joker} lessons</b><small>≈ {p.jokerWeeks} weeks → <Five /></small></div>
-          {p.max != null && <div className="is-max"><span><Five /></span><Arrow /><b>max {p.max}</b><small>{left} lessons left · +1 per {EXCEL_PER_FIVE}  <CrownIcon on className="cr-book__mini" /></small></div>}
+          {p.max != null && <div className="is-max"><span><Five /></span><Arrow /><b>max {p.max}</b><small>{left} lessons left · + <Five /> per {EXCEL_PER_FIVE} <CrownIcon on className="cr-book__mini" /></small></div>}
         </div>
       </div>
     </div>
