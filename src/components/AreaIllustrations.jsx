@@ -362,38 +362,36 @@ function SpaghettiArt(props) {
   )
 }
 
-// NYEK9D: salsát táncoló figura fodros ruhában, legyezővel, virággal a hajában
-function SalsaDancerArt(props) {
+// NYEK9D: sportos babszem-figura fejpánttal – egyik kezével győzelmesen a magasba öklöz, a másikkal kosárlabdát pattint
+function SportyArt(props) {
   return (
     <svg {...profileCommon} {...props}>
       <g strokeWidth="2.2">
-        {/* felemelt, ívelt kar */}
-        <g className="a-raise">
-          <path d="M72 54C82 46 86 34 80 22M73 63C88 52 94 34 85 18" />
-          <circle cx="82" cy="17" r="3.6" />
-        </g>
-        {/* fej + felsőtest (babszem) */}
-        <path d="M44 80C42 62 43 44 51 35C56 29 66 29 70 35C76 44 76 62 74 80" />
-        <circle cx="62" cy="28" r="4.6" />
+        <path d={bean(60, 104, 50, 72)} />
+        {/* fejpánt, hátul lobogó két szárral */}
+        <path d="M37 45C49 40 71 40 83 45" />
+        <path d="M36.5 51C49 46 71 46 83.5 51" />
         <g className="a-sway">
-          <Flower x={46} y={38} r={2.2} />
+          <path d="M84 47l10-5M84 49l9 4" />
         </g>
-        <path d="M52 50q2.5 2.5 5 0M63 50q2.5 2.5 5 0" />
-        <path d="M56 58q4 3.5 8 0" />
-        {/* fodros szoknya */}
-        <g className="a-ruffle">
-          <path d="M44 78C38 90 30 102 22 112M74 78C80 90 88 102 96 112" />
-          <path d="M22 112q6-5 12 0t12 0t12 0t12 0t12 0t12 0" />
-          <path d="M33 98q5-4 10 0t10 0t10 0t10 0t10 0" opacity=".7" />
-          <path d="M40 87q4-3 8 0t8 0t8 0t8 0" opacity=".55" />
+        {/* lelkes arc */}
+        <circle cx="52" cy="59" r="2" {...dot} />
+        <circle cx="68" cy="59" r="2" {...dot} />
+        <path d="M51 67q9 8 18 0" />
+        <path d="M43 64q2.5 2 5 0M72 64q2.5 2 5 0" opacity=".5" />
+        {/* magasba öklöző kar */}
+        <g className="a-raise">
+          <path d="M84 74C92 66 96 54 96 42" />
+          <circle cx="96.5" cy="38" r="4" />
         </g>
-        {/* legyező a másik kézben */}
-        <path d="M45 62C38 66 33 70 30 74" />
+        {/* pattintó kar és kosárlabda */}
+        <path d="M36 76C30 81 27 86 26 90" />
         <g className="a-fan">
-          <path d="M30 74L14 62A20 20 0 0 1 36 54Z" />
-          <path d="M30 74L20 57M30 74L27 54" opacity=".6" />
+          <circle cx="22" cy="100" r="9" />
+          <path d="M13 100h18M22 91v18" opacity=".7" />
+          <path d="M15.5 93.5c4 4 4 9 0 13M28.5 93.5c-4 4-4 9 0 13" opacity=".7" />
         </g>
-        <circle cx="30" cy="74" r="3.2" />
+        <path d="M8 88l-3-3M10 84l-1.5-4" opacity=".55" />
       </g>
     </svg>
   )
@@ -445,7 +443,7 @@ export const classArt = (area) => profileArt[area] || (area?.startsWith('languag
 
 export const profileArt = {
   'language-9b': SpaghettiArt,
-  'language-9d': SalsaDancerArt,
+  'language-9d': SportyArt,
   teacher: TeacherArt,
 }
 

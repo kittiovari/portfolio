@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import Avatar from './Avatar.jsx'
+import { Art } from './art.jsx'
 import { STEPS, fmtSteps } from './track.js'
 import { STATIONS, Stamp, MedalIcon, cityOf, raceOf } from './trackboard.jsx'
 import { TrackCell } from './tracklanes.jsx'
@@ -122,38 +123,74 @@ export function LessonLog({ st }) {
 }
 
 // tesztek: konkrét pontszámok készségenként; fölötte a fejlesztendő terület (a leggyengébb készség)
+// kör alakú százalékjelző (matrica) – a csapat többi illusztrációjához illő vonalvastagsággal
+function Ring({ pct, color, size = 58 }) {
+  const r = 22, c = 2 * Math.PI * r
+  return (
+    <span className="cr-tres__ring" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 54 54" aria-hidden="true">
+        <circle cx="27" cy="27" r={r} className="bg" />
+        <circle cx="27" cy="27" r={r} className="fg" style={{ stroke: color, strokeDasharray: c, strokeDashoffset: c * (1 - Math.max(0, Math.min(1, pct))) }} />
+      </svg>
+      <b>{Math.round(pct * 100)}<small>%</small></b>
+    </span>
+  )
+}
+const SKILL_TIP = {
+  grammar: 'Try a Grammar extra task – one rule, ten sentences.',
+  vocabulary: 'Make a Quizlet set with the words you keep forgetting.',
+  reading: 'Read one short English article a week and note 3 new words.',
+  listening: 'Watch a short English video and write down what you heard.',
+  writing: 'Write a short text and use the linkers from the lesson.',
+  speaking: 'Record yourself for one minute – then listen back.',
+}
 export function TestResults({ results = [] }) {
   const sum = useMemo(() => skillSummary(results), [results])
   const focus = sum.length > 1 ? sum[0] : null
+  const best = sum.length > 1 ? sum[sum.length - 1] : null
   return (
     <section className="cr-sh__block cr-tres" aria-label="Tests and feedback">
       <h3 className="cr-sh__h">Tests &amp; feedback</h3>
       {!results.length ? <p className="cr-muted">No test results yet – they appear here after your teacher adds them.</p> : (
         <>
           {focus && (
-            <div className="cr-tres__focus" style={{ '--sk': skillOf(focus.skill).color }}>
-              <small>Focus on</small>
-              <b>{skillOf(focus.skill).label}</b>
-              <span>{fmtPts(focus.score)} / {focus.max} · {Math.round(focus.pct * 100)}% across your tests – your strongest: <b>{skillOf(sum[sum.length - 1].skill).label}</b> ({Math.round(sum[sum.length - 1].pct * 100)}%)</span>
+            <div className="cr-tres__hero">
+              <div className="cr-tres__focus" style={{ '--sk': skillOf(focus.skill).color }}>
+                <span className="cr-tres__art"><Art name={focus.skill} className="cr-art" /></span>
+                <div>
+                  <small>Your next goal</small>
+                  <b>{skillOf(focus.skill).label}</b>
+                  <p>{SKILL_TIP[focus.skill] || 'Practise this a little every week.'}</p>
+                </div>
+                <Ring pct={focus.pct} color={skillOf(focus.skill).color} size={70} />
+              </div>
+              <div className="cr-tres__best" style={{ '--sk': skillOf(best.skill).color }}>
+                <span className="cr-tres__art is-sm"><Art name={best.skill} className="cr-art" /></span>
+                <div><small>Your superpower</small><b>{skillOf(best.skill).label}</b></div>
+                <Ring pct={best.pct} color={skillOf(best.skill).color} size={54} />
+              </div>
             </div>
           )}
           <ul className="cr-tres__tests">
-            {results.map((t) => {
+            {results.map((t, n) => {
               const tot = totalOf(t)
               const weakest = [...t.parts].filter((p) => p.score != null && p.max).sort((a, b) => a.score / a.max - b.score / b.max)[0]
               return (
-                <li key={t.id} className="cr-tres__test">
+                <li key={t.id} className="cr-tres__test" style={{ '--tilt': `${[-0.6, 0.5, -0.3, 0.7][n % 4]}deg` }}>
                   <header>
-                    <b>{t.name}</b>
-                    {t.date && <small>{fmtD(t.date)}</small>}
-                    <span className="cr-tres__tot">{fmtPts(tot.score)}<small>/{tot.max}</small> · {tot.max ? Math.round((tot.score / tot.max) * 100) : 0}%</span>
+                    <div>
+                      <b>{t.name}</b>
+                      {t.date && <small>{fmtD(t.date)}</small>}
+                    </div>
+                    <span className="cr-tres__tot"><Ring pct={tot.max ? tot.score / tot.max : 0} color="#2E8B57" size={56} /><small>{fmtPts(tot.score)}/{tot.max}</small></span>
                   </header>
                   <ul className="cr-tres__parts">
                     {t.parts.map((p) => {
                       const k = skillOf(p.skill)
                       const w = p.score == null || !p.max ? 0 : p.score / p.max
                       return (
-                        <li key={p.id} className={weakest && p.id === weakest.id ? 'is-weak' : ''} style={{ '--sk': k.color, '--w': w }}>
+                        <li key={p.id} className={weakest && p.id === weakest.id && t.parts.length > 1 ? 'is-weak' : ''} style={{ '--sk': k.color, '--w': w }}>
+                          <span className="cr-tres__art is-xs"><Art name={p.skill} className="cr-art" /></span>
                           <span className="cr-tres__lbl">{p.label}</span>
                           <span className="cr-tres__bar"><i /></span>
                           <b>{p.score == null ? '–' : fmtPts(p.score)}<small>/{p.max}</small></b>
@@ -161,7 +198,7 @@ export function TestResults({ results = [] }) {
                       )
                     })}
                   </ul>
-                  {t.note && <p className="cr-tres__note">{t.note}</p>}
+                  {t.note && <p className="cr-tres__note"><span aria-hidden="true">💬</span>{t.note}</p>}
                 </li>
               )
             })}
