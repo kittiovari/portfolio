@@ -11307,3 +11307,89 @@ export const MINIMAL_PAIRS = [
 "c": "e – eɪ"
 }
 ]
+
+// Writing Challenge: szintek, értékelési szempontok, pipálható listák, társértékelés, twist kártyák
+export const WRITING_RUBRIC = {
+"levels": [
+{
+"name": "Bronze",
+"text": "50–70 words · 3 must-use words · 2 linkers · 12 minutes",
+"hu": "alapszint, gyengébbeknek vagy első alkalommal"
+},
+{
+"name": "Silver",
+"text": "80–100 words · 4 must-use words · 3 linkers · 15 minutes",
+"hu": "az alapértelmezett"
+},
+{
+"name": "Gold",
+"text": "100–120 words · 5 must-use words · 3 linkers · 1 twist card · 20 minutes",
+"hu": "a vállalkozóknak"
+}
+],
+"rubric": [
+{
+"name": "Task",
+"text": "0 – the task is missing or off topic | 1 – the main points are there, some are short | 2 – all points from the plan are there and developed",
+"hu": "tartalom: a feladat minden pontja megvan-e"
+},
+{
+"name": "Organisation",
+"text": "0 – no paragraphs | 1 – paragraphs, but the order is not clear | 2 – follows the paragraph plan, linkers join the ideas",
+"hu": "szerkezet: bekezdésterv, kötőszavak"
+},
+{
+"name": "Language",
+"text": "0 – very simple words only | 1 – some words from the unit | 2 – all must-use words used correctly + the unit's grammar",
+"hu": "szókincs és a unit nyelvtana"
+},
+{
+"name": "Accuracy",
+"text": "0 – many mistakes, hard to understand | 1 – some mistakes, but easy to understand | 2 – very few mistakes in grammar, spelling and punctuation",
+"hu": "pontosság"
+},
+{
+"name": "Style",
+"text": "0 – wrong style (e.g. 'Hi!' in a formal email) | 1 – mostly the right style | 2 – the right style all the way through",
+"hu": "stílus: formális / informális"
+}
+],
+"challenge": [
+{
+"name": "Must-use words",
+"text": "Tick each word you used correctly.",
+"hu": "a játékkártya szavai, pipálható"
+},
+{
+"name": "Linkers",
+"text": "Tick each linker you used correctly.",
+"hu": "a játékkártya kötőszavai"
+},
+{
+"name": "Twist",
+"text": "Did you complete the twist card?",
+"hu": "csak Gold szinten"
+}
+],
+"peer": [
+{
+"name": "Two stars and a wish",
+"text": "Star 1: I liked … | Star 2: A great word or sentence was … | Wish: Next time you could …",
+"hu": "páros értékeléshez, a rubrika után"
+}
+],
+"twists": [
+"Write it from the point of view of an animal or an object.",
+"Include a surprise at the end.",
+"Ask the reader a question somewhere in your text.",
+"Use a number in every paragraph.",
+"Include a sentence with exactly seven words.",
+"Mention a famous person or a character from a film.",
+"Use a colour in every paragraph.",
+"Include something that happened in the year 2050.",
+"Start every paragraph with a different letter of your name.",
+"Use one word from the previous unit's wordlist.",
+"Include a piece of advice for the teacher.",
+"Your text must include the weather."
+]
+}
