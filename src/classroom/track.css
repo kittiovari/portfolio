@@ -1311,3 +1311,8 @@
 .cr-ted__headbtns { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-start; }
 .cr .cr-lane__btn i.cr-lane__cc.is-miss { background: #F6DCD6; color: #9B3B2E; }
 .cr .cr-lane__btn i.cr-lane__cc.is-miss.is-full { background: #C0392B; color: #fff; }
+/* útlevél: a bélyegek mindig beférnek – a hely szerint zsugorodnak, szűk panelen új sorba törnek */
+.cr-coll__grid { grid-template-columns: repeat(auto-fill, minmax(min(7.2rem, 100%), 1fr)); }
+.cr-coll__slot { min-width: 0; min-height: 0; }
+.cr-coll--metro .cr-coll__empty, .cr-coll .cr-stamp { width: min(8.5rem, 100%); height: auto; min-height: 0; aspect-ratio: 1; }
+.cr-coll__empty { padding: 0.3rem; box-sizing: border-box; font-size: clamp(0.7rem, 1.4vw, 0.95rem); }
