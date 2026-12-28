@@ -7,6 +7,8 @@ import './unitbar.css'
   A tananyagot a szerver adja (/api/curriculum a tanárnak, a classview unitNow.info a diáknak).
 */
 const fmt = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+// a feladatkártyák címkeszínei (model.js TAGS)
+const SKILL_COLOR = { Reading: '#5B8DB8', Listening: '#8A6BBE', Speaking: '#D9774F', Writing: '#4E9A6A', Grammar: '#B5527A', Vocabulary: '#8F5A9E' }
 const KIND = { game: '🎲', video: '🎬', worksheet: '📄', project: '🧩', test: '📝', plan: '🗂' }
 
 // tanári oldal: a unit név alapján lekéri a tananyagot (egyszer unitonként)
@@ -28,11 +30,11 @@ export function useUnitInfo(name) {
 export function UnitBar({ unit, info, current = '', className = '' }) {
   const [open, setOpen] = useState(false)
   if (!unit) return null
-  const title = info ? `${unit.name.replace(/\s*[–-].*$/, '')} · ${info.title}` : unit.name
+  const title = info ? info.title : unit.name
   return (
     <div role="region" className={`cr-unit ${open ? 'is-open' : ''} ${className}`} aria-label="Current unit">
       <button type="button" className="cr-unit__head" onClick={() => setOpen((o) => !o)} aria-expanded={open} disabled={!info}>
-        <span className="cr-unit__no">{info ? info.n : '•'}</span>
+        <span className="cr-unit__no">{info ? `Unit ${info.n}` : 'Unit'}</span>
         <span className="cr-unit__txt">
           <b>{title}</b>
           <small>{unit.from ? (unit.to ? `${fmt(unit.from)} – ${fmt(unit.to)}` : `from ${fmt(unit.from)}`) : ''}{info?.test?.length ? ` · unit test: ${info.test.join(', ')}` : ''}</small>
@@ -43,8 +45,8 @@ export function UnitBar({ unit, info, current = '', className = '' }) {
         <div className="cr-unit__body">
           <ol className="cr-unit__sections">
             {info.sections.map((s) => (
-              <li key={s.code} className={`is-${s.skill.toLowerCase().replace(/\s+/g, '-')} ${current === s.code ? 'is-now' : ''}`}>
-                <em>{s.code}</em><b>{s.skill}</b><span>{s.title}</span>
+              <li key={s.code} className={current === s.code ? 'is-now' : ''}>
+                <em>{s.code}</em><span className="cr-tag" style={{ '--tg': SKILL_COLOR[s.skill] || '#8A7A86' }}>{s.skill}</span><span>{s.title}</span>
               </li>
             ))}
           </ol>
