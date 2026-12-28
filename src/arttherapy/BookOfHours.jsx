@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lockBody, unlockBody } from '../lib/bodylock.js'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
@@ -1026,15 +1027,14 @@ function Modal({ label, onClose, children, wide }) {
   closeRef.current = onClose
   useEffect(() => {
     const prev = document.activeElement
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    lockBody()
     const id = setTimeout(() => ref.current?.querySelector('input, textarea, select, button:not(.boh-x)')?.focus(), 40)
     const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); closeRef.current() } }
     document.addEventListener('keydown', onKey)
     return () => {
       clearTimeout(id)
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = overflow
+      unlockBody()
       prev?.focus?.({ preventScroll: true })
     }
   }, [])

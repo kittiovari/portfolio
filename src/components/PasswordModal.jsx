@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { lockBody, unlockBody } from '../lib/bodylock.js'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion'
 import { useTranslation } from '../i18n/LanguageContext.jsx'
@@ -35,8 +36,7 @@ function PasswordModal({ area, title, profiles = null, initialProfile = null, on
   // Görgetés tiltása a modal alatt, fókusz vissza a korábbi elemre bezáráskor
   useEffect(() => {
     const prevFocus = document.activeElement
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    lockBody()
     // A mögöttes oldal elmosása (lásd PasswordModal.css: body.pw-open #root)
     document.body.classList.add('pw-open')
     const id = setTimeout(() => {
@@ -46,7 +46,7 @@ function PasswordModal({ area, title, profiles = null, initialProfile = null, on
     return () => {
       clearTimeout(id)
       document.body.classList.remove('pw-open')
-      document.body.style.overflow = prevOverflow
+      unlockBody()
       if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true })
     }
     // csak megnyitáskor

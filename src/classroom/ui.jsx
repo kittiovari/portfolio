@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
+import { lockBody, unlockBody } from '../lib/bodylock.js'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -26,15 +27,7 @@ function useEscape(onClose) {
 
 // Számlálós görgetészár: több egymásra nyíló lapnál is csak az utolsó bezárása
 // oldja fel – így nem ragad be a „nem lehet görgetni” állapot.
-let locks = 0
-export function lockBody() {
-  locks += 1
-  document.body.style.overflow = 'hidden'
-}
-export function unlockBody() {
-  locks = Math.max(0, locks - 1)
-  if (!locks) document.body.style.overflow = ''
-}
+export { lockBody, unlockBody }
 function useBodyLock(active = true) {
   useEffect(() => {
     if (!active) return undefined

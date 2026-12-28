@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { lockBody, unlockBody } from '../lib/bodylock.js'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation, useLanguage } from '../i18n/LanguageContext.jsx'
 import './Works.css'
@@ -136,8 +137,8 @@ function ProjectModal({ projects, index, onClose, onPrev, onNext }) {
   const isHu = language === 'hu'
 
   useEffect(() => {
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = '' }
+    lockBody()
+    return () => unlockBody()
   }, [])
 
   useEffect(() => {

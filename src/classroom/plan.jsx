@@ -3,6 +3,7 @@ import LessonCalendar from './lessoncal.jsx'
 import { createPortal } from 'react-dom'
 import { Reorder, useDragControls } from 'framer-motion'
 import { Sheet, Icon } from './ui.jsx'
+import { lockBody, unlockBody } from '../lib/bodylock.js'
 import { Art, fileArt, stepArt } from './art.jsx'
 import { KretaSheet } from './kreta.jsx'
 import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.jsx'
@@ -91,9 +92,8 @@ function Lightbox({ url, mime, name, onClose }) {
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
     document.addEventListener('keydown', esc, true)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', esc, true); document.body.style.overflow = prev }
+    lockBody()
+    return () => { document.removeEventListener('keydown', esc, true); unlockBody() }
   }, [onClose])
   return createPortal(
     <div className="cr-lightbox" role="dialog" aria-label={name || 'Preview'} onClick={onClose}>
