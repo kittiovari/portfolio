@@ -12,6 +12,7 @@ import { SpeakingTool } from '../classroom/speaking.jsx'
 import { CorrectMeTool } from '../classroom/correctme.jsx'
 import { GamesMenu, SkillGames } from '../classroom/games.jsx'
 import { WordScreenTool } from '../classroom/wordscreen.jsx'
+import { TextGameTool } from '../classroom/textgames.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
 import { StepsRun, hasSteps } from '../classroom/steps.jsx'
@@ -607,6 +608,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'games' && <GamesMenu key="games" onClose={closeModal} onPick={(skill) => setModal({ kind: 'skill', skill })} />}
         {modal?.kind === 'skill' && <SkillGames key={`skill-${modal.skill}`} skill={modal.skill} onClose={closeModal} onBack={() => setModal({ kind: 'games' })} onPlay={(g) => setModal({ kind: 'tool', id: g.tool, mode: g.mode, skill: modal.skill })} />}
         {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}
+        {modal?.kind === 'tool' && modal.id === 'text' && <TextGameTool key={`text-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}
         {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}
         {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key={`speak-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} braveDone={(doc.students || []).filter((x) => trackFor(trackMap, x.id).history.some((h) => h.kind === 'game' && h.l === markLesson && String(h.why || '').startsWith('Be brave'))).map((x) => x.id)} onWin={(ids, note) => markTrack('game', ids, { note })} />}
         {modal?.kind === 'tool' && modal.id === 'game' && (

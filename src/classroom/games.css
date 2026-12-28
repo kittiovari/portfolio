@@ -24,3 +24,6 @@
 .cr-skg__grid b { font-family: var(--font-heading); font-size: 1.45rem; }
 .cr-skg__grid small { color: #6B5A69; font-size: 1rem; line-height: 1.35; }
 .cr-skg__head > div { text-align: left; }
+.cr-full .cr-skg__grid button.is-soon { position: relative; cursor: default; opacity: 0.6; box-shadow: none; }
+.cr-full .cr-skg__grid button.is-soon:hover { transform: none; }
+.cr-skg__soon { position: absolute; top: 0.9rem; right: 0.9rem; background: #F4EEF2; color: #6B5A69; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 999px; padding: 0.25rem 0.7rem; }

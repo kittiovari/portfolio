@@ -40,357 +40,432 @@ export const BOOK_DATA = {
 "hu": "furcsa, fura",
 "l": "0.1",
 "c": "adj",
-"d": "very strange or unusual"
+"d": "very strange or unusual",
+"e": "My brother wears really [weird] clothes – yesterday he wore a pink hat and orange shoes."
 },
 {
 "w": "formal",
 "hu": "elegáns, hivatalos",
 "l": "0.1",
 "c": "adj",
-"d": "smart and right for an important or official occasion"
+"d": "smart and right for an important or official occasion",
+"e": "You need [formal] clothes for the school prom.",
+"s": "Oo"
 },
 {
 "w": "baggy",
 "hu": "bő (ruha)",
 "l": "0.1",
 "c": "adj",
-"d": "big and loose, not tight on your body"
+"d": "big and loose, not tight on your body",
+"e": "I like [baggy] jeans because they're comfortable.",
+"s": "Oo"
 },
 {
 "w": "cardigan",
 "hu": "kardigán",
 "l": "0.1",
 "c": "noun",
-"d": "a knitted jumper that opens at the front, with buttons"
+"d": "a knitted jumper that opens at the front, with buttons",
+"e": "It's a bit cold, so I'm wearing a [cardigan] over my T-shirt.",
+"s": "Ooo"
 },
 {
 "w": "scarf",
 "hu": "sál",
 "l": "0.1",
 "c": "noun",
-"d": "a long piece of material you wear around your neck"
+"d": "a long piece of material you wear around your neck",
+"e": "Take a [scarf] – it's windy outside."
 },
 {
 "w": "stripes",
 "hu": "csíkok",
 "l": "0.1",
 "c": "noun",
-"d": "long thin lines of colour"
+"d": "long thin lines of colour",
+"e": "My new top has black and white [stripes]."
 },
 {
 "w": "spots",
 "hu": "pöttyök",
 "l": "0.1",
 "c": "noun",
-"d": "small round marks of colour"
+"d": "small round marks of colour",
+"e": "She's wearing a red dress with white [spots]."
 },
 {
 "w": "pale",
 "hu": "halvány",
 "l": "0.1",
 "c": "adj",
-"d": "light in colour, not bright"
+"d": "light in colour, not bright",
+"e": "He looks [pale]. Is he ill?"
 },
 {
 "w": "comfortable",
 "hu": "kényelmes",
 "l": "0.1",
 "c": "adj",
-"d": "nice to wear or sit in; it makes you feel relaxed"
+"d": "nice to wear or sit in; it makes you feel relaxed",
+"e": "These trainers are really [comfortable]."
 },
 {
 "w": "beard",
 "hu": "szakáll",
 "l": "0.1",
 "c": "noun",
-"d": "hair on a man's chin and cheeks"
+"d": "hair on a man's chin and cheeks",
+"e": "My dad has a long grey [beard]."
 },
 {
 "w": "curly",
 "hu": "göndör",
 "l": "0.1",
 "c": "adj",
-"d": "(of hair) with lots of curls"
+"d": "(of hair) with lots of curls",
+"e": "Anna has long [curly] hair.",
+"s": "Oo"
 },
 {
 "w": "straight",
 "hu": "egyenes (haj)",
 "l": "0.1",
 "c": "adj",
-"d": "(of hair) without curls or waves"
+"d": "(of hair) without curls or waves",
+"e": "I want [straight] hair, but mine is wavy."
 },
 {
 "w": "slim",
 "hu": "karcsú",
 "l": "0.1",
 "c": "adj",
-"d": "thin in an attractive way"
+"d": "thin in an attractive way",
+"e": "The actor is tall and [slim]."
 },
 {
 "w": "lovely smile",
 "hu": "kedves mosoly",
 "l": "0.1",
 "c": "phrase",
-"d": "a nice, friendly smile"
+"d": "a nice, friendly smile",
+"e": "Our new teacher has a [lovely smile]."
 },
 {
 "w": "perform",
 "hu": "fellép, előad",
 "l": "0.2",
 "c": "verb",
-"d": "to act, sing or play music for an audience"
+"d": "to act, sing or play music for an audience",
+"e": "The band will [perform] at the school festival.",
+"s": "oO"
 },
 {
 "w": "author",
 "hu": "szerző, író",
 "l": "0.2",
 "c": "noun",
-"d": "a person who writes books"
+"d": "a person who writes books",
+"e": "J. K. Rowling is my favourite [author].",
+"s": "Oo"
 },
 {
 "w": "musician",
 "hu": "zenész",
 "l": "0.2",
 "c": "noun",
-"d": "a person who plays music, often as a job"
+"d": "a person who plays music, often as a job",
+"e": "My uncle is a [musician] – he plays the guitar in a band.",
+"s": "oOo"
 },
 {
 "w": "celebrity",
 "hu": "híresség",
 "l": "0.2",
 "c": "noun",
-"d": "a famous person, for example on TV or in films"
+"d": "a famous person, for example on TV or in films",
+"e": "I saw a [celebrity] at the airport!"
 },
 {
 "w": "novel",
 "hu": "regény",
 "l": "0.2",
 "c": "noun",
-"d": "a long story in a book"
+"d": "a long story in a book",
+"e": "I'm reading a long [novel] about a family in London.",
+"s": "Oo"
 },
 {
 "w": "fiction",
 "hu": "szépirodalom, kitalált történet",
 "l": "0.2",
 "c": "noun",
-"d": "stories about people and events that are not real"
+"d": "stories about people and events that are not real",
+"e": "I prefer [fiction] to books about real life.",
+"s": "Oo"
 },
 {
 "w": "street art",
 "hu": "utcai művészet",
 "l": "0.2",
 "c": "noun",
-"d": "paintings and pictures on walls in public places"
+"d": "paintings and pictures on walls in public places",
+"e": "There's a lot of colourful [street art] on the walls in our city."
 },
 {
 "w": "documentary",
 "hu": "dokumentumfilm",
 "l": "0.2",
 "c": "noun",
-"d": "a film or TV programme with facts about real life"
+"d": "a film or TV programme with facts about real life",
+"e": "We watched a [documentary] about sharks."
 },
 {
 "w": "series",
 "hu": "sorozat",
 "l": "0.2",
 "c": "noun",
-"d": "a set of TV programmes about the same people or topic"
+"d": "a set of TV programmes about the same people or topic",
+"e": "Have you seen the new [series] on Netflix?",
+"s": "Oo"
 },
 {
 "w": "art gallery",
 "hu": "képtár, galéria",
 "l": "0.2",
 "c": "noun",
-"d": "a building where you can look at paintings"
+"d": "a building where you can look at paintings",
+"e": "We visited an [art gallery] with paintings by Picasso."
 },
 {
 "w": "live concert",
 "hu": "élő koncert",
 "l": "0.2",
 "c": "noun",
-"d": "music that people play in front of an audience"
+"d": "music that people play in front of an audience",
+"e": "I went to my first [live concert] last summer."
 },
 {
 "w": "painting",
 "hu": "festmény",
 "l": "0.2",
 "c": "noun",
-"d": "a picture made with paint"
+"d": "a picture made with paint",
+"e": "The Mona Lisa is a famous [painting].",
+"s": "Oo"
 },
 {
 "w": "drama",
 "hu": "dráma",
 "l": "0.2",
 "c": "noun",
-"d": "a serious play, film or TV programme"
+"d": "a serious play, film or TV programme",
+"e": "Our school's [drama] club is putting on a play.",
+"s": "Oo"
 },
 {
 "w": "street theatre",
 "hu": "utcaszínház",
 "l": "0.2",
 "c": "noun",
-"d": "plays performed outside in the street"
+"d": "plays performed outside in the street",
+"e": "There was [street theatre] in the main square during the festival."
 },
 {
 "w": "apartment building",
 "hu": "társasház",
 "l": "0.3",
 "c": "noun",
-"d": "a big building with many flats"
+"d": "a big building with many flats",
+"e": "We live on the fifth floor of an [apartment building]."
 },
 {
 "w": "office block",
 "hu": "irodaház",
 "l": "0.3",
 "c": "noun",
-"d": "a big building with many offices"
+"d": "a big building with many offices",
+"e": "My mum works in a tall [office block] in the city centre."
 },
 {
 "w": "island",
 "hu": "sziget",
 "l": "0.3",
 "c": "noun",
-"d": "a piece of land with water all around it"
+"d": "a piece of land with water all around it",
+"e": "Margaret Island is an [island] in the Danube.",
+"s": "Oo"
 },
 {
 "w": "bridge",
 "hu": "híd",
 "l": "0.3",
 "c": "noun",
-"d": "something built over a river or road so you can cross it"
+"d": "something built over a river or road so you can cross it",
+"e": "You can walk across the [bridge] to the other side of the river."
 },
 {
 "w": "railway",
 "hu": "vasút",
 "l": "0.3",
 "c": "noun",
-"d": "the track that trains travel on"
+"d": "the track that trains travel on",
+"e": "There's a [railway] near our house, so we hear the trains.",
+"s": "Oo"
 },
 {
 "w": "rubbish",
 "hu": "szemét",
 "l": "0.3",
 "c": "noun",
-"d": "things you throw away because you don't want them"
+"d": "things you throw away because you don't want them",
+"e": "Please don't leave [rubbish] in the classroom.",
+"s": "Oo"
 },
 {
 "w": "rainforest",
 "hu": "esőerdő",
 "l": "0.3",
 "c": "noun",
-"d": "a thick forest in a hot place where it rains a lot"
+"d": "a thick forest in a hot place where it rains a lot",
+"e": "Many animals live in the Amazon [rainforest].",
+"s": "Ooo"
 },
 {
 "w": "village",
 "hu": "falu",
 "l": "0.3",
 "c": "noun",
-"d": "a very small town in the countryside"
+"d": "a very small town in the countryside",
+"e": "My grandparents live in a small [village].",
+"s": "Oo"
 },
 {
 "w": "factory",
 "hu": "gyár",
 "l": "0.3",
 "c": "noun",
-"d": "a building where things are made by machines"
+"d": "a building where things are made by machines",
+"e": "They make cars in this [factory].",
+"s": "Ooo"
 },
 {
 "w": "baker's",
 "hu": "pékség",
 "l": "0.4",
 "c": "noun",
-"d": "a shop that sells bread and cakes"
+"d": "a shop that sells bread and cakes",
+"e": "I buy fresh bread at the [baker's] every morning.",
+"s": "Oo"
 },
 {
 "w": "butcher's",
 "hu": "hentes(üzlet)",
 "l": "0.4",
 "c": "noun",
-"d": "a shop that sells meat"
+"d": "a shop that sells meat",
+"e": "You can buy chicken at the [butcher's].",
+"s": "Oo"
 },
 {
 "w": "department store",
 "hu": "áruház",
 "l": "0.4",
 "c": "noun",
-"d": "a very big shop that sells many different things"
+"d": "a very big shop that sells many different things",
+"e": "You can buy clothes, toys and furniture in a [department store]."
 },
 {
 "w": "shopping centre",
 "hu": "bevásárlóközpont",
 "l": "0.4",
 "c": "noun",
-"d": "a big building with lots of shops inside"
+"d": "a big building with lots of shops inside",
+"e": "Let's meet at the [shopping centre] after school."
 },
 {
 "w": "cash",
 "hu": "készpénz",
 "l": "0.4",
 "c": "noun",
-"d": "money in coins and notes"
+"d": "money in coins and notes",
+"e": "Can I pay by card or do you only take [cash]?"
 },
 {
 "w": "customer",
 "hu": "vásárló, ügyfél",
 "l": "0.4",
 "c": "noun",
-"d": "a person who buys something from a shop"
+"d": "a person who buys something from a shop",
+"e": "The shop assistant helped the [customer] find a jacket.",
+"s": "Ooo"
 },
 {
 "w": "item",
 "hu": "tétel, áru",
 "l": "0.4",
 "c": "noun",
-"d": "one thing, for example on a list or in a shop"
+"d": "one thing, for example on a list or in a shop",
+"e": "This [item] is not in stock at the moment.",
+"s": "Oo"
 },
 {
 "w": "shop window",
 "hu": "kirakat",
 "l": "0.4",
 "c": "noun",
-"d": "the glass front of a shop where you can see products"
+"d": "the glass front of a shop where you can see products",
+"e": "I saw a great jacket in the [shop window]."
 },
 {
 "w": "coin",
 "hu": "pénzérme",
 "l": "0.4",
 "c": "noun",
-"d": "a small round piece of metal money"
+"d": "a small round piece of metal money",
+"e": "I found a 100-forint [coin] on the floor."
 },
 {
 "w": "receipt",
 "hu": "blokk, nyugta",
 "l": "0.4",
 "c": "noun",
-"d": "a piece of paper that shows you have paid"
+"d": "a piece of paper that shows you have paid",
+"e": "Keep the [receipt] if you want to return the shoes.",
+"s": "oO"
 },
 {
 "w": "payment",
 "hu": "fizetés, befizetés",
 "l": "0.4",
 "c": "noun",
-"d": "an amount of money that you pay"
+"d": "an amount of money that you pay",
+"e": "You can make the [payment] online.",
+"s": "Oo"
 },
 {
 "w": "sale",
 "hu": "leárazás",
 "l": "0.4",
 "c": "noun",
-"d": "a time when shops sell things cheaper"
+"d": "a time when shops sell things cheaper",
+"e": "These jeans were cheap because there was a [sale]."
 },
 {
 "w": "online shopping",
 "hu": "online vásárlás",
 "l": "0.4",
 "c": "noun",
-"d": "buying things on the internet"
+"d": "buying things on the internet",
+"e": "[Online shopping] is fast, but sometimes the clothes don't fit."
 },
 {
 "w": "town centre",
 "hu": "városközpont",
 "l": "0.4",
 "c": "noun",
-"d": "the main shopping area of a town"
+"d": "the main shopping area of a town",
+"e": "There are lots of cafés in the [town centre]."
 }
 ],
 "jeopardy": [],
@@ -475,6 +550,32 @@ export const BOOK_DATA = {
 "w": "Crickhowell",
 "en": "a small town in Wales that won a prize for its high street",
 "hu": "walesi kisváros"
+}
+],
+"texts": [
+{
+"l": "0.1",
+"title": "What are you wearing today?",
+"v": 1,
+"text": "Today I'm wearing my favourite baggy jeans and a striped cardigan. I usually wear trainers, but today I'm wearing boots because it's raining. My best friend has curly hair and she always wears a colourful scarf. Our teacher looks very formal today – he's wearing a suit. Maybe he's going to a meeting after school."
+},
+{
+"l": "0.2",
+"title": "Culture lovers",
+"v": 1,
+"text": "My aunt is a real culture lover. She has been to every art gallery in Budapest, and she has read hundreds of novels. Last year she saw a live concert in Vienna. I have never been to the opera, but I have watched lots of documentaries about famous painters. Have you ever seen street art in your town?"
+},
+{
+"l": "0.3",
+"title": "City or village?",
+"v": 1,
+"text": "I live in an apartment building in the city, but my grandparents live in a small village. In the city there are office blocks, a railway station and a big bridge over the river. In the village there's a forest, a lake and a farm. The city is exciting, but the countryside is quiet and the air is fresh."
+},
+{
+"l": "0.4",
+"title": "Our high street fifty years ago",
+"v": 1,
+"text": "Fifty years ago, there was a baker's and a butcher's on our high street. There were no shopping centres, and people paid in cash. There wasn't any online shopping, of course! Today there are two cafés, a phone shop and a supermarket. My grandma says the shop windows were more interesting in the past."
 }
 ]
 },
@@ -566,112 +667,136 @@ export const BOOK_DATA = {
 "hu": "felfedez, bejár",
 "l": "1.1",
 "c": "verb",
-"d": "to travel around a place to learn about it"
+"d": "to travel around a place to learn about it",
+"e": "We spent the day [exploring] the old town.",
+"s": "oO"
 },
 {
 "w": "go canoeing",
 "hu": "kenuzni megy",
 "l": "1.1",
 "c": "phrase",
-"d": "to travel on a river or lake in a small boat with a paddle"
+"d": "to travel on a river or lake in a small boat with a paddle",
+"e": "In the summer we [go canoeing] on the Tisza."
 },
 {
 "w": "go cycling",
 "hu": "biciklizni megy",
 "l": "1.1",
 "c": "phrase",
-"d": "to ride a bike for fun or sport"
+"d": "to ride a bike for fun or sport",
+"e": "Let's [go cycling] in the park on Saturday."
 },
 {
 "w": "look round",
 "hu": "körülnéz, megtekint",
 "l": "1.1",
 "c": "phrasal verb",
-"d": "to walk around a place and look at things"
+"d": "to walk around a place and look at things",
+"e": "We had an hour to [look round] the museum."
 },
 {
 "w": "go on a guided tour",
 "hu": "idegenvezetéses túrán vesz részt",
 "l": "1.1",
 "c": "phrase",
-"d": "to visit a place with a person who tells you about it"
+"d": "to visit a place with a person who tells you about it",
+"e": "We [went on a guided tour] of the castle."
 },
 {
 "w": "cave",
 "hu": "barlang",
 "l": "1.1",
 "c": "noun",
-"d": "a large hole in the side of a hill or under the ground"
+"d": "a large hole in the side of a hill or under the ground",
+"e": "It was dark and cold inside the [cave]."
 },
 {
 "w": "wildlife",
 "hu": "vadvilág, élővilág",
 "l": "1.1",
 "c": "noun",
-"d": "animals and plants that live in nature"
+"d": "animals and plants that live in nature",
+"e": "You can see a lot of [wildlife] in the national park, like deer and eagles.",
+"s": "Oo"
 },
 {
 "w": "ruins",
 "hu": "romok",
 "l": "1.1",
 "c": "noun",
-"d": "what is left of old, broken buildings"
+"d": "what is left of old, broken buildings",
+"e": "We visited the [ruins] of a Roman town.",
+"s": "Oo"
 },
 {
 "w": "equipment",
 "hu": "felszerelés",
 "l": "1.1",
 "c": "noun",
-"d": "the things you need for an activity"
+"d": "the things you need for an activity",
+"e": "You don't need any special [equipment] to go running.",
+"s": "oOo"
 },
 {
 "w": "suncream",
 "hu": "naptej",
 "l": "1.1",
 "c": "noun",
-"d": "cream that protects your skin from the sun"
+"d": "cream that protects your skin from the sun",
+"e": "Don't forget to put on [suncream] at the beach.",
+"s": "Oo"
 },
 {
 "w": "peaceful",
 "hu": "békés, nyugodt",
 "l": "1.1",
 "c": "adj",
-"d": "quiet and calm"
+"d": "quiet and calm",
+"e": "The lake is very quiet and [peaceful] in the morning.",
+"s": "Oo"
 },
 {
 "w": "spectacular",
 "hu": "látványos",
 "l": "1.1",
 "c": "adj",
-"d": "very impressive and exciting to see"
+"d": "very impressive and exciting to see",
+"e": "The view from the top of the mountain was [spectacular]."
 },
 {
 "w": "attraction",
 "hu": "látványosság",
 "l": "1.1",
 "c": "noun",
-"d": "an interesting place that people visit"
+"d": "an interesting place that people visit",
+"e": "The Parliament is the most popular tourist [attraction] in Budapest.",
+"s": "oOo"
 },
 {
 "w": "exhibition",
 "hu": "kiállítás",
 "l": "1.1",
 "c": "noun",
-"d": "a show of art or objects in a museum or gallery"
+"d": "a show of art or objects in a museum or gallery",
+"e": "There's a new [exhibition] about dinosaurs at the museum."
 },
 {
 "w": "audio guide",
 "hu": "audio idegenvezetés",
 "l": "1.1",
 "c": "noun",
-"d": "a device you listen to that gives information in a museum"
+"d": "a device you listen to that gives information in a museum",
+"e": "The [audio guide] told us about each painting."
 },
 {
 "w": "countryside",
 "hu": "vidék, természet",
 "l": "1.1",
 "c": "noun",
-"d": "land outside towns and cities, with fields and forests"
+"d": "land outside towns and cities, with fields and forests",
+"e": "At weekends we often go for walks in the [countryside].",
+"s": "Ooo"
 },
 {
 "w": "hike",
@@ -679,7 +804,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "noun",
 "x": "booster",
-"d": "a long walk in the countryside"
+"d": "a long walk in the countryside",
+"e": "We went on a ten-kilometre [hike] in the mountains."
 },
 {
 "w": "seaside resort",
@@ -687,7 +813,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "noun",
 "x": "booster",
-"d": "a town by the sea where people go on holiday"
+"d": "a town by the sea where people go on holiday",
+"e": "Siófok is a popular [seaside resort] on Lake Balaton."
 },
 {
 "w": "amusement park",
@@ -695,7 +822,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "noun",
 "x": "booster",
-"d": "a big park with rides and games"
+"d": "a big park with rides and games",
+"e": "We went on lots of rides at the [amusement park]."
 },
 {
 "w": "backpacking",
@@ -703,7 +831,9 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "noun",
 "x": "booster",
-"d": "travelling cheaply with your things in a bag on your back"
+"d": "travelling cheaply with your things in a bag on your back",
+"e": "After school I want to go [backpacking] around Europe.",
+"s": "Ooo"
 },
 {
 "w": "road trip",
@@ -711,7 +841,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "noun",
 "x": "booster",
-"d": "a long journey by car for fun"
+"d": "a long journey by car for fun",
+"e": "Last summer we went on a [road trip] across Croatia."
 },
 {
 "w": "national park",
@@ -719,7 +850,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "noun",
 "x": "booster",
-"d": "a large area of nature protected by the government"
+"d": "a large area of nature protected by the government",
+"e": "Hortobágy is a [national park] in Hungary."
 },
 {
 "w": "active",
@@ -727,7 +859,9 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "adj",
 "x": "booster",
-"d": "always busy doing things"
+"d": "always busy doing things",
+"e": "My grandma is very [active] – she swims every day.",
+"s": "Oo"
 },
 {
 "w": "amazing",
@@ -735,7 +869,9 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "adj",
 "x": "booster",
-"d": "very surprising and good"
+"d": "very surprising and good",
+"e": "The concert was [amazing]!",
+"s": "oOo"
 },
 {
 "w": "awful",
@@ -743,7 +879,9 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "adj",
 "x": "booster",
-"d": "very bad"
+"d": "very bad",
+"e": "The food at the hotel was [awful].",
+"s": "Oo"
 },
 {
 "w": "brilliant",
@@ -751,7 +889,9 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "adj",
 "x": "booster",
-"d": "extremely good"
+"d": "extremely good",
+"e": "That's a [brilliant] idea!",
+"s": "Oo"
 },
 {
 "w": "incredible",
@@ -759,7 +899,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "adj",
 "x": "booster",
-"d": "very surprising, hard to believe"
+"d": "very surprising, hard to believe",
+"e": "He told us an [incredible] story – I couldn't believe it."
 },
 {
 "w": "wonderful",
@@ -767,7 +908,9 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "adj",
 "x": "booster",
-"d": "very good, beautiful"
+"d": "very good, beautiful",
+"e": "We had a [wonderful] time on holiday.",
+"s": "Ooo"
 },
 {
 "w": "go climbing",
@@ -775,7 +918,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "phrase",
 "x": "booster",
-"d": "to climb rocks or mountains as a sport"
+"d": "to climb rocks or mountains as a sport",
+"e": "I want to [go climbing] at the indoor climbing wall."
 },
 {
 "w": "Oh no!",
@@ -783,7 +927,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "phrase",
 "x": "real",
-"d": "something you say when something bad happens"
+"d": "something you say when something bad happens",
+"e": "[Oh no!] I've left my phone on the bus."
 },
 {
 "w": "Look out!",
@@ -791,7 +936,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "phrase",
 "x": "real",
-"d": "be careful – there's danger!"
+"d": "be careful – there's danger!",
+"e": "[Look out!] There's a car coming!"
 },
 {
 "w": "At last!",
@@ -799,7 +945,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "phrase",
 "x": "real",
-"d": "said when something you waited for finally happens"
+"d": "said when something you waited for finally happens",
+"e": "The bus is here. [At last!]"
 },
 {
 "w": "Don't be silly!",
@@ -807,7 +954,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "phrase",
 "x": "real",
-"d": "said when someone says something that isn't sensible"
+"d": "said when someone says something that isn't sensible",
+"e": "A: I can't do it, I'm useless. B: [Don't be silly!] You're great at it."
 },
 {
 "w": "That sounds fun!",
@@ -815,7 +963,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "phrase",
 "x": "real",
-"d": "said when an idea seems enjoyable"
+"d": "said when an idea seems enjoyable",
+"e": "A: Let's go to the amusement park on Saturday. B: [That sounds fun!]"
 },
 {
 "w": "That's a shame.",
@@ -823,7 +972,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you are sorry about something"
+"d": "said when you are sorry about something",
+"e": "A: I can't come to the party. B: [That's a shame.]"
 },
 {
 "w": "That's really funny!",
@@ -831,7 +981,8 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "phrase",
 "x": "real",
-"d": "said when something makes you laugh"
+"d": "said when something makes you laugh",
+"e": "A: My dog ate my homework – really! B: [That's really funny!]"
 },
 {
 "w": "What a gorgeous day!",
@@ -839,217 +990,262 @@ export const BOOK_DATA = {
 "l": "1.1",
 "c": "phrase",
 "x": "real",
-"d": "said when the weather is beautiful"
+"d": "said when the weather is beautiful",
+"e": "The sun is shining and it's warm. [What a gorgeous day!]"
 },
 {
 "w": "border",
 "hu": "határ",
 "l": "1.3",
 "c": "noun",
-"d": "the line between two countries"
+"d": "the line between two countries",
+"e": "We showed our passports at the [border].",
+"s": "Oo"
 },
 {
 "w": "afford",
 "hu": "megengedheti magának (anyagilag)",
 "l": "1.3",
 "c": "verb",
-"d": "to have enough money to pay for something"
+"d": "to have enough money to pay for something",
+"e": "I can't [afford] a new phone right now.",
+"s": "oO"
 },
 {
 "w": "leisure time",
 "hu": "szabadidő",
 "l": "1.3",
 "c": "noun",
-"d": "free time when you are not working or studying"
+"d": "free time when you are not working or studying",
+"e": "What do you do in your [leisure time]?"
 },
 {
 "w": "abroad",
 "hu": "külföldön, külföldre",
 "l": "1.3",
 "c": "adv",
-"d": "in or to another country"
+"d": "in or to another country",
+"e": "Have you ever been [abroad]?",
+"s": "oO"
 },
 {
 "w": "destination",
 "hu": "úti cél",
 "l": "1.3",
 "c": "noun",
-"d": "the place where you are going"
+"d": "the place where you are going",
+"e": "Our final [destination] was Rome."
 },
 {
 "w": "escape",
 "hu": "elmenekül, kiszakad",
 "l": "1.3",
 "c": "verb",
-"d": "to get away from a place or situation"
+"d": "to get away from a place or situation",
+"e": "We went to the mountains to [escape] the heat in the city.",
+"s": "oO"
 },
 {
 "w": "make a reservation",
 "hu": "foglal (asztalt, jegyet)",
 "l": "1.4",
 "c": "phrase",
-"d": "to book a table, room or ticket before you go"
+"d": "to book a table, room or ticket before you go",
+"e": "Let's [make a reservation] at the restaurant for Saturday."
 },
 {
 "w": "depart",
 "hu": "indul (jármű)",
 "l": "1.4",
 "c": "verb",
-"d": "to leave, especially on a journey"
+"d": "to leave, especially on a journey",
+"e": "The train [departs] at 8.15.",
+"s": "oO"
 },
 {
 "w": "in advance",
 "hu": "előre",
 "l": "1.4",
 "c": "phrase",
-"d": "before the time something happens"
+"d": "before the time something happens",
+"e": "It's cheaper if you buy your tickets [in advance]."
 },
 {
 "w": "cruise",
 "hu": "sétahajózás, hajóút",
 "l": "1.4",
 "c": "noun",
-"d": "a holiday on a big ship"
+"d": "a holiday on a big ship",
+"e": "My grandparents went on a [cruise] around the Mediterranean."
 },
 {
 "w": "platform",
 "hu": "vágány, peron",
 "l": "1.4",
 "c": "noun",
-"d": "the place at a station where you get on the train"
+"d": "the place at a station where you get on the train",
+"e": "The train to Szeged leaves from [platform] 5.",
+"s": "Oo"
 },
 {
 "w": "arrival",
 "hu": "érkezés",
 "l": "1.4",
 "c": "noun",
-"d": "the moment when you get to a place"
+"d": "the moment when you get to a place",
+"e": "Our [arrival] time is 6 p.m.",
+"s": "oOo"
 },
 {
 "w": "departures",
 "hu": "indulási csarnok, indulás",
 "l": "1.5",
 "c": "noun",
-"d": "the part of an airport where you go before your flight leaves"
+"d": "the part of an airport where you go before your flight leaves",
+"e": "After security, we went to [departures] to wait for our flight.",
+"s": "oOo"
 },
 {
 "w": "delayed",
 "hu": "késik, késést szenvedett",
 "l": "1.5",
 "c": "adj",
-"d": "late; happening later than planned"
+"d": "late; happening later than planned",
+"e": "Our flight was [delayed] by two hours.",
+"s": "oO"
 },
 {
 "w": "ferry",
 "hu": "komp",
 "l": "1.5",
 "c": "noun",
-"d": "a boat that carries people and cars across water"
+"d": "a boat that carries people and cars across water",
+"e": "We took the [ferry] across the lake.",
+"s": "Oo"
 },
 {
 "w": "catch (a train)",
 "hu": "eléri (a vonatot)",
 "l": "1.5",
 "c": "verb",
-"d": "to get on a train before it leaves"
+"d": "to get on a train before it leaves",
+"e": "We ran to [catch] the train."
 },
 {
 "w": "miss (a train)",
 "hu": "lekési (a vonatot)",
 "l": "1.5",
 "c": "verb",
-"d": "to arrive too late to get on a train"
+"d": "to arrive too late to get on a train",
+"e": "Hurry up or we'll [miss] the train!"
 },
 {
 "w": "passenger",
 "hu": "utas",
 "l": "1.5",
 "c": "noun",
-"d": "a person who travels in a car, bus, train or plane but does not drive it"
+"d": "a person who travels in a car, bus, train or plane but does not drive it",
+"e": "There were only three [passengers] on the bus.",
+"s": "Ooo"
 },
 {
 "w": "long queue",
 "hu": "hosszú sor",
 "l": "1.5",
 "c": "noun",
-"d": "a long line of people waiting"
+"d": "a long line of people waiting",
+"e": "There was a [long queue] at the ticket office."
 },
 {
 "w": "port",
 "hu": "kikötő",
 "l": "1.5",
 "c": "noun",
-"d": "a town or place where ships stop"
+"d": "a town or place where ships stop",
+"e": "Ships arrive at the [port] every morning."
 },
 {
 "w": "cross",
 "hu": "átkel",
 "l": "1.5",
 "c": "verb",
-"d": "to go from one side of something to the other"
+"d": "to go from one side of something to the other",
+"e": "We [crossed] the river by boat."
 },
 {
 "w": "luggage",
 "hu": "poggyász, csomag",
 "l": "1.5",
 "c": "noun",
-"d": "the bags and suitcases you take on a journey"
+"d": "the bags and suitcases you take on a journey",
+"e": "Don't leave your [luggage] alone at the airport.",
+"s": "Oo"
 },
 {
 "w": "boot",
 "hu": "csomagtartó",
 "l": "1.5",
 "c": "noun",
-"d": "the space at the back of a car for bags"
+"d": "the space at the back of a car for bags",
+"e": "Put the suitcases in the [boot] of the car."
 },
 {
 "w": "reach",
 "hu": "eljut, elér (helyre)",
 "l": "1.5",
 "c": "verb",
-"d": "to arrive at a place"
+"d": "to arrive at a place",
+"e": "We [reached] the top of the hill at noon."
 },
 {
 "w": "convenient",
 "hu": "kényelmes, alkalmas",
 "l": "1.5",
 "c": "adj",
-"d": "easy, quick and useful for you"
+"d": "easy, quick and useful for you",
+"e": "The metro is the most [convenient] way to get to school.",
+"s": "oOo"
 },
 {
 "w": "board",
 "hu": "felszáll (járműre)",
 "l": "1.5",
 "c": "verb",
-"d": "to get on a plane, ship or train"
+"d": "to get on a plane, ship or train",
+"e": "Passengers can now [board] the plane."
 },
 {
 "w": "check in",
 "hu": "bejelentkezik, becsekkol",
 "l": "1.5",
 "c": "phrasal verb",
-"d": "to show your ticket and give your bags at the airport"
+"d": "to show your ticket and give your bags at the airport",
+"e": "We have to [check in] two hours before the flight."
 },
 {
 "w": "security",
 "hu": "biztonsági ellenőrzés",
 "l": "1.5",
 "c": "noun",
-"d": "the place at the airport where they check you and your bags"
+"d": "the place at the airport where they check you and your bags",
+"e": "They checked our bags at [security]."
 },
 {
 "w": "gate",
 "hu": "kapu (reptéren)",
 "l": "1.5",
 "c": "noun",
-"d": "the place at the airport where you get on your plane"
+"d": "the place at the airport where you get on your plane",
+"e": "Our flight leaves from [gate] 12."
 },
 {
 "w": "tunnel",
 "hu": "alagút",
 "l": "1.5",
 "c": "noun",
-"d": "a long passage under the ground or through a mountain"
+"d": "a long passage under the ground or through a mountain",
+"e": "The train goes through a long [tunnel] under the mountain.",
+"s": "Oo"
 },
 {
 "w": "one-way ticket",
@@ -1057,7 +1253,8 @@ export const BOOK_DATA = {
 "l": "1.5",
 "c": "noun",
 "x": "booster",
-"d": "a ticket that only takes you to your destination"
+"d": "a ticket that only takes you to your destination",
+"e": "I bought a [one-way ticket] because I'm coming back by car."
 },
 {
 "w": "return ticket",
@@ -1065,7 +1262,8 @@ export const BOOK_DATA = {
 "l": "1.5",
 "c": "noun",
 "x": "booster",
-"d": "a ticket to a place and back again"
+"d": "a ticket to a place and back again",
+"e": "A [return ticket] to Vienna, please."
 },
 {
 "w": "non-stop flight",
@@ -1073,7 +1271,8 @@ export const BOOK_DATA = {
 "l": "1.5",
 "c": "noun",
 "x": "booster",
-"d": "a flight that goes directly without stopping"
+"d": "a flight that goes directly without stopping",
+"e": "There's a [non-stop flight] from Budapest to New York."
 },
 {
 "w": "book a ticket",
@@ -1081,7 +1280,8 @@ export const BOOK_DATA = {
 "l": "1.5",
 "c": "collocation",
 "x": "booster",
-"d": "to arrange to have a ticket before you travel"
+"d": "to arrange to have a ticket before you travel",
+"e": "You can [book a ticket] online."
 },
 {
 "w": "commute",
@@ -1089,7 +1289,9 @@ export const BOOK_DATA = {
 "l": "1.5",
 "c": "verb",
 "x": "booster",
-"d": "to travel from home to work or school and back every day"
+"d": "to travel from home to work or school and back every day",
+"e": "My dad [commutes] to Budapest every day.",
+"s": "oO"
 }
 ],
 "jeopardy": [
@@ -1553,6 +1755,62 @@ export const BOOK_DATA = {
 "en": "The largest lake in South America (Bolivia–Peru), 3,812 m above sea level; the Uros people live on floating islands made of totora reeds and speak Quechua or Aymara.",
 "hu": "Titicaca-tó; úszó nádszigetek"
 }
+],
+"texts": [
+{
+"l": "1.1",
+"title": "A day out by the river",
+"v": 1,
+"text": "Last Saturday we had a day out by the river. In the morning we went canoeing, and we saw lots of wildlife – ducks, fish and even a heron. After lunch we explored an old castle and looked round the exhibition. The views from the tower were spectacular. Don't forget suncream if you go – it was very sunny!"
+},
+{
+"l": "1.2",
+"title": "My worst holiday",
+"v": 1,
+"text": "Last summer we went camping, but everything went wrong. It rained for three days and our tent fell down. We didn't have dry clothes, and my brother lost his phone in the lake. On the fourth day the sun came out, we swam in the lake and ate pizza. In the end, it wasn't so bad!"
+},
+{
+"l": "1.3",
+"title": "Holidays in the past",
+"v": 1,
+"text": "A hundred years ago, most people couldn't afford a holiday abroad. Only rich families travelled to other countries. Ordinary people had less leisure time, and they usually stayed near home. Today, travelling is much cheaper. Many families escape the city every summer, and popular destinations are often full of tourists."
+},
+{
+"l": "1.4",
+"title": "A day trip plan",
+"v": 1,
+"text": "8.15: The train departs from platform 3 – buy tickets in advance! 10.30: Arrival in the city. 11.00: Guided tour of the old town. 13.00: Lunch – make a reservation at the restaurant by the river. 15.00: Boat cruise. 18.20: Train home. If we're late, we'll miss the train!"
+},
+{
+"l": "1.5",
+"title": "A long journey",
+"v": 1,
+"text": "Last summer we travelled to Croatia. First, we drove to the port, but there was a long queue and our ferry was delayed by an hour. The passengers waited patiently. Finally, we boarded the ship and crossed to the island. It wasn't the most convenient way to travel, but the trip was amazing."
+},
+{
+"l": "1.6",
+"title": "A quiz about famous travellers",
+"v": 1,
+"text": "Who travelled around the world in 72 days? Nellie Bly did. What did she take with her? Only one small bag! Who wrote the novel Around the World in Eighty Days? Jules Verne wrote it. Which country did Marco Polo visit? He visited China. Who helped him? The emperor's people helped him."
+},
+{
+"l": "1.7",
+"title": "A race across two continents",
+"v": 1,
+"text": "Every summer, teams drive old, small cars from London to Mongolia. The journey is about sixteen thousand kilometres. The drivers cross deserts and mountains, and there is no help on the way. Some cars break down, and the teams have to fix them themselves. Why do they do it? For the adventure – and for charity."
+},
+{
+"l": "1.8",
+"title": "How was your weekend?",
+"v": 1,
+"text": "A: How was your weekend? B: It was great, thanks! I went to a festival with my cousins. A: Really? What was it like? B: The music was amazing, but it rained on Sunday. A: Oh no! What did you do? B: We danced in the rain! What about you? A: I just stayed at home and relaxed."
+},
+{
+"l": "1.9",
+"title": "Visit the Fisherman's Bastion!",
+"v": 1,
+"text": "If you visit Budapest, you should go to the Fisherman's Bastion. It's a beautiful white building on Castle Hill with seven small towers. From the top, the view of the Danube and the Parliament is spectacular, especially at sunset. It's free in the evening. Don't miss it!"
+}
 ]
 },
 "2": {
@@ -1637,119 +1895,136 @@ export const BOOK_DATA = {
 "hu": "bepakolja a mosógépet",
 "l": "2.1",
 "c": "collocation",
-"d": "to put dirty clothes into the washing machine"
+"d": "to put dirty clothes into the washing machine",
+"e": "Can you [load the washing machine]? Your clothes are dirty."
 },
 {
 "w": "dry the dishes",
 "hu": "eltörölgeti az edényeket",
 "l": "2.1",
 "c": "collocation",
-"d": "to make clean plates and cups dry with a towel"
+"d": "to make clean plates and cups dry with a towel",
+"e": "I wash and my sister [dries the dishes]."
 },
 {
 "w": "clear the table",
 "hu": "leszedi az asztalt",
 "l": "2.1",
 "c": "collocation",
-"d": "to take plates and food off the table after a meal"
+"d": "to take plates and food off the table after a meal",
+"e": "After dinner, please [clear the table]."
 },
 {
 "w": "sweep the floor",
 "hu": "felsöpri a padlót",
 "l": "2.1",
 "c": "collocation",
-"d": "to clean the floor with a brush"
+"d": "to clean the floor with a brush",
+"e": "There's sand everywhere – I need to [sweep the floor]."
 },
 {
 "w": "dust the shelves",
 "hu": "leporolja a polcokat",
 "l": "2.1",
 "c": "collocation",
-"d": "to clean the dust off the shelves"
+"d": "to clean the dust off the shelves",
+"e": "I [dust the shelves] in my room once a week."
 },
 {
 "w": "take out the rubbish",
 "hu": "kiviszi a szemetet",
 "l": "2.1",
 "c": "collocation",
-"d": "to carry the bin bag outside"
+"d": "to carry the bin bag outside",
+"e": "It's your turn to [take out the rubbish]."
 },
 {
 "w": "fold the clothes",
 "hu": "összehajtja a ruhákat",
 "l": "2.1",
 "c": "collocation",
-"d": "to bend clean clothes neatly into a small shape"
+"d": "to bend clean clothes neatly into a small shape",
+"e": "Please [fold the clothes] and put them in the wardrobe."
 },
 {
 "w": "clean the cooker",
 "hu": "kitisztítja a tűzhelyet",
 "l": "2.1",
 "c": "collocation",
-"d": "to clean the machine you cook food on"
+"d": "to clean the machine you cook food on",
+"e": "Mum always [cleans the cooker] after she cooks."
 },
 {
 "w": "lay the table",
 "hu": "megteríti az asztalt",
 "l": "2.1",
 "c": "collocation",
-"d": "to put plates, knives and forks on the table before a meal"
+"d": "to put plates, knives and forks on the table before a meal",
+"e": "Can you [lay the table]? Dinner is almost ready."
 },
 {
 "w": "decorate a cake",
 "hu": "feldíszít egy tortát",
 "l": "2.1",
 "c": "collocation",
-"d": "to make a cake look nice with cream, fruit or sweets"
+"d": "to make a cake look nice with cream, fruit or sweets",
+"e": "We [decorated a cake] for Grandma's birthday."
 },
 {
 "w": "iron your clothes",
 "hu": "kivasalja a ruháit",
 "l": "2.1",
 "c": "collocation",
-"d": "to make clothes smooth with a hot iron"
+"d": "to make clothes smooth with a hot iron",
+"e": "Do you [iron your clothes] yourself?"
 },
 {
 "w": "wash the dishes",
 "hu": "elmosogat",
 "l": "2.1",
 "c": "collocation",
-"d": "to clean plates and cups with water and soap"
+"d": "to clean plates and cups with water and soap",
+"e": "I hate [washing the dishes]."
 },
 {
 "w": "water the plants",
 "hu": "meglocsolja a növényeket",
 "l": "2.1",
 "c": "collocation",
-"d": "to give plants water"
+"d": "to give plants water",
+"e": "Don't forget to [water the plants] while we're away."
 },
 {
 "w": "make the bed",
 "hu": "beágyaz",
 "l": "2.1",
 "c": "collocation",
-"d": "to put the sheets and covers on the bed neatly"
+"d": "to put the sheets and covers on the bed neatly",
+"e": "I [make the bed] every morning."
 },
 {
 "w": "tidy your room",
 "hu": "rendet rak a szobájában",
 "l": "2.1",
 "c": "collocation",
-"d": "to put things in the right place in your room"
+"d": "to put things in the right place in your room",
+"e": "You can't go out until you [tidy your room]."
 },
 {
 "w": "empty the dishwasher",
 "hu": "kipakolja a mosogatógépet",
 "l": "2.1",
 "c": "collocation",
-"d": "to take clean dishes out of the dishwasher"
+"d": "to take clean dishes out of the dishwasher",
+"e": "Could you [empty the dishwasher] and put the plates away?"
 },
 {
 "w": "do the housework",
 "hu": "elvégzi a házimunkát",
 "l": "2.1",
 "c": "collocation",
-"d": "to do jobs like cleaning and washing at home"
+"d": "to do jobs like cleaning and washing at home",
+"e": "We all help to [do the housework] at the weekend."
 },
 {
 "w": "vacuum cleaner",
@@ -1757,7 +2032,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "noun",
 "x": "booster",
-"d": "a machine that cleans floors by sucking up dirt"
+"d": "a machine that cleans floors by sucking up dirt",
+"e": "The [vacuum cleaner] is very loud."
 },
 {
 "w": "ironing board",
@@ -1765,7 +2041,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "noun",
 "x": "booster",
-"d": "a long narrow table you iron clothes on"
+"d": "a long narrow table you iron clothes on",
+"e": "Put the shirt on the [ironing board]."
 },
 {
 "w": "broom",
@@ -1773,7 +2050,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "noun",
 "x": "booster",
-"d": "a brush with a long handle for cleaning floors"
+"d": "a brush with a long handle for cleaning floors",
+"e": "Use the [broom] to clean the kitchen floor."
 },
 {
 "w": "washing line",
@@ -1781,7 +2059,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "noun",
 "x": "booster",
-"d": "a rope outside where you hang clothes to dry"
+"d": "a rope outside where you hang clothes to dry",
+"e": "Hang the wet towels on the [washing line]."
 },
 {
 "w": "tumble dryer",
@@ -1789,7 +2068,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "noun",
 "x": "booster",
-"d": "a machine that dries clothes"
+"d": "a machine that dries clothes",
+"e": "It's raining, so put the clothes in the [tumble dryer]."
 },
 {
 "w": "mop",
@@ -1797,7 +2077,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "noun",
 "x": "booster",
-"d": "a tool with a long handle for washing floors"
+"d": "a tool with a long handle for washing floors",
+"e": "I cleaned the bathroom floor with a [mop]."
 },
 {
 "w": "duster",
@@ -1805,7 +2086,9 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "noun",
 "x": "booster",
-"d": "a cloth for removing dust"
+"d": "a cloth for removing dust",
+"e": "Take a [duster] and clean the TV.",
+"s": "Oo"
 },
 {
 "w": "bucket",
@@ -1813,7 +2096,9 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "noun",
 "x": "booster",
-"d": "a round container with a handle for carrying water"
+"d": "a round container with a handle for carrying water",
+"e": "Fill the [bucket] with warm water.",
+"s": "Oo"
 },
 {
 "w": "Honestly!",
@@ -1821,7 +2106,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you are surprised or a little annoyed"
+"d": "said when you are surprised or a little annoyed",
+"e": "[Honestly!] Why do you always leave your socks on the floor?"
 },
 {
 "w": "I nearly died.",
@@ -1829,7 +2115,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "phrase",
 "x": "real",
-"d": "said when something was very embarrassing or shocking"
+"d": "said when something was very embarrassing or shocking",
+"e": "I fell over in front of the whole class. [I nearly died.]"
 },
 {
 "w": "It's not fair!",
@@ -1837,7 +2124,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you think something is unfair"
+"d": "said when you think something is unfair",
+"e": "My brother never has to do the dishes. [It's not fair!]"
 },
 {
 "w": "So rude!",
@@ -1845,7 +2133,8 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "phrase",
 "x": "real",
-"d": "said when someone is very impolite"
+"d": "said when someone is very impolite",
+"e": "He didn't say thank you. [So rude!]"
 },
 {
 "w": "Time for dinner!",
@@ -1853,175 +2142,212 @@ export const BOOK_DATA = {
 "l": "2.1",
 "c": "phrase",
 "x": "real",
-"d": "said when a meal is ready"
+"d": "said when a meal is ready",
+"e": "Put your phones away, everyone. [Time for dinner!]"
 },
 {
 "w": "worried",
 "hu": "aggódó",
 "l": "2.4",
 "c": "adj",
-"d": "feeling that something bad might happen"
+"d": "feeling that something bad might happen",
+"e": "I'm [worried] about the maths test tomorrow.",
+"s": "Oo"
 },
 {
 "w": "frightened",
 "hu": "megrémült",
 "l": "2.4",
 "c": "adj",
-"d": "afraid, scared"
+"d": "afraid, scared",
+"e": "The little boy was [frightened] of the dog.",
+"s": "Oo"
 },
 {
 "w": "annoyed",
 "hu": "bosszús, ingerült",
 "l": "2.4",
 "c": "adj",
-"d": "a little angry"
+"d": "a little angry",
+"e": "I was [annoyed] because my sister used my headphones again.",
+"s": "oO"
 },
 {
 "w": "miserable",
 "hu": "nyomorult, szerencsétlen (érzés)",
 "l": "2.4",
 "c": "adj",
-"d": "very unhappy"
+"d": "very unhappy",
+"e": "I felt [miserable] when I was ill and couldn't go out."
 },
 {
 "w": "fed up",
 "hu": "elege van",
 "l": "2.4",
 "c": "adj",
-"d": "bored and unhappy because something has gone on too long"
+"d": "bored and unhappy because something has gone on too long",
+"e": "I'm [fed up] with this rainy weather."
 },
 {
 "w": "disappointed",
 "hu": "csalódott",
 "l": "2.4",
 "c": "adj",
-"d": "sad because something was not as good as you hoped"
+"d": "sad because something was not as good as you hoped",
+"e": "I was [disappointed] with my grade – I studied so hard."
 },
 {
 "w": "embarrassed",
 "hu": "zavarban lévő, kínos",
 "l": "2.4",
 "c": "adj",
-"d": "feeling silly or uncomfortable in front of other people"
+"d": "feeling silly or uncomfortable in front of other people",
+"e": "I was so [embarrassed] when my phone rang in class.",
+"s": "oOo"
 },
 {
 "w": "confused",
 "hu": "összezavarodott",
 "l": "2.4",
 "c": "adj",
-"d": "not able to understand something"
+"d": "not able to understand something",
+"e": "I'm [confused] – I don't understand the homework.",
+"s": "oO"
 },
 {
 "w": "running water",
 "hu": "folyóvíz",
 "l": "2.5",
 "c": "noun",
-"d": "water that comes from a tap in a house"
+"d": "water that comes from a tap in a house",
+"e": "In the past, many houses didn't have [running water]."
 },
 {
 "w": "frame",
 "hu": "váz, keret",
 "l": "2.5",
 "c": "noun",
-"d": "the structure that holds something up, like a tent or a picture"
+"d": "the structure that holds something up, like a tent or a picture",
+"e": "The tent has a metal [frame]."
 },
 {
 "w": "traditional",
 "hu": "hagyományos",
 "l": "2.5",
 "c": "adj",
-"d": "done in the same way for a very long time"
+"d": "done in the same way for a very long time",
+"e": "Goulash is a [traditional] Hungarian dish."
 },
 {
 "w": "electricity",
 "hu": "áram",
 "l": "2.5",
 "c": "noun",
-"d": "the power used for lights, TVs and computers"
+"d": "the power used for lights, TVs and computers",
+"e": "There was no [electricity] during the storm."
 },
 {
 "w": "rug",
 "hu": "szőnyeg (kisebb)",
 "l": "2.5",
 "c": "noun",
-"d": "a small carpet"
+"d": "a small carpet",
+"e": "There's a soft [rug] next to my bed."
 },
 {
 "w": "fresh air",
 "hu": "friss levegő",
 "l": "2.5",
 "c": "noun",
-"d": "clean air outside"
+"d": "clean air outside",
+"e": "Open the window and let some [fresh air] in."
 },
 {
 "w": "entrance",
 "hu": "bejárat",
 "l": "2.5",
 "c": "noun",
-"d": "the door or way into a building"
+"d": "the door or way into a building",
+"e": "Meet me at the main [entrance] of the school.",
+"s": "Oo"
 },
 {
 "w": "wood stove",
 "hu": "fatüzelésű kályha",
 "l": "2.5",
 "c": "noun",
-"d": "a heater or cooker that burns wood"
+"d": "a heater or cooker that burns wood",
+"e": "They cook on a [wood stove] in their cottage."
 },
 {
 "w": "basic",
 "hu": "alapvető, egyszerű",
 "l": "2.5",
 "c": "adj",
-"d": "simple, with only the things that are really necessary"
+"d": "simple, with only the things that are really necessary",
+"e": "The hut is very [basic] – there's no TV or Wi-Fi.",
+"s": "Oo"
 },
 {
 "w": "heating",
 "hu": "fűtés",
 "l": "2.5",
 "c": "noun",
-"d": "the system that keeps a building warm"
+"d": "the system that keeps a building warm",
+"e": "It's freezing in here. Is the [heating] on?",
+"s": "Oo"
 },
 {
 "w": "luxury",
 "hu": "luxus",
 "l": "2.5",
 "c": "noun",
-"d": "something expensive and nice that you don't really need"
+"d": "something expensive and nice that you don't really need",
+"e": "A swimming pool in your garden is a real [luxury].",
+"s": "Ooo"
 },
 {
 "w": "animal skin",
 "hu": "állatbőr",
 "l": "2.5",
 "c": "noun",
-"d": "the skin and fur of an animal, used for clothes or rugs"
+"d": "the skin and fur of an animal, used for clothes or rugs",
+"e": "In the past, people made clothes from [animal skin]."
 },
 {
 "w": "chimney",
 "hu": "kémény",
 "l": "2.5",
 "c": "noun",
-"d": "a pipe on the roof that takes smoke out of a house"
+"d": "a pipe on the roof that takes smoke out of a house",
+"e": "Smoke was coming out of the [chimney].",
+"s": "Oo"
 },
 {
 "w": "wardrobe",
 "hu": "ruhásszekrény",
 "l": "2.5",
 "c": "noun",
-"d": "a tall cupboard for clothes"
+"d": "a tall cupboard for clothes",
+"e": "My [wardrobe] is full of clothes I never wear.",
+"s": "Oo"
 },
 {
 "w": "outhouse",
 "hu": "kinti budi, melléképület",
 "l": "2.5",
 "c": "noun",
-"d": "a small building outside a house, often with a toilet"
+"d": "a small building outside a house, often with a toilet",
+"e": "The cottage has no bathroom – the toilet is in an [outhouse].",
+"s": "Oo"
 },
 {
 "w": "tent",
 "hu": "sátor",
 "l": "2.5",
 "c": "noun",
-"d": "a shelter made of cloth that you sleep in when camping"
+"d": "a shelter made of cloth that you sleep in when camping",
+"e": "We slept in a [tent] at the festival."
 },
 {
 "w": "terraced house",
@@ -2029,7 +2355,8 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "a house in a row of houses joined together"
+"d": "a house in a row of houses joined together",
+"e": "They live in a [terraced house] in the middle of a row."
 },
 {
 "w": "detached house",
@@ -2037,7 +2364,8 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "a house that is not joined to another house"
+"d": "a house that is not joined to another house",
+"e": "We have a [detached house] with a big garden."
 },
 {
 "w": "semi-detached house",
@@ -2045,7 +2373,8 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "a house joined to one other house by one wall"
+"d": "a house joined to one other house by one wall",
+"e": "Our [semi-detached house] shares one wall with our neighbours' house."
 },
 {
 "w": "new build house",
@@ -2053,7 +2382,8 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "a house that was built very recently"
+"d": "a house that was built very recently",
+"e": "They moved into a [new build house] last year."
 },
 {
 "w": "apartment block",
@@ -2061,7 +2391,8 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "a large building with many flats"
+"d": "a large building with many flats",
+"e": "We live in a big [apartment block] with ten floors."
 },
 {
 "w": "basement flat",
@@ -2069,7 +2400,8 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "a flat below the level of the street"
+"d": "a flat below the level of the street",
+"e": "Their [basement flat] is a bit dark."
 },
 {
 "w": "hall",
@@ -2077,7 +2409,8 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "the area inside the front door of a house"
+"d": "the area inside the front door of a house",
+"e": "Leave your shoes in the [hall]."
 },
 {
 "w": "dining room",
@@ -2085,7 +2418,8 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "the room where you eat meals"
+"d": "the room where you eat meals",
+"e": "We eat in the [dining room] on Sundays."
 },
 {
 "w": "living room",
@@ -2093,7 +2427,8 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "the room where you relax and watch TV"
+"d": "the room where you relax and watch TV",
+"e": "We watch TV in the [living room]."
 },
 {
 "w": "balcony",
@@ -2101,7 +2436,9 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "a small area outside an upstairs window where you can stand or sit"
+"d": "a small area outside an upstairs window where you can stand or sit",
+"e": "We have breakfast on the [balcony] in summer.",
+"s": "Ooo"
 },
 {
 "w": "houseboat",
@@ -2109,7 +2446,9 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "a boat that people live on"
+"d": "a boat that people live on",
+"e": "They live on a [houseboat] on the river.",
+"s": "Oo"
 },
 {
 "w": "roof",
@@ -2117,49 +2456,56 @@ export const BOOK_DATA = {
 "l": "2.5",
 "c": "noun",
 "x": "booster",
-"d": "the top part of a building"
+"d": "the top part of a building",
+"e": "There's a hole in the [roof] and the rain comes in."
 },
 {
 "w": "bring together",
 "hu": "összehoz",
 "l": "2.7",
 "c": "phrasal verb",
-"d": "to make people meet or do something together"
+"d": "to make people meet or do something together",
+"e": "The festival [brings together] people from all over the town."
 },
 {
 "w": "find out",
 "hu": "kiderít, megtud",
 "l": "2.7",
 "c": "phrasal verb",
-"d": "to learn information about something"
+"d": "to learn information about something",
+"e": "I want to [find out] more about this app."
 },
 {
 "w": "give away",
 "hu": "elajándékoz",
 "l": "2.7",
 "c": "phrasal verb",
-"d": "to give something to someone for free"
+"d": "to give something to someone for free",
+"e": "I [gave away] my old books to a library."
 },
 {
 "w": "get on (with)",
 "hu": "kijön (valakivel)",
 "l": "2.7",
 "c": "phrasal verb",
-"d": "to have a friendly relationship with someone"
+"d": "to have a friendly relationship with someone",
+"e": "I [get on] well [with] my neighbours."
 },
 {
 "w": "set up",
 "hu": "létrehoz, elindít",
 "l": "2.7",
 "c": "phrasal verb",
-"d": "to start a business, group or organisation"
+"d": "to start a business, group or organisation",
+"e": "My cousin [set up] a small online business."
 },
 {
 "w": "go on",
 "hu": "történik, zajlik",
 "l": "2.7",
 "c": "phrasal verb",
-"d": "to happen"
+"d": "to happen",
+"e": "What's [going on] in town this weekend?"
 }
 ],
 "jeopardy": [
@@ -2505,6 +2851,62 @@ export const BOOK_DATA = {
 "hu": "falfestmény",
 "ipa": "/ˈmjʊərəl/"
 }
+],
+"texts": [
+{
+"l": "2.1",
+"title": "Who does what?",
+"v": 1,
+"text": "In my family everyone helps with the housework. My dad cooks and cleans the cooker. My mum does the washing and irons the clothes. My sister lays the table and clears it after dinner. I take out the rubbish, water the plants and empty the dishwasher. On Saturdays we all tidy our rooms."
+},
+{
+"l": "2.2",
+"title": "What were you doing?",
+"v": 1,
+"text": "At eight o'clock last night, my family was very busy. My mum was cooking dinner and my dad was washing the dishes. My little brother was playing a computer game. My sister wasn't doing her homework – she was chatting with her friends on her phone. And what was I doing? I was reading a book in bed."
+},
+{
+"l": "2.3",
+"title": "A better street",
+"v": 1,
+"text": "Two years ago our street was a mess. There was rubbish everywhere and the pavements were broken. Then some neighbours decided to change things. They organised a clean-up day and planted trees. The local council repaired the potholes. Now the street is clean and green, and people stop to chat with each other."
+},
+{
+"l": "2.4",
+"title": "A noisy neighbour",
+"v": 1,
+"text": "My new neighbour plays loud music every night. At first I was annoyed, then I was fed up. I was worried that he would be angry if I complained. Finally, I knocked on his door and explained the problem. He was embarrassed – he didn't know the walls were so thin! Now he turns the music down after ten."
+},
+{
+"l": "2.5",
+"title": "Life in a yurt",
+"v": 1,
+"text": "A yurt is a traditional round tent from Mongolia. It has a wooden frame covered with thick material. Inside, there's a wood stove in the middle and a chimney in the roof. The floor is covered with colourful rugs. Many yurts don't have electricity or running water. Life there is basic, but the yurt is warm and comfortable."
+},
+{
+"l": "2.6",
+"title": "An accident in the kitchen",
+"v": 1,
+"text": "I was making pancakes when the phone rang. While I was talking to my friend, the pan started to smoke. I ran back to the kitchen, but the pancake was already black. My dad came in when I was opening the window. We were laughing about it when the smoke alarm went off!"
+},
+{
+"l": "2.7",
+"title": "An app for our street",
+"v": 1,
+"text": "Our street has a neighbourhood app. People use it to find out what's going on in the area. Last month someone set up a group for parents, and another neighbour gave away an old sofa. The app brings together people who never talked before. Now I get on well with neighbours I didn't know."
+},
+{
+"l": "2.8",
+"title": "Can you help me?",
+"v": 1,
+"text": "A: Excuse me, could you help me, please? B: Of course. What's the problem? A: Would you mind carrying this box to the third floor? It's very heavy. B: No problem. A: Thank you so much! Could you also open the door for me? B: Sure. Here you are."
+},
+{
+"l": "2.9",
+"title": "A strange night",
+"v": 1,
+"text": "Last weekend something strange happened. I was sleeping when I heard a noise in the garden. First, I thought it was a burglar. I looked out of the window and saw two little eyes. After that, I went downstairs with a torch. Finally, I saw it – a hedgehog was eating our cat's food!"
+}
 ]
 },
 "3": {
@@ -2595,119 +2997,145 @@ export const BOOK_DATA = {
 "hu": "étrend, diéta",
 "l": "3.1",
 "c": "noun",
-"d": "the food you usually eat"
+"d": "the food you usually eat",
+"e": "A healthy [diet] includes lots of fruit and vegetables.",
+"s": "Oo"
 },
 {
 "w": "variety",
 "hu": "változatosság, választék",
 "l": "3.1",
 "c": "noun",
-"d": "many different types of something"
+"d": "many different types of something",
+"e": "The canteen offers a [variety] of salads."
 },
 {
 "w": "portion",
 "hu": "adag",
 "l": "3.1",
 "c": "noun",
-"d": "the amount of food for one person"
+"d": "the amount of food for one person",
+"e": "Try to eat five [portions] of fruit and vegetables a day.",
+"s": "Oo"
 },
 {
 "w": "spinach",
 "hu": "spenót",
 "l": "3.1",
 "c": "noun",
-"d": "a vegetable with dark green leaves"
+"d": "a vegetable with dark green leaves",
+"e": "[Spinach] is full of vitamins.",
+"s": "Oo"
 },
 {
 "w": "broccoli",
 "hu": "brokkoli",
 "l": "3.1",
 "c": "noun",
-"d": "a green vegetable that looks like a little tree"
+"d": "a green vegetable that looks like a little tree",
+"e": "I don't like [broccoli], but I eat it because it's healthy.",
+"s": "Ooo"
 },
 {
 "w": "pineapple",
 "hu": "ananász",
 "l": "3.1",
 "c": "noun",
-"d": "a big tropical fruit, yellow inside, with a rough skin"
+"d": "a big tropical fruit, yellow inside, with a rough skin",
+"e": "I put [pineapple] in my smoothie.",
+"s": "Ooo"
 },
 {
 "w": "smoothie",
 "hu": "turmix, smoothie",
 "l": "3.1",
 "c": "noun",
-"d": "a thick drink made from fruit, milk or yoghurt"
+"d": "a thick drink made from fruit, milk or yoghurt",
+"e": "I have a banana [smoothie] for breakfast.",
+"s": "Oo"
 },
 {
 "w": "recipe",
 "hu": "recept",
 "l": "3.1",
 "c": "noun",
-"d": "instructions for cooking a dish"
+"d": "instructions for cooking a dish",
+"e": "Can you give me the [recipe] for this cake?",
+"s": "Ooo"
 },
 {
 "w": "delicious",
 "hu": "finom, ízletes",
 "l": "3.1",
 "c": "adj",
-"d": "tasting very good"
+"d": "tasting very good",
+"e": "Grandma's soup is [delicious].",
+"s": "oOo"
 },
 {
 "w": "unhealthy",
 "hu": "egészségtelen",
 "l": "3.1",
 "c": "adj",
-"d": "not good for your body"
+"d": "not good for your body",
+"e": "Eating crisps every day is [unhealthy].",
+"s": "oOo"
 },
 {
 "w": "heavy meal",
 "hu": "nehéz étel",
 "l": "3.1",
 "c": "noun",
-"d": "a big meal that makes you feel very full"
+"d": "a big meal that makes you feel very full",
+"e": "Don't eat a [heavy meal] before you go swimming."
 },
 {
 "w": "be on a diet",
 "hu": "diétázik",
 "l": "3.1",
 "c": "phrase",
-"d": "to eat less or eat special food to lose weight"
+"d": "to eat less or eat special food to lose weight",
+"e": "My sister [is on a diet], so she doesn't eat sweets."
 },
 {
 "w": "medium-sized",
 "hu": "közepes méretű",
 "l": "3.1",
 "c": "adj",
-"d": "not big and not small"
+"d": "not big and not small",
+"e": "Can I have a [medium-sized] pizza, please?"
 },
 {
 "w": "have a lot of energy",
 "hu": "sok energiája van",
 "l": "3.1",
 "c": "phrase",
-"d": "to feel strong and ready to be active"
+"d": "to feel strong and ready to be active",
+"e": "After a good breakfast, I [have a lot of energy]."
 },
 {
 "w": "healthy lifestyle",
 "hu": "egészséges életmód",
 "l": "3.1",
 "c": "noun",
-"d": "a way of living that is good for your body and mind"
+"d": "a way of living that is good for your body and mind",
+"e": "Sleep and exercise are part of a [healthy lifestyle]."
 },
 {
 "w": "veggie burger",
 "hu": "zöldségburger",
 "l": "3.1",
 "c": "noun",
-"d": "a burger made from vegetables, not meat"
+"d": "a burger made from vegetables, not meat",
+"e": "I don't eat meat, so I ordered a [veggie burger]."
 },
 {
 "w": "snack",
 "hu": "nassolnivaló, harapnivaló",
 "l": "3.1",
 "c": "noun",
-"d": "a small amount of food between meals"
+"d": "a small amount of food between meals",
+"e": "An apple is a good [snack] between lessons."
 },
 {
 "w": "additives",
@@ -2715,7 +3143,9 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "noun",
 "x": "booster",
-"d": "chemicals added to food to make it last longer or taste better"
+"d": "chemicals added to food to make it last longer or taste better",
+"e": "This drink is full of [additives] and sugar.",
+"s": "Ooo"
 },
 {
 "w": "ingredients",
@@ -2723,7 +3153,8 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "noun",
 "x": "booster",
-"d": "the foods you use to make a dish"
+"d": "the foods you use to make a dish",
+"e": "What [ingredients] do we need for pancakes?"
 },
 {
 "w": "balanced diet",
@@ -2731,7 +3162,8 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "noun",
 "x": "booster",
-"d": "eating the right amounts of different kinds of food"
+"d": "eating the right amounts of different kinds of food",
+"e": "A [balanced diet] has the right amount of protein, carbohydrates and vitamins."
 },
 {
 "w": "protein",
@@ -2739,7 +3171,9 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "noun",
 "x": "booster",
-"d": "a substance in meat, fish and eggs that helps the body grow"
+"d": "a substance in meat, fish and eggs that helps the body grow",
+"e": "Eggs and fish are full of [protein].",
+"s": "Oo"
 },
 {
 "w": "carbohydrates",
@@ -2747,7 +3181,8 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "noun",
 "x": "booster",
-"d": "substances in foods such as bread, potatoes and rice"
+"d": "substances in foods such as bread, potatoes and rice",
+"e": "Bread, rice and pasta contain [carbohydrates]."
 },
 {
 "w": "calories",
@@ -2755,7 +3190,9 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "noun",
 "x": "booster",
-"d": "units that measure the energy in food"
+"d": "units that measure the energy in food",
+"e": "A can of cola has about 140 [calories].",
+"s": "Ooo"
 },
 {
 "w": "nutritious",
@@ -2763,7 +3200,9 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "adj",
 "x": "booster",
-"d": "very good for your body"
+"d": "very good for your body",
+"e": "Beans are cheap and very [nutritious].",
+"s": "oOo"
 },
 {
 "w": "vegetarian",
@@ -2771,7 +3210,8 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "noun",
 "x": "booster",
-"d": "a person who doesn't eat meat or fish"
+"d": "a person who doesn't eat meat or fish",
+"e": "She's a [vegetarian], so she doesn't eat meat or fish."
 },
 {
 "w": "Awesome!",
@@ -2779,7 +3219,8 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "phrase",
 "x": "real",
-"d": "said when something is great"
+"d": "said when something is great",
+"e": "A: I've got tickets for the concert! B: [Awesome!]"
 },
 {
 "w": "check out",
@@ -2787,7 +3228,8 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "phrasal verb",
 "x": "real",
-"d": "to look at something because it is interesting"
+"d": "to look at something because it is interesting",
+"e": "You should [check out] this new café – it's great."
 },
 {
 "w": "Seriously?!",
@@ -2795,7 +3237,8 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you are surprised and can't believe something"
+"d": "said when you are surprised and can't believe something",
+"e": "A: I've just won a new phone. B: [Seriously?!]"
 },
 {
 "w": "Wait a minute!",
@@ -2803,7 +3246,8 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you want someone to stop or think"
+"d": "said when you want someone to stop or think",
+"e": "[Wait a minute!] I've forgotten my bag."
 },
 {
 "w": "Well done!",
@@ -2811,175 +3255,208 @@ export const BOOK_DATA = {
 "l": "3.1",
 "c": "phrase",
 "x": "real",
-"d": "said to praise someone"
+"d": "said to praise someone",
+"e": "You got 100% on the test. [Well done!]"
 },
 {
 "w": "develop (a habit)",
 "hu": "kialakít (szokást)",
 "l": "3.4",
 "c": "verb",
-"d": "to start doing something regularly"
+"d": "to start doing something regularly",
+"e": "I'm trying to [develop] a habit of going to bed earlier."
 },
 {
 "w": "give up",
 "hu": "abbahagy, lemond róla",
 "l": "3.4",
 "c": "phrasal verb",
-"d": "to stop doing or having something"
+"d": "to stop doing or having something",
+"e": "My dad [gave up] sugar in his coffee."
 },
 {
 "w": "succeed (in)",
 "hu": "sikerül, sikeres (valamiben)",
 "l": "3.4",
 "c": "verb",
-"d": "to do what you wanted to do"
+"d": "to do what you wanted to do",
+"e": "She [succeeded in] running five kilometres without stopping."
 },
 {
 "w": "focus on",
 "hu": "összpontosít valamire",
 "l": "3.4",
 "c": "phrasal verb",
-"d": "to give all your attention to one thing"
+"d": "to give all your attention to one thing",
+"e": "Turn off your phone and [focus on] your homework."
 },
 {
 "w": "keep track of",
 "hu": "nyomon követ",
 "l": "3.4",
 "c": "phrase",
-"d": "to check something regularly so you know what is happening"
+"d": "to check something regularly so you know what is happening",
+"e": "I use an app to [keep track of] how much water I drink."
 },
 {
 "w": "patient",
 "hu": "türelmes",
 "l": "3.4",
 "c": "adj",
-"d": "able to wait calmly without getting angry"
+"d": "able to wait calmly without getting angry",
+"e": "Be [patient] – new habits take time.",
+"s": "Oo"
 },
 {
 "w": "make (a habit)",
 "hu": "szokássá tesz",
 "l": "3.4",
 "c": "verb",
-"d": "to start doing something so often that it becomes normal"
+"d": "to start doing something so often that it becomes normal",
+"e": "I want to [make] reading before bed a habit."
 },
 {
 "w": "make a mistake",
 "hu": "hibázik",
 "l": "3.4",
 "c": "collocation",
-"d": "to do something wrong"
+"d": "to do something wrong",
+"e": "Don't worry if you [make a mistake] – everyone does."
 },
 {
 "w": "plan in advance",
 "hu": "előre tervez",
 "l": "3.4",
 "c": "phrase",
-"d": "to plan something before it happens"
+"d": "to plan something before it happens",
+"e": "If you [plan] your meals [in advance], you eat better."
 },
 {
 "w": "do a warm-up",
 "hu": "bemelegít",
 "l": "3.5",
 "c": "collocation",
-"d": "to do easy exercises before sport"
+"d": "to do easy exercises before sport",
+"e": "Always [do a warm-up] before you play football."
 },
 {
 "w": "do press-ups",
 "hu": "fekvőtámaszozik",
 "l": "3.5",
 "c": "collocation",
-"d": "to push your body up and down from the floor with your arms"
+"d": "to push your body up and down from the floor with your arms",
+"e": "I [do] twenty [press-ups] every morning."
 },
 {
 "w": "score a goal",
 "hu": "gólt lő",
 "l": "3.5",
 "c": "collocation",
-"d": "to get the ball into the goal"
+"d": "to get the ball into the goal",
+"e": "Our best player [scored a goal] in the last minute."
 },
 {
 "w": "score points",
 "hu": "pontot szerez",
 "l": "3.5",
 "c": "collocation",
-"d": "to win points in a game"
+"d": "to win points in a game",
+"e": "You [score points] when the ball hits the floor on the other side."
 },
 {
 "w": "racket",
 "hu": "ütő",
 "l": "3.5",
 "c": "noun",
-"d": "a bat with strings, used in tennis or badminton"
+"d": "a bat with strings, used in tennis or badminton",
+"e": "I need a new tennis [racket].",
+"s": "Oo"
 },
 {
 "w": "badminton",
 "hu": "tollaslabda",
 "l": "3.5",
 "c": "noun",
-"d": "a game where you hit a light object over a high net with a racket"
+"d": "a game where you hit a light object over a high net with a racket",
+"e": "We play [badminton] in PE.",
+"s": "Ooo"
 },
 {
 "w": "volleyball",
 "hu": "röplabda",
 "l": "3.5",
 "c": "noun",
-"d": "a game where two teams hit a ball over a high net with their hands"
+"d": "a game where two teams hit a ball over a high net with their hands",
+"e": "Our class [volleyball] team won the tournament.",
+"s": "Ooo"
 },
 {
 "w": "treadmill",
 "hu": "futópad",
 "l": "3.5",
 "c": "noun",
-"d": "a machine in a gym you walk or run on"
+"d": "a machine in a gym you walk or run on",
+"e": "I run on the [treadmill] when it's raining.",
+"s": "Oo"
 },
 {
 "w": "tracksuit",
 "hu": "melegítő, tréningruha",
 "l": "3.5",
 "c": "noun",
-"d": "loose, warm clothes for sport"
+"d": "loose, warm clothes for sport",
+"e": "Wear a [tracksuit] and trainers for PE.",
+"s": "Oo"
 },
 {
 "w": "trainers",
 "hu": "sportcipő",
 "l": "3.5",
 "c": "noun",
-"d": "shoes for sport"
+"d": "shoes for sport",
+"e": "My [trainers] are dirty after the football match.",
+"s": "Oo"
 },
 {
 "w": "helmet",
 "hu": "sisak",
 "l": "3.5",
 "c": "noun",
-"d": "a hard hat that protects your head"
+"d": "a hard hat that protects your head",
+"e": "Always wear a [helmet] when you ride a bike.",
+"s": "Oo"
 },
 {
 "w": "court",
 "hu": "pálya (tenisz, kosár)",
 "l": "3.5",
 "c": "noun",
-"d": "the area where you play tennis, basketball or volleyball"
+"d": "the area where you play tennis, basketball or volleyball",
+"e": "The basketball [court] is behind the school."
 },
 {
 "w": "support (a team)",
 "hu": "szurkol (csapatnak)",
 "l": "3.5",
 "c": "verb",
-"d": "to like a team and want them to win"
+"d": "to like a team and want them to win",
+"e": "Which football team do you [support]?"
 },
 {
 "w": "go jogging",
 "hu": "kocogni megy",
 "l": "3.5",
 "c": "phrase",
-"d": "to run slowly for exercise"
+"d": "to run slowly for exercise",
+"e": "My mum [goes jogging] in the park before work."
 },
 {
 "w": "go hiking",
 "hu": "túrázni megy",
 "l": "3.5",
 "c": "phrase",
-"d": "to go for a long walk in the countryside or mountains"
+"d": "to go for a long walk in the countryside or mountains",
+"e": "We [go hiking] in the Mátra every autumn."
 },
 {
 "w": "running track",
@@ -2987,7 +3464,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "noun",
 "x": "booster",
-"d": "a track where people run races"
+"d": "a track where people run races",
+"e": "The school has a new [running track]."
 },
 {
 "w": "do athletics",
@@ -2995,7 +3473,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "collocation",
 "x": "booster",
-"d": "to do sports like running and jumping"
+"d": "to do sports like running and jumping",
+"e": "She [does athletics] – she's great at the long jump."
 },
 {
 "w": "train",
@@ -3003,7 +3482,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "verb",
 "x": "booster",
-"d": "to practise a sport to get better at it"
+"d": "to practise a sport to get better at it",
+"e": "The team [trains] three times a week."
 },
 {
 "w": "go ice skating",
@@ -3011,7 +3491,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "phrase",
 "x": "booster",
-"d": "to move on ice wearing special boots"
+"d": "to move on ice wearing special boots",
+"e": "In winter we [go ice skating] in the City Park."
 },
 {
 "w": "do yoga",
@@ -3019,7 +3500,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "collocation",
 "x": "booster",
-"d": "to do exercises for the body and mind with slow movements"
+"d": "to do exercises for the body and mind with slow movements",
+"e": "My aunt [does yoga] to relax."
 },
 {
 "w": "do karate",
@@ -3027,7 +3509,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "collocation",
 "x": "booster",
-"d": "to do a Japanese fighting sport"
+"d": "to do a Japanese fighting sport",
+"e": "My little brother [does karate] after school."
 },
 {
 "w": "go for a walk",
@@ -3035,7 +3518,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "phrase",
 "x": "booster",
-"d": "to walk for pleasure"
+"d": "to walk for pleasure",
+"e": "Let's [go for a walk] after lunch."
 },
 {
 "w": "go to a dance class",
@@ -3043,7 +3527,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "phrase",
 "x": "booster",
-"d": "to have dance lessons"
+"d": "to have dance lessons",
+"e": "I [go to a dance class] on Thursdays."
 },
 {
 "w": "go to the gym",
@@ -3051,7 +3536,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "phrase",
 "x": "booster",
-"d": "to exercise in a gym"
+"d": "to exercise in a gym",
+"e": "My brother [goes to the gym] every day."
 },
 {
 "w": "play rugby",
@@ -3059,7 +3545,8 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "collocation",
 "x": "booster",
-"d": "to play a team sport with an oval ball"
+"d": "to play a team sport with an oval ball",
+"e": "In the UK many students [play rugby] at school."
 },
 {
 "w": "shoot",
@@ -3067,56 +3554,70 @@ export const BOOK_DATA = {
 "l": "3.5",
 "c": "verb",
 "x": "booster",
-"d": "to kick or throw the ball towards the goal"
+"d": "to kick or throw the ball towards the goal",
+"e": "He [shot] but the goalkeeper caught the ball."
 },
 {
 "w": "employee",
 "hu": "alkalmazott",
 "l": "3.7",
 "c": "noun",
-"d": "a person who works for a company"
+"d": "a person who works for a company",
+"e": "The company has 200 [employees].",
+"s": "oOo"
 },
 {
 "w": "scientist",
 "hu": "tudós",
 "l": "3.7",
 "c": "noun",
-"d": "a person whose job is science"
+"d": "a person whose job is science",
+"e": "A [scientist] studied how walking helps our brain.",
+"s": "Ooo"
 },
 {
 "w": "notice",
 "hu": "észrevesz",
 "l": "3.7",
 "c": "verb",
-"d": "to see or become aware of something"
+"d": "to see or become aware of something",
+"e": "Did you [notice] the new posters in the corridor?",
+"s": "Oo"
 },
 {
 "w": "benefit",
 "hu": "hasznot húz; előny",
 "l": "3.7",
 "c": "verb",
-"d": "to get something good from something"
+"d": "to get something good from something",
+"e": "Walking to school has many health [benefits].",
+"s": "Ooo"
 },
 {
 "w": "creative",
 "hu": "kreatív",
 "l": "3.7",
 "c": "adj",
-"d": "good at thinking of new ideas or making things"
+"d": "good at thinking of new ideas or making things",
+"e": "Walking helps me to be more [creative].",
+"s": "oOo"
 },
 {
 "w": "solution",
 "hu": "megoldás",
 "l": "3.7",
 "c": "noun",
-"d": "a way to solve a problem"
+"d": "a way to solve a problem",
+"e": "We need a [solution] to the traffic problem near our school.",
+"s": "oOo"
 },
 {
 "w": "in my opinion",
 "hu": "véleményem szerint",
 "l": "3.9",
 "c": "phrase",
-"d": "I think that…"
+"d": "I think that…",
+"e": "[In my opinion], schools should start later."
 }
 ],
 "jeopardy": [
@@ -3457,6 +3958,116 @@ export const BOOK_DATA = {
 "en": "a room or hall where people practise martial arts",
 "hu": "harcművészeti edzőterem"
 }
+],
+"texts": [
+{
+"l": "3.1",
+"title": "My week of healthy eating",
+"v": 1,
+"text": "Last week I tried to have a healthy lifestyle. Every morning I made a smoothie with spinach and pineapple. For lunch I had a veggie burger and a big portion of salad. I didn't eat any unhealthy snacks, and I didn't have a heavy meal in the evening. By Friday I had a lot of energy and I felt great."
+},
+{
+"l": "3.1",
+"title": "A recipe for a green smoothie",
+"v": 2,
+"text": "You need: a handful of spinach, half a pineapple, one banana and a glass of water. Put everything in a blender and mix for one minute. It's delicious and it gives you a lot of energy. It's a great snack, and it's much healthier than fizzy drinks or crisps."
+},
+{
+"l": "3.2",
+"title": "What's in my fridge?",
+"v": 1,
+"text": "There isn't much food in my fridge today. There are a few eggs and a little cheese, but there aren't many vegetables. There's a lot of milk because my mum bought too much yesterday. How much juice is there? Not enough for breakfast! I think we need to go shopping, and we shouldn't buy too many sweets."
+},
+{
+"l": "3.2",
+"title": "A shopping list conversation",
+"v": 2,
+"text": "A: How much milk do we need? B: Not much – just one bottle. A: And how many apples? B: A few – maybe six. A: Is there any rice? B: There's a little, but not enough for dinner. A: OK, rice too. B: And don't buy too many biscuits this time!"
+},
+{
+"l": "3.3",
+"title": "Is it healthy for the planet too?",
+"v": 1,
+"text": "Avocados are delicious and full of vitamins. But is avocado toast good for the planet? Farmers need a lot of water to grow avocados, and planes carry them thousands of kilometres. Some scientists say we should eat more local food. In my opinion, that's a good idea, but it isn't always easy in winter."
+},
+{
+"l": "3.3",
+"title": "Fact or opinion? A school canteen survey",
+"v": 2,
+"text": "Our class did a survey about the school canteen. Fact: 60% of students eat there every day. Fact: the canteen serves vegetables three times a week. Opinion: most students think the food is boring. Opinion: some teachers think the portions are too big. In my opinion, the canteen should ask students for ideas."
+},
+{
+"l": "3.4",
+"title": "Small steps",
+"v": 1,
+"text": "It's hard to develop a new habit. Last month I decided to drink more water. First, I put a bottle on my desk. Then I used an app to keep track of how many glasses I drank. Some days I forgot, but I was patient. Now it's a normal part of my day. Focus on one small habit at a time!"
+},
+{
+"l": "3.4",
+"title": "Three tips for new habits",
+"v": 2,
+"text": "1. Start small: do five press-ups, not fifty. 2. Keep track of your progress with an app or a calendar. 3. Be patient – it takes about two months to make something a habit. And if you make a mistake, don't give up. Just start again tomorrow!"
+},
+{
+"l": "3.5",
+"title": "Our school sports day",
+"v": 1,
+"text": "On sports day everyone wears a tracksuit and trainers. First, we do a warm-up together. Then the competitions start. Some students play volleyball or badminton on the courts. Others go jogging around the running track. Last year my class scored the most points, and our best player scored three goals in the football match."
+},
+{
+"l": "3.5",
+"title": "My sports week",
+"v": 2,
+"text": "On Monday I go jogging in the park. On Wednesday I play badminton with my sister – I need a new racket! On Friday I go to the gym and run on the treadmill. At the weekend I support my local football team. Last Saturday they scored three goals!"
+},
+{
+"l": "3.6",
+"title": "Pool rules",
+"v": 1,
+"text": "At our swimming pool you must have a shower before you swim. You mustn't run near the water, and you mustn't eat in the pool. You don't have to bring a towel because they give you one. Children under ten have to swim with an adult. You needn't book in advance – just come and enjoy it!"
+},
+{
+"l": "3.6",
+"title": "Rules at home",
+"v": 2,
+"text": "At home I have to make my bed every morning, and I must be home by nine on school days. I don't have to cook – my parents do it. I mustn't use my phone at dinner. At weekends I needn't get up early, but I have to help with the shopping. What rules do you have?"
+},
+{
+"l": "3.7",
+"title": "Why I walk to school",
+"v": 1,
+"text": "I walk to school every day. It takes twenty minutes, but I love it. Scientists say walking is good for our body and our brain. When I walk, I notice things – new shops, birds, the weather. I arrive at school awake and creative. Walking has another benefit too: it's free, and it doesn't pollute the air."
+},
+{
+"l": "3.7",
+"title": "Walking meetings",
+"v": 2,
+"text": "Some companies have a new idea: walking meetings. Instead of sitting in an office, employees walk in a park while they discuss their work. Scientists noticed that people are more creative when they walk. Walking also helps people feel less stressed. One manager says, \"We find better solutions outside than in the meeting room.\""
+},
+{
+"l": "3.8",
+"title": "I can't sleep!",
+"v": 1,
+"text": "A: I'm always tired. I can't sleep at night. B: Why don't you turn off your phone an hour before bed? A: That's a good idea. What else should I do? B: You should go for a walk in the evening. And don't drink cola after six. A: OK, I'll try that. Thanks!"
+},
+{
+"l": "3.8",
+"title": "Problem page",
+"v": 2,
+"text": "Dear Ask Amy, I want to get fit, but I hate running. What should I do? – Leo. Dear Leo, You don't have to run! Why don't you try swimming or dancing? You could also cycle to school. If I were you, I'd ask a friend to join you – it's more fun. – Amy"
+},
+{
+"l": "3.9",
+"title": "Should schools sell junk food?",
+"v": 1,
+"text": "In my opinion, schools shouldn't sell junk food. Firstly, students need healthy food to concentrate in lessons. Secondly, if crisps and sweets are easy to buy, many students won't choose fruit. Some people think students should decide for themselves. However, I believe schools should help young people develop healthy habits."
+},
+{
+"l": "3.9",
+"title": "Should PE be every day?",
+"v": 2,
+"text": "I think students should have PE every day. Firstly, many teenagers sit for hours in front of screens. Secondly, sport helps us concentrate better in lessons. Some people say there isn't enough time in the timetable. However, even twenty minutes of exercise a day can make a big difference."
+}
 ]
 },
 "4": {
@@ -3541,112 +4152,137 @@ export const BOOK_DATA = {
 "hu": "villám",
 "l": "4.1",
 "c": "noun",
-"d": "a flash of bright light in the sky during a storm"
+"d": "a flash of bright light in the sky during a storm",
+"e": "The tree was hit by [lightning].",
+"s": "Oo"
 },
 {
 "w": "thunder",
 "hu": "mennydörgés",
 "l": "4.1",
 "c": "noun",
-"d": "the loud noise in the sky during a storm"
+"d": "the loud noise in the sky during a storm",
+"e": "I heard [thunder] in the middle of the night.",
+"s": "Oo"
 },
 {
 "w": "storm",
 "hu": "vihar",
 "l": "4.1",
 "c": "noun",
-"d": "very bad weather with strong wind and rain"
+"d": "very bad weather with strong wind and rain",
+"e": "A big [storm] knocked down trees in our street."
 },
 {
 "w": "wind",
 "hu": "szél",
 "l": "4.1",
 "c": "noun",
-"d": "moving air"
+"d": "moving air",
+"e": "The [wind] was so strong that my umbrella broke."
 },
 {
 "w": "blow",
 "hu": "fúj (szél)",
 "l": "4.1",
 "c": "verb",
-"d": "(of the wind) to move air"
+"d": "(of the wind) to move air",
+"e": "The wind is [blowing] hard today."
 },
 {
 "w": "freezing",
 "hu": "fagyos, nagyon hideg",
 "l": "4.1",
 "c": "adj",
-"d": "very, very cold"
+"d": "very, very cold",
+"e": "It's [freezing] outside – wear a hat and gloves.",
+"s": "Oo"
 },
 {
 "w": "degrees",
 "hu": "fok",
 "l": "4.1",
 "c": "noun",
-"d": "the unit we use to measure temperature"
+"d": "the unit we use to measure temperature",
+"e": "It's 35 [degrees] today!",
+"s": "oO"
 },
 {
 "w": "foggy",
 "hu": "ködös",
 "l": "4.1",
 "c": "adj",
-"d": "with thick cloud near the ground, so you can't see far"
+"d": "with thick cloud near the ground, so you can't see far",
+"e": "It was so [foggy] that I couldn't see the end of the street.",
+"s": "Oo"
 },
 {
 "w": "shine",
 "hu": "süt (nap)",
 "l": "4.1",
 "c": "verb",
-"d": "(of the sun) to give light"
+"d": "(of the sun) to give light",
+"e": "The sun is [shining] – let's go outside."
 },
 {
 "w": "mild",
 "hu": "enyhe",
 "l": "4.1",
 "c": "adj",
-"d": "not too hot and not too cold"
+"d": "not too hot and not too cold",
+"e": "Winters here are quite [mild]."
 },
 {
 "w": "sunny",
 "hu": "napos",
 "l": "4.1",
 "c": "adj",
-"d": "with a lot of sun"
+"d": "with a lot of sun",
+"e": "It was [sunny] all week at Lake Balaton.",
+"s": "Oo"
 },
 {
 "w": "snow",
 "hu": "havazik; hó",
 "l": "4.1",
 "c": "verb",
-"d": "soft white pieces of frozen water that fall from the sky"
+"d": "soft white pieces of frozen water that fall from the sky",
+"e": "It [snowed] all night and the roads were white."
 },
 {
 "w": "wet",
 "hu": "nedves, esős",
 "l": "4.1",
 "c": "adj",
-"d": "rainy; covered in water"
+"d": "rainy; covered in water",
+"e": "Take an umbrella – it's very [wet] today."
 },
 {
 "w": "windy",
 "hu": "szeles",
 "l": "4.1",
 "c": "adj",
-"d": "with a lot of wind"
+"d": "with a lot of wind",
+"e": "It's too [windy] to play badminton outside.",
+"s": "Oo"
 },
 {
 "w": "cloudy",
 "hu": "felhős",
 "l": "4.1",
 "c": "adj",
-"d": "with a lot of clouds"
+"d": "with a lot of clouds",
+"e": "It's [cloudy] but it isn't raining.",
+"s": "Oo"
 },
 {
 "w": "shower",
 "hu": "zápor",
 "l": "4.1",
 "c": "noun",
-"d": "a short period of rain"
+"d": "a short period of rain",
+"e": "There will be a few [showers] in the afternoon.",
+"s": "Oo"
 },
 {
 "w": "monsoon",
@@ -3654,7 +4290,9 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "noun",
 "x": "booster",
-"d": "the season when it rains a lot in Southern Asia"
+"d": "the season when it rains a lot in Southern Asia",
+"e": "In India, the [monsoon] brings heavy rain in summer.",
+"s": "oO"
 },
 {
 "w": "downpour",
@@ -3662,7 +4300,9 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "noun",
 "x": "booster",
-"d": "a heavy, sudden fall of rain"
+"d": "a heavy, sudden fall of rain",
+"e": "We got completely wet in the sudden [downpour].",
+"s": "Oo"
 },
 {
 "w": "typhoon",
@@ -3670,7 +4310,9 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "noun",
 "x": "booster",
-"d": "a violent storm with very strong winds in the Pacific"
+"d": "a violent storm with very strong winds in the Pacific",
+"e": "A [typhoon] hit the coast of Japan.",
+"s": "oO"
 },
 {
 "w": "gale",
@@ -3678,7 +4320,8 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "noun",
 "x": "booster",
-"d": "a very strong wind"
+"d": "a very strong wind",
+"e": "The [gale] damaged roofs in our village."
 },
 {
 "w": "weather forecast",
@@ -3686,7 +4329,8 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "noun",
 "x": "booster",
-"d": "information about what the weather will be like"
+"d": "information about what the weather will be like",
+"e": "The [weather forecast] says it will rain tomorrow."
 },
 {
 "w": "blizzard",
@@ -3694,7 +4338,9 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "noun",
 "x": "booster",
-"d": "a snowstorm with very strong wind"
+"d": "a snowstorm with very strong wind",
+"e": "The roads were closed because of the [blizzard].",
+"s": "Oo"
 },
 {
 "w": "gentle breeze",
@@ -3702,7 +4348,8 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "noun",
 "x": "booster",
-"d": "a light, pleasant wind"
+"d": "a light, pleasant wind",
+"e": "There was a [gentle breeze] at the beach."
 },
 {
 "w": "rainbow",
@@ -3710,7 +4357,9 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "noun",
 "x": "booster",
-"d": "a curve of colours in the sky after rain"
+"d": "a curve of colours in the sky after rain",
+"e": "Look! There's a [rainbow] over the lake.",
+"s": "Oo"
 },
 {
 "w": "Can you believe it?",
@@ -3718,7 +4367,8 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "phrase",
 "x": "real",
-"d": "said when something is very surprising"
+"d": "said when something is very surprising",
+"e": "We got a day off school because of the snow. [Can you believe it?]"
 },
 {
 "w": "Here you go!",
@@ -3726,7 +4376,8 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you give someone something"
+"d": "said when you give someone something",
+"e": "A: Can I borrow a pen? B: Sure. [Here you go!]"
 },
 {
 "w": "I don't think so.",
@@ -3734,7 +4385,8 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "phrase",
 "x": "real",
-"d": "a polite way to say no or disagree"
+"d": "a polite way to say no or disagree",
+"e": "A: Will it rain today? B: [I don't think so.]"
 },
 {
 "w": "What on earth is happening?",
@@ -3742,7 +4394,8 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you are very surprised or confused"
+"d": "said when you are very surprised or confused",
+"e": "There are police cars everywhere. [What on earth is happening?]"
 },
 {
 "w": "Wish me luck!",
@@ -3750,7 +4403,8 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "phrase",
 "x": "real",
-"d": "said before you do something difficult"
+"d": "said before you do something difficult",
+"e": "My exam starts in five minutes. [Wish me luck!]"
 },
 {
 "w": "Yippee!",
@@ -3758,231 +4412,280 @@ export const BOOK_DATA = {
 "l": "4.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you are very happy"
+"d": "said when you are very happy",
+"e": "[Yippee!] No school tomorrow!"
 },
 {
 "w": "glacier",
 "hu": "gleccser",
 "l": "4.3",
 "c": "noun",
-"d": "a very large mass of ice that moves slowly"
+"d": "a very large mass of ice that moves slowly",
+"e": "The [glacier] is getting smaller every year.",
+"s": "Ooo"
 },
 {
 "w": "melt",
 "hu": "olvad",
 "l": "4.3",
 "c": "verb",
-"d": "to change from ice to water because of heat"
+"d": "to change from ice to water because of heat",
+"e": "The ice cream [melted] in the sun."
 },
 {
 "w": "stream",
 "hu": "patak",
 "l": "4.3",
 "c": "noun",
-"d": "a small river"
+"d": "a small river",
+"e": "We drank water from a mountain [stream]."
 },
 {
 "w": "pipe",
 "hu": "cső",
 "l": "4.3",
 "c": "noun",
-"d": "a tube that carries water or gas"
+"d": "a tube that carries water or gas",
+"e": "A water [pipe] broke under the street."
 },
 {
 "w": "container",
 "hu": "tároló, edény",
 "l": "4.3",
 "c": "noun",
-"d": "a box, bottle or bag you keep things in"
+"d": "a box, bottle or bag you keep things in",
+"e": "Keep the water in a plastic [container].",
+"s": "oOo"
 },
 {
 "w": "artificial",
 "hu": "mesterséges",
 "l": "4.3",
 "c": "adj",
-"d": "made by people, not natural"
+"d": "made by people, not natural",
+"e": "They built an [artificial] lake to store water."
 },
 {
 "w": "water (v)",
 "hu": "öntöz, locsol",
 "l": "4.3",
 "c": "verb",
-"d": "to give water to plants or fields"
+"d": "to give water to plants or fields",
+"e": "Farmers [water] their fields when there's no rain."
 },
 {
 "w": "access",
 "hu": "hozzáférés",
 "l": "4.3",
 "c": "noun",
-"d": "the chance or right to use something"
+"d": "the chance or right to use something",
+"e": "Millions of people don't have [access] to clean water.",
+"s": "Oo"
 },
 {
 "w": "shy",
 "hu": "félénk",
 "l": "4.4",
 "c": "adj",
-"d": "nervous and quiet with people you don't know"
+"d": "nervous and quiet with people you don't know",
+"e": "I was very [shy] when I started secondary school."
 },
 {
 "w": "make friends",
 "hu": "barátokat szerez",
 "l": "4.4",
 "c": "phrase",
-"d": "to meet people and become friends with them"
+"d": "to meet people and become friends with them",
+"e": "It's easy to [make friends] at summer camp."
 },
 {
 "w": "argue with",
 "hu": "veszekszik valakivel",
 "l": "4.4",
 "c": "phrase",
-"d": "to talk angrily with someone because you disagree"
+"d": "to talk angrily with someone because you disagree",
+"e": "I often [argue with] my brother about the TV."
 },
 {
 "w": "addicted to",
 "hu": "függ valamitől",
 "l": "4.4",
 "c": "adj",
-"d": "unable to stop doing or using something"
+"d": "unable to stop doing or using something",
+"e": "Some teenagers are [addicted to] their phones."
 },
 {
 "w": "criticise",
 "hu": "kritizál",
 "l": "4.4",
 "c": "verb",
-"d": "to say what is bad about someone or something"
+"d": "to say what is bad about someone or something",
+"e": "Don't [criticise] your friends in front of others.",
+"s": "Ooo"
 },
 {
 "w": "hurt",
 "hu": "megbánt, fáj",
 "l": "4.4",
 "c": "verb",
-"d": "to make someone feel pain or feel sad"
+"d": "to make someone feel pain or feel sad",
+"e": "What she said really [hurt] me."
 },
 {
 "w": "anxious",
 "hu": "szorongó, nyugtalan",
 "l": "4.4",
 "c": "adj",
-"d": "worried and nervous"
+"d": "worried and nervous",
+"e": "I always feel [anxious] before a test.",
+"s": "Oo"
 },
 {
 "w": "achieve a goal",
 "hu": "elér egy célt",
 "l": "4.4",
 "c": "collocation",
-"d": "to do what you planned or wanted to do"
+"d": "to do what you planned or wanted to do",
+"e": "If you work hard, you can [achieve your goal]."
 },
 {
 "w": "forest fire",
 "hu": "erdőtűz",
 "l": "4.5",
 "c": "noun",
-"d": "a big fire that burns trees in a forest"
+"d": "a big fire that burns trees in a forest",
+"e": "The [forest fire] destroyed thousands of trees."
 },
 {
 "w": "volcanic eruption",
 "hu": "vulkánkitörés",
 "l": "4.5",
 "c": "noun",
-"d": "when hot rock and smoke come out of a volcano"
+"d": "when hot rock and smoke come out of a volcano",
+"e": "The [volcanic eruption] covered the town in ash."
 },
 {
 "w": "earthquake",
 "hu": "földrengés",
 "l": "4.5",
 "c": "noun",
-"d": "a sudden shaking of the ground"
+"d": "a sudden shaking of the ground",
+"e": "The [earthquake] damaged many buildings.",
+"s": "Oo"
 },
 {
 "w": "drought",
 "hu": "aszály",
 "l": "4.5",
 "c": "noun",
-"d": "a long time with no rain"
+"d": "a long time with no rain",
+"e": "There was a [drought] and the crops died."
 },
 {
 "w": "avalanche",
 "hu": "lavina",
 "l": "4.5",
 "c": "noun",
-"d": "a large amount of snow falling down a mountain"
+"d": "a large amount of snow falling down a mountain",
+"e": "Skiers must be careful because of the danger of an [avalanche].",
+"s": "Ooo"
 },
 {
 "w": "hurricane",
 "hu": "hurrikán",
 "l": "4.5",
 "c": "noun",
-"d": "a very strong storm with violent wind"
+"d": "a very strong storm with violent wind",
+"e": "The [hurricane] destroyed many houses in Florida.",
+"s": "Ooo"
 },
 {
 "w": "tornado",
 "hu": "tornádó",
 "l": "4.5",
 "c": "noun",
-"d": "a strong wind that turns very fast in a circle"
+"d": "a strong wind that turns very fast in a circle",
+"e": "A [tornado] picked up cars and trees.",
+"s": "oOo"
 },
 {
 "w": "tsunami",
 "hu": "cunami",
 "l": "4.5",
 "c": "noun",
-"d": "a very big wave caused by an earthquake under the sea"
+"d": "a very big wave caused by an earthquake under the sea",
+"e": "The [tsunami] hit the coast after the earthquake.",
+"s": "oOo"
 },
 {
 "w": "heatwave",
 "hu": "hőség, kánikula",
 "l": "4.5",
 "c": "noun",
-"d": "a period of very hot weather"
+"d": "a period of very hot weather",
+"e": "During the [heatwave] it was over 40 degrees.",
+"s": "Oo"
 },
 {
 "w": "flood",
 "hu": "árvíz",
 "l": "4.5",
 "c": "noun",
-"d": "a lot of water covering land that is usually dry"
+"d": "a lot of water covering land that is usually dry",
+"e": "After the heavy rain there was a [flood] in the village."
 },
 {
 "w": "damage",
 "hu": "megrongál; kár",
 "l": "4.5",
 "c": "verb",
-"d": "to break or harm something"
+"d": "to break or harm something",
+"e": "The storm [damaged] our roof.",
+"s": "Oo"
 },
 {
 "w": "survive",
 "hu": "túlél",
 "l": "4.5",
 "c": "verb",
-"d": "to stay alive after something dangerous"
+"d": "to stay alive after something dangerous",
+"e": "Everyone [survived] the earthquake.",
+"s": "oO"
 },
 {
 "w": "rescue",
 "hu": "kiment, megment",
 "l": "4.5",
 "c": "verb",
-"d": "to save someone from danger"
+"d": "to save someone from danger",
+"e": "Firefighters [rescued] a family from the burning house.",
+"s": "Oo"
 },
 {
 "w": "warn",
 "hu": "figyelmeztet",
 "l": "4.5",
 "c": "verb",
-"d": "to tell someone about a danger"
+"d": "to tell someone about a danger",
+"e": "Scientists [warned] people about the hurricane."
 },
 {
 "w": "predict",
 "hu": "előre jelez, megjósol",
 "l": "4.5",
 "c": "verb",
-"d": "to say what will happen in the future"
+"d": "to say what will happen in the future",
+"e": "It's difficult to [predict] earthquakes.",
+"s": "oO"
 },
 {
 "w": "warning",
 "hu": "figyelmeztetés",
 "l": "4.5",
 "c": "noun",
-"d": "information that tells people about a danger"
+"d": "information that tells people about a danger",
+"e": "We got a storm [warning] on our phones.",
+"s": "Oo"
 },
 {
 "w": "tremor",
@@ -3990,7 +4693,9 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "a small earthquake"
+"d": "a small earthquake",
+"e": "We felt a small [tremor], but nothing was damaged.",
+"s": "Oo"
 },
 {
 "w": "lava",
@@ -3998,7 +4703,9 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "hot liquid rock that comes out of a volcano"
+"d": "hot liquid rock that comes out of a volcano",
+"e": "Hot [lava] came down the side of the volcano.",
+"s": "Oo"
 },
 {
 "w": "electrical storm",
@@ -4006,7 +4713,8 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "a storm with thunder and lightning"
+"d": "a storm with thunder and lightning",
+"e": "There was an [electrical storm] with lots of lightning."
 },
 {
 "w": "emergency",
@@ -4014,7 +4722,8 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "a serious situation that needs action immediately"
+"d": "a serious situation that needs action immediately",
+"e": "In an [emergency], call 112."
 },
 {
 "w": "sandstorm",
@@ -4022,7 +4731,9 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "a storm in a desert in which wind blows sand into the air"
+"d": "a storm in a desert in which wind blows sand into the air",
+"e": "The [sandstorm] made it impossible to see.",
+"s": "Oo"
 },
 {
 "w": "global warming",
@@ -4030,7 +4741,8 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "the increase in the temperature of the Earth"
+"d": "the increase in the temperature of the Earth",
+"e": "[Global warming] is causing more heatwaves."
 },
 {
 "w": "safety measure",
@@ -4038,7 +4750,8 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "something you do to protect people from danger"
+"d": "something you do to protect people from danger",
+"e": "Wearing a seatbelt is an important [safety measure]."
 },
 {
 "w": "landslide",
@@ -4046,7 +4759,9 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "a lot of earth and rock falling down a hill"
+"d": "a lot of earth and rock falling down a hill",
+"e": "A [landslide] blocked the mountain road.",
+"s": "Oo"
 },
 {
 "w": "natural disaster",
@@ -4054,7 +4769,8 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "a terrible event caused by nature, like a flood or earthquake"
+"d": "a terrible event caused by nature, like a flood or earthquake",
+"e": "Floods and earthquakes are [natural disasters]."
 },
 {
 "w": "pollution",
@@ -4062,7 +4778,9 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "dirty air, water or land, caused by people"
+"d": "dirty air, water or land, caused by people",
+"e": "Air [pollution] is a big problem in many cities.",
+"s": "oOo"
 },
 {
 "w": "protect",
@@ -4070,7 +4788,9 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "verb",
 "x": "booster",
-"d": "to keep someone or something safe"
+"d": "to keep someone or something safe",
+"e": "Sunglasses [protect] your eyes from the sun.",
+"s": "oO"
 },
 {
 "w": "volcano",
@@ -4078,7 +4798,9 @@ export const BOOK_DATA = {
 "l": "4.5",
 "c": "noun",
 "x": "booster",
-"d": "a mountain that hot rock and smoke can come out of"
+"d": "a mountain that hot rock and smoke can come out of",
+"e": "Etna is an active [volcano] in Italy.",
+"s": "oOo"
 }
 ],
 "jeopardy": [
@@ -4387,6 +5109,116 @@ export const BOOK_DATA = {
 "en": "find most interesting or attractive",
 "hu": "legvonzóbbnak talál"
 }
+],
+"texts": [
+{
+"l": "4.1",
+"title": "A crazy weather week",
+"v": 1,
+"text": "What a week! On Monday it was sunny and mild. On Tuesday it was foggy and I couldn't see the end of my street. On Wednesday there was a storm with thunder and lightning. On Thursday it was freezing – minus five degrees! And on Friday? It snowed. I never know what to wear."
+},
+{
+"l": "4.1",
+"title": "The weather forecast",
+"v": 2,
+"text": "Here's the weather forecast for tomorrow. In the morning it will be cloudy and foggy in the north. In the afternoon there will be showers and a strong wind. In the south it will stay sunny and mild, about eighteen degrees. At night it will be freezing, so wear a warm coat!"
+},
+{
+"l": "4.2",
+"title": "Summer or winter?",
+"v": 1,
+"text": "My sister thinks winter is better than summer, but I don't agree. Summer days are longer and warmer, and the holidays are much more fun. Winter isn't as bad as I say, though – skiing is more exciting than swimming. But the weather in winter is colder and wetter, so for me summer is the winner."
+},
+{
+"l": "4.2",
+"title": "Train or plane?",
+"v": 2,
+"text": "Is it better to travel from Budapest to Vienna by train or by plane? The plane is faster, but the train isn't as expensive. The train station is closer to the city centre than the airport, and the train is more comfortable. Flying is worse for the environment, too. For me, the train is the best choice."
+},
+{
+"l": "4.3",
+"title": "Ice for the summer",
+"v": 1,
+"text": "In some mountain villages there isn't enough water in spring because there's very little rain. The glaciers are melting and the streams are getting smaller. Some engineers had a clever idea: they use pipes to bring water from streams in winter and make tall artificial glaciers. In spring, the ice melts slowly and farmers can water their fields."
+},
+{
+"l": "4.3",
+"title": "Catching water from fog",
+"v": 2,
+"text": "In some dry places it almost never rains, but there's a lot of fog. People there catch water from fog with big nets. The tiny drops of water stick to the nets and run down into containers. A single net can collect hundreds of litres a day. This water is used for drinking and for watering plants."
+},
+{
+"l": "4.4",
+"title": "Shy at a new school",
+"v": 1,
+"text": "Lena was shy at her new school and didn't make any friends. She was anxious every morning. Then she decided to solve the problem step by step. First, she joined the drama club. Next, she asked a classmate to help her with maths. Two months later, she had three good friends and she was much happier."
+},
+{
+"l": "4.4",
+"title": "Five steps to solve a problem",
+"v": 2,
+"text": "Step 1: Say what the problem is. Step 2: Think of different solutions. Step 3: Choose the best one. Step 4: Try it. Step 5: Check if it worked. Last month I argued with my brother about the computer. We used these steps and made a timetable. Now we don't argue anymore!"
+},
+{
+"l": "4.5",
+"title": "What to do in an earthquake",
+"v": 1,
+"text": "Earthquakes can happen without any warning. If you feel the ground shaking, don't run outside. Get under a strong table and protect your head. Stay away from windows. After the earthquake, check if anyone is hurt and listen to the radio for information. Rescue teams will come, so stay calm. These safety measures help people survive."
+},
+{
+"l": "4.5",
+"title": "A news report",
+"v": 2,
+"text": "Yesterday a powerful hurricane hit the coast. Strong winds damaged hundreds of houses, and heavy rain caused floods in several villages. Rescue teams worked all night. Luckily, scientists had predicted the storm, so most people left their homes in time. Everyone survived, but the clean-up will take weeks."
+},
+{
+"l": "4.6",
+"title": "The most extreme places",
+"v": 1,
+"text": "Antarctica is the coldest and windiest place on Earth. The Atacama Desert is the driest. The hottest temperature ever was in Death Valley in the USA – it's too hot to go there in summer! Is any place warm enough and wet enough for everyone? Maybe Hungary isn't the most exciting country, but its weather is quite comfortable."
+},
+{
+"l": "4.6",
+"title": "My town's records",
+"v": 2,
+"text": "The oldest building in my town is the church. It's over five hundred years old. The tallest building is a hotel, but it isn't tall enough to see the whole town. The busiest street is the main road – it's too noisy to live there. And the best place? The park by the river, of course."
+},
+{
+"l": "4.7",
+"title": "The smells of my city",
+"v": 1,
+"text": "Every city has its own smell. In my town, the mornings smell of fresh bread from the baker's. In summer, the streets smell of hot pavement and ice cream. When it rains, the park smells of wet grass. In winter there's the smell of wood smoke from chimneys. What does your city smell like?"
+},
+{
+"l": "4.7",
+"title": "A smell map",
+"v": 2,
+"text": "A scientist walks around cities with groups of people and asks them to notice smells. They make a \"smell map\" of the city. Some smells are pleasant, like flowers, coffee or fresh bread. Others are not, like traffic or rubbish. The scientist thinks smells can help us understand a city and its history better."
+},
+{
+"l": "4.8",
+"title": "Good news, bad news",
+"v": 1,
+"text": "A: Guess what? I passed my driving test! B: That's fantastic! Congratulations! A: But I have some bad news too. The car broke down on the way home. B: Oh no! That's awful. What happened? A: I don't know. My dad is fixing it now. B: Well, at least you passed!"
+},
+{
+"l": "4.8",
+"title": "Reacting to news",
+"v": 2,
+"text": "A: I've got some bad news. Our trip is cancelled. B: Oh no! What a shame. Why? A: There's a storm warning for the weekend. B: That's terrible. But maybe we can go next month? A: Yes, actually, that's the good news – the teacher said we can go in March! B: Brilliant!"
+},
+{
+"l": "4.9",
+"title": "Re: Best place for a winter weekend?",
+"v": 1,
+"text": "Hi Tom! I think you should go to the Mátra mountains. It's the highest part of Hungary, so there's usually snow in January. You can go skiing or hiking. It isn't too expensive, and the views are amazing. Take warm clothes, because it can be freezing at night! Have a great time."
+},
+{
+"l": "4.9",
+"title": "Re: Too hot to sleep!",
+"v": 2,
+"text": "Hi Mia, I know how you feel – it's been so hot this week! Here are my tips. Keep your curtains closed during the day. At night, open the windows to let fresh air in. Put a wet towel near the fan – it really helps! Also, drink lots of water. Hope you sleep better!"
+}
 ]
 },
 "5": {
@@ -4477,119 +5309,143 @@ export const BOOK_DATA = {
 "hu": "félév, harmad (tanév része)",
 "l": "5.1",
 "c": "noun",
-"d": "one of the parts the school year is divided into"
+"d": "one of the parts the school year is divided into",
+"e": "The autumn [term] ends in December."
 },
 {
 "w": "primary school",
 "hu": "általános iskola (alsó)",
 "l": "5.1",
 "c": "noun",
-"d": "the school for children from about 6 to 10 or 11"
+"d": "the school for children from about 6 to 10 or 11",
+"e": "My little sister is still in [primary school]."
 },
 {
 "w": "secondary school",
 "hu": "középiskola",
 "l": "5.1",
 "c": "noun",
-"d": "the school for students from about 11 to 18"
+"d": "the school for students from about 11 to 18",
+"e": "I started [secondary school] in September."
 },
 {
 "w": "attend",
 "hu": "jár (iskolába), részt vesz",
 "l": "5.1",
 "c": "verb",
-"d": "to go to a place regularly, for example school"
+"d": "to go to a place regularly, for example school",
+"e": "I [attend] a gymnasium in Dunakeszi.",
+"s": "oO"
 },
 {
 "w": "pass (an exam)",
 "hu": "átmegy (vizsgán)",
 "l": "5.1",
 "c": "verb",
-"d": "to be successful in an exam"
+"d": "to be successful in an exam",
+"e": "I hope I [pass] the English exam."
 },
 {
 "w": "fail (an exam)",
 "hu": "megbukik (vizsgán)",
 "l": "5.1",
 "c": "verb",
-"d": "not to be successful in an exam"
+"d": "not to be successful in an exam",
+"e": "He didn't study, so he [failed] the test."
 },
 {
 "w": "grade",
 "hu": "jegy, osztályzat",
 "l": "5.1",
 "c": "noun",
-"d": "a mark for your work at school"
+"d": "a mark for your work at school",
+"e": "I got a good [grade] in maths."
 },
 {
 "w": "do a degree",
 "hu": "diplomát szerez",
 "l": "5.1",
 "c": "phrase",
-"d": "to study at university for a qualification"
+"d": "to study at university for a qualification",
+"e": "My cousin wants to [do a degree] in medicine."
 },
 {
 "w": "qualification",
 "hu": "képesítés",
 "l": "5.1",
 "c": "noun",
-"d": "a certificate that shows you have finished a course"
+"d": "a certificate that shows you have finished a course",
+"e": "You need a [qualification] to work as a teacher."
 },
 {
 "w": "progress",
 "hu": "fejlődés, haladás",
 "l": "5.1",
 "c": "noun",
-"d": "getting better at something over time"
+"d": "getting better at something over time",
+"e": "Your English is making great [progress]!",
+"s": "Oo"
 },
 {
 "w": "concentrate",
 "hu": "koncentrál",
 "l": "5.1",
 "c": "verb",
-"d": "to think carefully about one thing only"
+"d": "to think carefully about one thing only",
+"e": "I can't [concentrate] when it's noisy.",
+"s": "Ooo"
 },
 {
 "w": "assignment",
 "hu": "(beadandó) feladat",
 "l": "5.1",
 "c": "noun",
-"d": "a piece of work that a teacher gives you"
+"d": "a piece of work that a teacher gives you",
+"e": "We have to finish this [assignment] by Friday.",
+"s": "oOo"
 },
 {
 "w": "essay",
 "hu": "esszé, fogalmazás",
 "l": "5.1",
 "c": "noun",
-"d": "a short piece of writing about a topic"
+"d": "a short piece of writing about a topic",
+"e": "Write an [essay] about your favourite book.",
+"s": "Oo"
 },
 {
 "w": "revise",
 "hu": "ismétel, tanul (vizsgára)",
 "l": "5.1",
 "c": "verb",
-"d": "to study again before a test"
+"d": "to study again before a test",
+"e": "I need to [revise] for the history test.",
+"s": "oO"
 },
 {
 "w": "technology",
 "hu": "technológia",
 "l": "5.1",
 "c": "noun",
-"d": "computers and machines, and the knowledge used to make them"
+"d": "computers and machines, and the knowledge used to make them",
+"e": "[Technology] is changing the way we learn."
 },
 {
 "w": "canteen",
 "hu": "menza",
 "l": "5.1",
 "c": "noun",
-"d": "a room where students eat at school"
+"d": "a room where students eat at school",
+"e": "We have lunch in the school [canteen].",
+"s": "oO"
 },
 {
 "w": "make progress",
 "hu": "fejlődik, halad",
 "l": "5.1",
 "c": "collocation",
-"d": "to get better at something"
+"d": "to get better at something",
+"e": "You'll [make progress] if you practise every day."
 },
 {
 "w": "academic",
@@ -4597,7 +5453,8 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "adj",
 "x": "booster",
-"d": "connected with studying and schools"
+"d": "connected with studying and schools",
+"e": "The [academic] year starts in September."
 },
 {
 "w": "assessment",
@@ -4605,7 +5462,9 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "noun",
 "x": "booster",
-"d": "a test or a way of checking what students know"
+"d": "a test or a way of checking what students know",
+"e": "The teacher uses different types of [assessment], not only tests.",
+"s": "oOo"
 },
 {
 "w": "compulsory",
@@ -4613,7 +5472,8 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "adj",
 "x": "booster",
-"d": "something you must do"
+"d": "something you must do",
+"e": "PE is [compulsory] at our school."
 },
 {
 "w": "graduate",
@@ -4621,7 +5481,9 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "verb",
 "x": "booster",
-"d": "to finish university with a degree"
+"d": "to finish university with a degree",
+"e": "My brother will [graduate] from university next year.",
+"s": "Ooo"
 },
 {
 "w": "educational",
@@ -4629,7 +5491,8 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "adj",
 "x": "booster",
-"d": "helping you to learn"
+"d": "helping you to learn",
+"e": "This game is fun and [educational]."
 },
 {
 "w": "memorise",
@@ -4637,7 +5500,9 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "verb",
 "x": "booster",
-"d": "to learn something so you can remember it exactly"
+"d": "to learn something so you can remember it exactly",
+"e": "Try to [memorise] ten new words a day.",
+"s": "Ooo"
 },
 {
 "w": "optional",
@@ -4645,7 +5510,9 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "adj",
 "x": "booster",
-"d": "something you can choose to do"
+"d": "something you can choose to do",
+"e": "Drama is an [optional] subject.",
+"s": "Ooo"
 },
 {
 "w": "revision",
@@ -4653,7 +5520,9 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "noun",
 "x": "booster",
-"d": "studying again before a test"
+"d": "studying again before a test",
+"e": "I'm doing some [revision] for the exam.",
+"s": "oOo"
 },
 {
 "w": "By the way",
@@ -4661,7 +5530,8 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you start talking about something new"
+"d": "said when you start talking about something new",
+"e": "[By the way], have you seen my calculator?"
 },
 {
 "w": "Go ahead!",
@@ -4669,7 +5539,8 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you give someone permission"
+"d": "said when you give someone permission",
+"e": "A: Can I use your phone? B: [Go ahead!]"
 },
 {
 "w": "Lucky them!",
@@ -4677,7 +5548,8 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "phrase",
 "x": "real",
-"d": "said when other people have something nice"
+"d": "said when other people have something nice",
+"e": "They don't have school tomorrow. [Lucky them!]"
 },
 {
 "w": "That reminds me…",
@@ -4685,7 +5557,8 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "phrase",
 "x": "real",
-"d": "said when something makes you remember something"
+"d": "said when something makes you remember something",
+"e": "[That reminds me…] I need to buy a birthday present for Anna."
 },
 {
 "w": "What else?",
@@ -4693,161 +5566,192 @@ export const BOOK_DATA = {
 "l": "5.1",
 "c": "phrase",
 "x": "real",
-"d": "asking for more information or ideas"
+"d": "asking for more information or ideas",
+"e": "We need pens and paper. [What else?]"
 },
 {
 "w": "be good at",
 "hu": "jó valamiben",
 "l": "5.4",
 "c": "phrase",
-"d": "to be able to do something well"
+"d": "to be able to do something well",
+"e": "I [am good at] maths but bad at art."
 },
 {
 "w": "have difficulty (doing)",
 "hu": "nehezen megy neki",
 "l": "5.4",
 "c": "phrase",
-"d": "to find something hard to do"
+"d": "to find something hard to do",
+"e": "I [have difficulty] remembering new words."
 },
 {
 "w": "confident",
 "hu": "magabiztos",
 "l": "5.4",
 "c": "adj",
-"d": "sure that you can do things well"
+"d": "sure that you can do things well",
+"e": "I feel more [confident] when I prepare well.",
+"s": "Ooo"
 },
 {
 "w": "challenge",
 "hu": "kihívás",
 "l": "5.4",
 "c": "noun",
-"d": "something new and difficult that tests you"
+"d": "something new and difficult that tests you",
+"e": "Speaking in front of the class is a real [challenge] for me.",
+"s": "Oo"
 },
 {
 "w": "fairly",
 "hu": "eléggé, meglehetősen",
 "l": "5.4",
 "c": "adv",
-"d": "quite, rather"
+"d": "quite, rather",
+"e": "I'm [fairly] good at English.",
+"s": "Oo"
 },
 {
 "w": "work on",
 "hu": "dolgozik valamin, fejleszt",
 "l": "5.4",
 "c": "phrasal verb",
-"d": "to spend time improving something"
+"d": "to spend time improving something",
+"e": "I need to [work on] my pronunciation."
 },
 {
 "w": "orchestra",
 "hu": "zenekar",
 "l": "5.5",
 "c": "noun",
-"d": "a large group of musicians who play together"
+"d": "a large group of musicians who play together",
+"e": "She plays the violin in the school [orchestra].",
+"s": "Ooo"
 },
 {
 "w": "flute",
 "hu": "fuvola",
 "l": "5.5",
 "c": "noun",
-"d": "a musical instrument you blow into, held to the side"
+"d": "a musical instrument you blow into, held to the side",
+"e": "He plays the [flute] beautifully."
 },
 {
 "w": "choir",
 "hu": "kórus",
 "l": "5.5",
 "c": "noun",
-"d": "a group of people who sing together"
+"d": "a group of people who sing together",
+"e": "I sing in the school [choir]."
 },
 {
 "w": "folk dancing",
 "hu": "néptánc",
 "l": "5.5",
 "c": "noun",
-"d": "traditional dancing from a country or region"
+"d": "traditional dancing from a country or region",
+"e": "We learned Hungarian [folk dancing] in primary school."
 },
 {
 "w": "fitness training",
 "hu": "fitneszedzés",
 "l": "5.5",
 "c": "noun",
-"d": "exercises to make your body strong and healthy"
+"d": "exercises to make your body strong and healthy",
+"e": "I do [fitness training] twice a week."
 },
 {
 "w": "leisure centre",
 "hu": "szabadidőközpont",
 "l": "5.5",
 "c": "noun",
-"d": "a building with a pool and places for sport"
+"d": "a building with a pool and places for sport",
+"e": "There's a swimming pool at the [leisure centre]."
 },
 {
 "w": "theatre group",
 "hu": "színjátszókör",
 "l": "5.5",
 "c": "noun",
-"d": "a group of people who act in plays together"
+"d": "a group of people who act in plays together",
+"e": "I joined the [theatre group] and now I'm in a play."
 },
 {
 "w": "costume",
 "hu": "jelmez",
 "l": "5.5",
 "c": "noun",
-"d": "special clothes an actor wears"
+"d": "special clothes an actor wears",
+"e": "She made her own [costume] for the play.",
+"s": "Oo"
 },
 {
 "w": "stage",
 "hu": "színpad",
 "l": "5.5",
 "c": "noun",
-"d": "the area in a theatre where actors perform"
+"d": "the area in a theatre where actors perform",
+"e": "I was nervous when I walked onto the [stage]."
 },
 {
 "w": "pottery",
 "hu": "fazekasság, agyagozás",
 "l": "5.5",
 "c": "noun",
-"d": "making plates and pots from clay"
+"d": "making plates and pots from clay",
+"e": "In [pottery] class we made mugs.",
+"s": "Ooo"
 },
 {
 "w": "robotics",
 "hu": "robotika",
 "l": "5.5",
 "c": "noun",
-"d": "designing and building robots"
+"d": "designing and building robots",
+"e": "In the [robotics] club we built a small robot.",
+"s": "oOo"
 },
 {
 "w": "coding",
 "hu": "programozás, kódolás",
 "l": "5.5",
 "c": "noun",
-"d": "writing computer programs"
+"d": "writing computer programs",
+"e": "[Coding] is a useful skill for the future.",
+"s": "Oo"
 },
 {
 "w": "multiplayer online game",
 "hu": "többszereplős online játék",
 "l": "5.5",
 "c": "noun",
-"d": "a computer game that many people play together on the internet"
+"d": "a computer game that many people play together on the internet",
+"e": "I play a [multiplayer online game] with my friends at weekends."
 },
 {
 "w": "community garden",
 "hu": "közösségi kert",
 "l": "5.5",
 "c": "noun",
-"d": "a garden that local people look after together"
+"d": "a garden that local people look after together",
+"e": "We grow tomatoes in the [community garden]."
 },
 {
 "w": "tools",
 "hu": "szerszámok",
 "l": "5.5",
 "c": "noun",
-"d": "things you hold in your hand to make or repair something"
+"d": "things you hold in your hand to make or repair something",
+"e": "Put the garden [tools] back in the shed."
 },
 {
 "w": "nature photography",
 "hu": "természetfotózás",
 "l": "5.5",
 "c": "noun",
-"d": "taking photos of animals, plants and landscapes"
+"d": "taking photos of animals, plants and landscapes",
+"e": "She loves [nature photography] and takes photos of birds."
 },
 {
 "w": "take an interest in",
@@ -4855,7 +5759,8 @@ export const BOOK_DATA = {
 "l": "5.5",
 "c": "phrase",
 "x": "booster",
-"d": "to start wanting to know more about something"
+"d": "to start wanting to know more about something",
+"e": "He started to [take an interest in] astronomy."
 },
 {
 "w": "join in",
@@ -4863,7 +5768,8 @@ export const BOOK_DATA = {
 "l": "5.5",
 "c": "phrasal verb",
 "x": "booster",
-"d": "to start taking part in an activity"
+"d": "to start taking part in an activity",
+"e": "Come on, [join in] the game!"
 },
 {
 "w": "sign up for",
@@ -4871,7 +5777,8 @@ export const BOOK_DATA = {
 "l": "5.5",
 "c": "phrasal verb",
 "x": "booster",
-"d": "to put your name on a list to do something"
+"d": "to put your name on a list to do something",
+"e": "I [signed up for] the coding club."
 },
 {
 "w": "do chores",
@@ -4879,7 +5786,8 @@ export const BOOK_DATA = {
 "l": "5.5",
 "c": "collocation",
 "x": "booster",
-"d": "to do small jobs at home"
+"d": "to do small jobs at home",
+"e": "I [do chores] at home to get pocket money."
 },
 {
 "w": "help out",
@@ -4887,56 +5795,70 @@ export const BOOK_DATA = {
 "l": "5.5",
 "c": "phrasal verb",
 "x": "booster",
-"d": "to help someone, especially with work"
+"d": "to help someone, especially with work",
+"e": "I sometimes [help out] at my aunt's café."
 },
 {
 "w": "visual",
 "hu": "vizuális",
 "l": "5.7",
 "c": "adj",
-"d": "connected with seeing; learning best with pictures"
+"d": "connected with seeing; learning best with pictures",
+"e": "I'm a [visual] learner – I remember pictures and diagrams.",
+"s": "Ooo"
 },
 {
 "w": "aural",
 "hu": "auditív, hallás alapú",
 "l": "5.7",
 "c": "adj",
-"d": "connected with hearing; learning best by listening"
+"d": "connected with hearing; learning best by listening",
+"e": "[Aural] learners remember what they hear.",
+"s": "Oo"
 },
 {
 "w": "verbal",
 "hu": "verbális",
 "l": "5.7",
 "c": "adj",
-"d": "connected with words; learning best by reading and writing"
+"d": "connected with words; learning best by reading and writing",
+"e": "[Verbal] learners like reading and writing notes.",
+"s": "Oo"
 },
 {
 "w": "logical",
 "hu": "logikus",
 "l": "5.7",
 "c": "adj",
-"d": "connected with clear thinking; learning best with systems and reasons"
+"d": "connected with clear thinking; learning best with systems and reasons",
+"e": "[Logical] learners like solving problems step by step.",
+"s": "Ooo"
 },
 {
 "w": "physical",
 "hu": "testi, mozgásos",
 "l": "5.7",
 "c": "adj",
-"d": "connected with the body; learning best by moving and doing"
+"d": "connected with the body; learning best by moving and doing",
+"e": "[Physical] learners learn best by moving and doing things.",
+"s": "Ooo"
 },
 {
 "w": "social",
 "hu": "társas",
 "l": "5.7",
 "c": "adj",
-"d": "connected with other people; learning best in a group"
+"d": "connected with other people; learning best in a group",
+"e": "[Social] learners prefer studying in groups.",
+"s": "Oo"
 },
 {
 "w": "solitary",
 "hu": "magányos, egyéni",
 "l": "5.7",
 "c": "adj",
-"d": "alone; learning best on your own"
+"d": "alone; learning best on your own",
+"e": "[Solitary] learners prefer to study alone."
 }
 ],
 "jeopardy": [
@@ -5204,6 +6126,116 @@ export const BOOK_DATA = {
 "en": "a board on a wall for notices",
 "hu": "hirdetőtábla"
 }
+],
+"texts": [
+{
+"l": "5.1",
+"title": "My school year",
+"v": 1,
+"text": "I attend a secondary school near Budapest. This term is busy: we have lots of assignments and essays. I'm making good progress in English, but maths is hard for me. Before tests I revise in the library because I can concentrate better there. I hope I'll get good grades and pass all my exams."
+},
+{
+"l": "5.1",
+"title": "A day in my school",
+"v": 2,
+"text": "My school day starts at eight. We have six or seven lessons, and the breaks are short. I have lunch in the canteen at half past one. After school I usually go to an extra English class. Compulsory subjects are maths, Hungarian and history, but drama is optional. My favourite is English, of course!"
+},
+{
+"l": "5.2",
+"title": "My plans for the weekend",
+"v": 1,
+"text": "This weekend is going to be busy. On Saturday morning I'm meeting my friends at the leisure centre – we've already booked a badminton court. In the afternoon I'm going to revise for my history test. I think it will rain on Sunday, so I'll probably stay at home and watch a film."
+},
+{
+"l": "5.2",
+"title": "Messages about the weekend",
+"v": 2,
+"text": "Hi Ben! What are you doing on Saturday? I'm playing football in the morning, but I'm free in the afternoon. Are you going to watch the match? I think our team will win! Maybe we'll go for pizza after it. Text me – I'm going to be at home all evening."
+},
+{
+"l": "5.3",
+"title": "School in 2050",
+"v": 1,
+"text": "What will schools be like in 2050? Maybe students won't carry heavy bags because everything will be on tablets. Robots might help teachers in class. Some lessons will happen online, so students can study from home. But I think people will still need real teachers and real friends. School will be different, but not completely different."
+},
+{
+"l": "5.3",
+"title": "A school without classrooms",
+"v": 2,
+"text": "Imagine a school with no classrooms and no bells. Students choose what they want to learn and when. Some study in the garden, some in a workshop, and some in a quiet library. Teachers help them when they need it. Would you like to go to a school like this, or do you prefer a normal timetable?"
+},
+{
+"l": "5.4",
+"title": "How I learn new words",
+"v": 1,
+"text": "I'm fairly good at English, but I have difficulty remembering new words. Last month I made a plan. I write five new words in a notebook every day and test myself on the bus. At the weekend I watch a series with English subtitles. It's a challenge, but I feel more confident now."
+},
+{
+"l": "5.4",
+"title": "My learning goals",
+"v": 2,
+"text": "This term I want to work on my speaking. I'm fairly confident when I write, but I have difficulty speaking quickly. My plan: I'll talk to myself in English for five minutes every day and record it. Speaking in front of the class is still a challenge, but I'm getting better."
+},
+{
+"l": "5.5",
+"title": "After school in our town",
+"v": 1,
+"text": "There are lots of things to do after school in our town. My friend sings in a choir and plays the flute in the orchestra. My brother goes to a robotics club and learns coding. I prefer pottery – last week I made a mug for my mum. On Saturdays I help out in the community garden."
+},
+{
+"l": "5.5",
+"title": "A new club at school",
+"v": 2,
+"text": "Our school is starting a new robotics club! You will build and program small robots, learn coding and take part in competitions. The club meets on Tuesdays after school in room 12. No experience is needed – just bring your ideas. If you want to join in, sign up with Mr Tóth by Friday."
+},
+{
+"l": "5.6",
+"title": "If…",
+"v": 1,
+"text": "If you heat ice, it melts. If you mix blue and yellow, you get green. These things always happen. But what about tomorrow? If it's sunny, we'll have our lesson outside. If I finish my homework early, I'll go to the cinema. If you don't revise, you won't pass the test!"
+},
+{
+"l": "5.6",
+"title": "If you want to learn faster…",
+"v": 2,
+"text": "If you sleep well, your brain remembers more. If you study a little every day, it's easier than studying all night before a test. So, if you start revising today, you'll feel more relaxed on Friday. And if you need help, ask me – I'll explain it again!"
+},
+{
+"l": "5.7",
+"title": "Different learners",
+"v": 1,
+"text": "Not everyone learns in the same way. Visual learners remember pictures and diagrams. Aural learners prefer listening to explanations. Physical learners learn best when they move or do things with their hands. Some students are social and like working in groups, while others are solitary and prefer to study alone. Which kind of learner are you?"
+},
+{
+"l": "5.7",
+"title": "My learning diary",
+"v": 2,
+"text": "Monday: I tried learning words with pictures – it worked! Maybe I'm a visual learner. Wednesday: I listened to a podcast about history and remembered almost everything. Thursday: I studied with friends, but we talked too much. Friday: I studied alone and finished quickly. I think I need a mix of different methods."
+},
+{
+"l": "5.8",
+"title": "Making plans",
+"v": 1,
+"text": "A: What shall we do this afternoon? B: How about going to the cinema? A: Hmm, I'm not sure. It's sunny outside. Why don't we go cycling? B: Good idea! Shall we ask Anna too? A: Yes, let's. We could have a picnic in the park after that. B: Perfect!"
+},
+{
+"l": "5.8",
+"title": "Planning a class party",
+"v": 2,
+"text": "A: What shall we do for the end-of-year party? B: How about a picnic in the park? A: Good idea, but what if it rains? B: Why don't we book a room at the leisure centre too? A: Great. Shall we play some games? B: Yes, let's! I'll bring my speaker."
+},
+{
+"l": "5.9",
+"title": "Should homework be banned?",
+"v": 1,
+"text": "Some people think homework should be banned. On the one hand, students are tired after school and need time for hobbies and family. On the other hand, homework helps students practise and remember what they learned. In my opinion, a little homework is useful, but teachers shouldn't give too much."
+},
+{
+"l": "5.9",
+"title": "Mobile phones in lessons",
+"v": 2,
+"text": "Should students be allowed to use phones in lessons? On the one hand, phones are useful for looking up words and doing online quizzes. On the other hand, many students use them for social media instead of learning. In my opinion, phones are fine for short tasks, but they should stay in bags most of the time."
+}
 ]
 },
 "6": {
@@ -5288,119 +6320,136 @@ export const BOOK_DATA = {
 "hu": "betölti a tizennyolcat",
 "l": "6.1",
 "c": "phrase",
-"d": "to become eighteen years old"
+"d": "to become eighteen years old",
+"e": "I'm having a big party when I [turn eighteen]."
 },
 {
 "w": "take up (a hobby)",
 "hu": "belekezd (hobbiba)",
 "l": "6.1",
 "c": "phrasal verb",
-"d": "to start a new hobby"
+"d": "to start a new hobby",
+"e": "I want to [take up] photography this year."
 },
 {
 "w": "take part in",
 "hu": "részt vesz valamiben",
 "l": "6.1",
 "c": "phrase",
-"d": "to be involved in an activity or event"
+"d": "to be involved in an activity or event",
+"e": "Our class [took part in] a charity run."
 },
 {
 "w": "go abroad",
 "hu": "külföldre megy",
 "l": "6.1",
 "c": "phrase",
-"d": "to travel to another country"
+"d": "to travel to another country",
+"e": "After school, she wants to [go abroad] to study."
 },
 {
 "w": "do a bungee jump",
 "hu": "bungee jumpingol",
 "l": "6.1",
 "c": "phrase",
-"d": "to jump from a high place with a long elastic rope tied to your legs"
+"d": "to jump from a high place with a long elastic rope tied to your legs",
+"e": "I would never [do a bungee jump] – it's too scary!"
 },
 {
 "w": "get a driving licence",
 "hu": "jogosítványt szerez",
 "l": "6.1",
 "c": "phrase",
-"d": "to get the document that allows you to drive"
+"d": "to get the document that allows you to drive",
+"e": "My brother [got his driving licence] last month."
 },
 {
 "w": "apply for a job",
 "hu": "állásra jelentkezik",
 "l": "6.1",
 "c": "phrase",
-"d": "to ask officially for a job"
+"d": "to ask officially for a job",
+"e": "She [applied for a job] at a café."
 },
 {
 "w": "open a bank account",
 "hu": "bankszámlát nyit",
 "l": "6.1",
 "c": "phrase",
-"d": "to start keeping your money in a bank"
+"d": "to start keeping your money in a bank",
+"e": "You can [open a bank account] when you're 14."
 },
 {
 "w": "save money",
 "hu": "pénzt takarít meg",
 "l": "6.1",
 "c": "phrase",
-"d": "to keep money so you can use it later"
+"d": "to keep money so you can use it later",
+"e": "I'm [saving money] for a new laptop."
 },
 {
 "w": "pay your own bills",
 "hu": "maga fizeti a számláit",
 "l": "6.1",
 "c": "phrase",
-"d": "to pay for things like rent, electricity and your phone yourself"
+"d": "to pay for things like rent, electricity and your phone yourself",
+"e": "When you leave home, you have to [pay your own bills]."
 },
 {
 "w": "get a credit card",
 "hu": "hitelkártyát szerez",
 "l": "6.1",
 "c": "phrase",
-"d": "to get a plastic card from a bank that you use to pay"
+"d": "to get a plastic card from a bank that you use to pay",
+"e": "My parents say I'm too young to [get a credit card]."
 },
 {
 "w": "be independent",
 "hu": "önálló",
 "l": "6.1",
 "c": "phrase",
-"d": "to do things for yourself without help"
+"d": "to do things for yourself without help",
+"e": "I want to [be independent] and live on my own."
 },
 {
 "w": "pass your final exams",
 "hu": "leteszi az érettségit",
 "l": "6.1",
 "c": "phrase",
-"d": "to be successful in the exams at the end of school"
+"d": "to be successful in the exams at the end of school",
+"e": "You need to [pass your final exams] to go to university."
 },
 {
 "w": "apply to a university",
 "hu": "egyetemre jelentkezik",
 "l": "6.1",
 "c": "phrase",
-"d": "to ask officially to study at a university"
+"d": "to ask officially to study at a university",
+"e": "Next year I'll [apply to a university] in Budapest."
 },
 {
 "w": "leave home",
 "hu": "elköltözik otthonról",
 "l": "6.1",
 "c": "phrase",
-"d": "to stop living with your parents"
+"d": "to stop living with your parents",
+"e": "Most young people [leave home] in their twenties."
 },
 {
 "w": "rent a flat",
 "hu": "lakást bérel",
 "l": "6.1",
 "c": "phrase",
-"d": "to pay money every month to live in a flat"
+"d": "to pay money every month to live in a flat",
+"e": "They [rented a flat] near the university."
 },
 {
 "w": "start your own business",
 "hu": "saját vállalkozást indít",
 "l": "6.1",
 "c": "phrase",
-"d": "to begin a company of your own"
+"d": "to begin a company of your own",
+"e": "One day I want to [start my own business]."
 },
 {
 "w": "drop out",
@@ -5408,7 +6457,8 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "phrasal verb",
 "x": "booster",
-"d": "to leave school or a course before you have finished"
+"d": "to leave school or a course before you have finished",
+"e": "He [dropped out] of university after one year."
 },
 {
 "w": "develop skills",
@@ -5416,7 +6466,8 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "collocation",
 "x": "booster",
-"d": "to learn how to do something and get better at it"
+"d": "to learn how to do something and get better at it",
+"e": "Volunteering helps you [develop skills] like teamwork."
 },
 {
 "w": "keep in touch",
@@ -5424,7 +6475,8 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "phrase",
 "x": "booster",
-"d": "to continue to talk or write to someone"
+"d": "to continue to talk or write to someone",
+"e": "Let's [keep in touch] after you move to Germany."
 },
 {
 "w": "do an apprenticeship",
@@ -5432,7 +6484,8 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "phrase",
 "x": "booster",
-"d": "to learn a job by working with an expert"
+"d": "to learn a job by working with an expert",
+"e": "He's [doing an apprenticeship] to become a chef."
 },
 {
 "w": "achieve success",
@@ -5440,7 +6493,8 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "collocation",
 "x": "booster",
-"d": "to have the result you wanted"
+"d": "to have the result you wanted",
+"e": "You can [achieve success] if you work hard."
 },
 {
 "w": "volunteer",
@@ -5448,7 +6502,9 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "verb",
 "x": "booster",
-"d": "to offer to do something without being paid"
+"d": "to offer to do something without being paid",
+"e": "I [volunteer] at an animal shelter at weekends.",
+"s": "ooO"
 },
 {
 "w": "no pain, no gain",
@@ -5456,7 +6512,8 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "phrase",
 "x": "real",
-"d": "you have to work hard to get good results"
+"d": "you have to work hard to get good results",
+"e": "Training is hard, but [no pain, no gain]!"
 },
 {
 "w": "I can hardly wait",
@@ -5464,7 +6521,8 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "phrase",
 "x": "real",
-"d": "I'm very excited about something in the future"
+"d": "I'm very excited about something in the future",
+"e": "We're going to London next week. [I can hardly wait]!"
 },
 {
 "w": "to be honest",
@@ -5472,7 +6530,8 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "phrase",
 "x": "real",
-"d": "said before you say what you really think"
+"d": "said before you say what you really think",
+"e": "[To be honest], I didn't like the film."
 },
 {
 "w": "no big deal",
@@ -5480,7 +6539,8 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "phrase",
 "x": "real",
-"d": "not important; not a problem"
+"d": "not important; not a problem",
+"e": "A: Sorry I'm late! B: Don't worry, it's [no big deal]."
 },
 {
 "w": "get started",
@@ -5488,217 +6548,260 @@ export const BOOK_DATA = {
 "l": "6.1",
 "c": "phrase",
 "x": "real",
-"d": "to begin"
+"d": "to begin",
+"e": "Let's [get started] on our project."
 },
 {
 "w": "brave",
 "hu": "bátor",
 "l": "6.3",
 "c": "adj",
-"d": "not afraid of danger or difficult situations"
+"d": "not afraid of danger or difficult situations",
+"e": "It was very [brave] of you to sing in front of the whole school."
 },
 {
 "w": "take risks",
 "hu": "kockázatot vállal",
 "l": "6.3",
 "c": "phrase",
-"d": "to do things that could be dangerous or go wrong"
+"d": "to do things that could be dangerous or go wrong",
+"e": "Some teenagers like to [take risks]."
 },
 {
 "w": "celebrate",
 "hu": "ünnepel",
 "l": "6.3",
 "c": "verb",
-"d": "to do something enjoyable for a special occasion"
+"d": "to do something enjoyable for a special occasion",
+"e": "We [celebrated] my birthday at a restaurant.",
+"s": "Ooo"
 },
 {
 "w": "sensible",
 "hu": "értelmes, megfontolt",
 "l": "6.3",
 "c": "adj",
-"d": "practical and able to make good decisions"
+"d": "practical and able to make good decisions",
+"e": "It's [sensible] to wear a helmet when you ride a bike.",
+"s": "Ooo"
 },
 {
 "w": "ceremony",
 "hu": "ünnepség, szertartás",
 "l": "6.3",
 "c": "noun",
-"d": "a formal event to mark something important"
+"d": "a formal event to mark something important",
+"e": "There was a big [ceremony] at the end of the school year."
 },
 {
 "w": "lecture",
 "hu": "előadás",
 "l": "6.3",
 "c": "noun",
-"d": "a talk about a subject, usually at a university"
+"d": "a talk about a subject, usually at a university",
+"e": "We listened to a [lecture] about climate change.",
+"s": "Oo"
 },
 {
 "w": "lack of respect",
 "hu": "tiszteletlenség",
 "l": "6.4",
 "c": "noun",
-"d": "not showing that you value other people"
+"d": "not showing that you value other people",
+"e": "Using your phone while someone is talking shows a [lack of respect]."
 },
 {
 "w": "make eye contact",
 "hu": "szemkontaktust teremt",
 "l": "6.4",
 "c": "phrase",
-"d": "to look into someone's eyes"
+"d": "to look into someone's eyes",
+"e": "[Make eye contact] when you talk to someone."
 },
 {
 "w": "customs",
 "hu": "szokások",
 "l": "6.4",
 "c": "noun",
-"d": "traditional ways of doing things in a country"
+"d": "traditional ways of doing things in a country",
+"e": "It's interesting to learn about the [customs] of other countries.",
+"s": "Oo"
 },
 {
 "w": "greet",
 "hu": "üdvözöl",
 "l": "6.4",
 "c": "verb",
-"d": "to say hello to someone"
+"d": "to say hello to someone",
+"e": "In Japan people [greet] each other with a bow."
 },
 {
 "w": "behave",
 "hu": "viselkedik",
 "l": "6.4",
 "c": "verb",
-"d": "to act in a certain way"
+"d": "to act in a certain way",
+"e": "The children [behaved] very well on the school trip.",
+"s": "oO"
 },
 {
 "w": "queue",
 "hu": "sorban áll",
 "l": "6.4",
 "c": "verb",
-"d": "to wait in a line"
+"d": "to wait in a line",
+"e": "We had to [queue] for an hour to get tickets."
 },
 {
 "w": "rude",
 "hu": "udvariatlan, durva",
 "l": "6.4",
 "c": "adj",
-"d": "not polite"
+"d": "not polite",
+"e": "It's [rude] to interrupt people."
 },
 {
 "w": "polite",
 "hu": "udvarias",
 "l": "6.4",
 "c": "adj",
-"d": "showing good manners"
+"d": "showing good manners",
+"e": "Always be [polite] to your teachers.",
+"s": "oO"
 },
 {
 "w": "show a lack of respect",
 "hu": "tiszteletlenséget mutat",
 "l": "6.4",
 "c": "phrase",
-"d": "to behave as if other people are not important"
+"d": "to behave as if other people are not important",
+"e": "Don't [show a lack of respect] to older people."
 },
 {
 "w": "greeting",
 "hu": "üdvözlés",
 "l": "6.4",
 "c": "noun",
-"d": "something you say or do when you meet someone"
+"d": "something you say or do when you meet someone",
+"e": "A handshake is a common [greeting] in Hungary.",
+"s": "Oo"
 },
 {
 "w": "be born",
 "hu": "születik",
 "l": "6.5",
 "c": "phrase",
-"d": "to come into the world as a baby"
+"d": "to come into the world as a baby",
+"e": "I [was born] in 2011."
 },
 {
 "w": "grow up",
 "hu": "felnő",
 "l": "6.5",
 "c": "phrasal verb",
-"d": "to become an adult"
+"d": "to become an adult",
+"e": "I [grew up] in a small village."
 },
 {
 "w": "childhood",
 "hu": "gyerekkor",
 "l": "6.5",
 "c": "noun",
-"d": "the time when you are a child"
+"d": "the time when you are a child",
+"e": "I had a happy [childhood].",
+"s": "Oo"
 },
 {
 "w": "teenager",
 "hu": "tinédzser",
 "l": "6.5",
 "c": "noun",
-"d": "a person between 13 and 19 years old"
+"d": "a person between 13 and 19 years old",
+"e": "As a [teenager], I spent a lot of time with my friends.",
+"s": "Ooo"
 },
 {
 "w": "elderly",
 "hu": "idős",
 "l": "6.5",
 "c": "adj",
-"d": "old"
+"d": "old",
+"e": "My [elderly] neighbour lives alone.",
+"s": "Ooo"
 },
 {
 "w": "twin",
 "hu": "iker",
 "l": "6.5",
 "c": "noun",
-"d": "one of two children born at the same time to the same mother"
+"d": "one of two children born at the same time to the same mother",
+"e": "My [twin] sister and I look exactly the same."
 },
 {
 "w": "only child",
 "hu": "egyke",
 "l": "6.5",
 "c": "noun",
-"d": "a child with no brothers or sisters"
+"d": "a child with no brothers or sisters",
+"e": "I'm an [only child] – I don't have any brothers or sisters."
 },
 {
 "w": "get married",
 "hu": "összeházasodik",
 "l": "6.5",
 "c": "phrase",
-"d": "to become husband and wife"
+"d": "to become husband and wife",
+"e": "My cousin is [getting married] in June."
 },
 {
 "w": "wedding anniversary",
 "hu": "házassági évforduló",
 "l": "6.5",
 "c": "noun",
-"d": "the same date as your wedding, in a later year"
+"d": "the same date as your wedding, in a later year",
+"e": "My parents celebrated their 20th [wedding anniversary]."
 },
 {
 "w": "start a family",
 "hu": "családot alapít",
 "l": "6.5",
 "c": "phrase",
-"d": "to have your first child"
+"d": "to have your first child",
+"e": "They want to [start a family] after they buy a house."
 },
 {
 "w": "middle-aged",
 "hu": "középkorú",
 "l": "6.5",
 "c": "adj",
-"d": "between about 45 and 65 years old"
+"d": "between about 45 and 65 years old",
+"e": "A [middle-aged] man helped me find the station.",
+"s": "ooO"
 },
 {
 "w": "in your mid-thirties",
 "hu": "harmincas évei közepén",
 "l": "6.5",
 "c": "phrase",
-"d": "about 34–36 years old"
+"d": "about 34–36 years old",
+"e": "My aunt is [in her mid-thirties]."
 },
 {
 "w": "in her late seventies",
 "hu": "hetvenes évei végén",
 "l": "6.5",
 "c": "phrase",
-"d": "about 77–79 years old"
+"d": "about 77–79 years old",
+"e": "My grandma is [in her late seventies], but she's very active."
 },
 {
 "w": "relative",
 "hu": "rokon",
 "l": "6.5",
 "c": "noun",
-"d": "a member of your family"
+"d": "a member of your family",
+"e": "All our [relatives] came to the wedding.",
+"s": "Ooo"
 },
 {
 "w": "depend on",
@@ -5706,7 +6809,8 @@ export const BOOK_DATA = {
 "l": "6.5",
 "c": "phrasal verb",
 "x": "booster",
-"d": "to need someone's help or support"
+"d": "to need someone's help or support",
+"e": "Little children [depend on] their parents."
 },
 {
 "w": "retire",
@@ -5714,7 +6818,9 @@ export const BOOK_DATA = {
 "l": "6.5",
 "c": "verb",
 "x": "booster",
-"d": "to stop working because you are old"
+"d": "to stop working because you are old",
+"e": "My grandad [retired] when he was 65.",
+"s": "oO"
 },
 {
 "w": "look up to",
@@ -5722,7 +6828,8 @@ export const BOOK_DATA = {
 "l": "6.5",
 "c": "phrasal verb",
 "x": "booster",
-"d": "to admire and respect someone"
+"d": "to admire and respect someone",
+"e": "I really [look up to] my older sister."
 },
 {
 "w": "get engaged",
@@ -5730,7 +6837,8 @@ export const BOOK_DATA = {
 "l": "6.5",
 "c": "phrase",
 "x": "booster",
-"d": "to agree to marry someone"
+"d": "to agree to marry someone",
+"e": "They [got engaged] last summer."
 },
 {
 "w": "be expecting a baby",
@@ -5738,7 +6846,8 @@ export const BOOK_DATA = {
 "l": "6.5",
 "c": "phrase",
 "x": "booster",
-"d": "to be pregnant"
+"d": "to be pregnant",
+"e": "My aunt [is expecting a baby] in May."
 },
 {
 "w": "get along with",
@@ -5746,7 +6855,8 @@ export const BOOK_DATA = {
 "l": "6.5",
 "c": "phrasal verb",
 "x": "booster",
-"d": "to have a friendly relationship with someone"
+"d": "to have a friendly relationship with someone",
+"e": "I [get along with] everyone in my class."
 }
 ],
 "jeopardy": [
@@ -6056,6 +7166,116 @@ export const BOOK_DATA = {
 "hu": "kajak",
 "ipa": "/ˈkaɪæk/"
 }
+],
+"texts": [
+{
+"l": "6.1",
+"title": "Turning eighteen",
+"v": 1,
+"text": "My cousin Dani turned eighteen last month. He has a long list of plans. He wants to get a driving licence and open a bank account. He's also saving money because he wants to go abroad next summer. In a few years he'd like to rent a flat, pay his own bills and be independent. Maybe one day he'll start his own business."
+},
+{
+"l": "6.1",
+"title": "Things I want to do before I'm 20",
+"v": 2,
+"text": "Before I'm twenty, I want to take part in a music festival and take up a new hobby, maybe climbing. I'd like to go abroad on my own and get a summer job to save money. My parents want me to pass my final exams first – and I agree!"
+},
+{
+"l": "6.2",
+"title": "Things I've done",
+"v": 1,
+"text": "I've been to six countries, but I've never flown on a plane – we always travel by car or train. I've just started learning the guitar, and I've already learned three songs. I haven't done a bungee jump yet, and I'm not sure I ever will! Have you ever tried something really scary?"
+},
+{
+"l": "6.2",
+"title": "My bucket list",
+"v": 2,
+"text": "Here are some things I want to do before I'm thirty. I've already been to Italy and I've learned to ski. I haven't run a marathon yet, but I've started training. I've never seen the Northern Lights – that's number one on my list. Have you ever made a list like this?"
+},
+{
+"l": "6.3",
+"title": "Becoming an adult around the world",
+"v": 1,
+"text": "In many countries there is a special ceremony when young people become adults. In Japan, twenty-year-olds celebrate Coming of Age Day in traditional clothes. On an island in the Pacific, young men show they are brave by jumping from a tall wooden tower. In Hungary there isn't a special ceremony, but many teenagers celebrate their eighteenth birthday with a big party."
+},
+{
+"l": "6.3",
+"title": "At what age?",
+"v": 2,
+"text": "In Hungary you can get a driving licence at seventeen and vote at eighteen. In some countries you can drive at sixteen, but you can't vote until you are twenty. Some people think eighteen is too young to be an adult. Others think teenagers are sensible enough to make big decisions. What do you think?"
+},
+{
+"l": "6.4",
+"title": "Different customs",
+"v": 1,
+"text": "Customs are different around the world. In Japan people greet each other with a bow, but in Hungary we usually shake hands. In the UK it's rude to push in when people queue for a bus. In some countries it's polite to make eye contact, but in others it can show a lack of respect. It's good to learn before you travel."
+},
+{
+"l": "6.4",
+"title": "Tips for visitors to Hungary",
+"v": 2,
+"text": "When you visit a Hungarian family, take flowers or a small present. Greet people with a handshake, or with two kisses if you know them well. Don't start eating before everyone has their food – it's polite to say \"Jó étvágyat!\" first. And be ready: Hungarians love giving guests lots of food!"
+},
+{
+"l": "6.5",
+"title": "My family",
+"v": 1,
+"text": "I'm an only child, but I have a big family. My mum's sister has twins, and they're in their early twenties. My grandparents are in their late seventies, and they celebrated their fiftieth wedding anniversary last year. All our relatives came to the party. My grandma says her childhood was very different from mine."
+},
+{
+"l": "6.5",
+"title": "A family reunion",
+"v": 2,
+"text": "Last summer we had a big family reunion. More than forty relatives came, from babies to my great-grandmother, who is in her late nineties. Some cousins I had never met before. My uncle, who is middle-aged now, told funny stories about his childhood. We took a photo of everyone together."
+},
+{
+"l": "6.6",
+"title": "Have you ever…?",
+"v": 1,
+"text": "A: Have you ever been to London? B: Yes, I have. I went there two years ago with my school. A: What did you do? B: We visited the British Museum and went on the London Eye. A: I've never been to the UK. B: You should go – I loved it!"
+},
+{
+"l": "6.6",
+"title": "A message from a camp",
+"v": 2,
+"text": "Hi Mum! I've been at the camp for three days now. On the first day we went canoeing, and yesterday we climbed a mountain. I've made lots of new friends. I haven't called you because there's no signal here! I lost my hat on Tuesday, but I've found another one. See you on Sunday!"
+},
+{
+"l": "6.7",
+"title": "Young and old together",
+"v": 1,
+"text": "In some towns, young people and elderly people spend time side by side. Students visit a care home once a week. They play board games, cook together and talk about the past. The elderly people tell stories about their childhood, and the students teach them how to use smartphones. Both groups say they have learned a lot."
+},
+{
+"l": "6.7",
+"title": "Learning from grandparents",
+"v": 2,
+"text": "Many teenagers spend time side by side with their grandparents. They learn traditional recipes, old songs and family stories. At the same time, grandparents learn new things from teenagers, like how to send photos or make video calls. Both generations say these moments make their relationship stronger."
+},
+{
+"l": "6.8",
+"title": "A photo from the lake",
+"v": 1,
+"text": "In this photo you can see my family at Lake Balaton. It was taken about five years ago. In the foreground, my little brother is holding a big ice cream. In the background, there are some boats on the water. My dad is on the left, and he's laughing. I think it was a really happy day."
+},
+{
+"l": "6.8",
+"title": "My grandparents' wedding photo",
+"v": 2,
+"text": "This is a black and white photo of my grandparents on their wedding day. It was taken in 1975. My grandma is wearing a long white dress, and my grandpa has a big moustache! In the background you can see a small church. They both look young and a little nervous."
+},
+{
+"l": "6.9",
+"title": "Hi Sam!",
+"v": 1,
+"text": "Hi Sam, How are you? I've got lots of news! I've joined a new basketball team, and we've already won two matches. Last week I passed my piano exam – I was so nervous! And guess what? My cousin got married on Saturday. It was a great party. Write soon and tell me your news! Love, Eszter"
+},
+{
+"l": "6.9",
+"title": "Hi Kata!",
+"v": 2,
+"text": "Hi Kata, Thanks for your email! Sorry I haven't written for so long. I've been really busy – I've started a new part-time job at a bookshop. I've also just got my first guitar. My parents aren't so happy about the noise! How are things with you? Have you finished your exams yet? Write soon! Love, Lili"
+}
 ]
 },
 "7": {
@@ -6146,112 +7366,139 @@ export const BOOK_DATA = {
 "hu": "túlél",
 "l": "7.1",
 "c": "verb",
-"d": "to stay alive in difficult conditions"
+"d": "to stay alive in difficult conditions",
+"e": "Plants can't [survive] without water.",
+"s": "oO"
 },
 {
 "w": "atmosphere",
 "hu": "légkör",
 "l": "7.1",
 "c": "noun",
-"d": "the air around a planet"
+"d": "the air around a planet",
+"e": "Mars has a very thin [atmosphere].",
+"s": "Ooo"
 },
 {
 "w": "conditions",
 "hu": "körülmények",
 "l": "7.1",
 "c": "noun",
-"d": "the situation or environment in a place"
+"d": "the situation or environment in a place",
+"e": "[Conditions] on Mars are very difficult for humans.",
+"s": "oOo"
 },
 {
 "w": "surface",
 "hu": "felszín",
 "l": "7.1",
 "c": "noun",
-"d": "the outside or top part of something"
+"d": "the outside or top part of something",
+"e": "The [surface] of the moon is covered in dust.",
+"s": "Oo"
 },
 {
 "w": "breathe",
 "hu": "lélegzik",
 "l": "7.1",
 "c": "verb",
-"d": "to take air into your body and let it out"
+"d": "to take air into your body and let it out",
+"e": "Astronauts can't [breathe] in space without a spacesuit."
 },
 {
 "w": "explore",
 "hu": "felfedez",
 "l": "7.1",
 "c": "verb",
-"d": "to travel around a place to find out about it"
+"d": "to travel around a place to find out about it",
+"e": "Scientists want to [explore] other planets.",
+"s": "oO"
 },
 {
 "w": "water supply",
 "hu": "vízellátás",
 "l": "7.1",
 "c": "noun",
-"d": "the water that is available for people to use"
+"d": "the water that is available for people to use",
+"e": "The space station has a small [water supply]."
 },
 {
 "w": "astronaut",
 "hu": "űrhajós",
 "l": "7.1",
 "c": "noun",
-"d": "a person who travels into space"
+"d": "a person who travels into space",
+"e": "She wants to become an [astronaut].",
+"s": "Ooo"
 },
 {
 "w": "gravity",
 "hu": "gravitáció",
 "l": "7.1",
 "c": "noun",
-"d": "the force that pulls things towards the ground"
+"d": "the force that pulls things towards the ground",
+"e": "There's no [gravity] in space, so things float.",
+"s": "Ooo"
 },
 {
 "w": "challenging",
 "hu": "kihívást jelentő",
 "l": "7.1",
 "c": "adj",
-"d": "difficult in an interesting way"
+"d": "difficult in an interesting way",
+"e": "Living in space is very [challenging].",
+"s": "Ooo"
 },
 {
 "w": "mission",
 "hu": "küldetés",
 "l": "7.1",
 "c": "noun",
-"d": "an important journey or job, for example into space"
+"d": "an important journey or job, for example into space",
+"e": "The [mission] to Mars will take many months.",
+"s": "Oo"
 },
 {
 "w": "crew",
 "hu": "legénység",
 "l": "7.1",
 "c": "noun",
-"d": "the people who work on a ship, plane or spaceship"
+"d": "the people who work on a ship, plane or spaceship",
+"e": "The [crew] of the spaceship had six members."
 },
 {
 "w": "spaceship",
 "hu": "űrhajó",
 "l": "7.1",
 "c": "noun",
-"d": "a vehicle that travels into space"
+"d": "a vehicle that travels into space",
+"e": "The [spaceship] landed safely.",
+"s": "Oo"
 },
 {
 "w": "spacesuit",
 "hu": "űrruha",
 "l": "7.1",
 "c": "noun",
-"d": "special clothes astronauts wear in space"
+"d": "special clothes astronauts wear in space",
+"e": "A [spacesuit] protects astronauts outside the station.",
+"s": "Oo"
 },
 {
 "w": "step onto",
 "hu": "rálép",
 "l": "7.1",
 "c": "phrasal verb",
-"d": "to put your foot on a surface"
+"d": "to put your foot on a surface",
+"e": "Neil Armstrong was the first person to [step onto] the moon."
 },
 {
 "w": "float",
 "hu": "lebeg",
 "l": "7.1",
 "c": "verb",
-"d": "to move slowly in the air or on water without falling"
+"d": "to move slowly in the air or on water without falling",
+"e": "Astronauts [float] around inside the space station."
 },
 {
 "w": "solar system",
@@ -6259,7 +7506,8 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "noun",
 "x": "booster",
-"d": "the sun and all the planets that move around it"
+"d": "the sun and all the planets that move around it",
+"e": "There are eight planets in our [solar system]."
 },
 {
 "w": "satellite",
@@ -6267,7 +7515,9 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "noun",
 "x": "booster",
-"d": "a machine sent into space that moves around the Earth"
+"d": "a machine sent into space that moves around the Earth",
+"e": "We use [satellites] for TV and GPS.",
+"s": "Ooo"
 },
 {
 "w": "asteroid",
@@ -6275,7 +7525,9 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "noun",
 "x": "booster",
-"d": "a large rock that moves around the sun"
+"d": "a large rock that moves around the sun",
+"e": "An [asteroid] passed close to the Earth last year.",
+"s": "Ooo"
 },
 {
 "w": "space station",
@@ -6283,7 +7535,8 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "noun",
 "x": "booster",
-"d": "a large spacecraft where astronauts live and work"
+"d": "a large spacecraft where astronauts live and work",
+"e": "Astronauts live and work on the International [Space Station]."
 },
 {
 "w": "universe",
@@ -6291,7 +7544,9 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "noun",
 "x": "booster",
-"d": "everything that exists, including all the stars and planets"
+"d": "everything that exists, including all the stars and planets",
+"e": "The [universe] is bigger than we can imagine.",
+"s": "Ooo"
 },
 {
 "w": "launch",
@@ -6299,7 +7554,8 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "verb",
 "x": "booster",
-"d": "to send a rocket or spaceship into space"
+"d": "to send a rocket or spaceship into space",
+"e": "They [launched] the rocket at 6 a.m."
 },
 {
 "w": "orbit",
@@ -6307,7 +7563,9 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "verb",
 "x": "booster",
-"d": "to move in a circle around a planet or star"
+"d": "to move in a circle around a planet or star",
+"e": "The moon [orbits] the Earth.",
+"s": "Oo"
 },
 {
 "w": "space shuttle",
@@ -6315,7 +7573,8 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "noun",
 "x": "booster",
-"d": "a spacecraft that can fly into space and come back many times"
+"d": "a spacecraft that can fly into space and come back many times",
+"e": "The [space shuttle] could fly into space many times."
 },
 {
 "w": "and all that",
@@ -6323,7 +7582,8 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "phrase",
 "x": "real",
-"d": "and other similar things"
+"d": "and other similar things",
+"e": "I love science fiction – aliens, spaceships [and all that]."
 },
 {
 "w": "I mean…",
@@ -6331,7 +7591,8 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you explain what you said"
+"d": "said when you explain what you said",
+"e": "It was a good film. [I mean…], the ending was a bit strange."
 },
 {
 "w": "Oops!",
@@ -6339,7 +7600,8 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "phrase",
 "x": "real",
-"d": "said when you make a small mistake"
+"d": "said when you make a small mistake",
+"e": "[Oops!] I've spilled my water."
 },
 {
 "w": "What about you?",
@@ -6347,7 +7609,8 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "phrase",
 "x": "real",
-"d": "asking someone the same question"
+"d": "asking someone the same question",
+"e": "I love pizza. [What about you?]"
 },
 {
 "w": "You know what?",
@@ -6355,7 +7618,8 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "phrase",
 "x": "real",
-"d": "said before you tell someone something interesting"
+"d": "said before you tell someone something interesting",
+"e": "[You know what?] I've decided to join the robotics club."
 },
 {
 "w": "You'll never believe it!",
@@ -6363,175 +7627,209 @@ export const BOOK_DATA = {
 "l": "7.1",
 "c": "phrase",
 "x": "real",
-"d": "said before surprising news"
+"d": "said before surprising news",
+"e": "[You'll never believe it!] I met a real astronaut!"
 },
 {
 "w": "have an argument (with)",
 "hu": "összevész (valakivel)",
 "l": "7.4",
 "c": "phrase",
-"d": "to disagree angrily with someone"
+"d": "to disagree angrily with someone",
+"e": "I [had an argument with] my best friend yesterday."
 },
 {
 "w": "be responsible for",
 "hu": "felelős valamiért",
 "l": "7.4",
 "c": "phrase",
-"d": "to have the job of doing or looking after something"
+"d": "to have the job of doing or looking after something",
+"e": "I [am responsible for] feeding the cat."
 },
 {
 "w": "pay attention to",
 "hu": "figyel valamire",
 "l": "7.4",
 "c": "phrase",
-"d": "to watch, listen or think carefully about something"
+"d": "to watch, listen or think carefully about something",
+"e": "Please [pay attention to] the instructions."
 },
 {
 "w": "show interest in",
 "hu": "érdeklődést mutat valami iránt",
 "l": "7.4",
 "c": "phrase",
-"d": "to show that you want to know more about something"
+"d": "to show that you want to know more about something",
+"e": "The teacher [showed interest in] my project."
 },
 {
 "w": "admit (a mistake)",
 "hu": "beismer (hibát)",
 "l": "7.4",
 "c": "verb",
-"d": "to say that you did something wrong"
+"d": "to say that you did something wrong",
+"e": "He [admitted] that he made a mistake."
 },
 {
 "w": "give someone a hand",
 "hu": "segít valakinek",
 "l": "7.4",
 "c": "phrase",
-"d": "to help someone"
+"d": "to help someone",
+"e": "Can you [give me a hand] with these bags?"
 },
 {
 "w": "valuable",
 "hu": "értékes",
 "l": "7.4",
 "c": "adj",
-"d": "very useful or important"
+"d": "very useful or important",
+"e": "She's a [valuable] member of the team.",
+"s": "Ooo"
 },
 {
 "w": "support someone",
 "hu": "támogat valakit",
 "l": "7.4",
 "c": "verb",
-"d": "to help and encourage someone"
+"d": "to help and encourage someone",
+"e": "Good friends [support] each other."
 },
 {
 "w": "thermometer",
 "hu": "hőmérő",
 "l": "7.5",
 "c": "noun",
-"d": "an instrument that measures temperature"
+"d": "an instrument that measures temperature",
+"e": "The [thermometer] shows 38 degrees – you have a fever."
 },
 {
 "w": "powder",
 "hu": "por (anyag)",
 "l": "7.5",
 "c": "noun",
-"d": "a dry substance made of very small pieces"
+"d": "a dry substance made of very small pieces",
+"e": "Mix the [powder] with water.",
+"s": "Oo"
 },
 {
 "w": "Velcro",
 "hu": "tépőzár",
 "l": "7.5",
 "c": "noun",
-"d": "a material with tiny hooks used to close shoes and bags"
+"d": "a material with tiny hooks used to close shoes and bags",
+"e": "My little brother's shoes have [Velcro] instead of laces.",
+"s": "Oo"
 },
 {
 "w": "foam",
 "hu": "hab(anyag)",
 "l": "7.5",
 "c": "noun",
-"d": "a soft light material full of air, used in mattresses"
+"d": "a soft light material full of air, used in mattresses",
+"e": "The mattress is made of [foam]."
 },
 {
 "w": "system",
 "hu": "rendszer",
 "l": "7.5",
 "c": "noun",
-"d": "a set of parts or methods that work together"
+"d": "a set of parts or methods that work together",
+"e": "The school has a new security [system].",
+"s": "Oo"
 },
 {
 "w": "material",
 "hu": "anyag",
 "l": "7.5",
 "c": "noun",
-"d": "what something is made of"
+"d": "what something is made of",
+"e": "What [material] is your jacket made of?"
 },
 {
 "w": "stick",
 "hu": "ragaszt, ragad",
 "l": "7.5",
 "c": "verb",
-"d": "to fix one thing to another, for example with glue"
+"d": "to fix one thing to another, for example with glue",
+"e": "[Stick] the photo in your notebook."
 },
 {
 "w": "do research into",
 "hu": "kutatást végez",
 "l": "7.5",
 "c": "phrase",
-"d": "to study something carefully to find new facts"
+"d": "to study something carefully to find new facts",
+"e": "Scientists are [doing research into] new medicines."
 },
 {
 "w": "contain",
 "hu": "tartalmaz",
 "l": "7.5",
 "c": "verb",
-"d": "to have something inside"
+"d": "to have something inside",
+"e": "This drink [contains] a lot of sugar.",
+"s": "oO"
 },
 {
 "w": "develop",
 "hu": "kifejleszt",
 "l": "7.5",
 "c": "verb",
-"d": "to make a new product or idea"
+"d": "to make a new product or idea",
+"e": "The company [developed] a new app.",
+"s": "oOo"
 },
 {
 "w": "mix",
 "hu": "összekever",
 "l": "7.5",
 "c": "verb",
-"d": "to put different things together"
+"d": "to put different things together",
+"e": "[Mix] the flour and the eggs."
 },
 {
 "w": "produce",
 "hu": "gyárt, előállít",
 "l": "7.5",
 "c": "verb",
-"d": "to make something, often in large numbers"
+"d": "to make something, often in large numbers",
+"e": "This factory [produces] chocolate.",
+"s": "oO"
 },
 {
 "w": "run tests",
 "hu": "teszteket végez",
 "l": "7.5",
 "c": "phrase",
-"d": "to test something to see if it works"
+"d": "to test something to see if it works",
+"e": "They [ran tests] on the new car."
 },
 {
 "w": "weigh",
 "hu": "nyom (súly), mér",
 "l": "7.5",
 "c": "verb",
-"d": "to have a certain weight; to measure how heavy something is"
+"d": "to have a certain weight; to measure how heavy something is",
+"e": "My bag [weighs] five kilos."
 },
 {
 "w": "discover",
 "hu": "felfedez",
 "l": "7.5",
 "c": "verb",
-"d": "to find something for the first time"
+"d": "to find something for the first time",
+"e": "Marie Curie [discovered] radium.",
+"s": "oOo"
 },
 {
 "w": "invent",
 "hu": "feltalál",
 "l": "7.5",
 "c": "verb",
-"d": "to make or design something that did not exist before"
+"d": "to make or design something that did not exist before",
+"e": "Who [invented] the telephone?",
+"s": "oO"
 },
 {
 "w": "wearable",
@@ -6539,7 +7837,9 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "adj",
 "x": "booster",
-"d": "that you can wear"
+"d": "that you can wear",
+"e": "A smartwatch is a [wearable] device.",
+"s": "Ooo"
 },
 {
 "w": "reliable",
@@ -6547,7 +7847,8 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "adj",
 "x": "booster",
-"d": "that you can trust to work well"
+"d": "that you can trust to work well",
+"e": "My old phone isn't very [reliable] – it often stops working."
 },
 {
 "w": "innovative",
@@ -6555,7 +7856,8 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "adj",
 "x": "booster",
-"d": "new and original"
+"d": "new and original",
+"e": "They had an [innovative] idea for cleaning the ocean."
 },
 {
 "w": "portable",
@@ -6563,7 +7865,9 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "adj",
 "x": "booster",
-"d": "easy to carry"
+"d": "easy to carry",
+"e": "A [portable] speaker is easy to take to the beach.",
+"s": "Ooo"
 },
 {
 "w": "effective",
@@ -6571,7 +7875,9 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "adj",
 "x": "booster",
-"d": "producing the result you want"
+"d": "producing the result you want",
+"e": "This is an [effective] way to learn new words.",
+"s": "oOo"
 },
 {
 "w": "convenient",
@@ -6579,7 +7885,9 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "adj",
 "x": "booster",
-"d": "useful, easy or quick to do"
+"d": "useful, easy or quick to do",
+"e": "Online shopping is very [convenient].",
+"s": "oOo"
 },
 {
 "w": "engineer",
@@ -6587,7 +7895,9 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "noun",
 "x": "booster",
-"d": "a person who designs machines, roads or buildings"
+"d": "a person who designs machines, roads or buildings",
+"e": "My uncle is an [engineer] – he designs bridges.",
+"s": "ooO"
 },
 {
 "w": "experiment",
@@ -6595,7 +7905,8 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "noun",
 "x": "booster",
-"d": "a scientific test to find out something"
+"d": "a scientific test to find out something",
+"e": "We did an [experiment] in chemistry class."
 },
 {
 "w": "hard-working",
@@ -6603,7 +7914,9 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "adj",
 "x": "booster",
-"d": "working with a lot of effort"
+"d": "working with a lot of effort",
+"e": "She's a very [hard-working] student.",
+"s": "oOo"
 },
 {
 "w": "IT technician",
@@ -6611,7 +7924,8 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "noun",
 "x": "booster",
-"d": "a person whose job is to fix computers"
+"d": "a person whose job is to fix computers",
+"e": "The [IT technician] fixed my laptop."
 },
 {
 "w": "useful",
@@ -6619,56 +7933,70 @@ export const BOOK_DATA = {
 "l": "7.5",
 "c": "adj",
 "x": "booster",
-"d": "helping you to do something"
+"d": "helping you to do something",
+"e": "This app is really [useful] for learning English.",
+"s": "Oo"
 },
 {
 "w": "successfully",
 "hu": "sikeresen",
 "l": "7.7",
 "c": "adv",
-"d": "in a way that works well"
+"d": "in a way that works well",
+"e": "The rocket landed [successfully]."
 },
 {
 "w": "luckily",
 "hu": "szerencsére",
 "l": "7.7",
 "c": "adv",
-"d": "because of good luck"
+"d": "because of good luck",
+"e": "I missed the bus, but [luckily] my dad drove me to school.",
+"s": "Ooo"
 },
 {
 "w": "sadly",
 "hu": "sajnos",
 "l": "7.7",
 "c": "adv",
-"d": "unfortunately; it makes me sad that…"
+"d": "unfortunately; it makes me sad that…",
+"e": "[Sadly], the concert was cancelled.",
+"s": "Oo"
 },
 {
 "w": "mainly",
 "hu": "főleg",
 "l": "7.7",
 "c": "adv",
-"d": "mostly"
+"d": "mostly",
+"e": "The space station is [mainly] used for science experiments.",
+"s": "Oo"
 },
 {
 "w": "hopefully",
 "hu": "remélhetőleg",
 "l": "7.7",
 "c": "adv",
-"d": "I hope that…"
+"d": "I hope that…",
+"e": "[Hopefully], it won't rain tomorrow.",
+"s": "Ooo"
 },
 {
 "w": "completely",
 "hu": "teljesen",
 "l": "7.7",
 "c": "adv",
-"d": "totally"
+"d": "totally",
+"e": "I [completely] forgot about the test!",
+"s": "oOo"
 },
 {
 "w": "scroll up / down",
 "hu": "felfelé / lefelé görget",
 "l": "7.8",
 "c": "phrase",
-"d": "to move a page on a screen up or down"
+"d": "to move a page on a screen up or down",
+"e": "[Scroll down] to see the comments."
 }
 ],
 "jeopardy": [
@@ -7008,6 +8336,116 @@ export const BOOK_DATA = {
 "en": "to organise an event / to be chosen by voting / to choose in an election / to lead (music or an experiment)",
 "hu": "házigazdaként rendez, megválasztják, szavaz, vezényel/végez"
 }
+],
+"texts": [
+{
+"l": "7.1",
+"title": "Life on the space station",
+"v": 1,
+"text": "Life on the International Space Station is very challenging. There is no gravity, so astronauts float around inside. They can't go outside without a spacesuit because they can't breathe in space. The crew do experiments and look after the water supply. Some astronauts stay for six months. Would you like to go on a mission like this?"
+},
+{
+"l": "7.1",
+"title": "A day in space",
+"v": 2,
+"text": "Astronauts on the space station see sixteen sunrises every day. They sleep in sleeping bags fixed to the wall so they don't float away. They exercise for two hours a day because without gravity their muscles get weak. Food is often dry, and water is recycled. It's a challenging but exciting life."
+},
+{
+"l": "7.2",
+"title": "If I were an astronaut…",
+"v": 1,
+"text": "If I were an astronaut, I would go to Mars. I would take photos of the red surface and look for water. If I had a spaceship, I would take my best friend with me. But I wouldn't stay there for a long time – I would miss my family and pizza! Unless they built a pizza restaurant on Mars, of course."
+},
+{
+"l": "7.2",
+"title": "What would you do?",
+"v": 2,
+"text": "What would you do if you found a wallet in the street? I would take it to the police. If there was a phone number inside, I would call the owner. If I were the owner, I would be very happy. And if someone gave me a reward, I would buy ice cream for all my friends!"
+},
+{
+"l": "7.3",
+"title": "A one-way ticket to Mars?",
+"v": 1,
+"text": "A few years ago, a company had a crazy idea: to send people to live on Mars, and they would never come back. Thousands of people applied. But the plan was very expensive, and many scientists said it was too dangerous. The company never launched a rocket. Would you buy a one-way ticket to Mars?"
+},
+{
+"l": "7.3",
+"title": "Living on Mars – the problems",
+"v": 2,
+"text": "Living on Mars would be very difficult. There's no oxygen, so people would need special buildings and spacesuits. The temperature is often minus sixty degrees. Food would have to grow inside. And the journey takes about seven months. Scientists say we will probably visit Mars one day, but living there is a different story."
+},
+{
+"l": "7.4",
+"title": "A good team member",
+"v": 1,
+"text": "Our class project was a big success because we were a good team. Everyone was responsible for one part. When someone had a problem, the others gave them a hand. We had one argument, but we talked about it and found a solution. The most important thing? We paid attention to each other's ideas."
+},
+{
+"l": "7.4",
+"title": "Teamwork tips",
+"v": 2,
+"text": "Here's how to be a valuable team member. Listen to everyone and show interest in their ideas. Be responsible for your part of the work. Admit it when you make a mistake. Give your teammates a hand when they need it. And if you have an argument, talk about it calmly."
+},
+{
+"l": "7.5",
+"title": "Clever inventions",
+"v": 1,
+"text": "Some inventions started by accident. A Swiss engineer noticed that seeds stuck to his dog's fur after a walk. He studied them and invented Velcro. Another scientist was doing research into radar when a chocolate bar in his pocket melted. This gave him the idea for the microwave oven. Many great ideas come from simple observations."
+},
+{
+"l": "7.5",
+"title": "Inventions that changed my life",
+"v": 2,
+"text": "My favourite invention is the smartphone. It contains a camera, a map, a music player and a dictionary. Before smartphones, people needed a different device for each thing. Another great invention is the portable charger – it's small, convenient and reliable. What would we do without them?"
+},
+{
+"l": "7.6",
+"title": "How is chocolate made?",
+"v": 1,
+"text": "Chocolate is made from cocoa beans. The beans are grown in hot countries like Ghana. They are dried in the sun and then sent to factories. There, they are cleaned, roasted and mixed with sugar and milk. The first chocolate bar was produced in England in 1847. Today, millions of bars are eaten every day."
+},
+{
+"l": "7.6",
+"title": "Facts about the internet",
+"v": 2,
+"text": "The World Wide Web was invented by Tim Berners-Lee in 1989. The first website was created in 1991. Today, millions of photos are uploaded every hour, and billions of messages are sent every day. Most smartphones are made in Asia. Many people say their lives were changed by the internet."
+},
+{
+"l": "7.7",
+"title": "A woman who changed space travel",
+"v": 1,
+"text": "Katherine Johnson was a mathematician who worked for NASA. In the 1960s, computers were new and not always reliable, so astronauts wanted her to check the numbers. Sadly, for many years nobody knew her name. Luckily, her story became famous later, and a film was made about her. Hopefully, more girls will become scientists because of her."
+},
+{
+"l": "7.7",
+"title": "Young space scientists",
+"v": 2,
+"text": "Some space scientists start very young. One student designed a small satellite at university, and it was successfully launched into space. Another young scientist studies space junk – old pieces of rockets that float around the Earth. Sadly, there is more and more of it. Hopefully, their ideas will mainly help keep space clean."
+},
+{
+"l": "7.8",
+"title": "How to use the coffee machine",
+"v": 1,
+"text": "A: How does this coffee machine work? B: It's easy. First, put a cup under here. Then, press the green button. A: Like this? B: Yes. Now choose the size – small or large. A: And then? B: Wait about thirty seconds. Don't take the cup out before the light goes off. A: Great, thanks!"
+},
+{
+"l": "7.8",
+"title": "Instructions: a wireless speaker",
+"v": 2,
+"text": "First, press and hold the power button for three seconds. When the blue light flashes, open the Bluetooth settings on your phone. Choose the speaker from the list. Then play your music. To turn up the volume, press the plus button. Don't forget to charge the speaker after use!"
+},
+{
+"l": "7.9",
+"title": "Report: a TV show for our class",
+"v": 1,
+"text": "The aim of this report is to recommend a TV show for our English lessons. I recommend a nature documentary series. The episodes are short, so they are easy to watch in class. The language is clear and the pictures are amazing. Students can learn useful words about animals and the environment. I strongly recommend it."
+},
+{
+"l": "7.9",
+"title": "Report: a website for learning English",
+"v": 2,
+"text": "The aim of this report is to recommend a website for students who want to practise English. I recommend a site with short videos and quizzes. The videos are interesting and not too long. You can check your answers immediately. My only criticism is that some adverts are annoying. Overall, I recommend it."
+}
 ]
 },
 "8": {
@@ -7092,105 +8530,124 @@ export const BOOK_DATA = {
 "hu": "kreatív",
 "l": "8.1",
 "c": "adj",
-"d": "good at making new things or having new ideas"
+"d": "good at making new things or having new ideas",
+"e": "You need to be [creative] to design T-shirts.",
+"s": "oOo"
 },
 {
 "w": "stressful",
 "hu": "stresszes",
 "l": "8.1",
 "c": "adj",
-"d": "making you feel worried and under pressure"
+"d": "making you feel worried and under pressure",
+"e": "Working in a busy restaurant is very [stressful].",
+"s": "Oo"
 },
 {
 "w": "shop assistant",
 "hu": "eladó",
 "l": "8.1",
 "c": "noun",
-"d": "a person who serves customers in a shop"
+"d": "a person who serves customers in a shop",
+"e": "My sister works as a [shop assistant] in a clothes shop."
 },
 {
 "w": "lifeguard",
 "hu": "úszómester, vízimentő",
 "l": "8.1",
 "c": "noun",
-"d": "a person whose job is to keep swimmers safe"
+"d": "a person whose job is to keep swimmers safe",
+"e": "The [lifeguard] watched the children in the pool.",
+"s": "Oo"
 },
 {
 "w": "part-time job",
 "hu": "részmunkaidős állás",
 "l": "8.1",
 "c": "noun",
-"d": "a job you do for only some hours a week"
+"d": "a job you do for only some hours a week",
+"e": "I have a [part-time job] at the weekend."
 },
 {
 "w": "tiring",
 "hu": "fárasztó",
 "l": "8.1",
 "c": "adj",
-"d": "making you feel tired"
+"d": "making you feel tired",
+"e": "Working in a shop all day is [tiring].",
+"s": "Oo"
 },
 {
 "w": "serve customers",
 "hu": "vevőket szolgál ki",
 "l": "8.1",
 "c": "collocation",
-"d": "to help people who buy things in a shop or café"
+"d": "to help people who buy things in a shop or café",
+"e": "In a café you [serve customers] and make coffee."
 },
 {
 "w": "work in a team",
 "hu": "csapatban dolgozik",
 "l": "8.1",
 "c": "collocation",
-"d": "to work together with other people"
+"d": "to work together with other people",
+"e": "I like to [work in a team]."
 },
 {
 "w": "be on your feet",
 "hu": "egész nap talpon van",
 "l": "8.1",
 "c": "phrase",
-"d": "to stand or walk for a long time"
+"d": "to stand or walk for a long time",
+"e": "Waiters [are on their feet] all day."
 },
 {
 "w": "earn (money)",
 "hu": "keres (pénzt)",
 "l": "8.1",
 "c": "verb",
-"d": "to get money for work"
+"d": "to get money for work",
+"e": "How much do you [earn] per hour?"
 },
 {
 "w": "on the checkout",
 "hu": "a kasszánál",
 "l": "8.1",
 "c": "phrase",
-"d": "at the place in a shop where you pay"
+"d": "at the place in a shop where you pay",
+"e": "She works [on the checkout] at the supermarket."
 },
 {
 "w": "look after",
 "hu": "vigyáz valakire, gondoz",
 "l": "8.1",
 "c": "phrasal verb",
-"d": "to take care of someone or something"
+"d": "to take care of someone or something",
+"e": "I [look after] my neighbour's dog when she's away."
 },
 {
 "w": "work from home",
 "hu": "otthonról dolgozik",
 "l": "8.1",
 "c": "phrase",
-"d": "to do your job at home, not in an office"
+"d": "to do your job at home, not in an office",
+"e": "My mum [works from home] two days a week."
 },
 {
 "w": "handmade goods",
 "hu": "kézzel készült termékek",
 "l": "8.1",
 "c": "noun",
-"d": "things made by hand, not by a machine"
+"d": "things made by hand, not by a machine",
+"e": "She sells [handmade goods] like bags and jewellery online."
 },
 {
 "w": "take orders",
 "hu": "rendelést felvesz",
 "l": "8.1",
 "c": "collocation",
-"d": "to write down what customers want in a restaurant"
+"d": "to write down what customers want in a restaurant",
+"e": "The waiter [took our orders]."
 },
 {
 "w": "apply for a job vacancy",
@@ -7198,7 +8655,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to ask officially for a job that is available"
+"d": "to ask officially for a job that is available",
+"e": "I saw an advert and [applied for the job vacancy]."
 },
 {
 "w": "get work experience",
@@ -7206,7 +8664,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to work for a short time to learn about a job"
+"d": "to work for a short time to learn about a job",
+"e": "Students can [get work experience] in the summer."
 },
 {
 "w": "write a CV",
@@ -7214,7 +8673,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to write a document about your education and experience"
+"d": "to write a document about your education and experience",
+"e": "You need to [write a CV] when you look for a job."
 },
 {
 "w": "look for a job",
@@ -7222,7 +8682,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to try to find a job"
+"d": "to try to find a job",
+"e": "My brother is [looking for a job] in IT."
 },
 {
 "w": "work long hours",
@@ -7230,7 +8691,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to work many hours a day"
+"d": "to work many hours a day",
+"e": "Doctors often [work long hours]."
 },
 {
 "w": "sign a contract",
@@ -7238,7 +8700,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to write your name on an official work agreement"
+"d": "to write your name on an official work agreement",
+"e": "Read everything carefully before you [sign a contract]."
 },
 {
 "w": "get on well with colleagues",
@@ -7246,7 +8709,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to have a friendly relationship with the people you work with"
+"d": "to have a friendly relationship with the people you work with",
+"e": "It's important to [get on well with] your [colleagues]."
 },
 {
 "w": "get time off",
@@ -7254,7 +8718,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to have free days when you don't work"
+"d": "to have free days when you don't work",
+"e": "I [got time off] work to go on holiday."
 },
 {
 "w": "accept a job offer",
@@ -7262,7 +8727,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to say yes when someone offers you a job"
+"d": "to say yes when someone offers you a job",
+"e": "She [accepted the job offer] immediately."
 },
 {
 "w": "employ someone",
@@ -7270,7 +8736,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to pay someone to work for you"
+"d": "to pay someone to work for you",
+"e": "The café [employs] students in the summer."
 },
 {
 "w": "interview someone for a job",
@@ -7278,7 +8745,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to ask someone questions to decide if they get a job"
+"d": "to ask someone questions to decide if they get a job",
+"e": "They [interviewed] me [for the job] on Monday."
 },
 {
 "w": "lose your job",
@@ -7286,7 +8754,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to stop having a job because your employer ends it"
+"d": "to stop having a job because your employer ends it",
+"e": "He [lost his job] when the shop closed."
 },
 {
 "w": "offer someone a job",
@@ -7294,7 +8763,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to say that you want someone to work for you"
+"d": "to say that you want someone to work for you",
+"e": "They [offered] me [a job] as a lifeguard!"
 },
 {
 "w": "prepare for a job interview",
@@ -7302,7 +8772,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to get ready for the questions in a job interview"
+"d": "to get ready for the questions in a job interview",
+"e": "I [prepared for the job interview] with my mum."
 },
 {
 "w": "train someone to do a job",
@@ -7310,7 +8781,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "booster",
-"d": "to teach someone the skills for a job"
+"d": "to teach someone the skills for a job",
+"e": "The manager [trained] me [to do the job]."
 },
 {
 "w": "I reckon",
@@ -7318,7 +8790,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "real",
-"d": "I think"
+"d": "I think",
+"e": "[I reckon] it will rain later."
 },
 {
 "w": "give it a go",
@@ -7326,7 +8799,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "real",
-"d": "to try something"
+"d": "to try something",
+"e": "I've never tried skiing, but I'll [give it a go]."
 },
 {
 "w": "at the end of the day",
@@ -7334,7 +8808,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "real",
-"d": "when everything is considered"
+"d": "when everything is considered",
+"e": "[At the end of the day], it's your decision."
 },
 {
 "w": "be such a pain",
@@ -7342,7 +8817,8 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "real",
-"d": "to be very annoying"
+"d": "to be very annoying",
+"e": "Homework on Fridays [is such a pain]!"
 },
 {
 "w": "isn't really my thing",
@@ -7350,147 +8826,172 @@ export const BOOK_DATA = {
 "l": "8.1",
 "c": "phrase",
 "x": "real",
-"d": "I don't really like it"
+"d": "I don't really like it",
+"e": "Football [isn't really my thing]."
 },
 {
 "w": "focused",
 "hu": "fókuszált, összpontosító",
 "l": "8.4",
 "c": "adj",
-"d": "giving all your attention to one thing"
+"d": "giving all your attention to one thing",
+"e": "She's very [focused] when she studies.",
+"s": "Oo"
 },
 {
 "w": "organised",
 "hu": "szervezett",
 "l": "8.4",
 "c": "adj",
-"d": "good at planning things"
+"d": "good at planning things",
+"e": "He's very [organised] – he never forgets his homework.",
+"s": "Ooo"
 },
 {
 "w": "team leader",
 "hu": "csapatvezető",
 "l": "8.4",
 "c": "noun",
-"d": "a person who tells a team what to do"
+"d": "a person who tells a team what to do",
+"e": "Our [team leader] helps everyone make decisions."
 },
 {
 "w": "sociable",
 "hu": "társaságkedvelő",
 "l": "8.4",
 "c": "adj",
-"d": "friendly and enjoying being with other people"
+"d": "friendly and enjoying being with other people",
+"e": "He's [sociable] and loves parties.",
+"s": "Ooo"
 },
 {
 "w": "reliable",
 "hu": "megbízható",
 "l": "8.4",
 "c": "adj",
-"d": "a person you can always trust and depend on"
+"d": "a person you can always trust and depend on",
+"e": "You can always count on her – she's very [reliable]."
 },
 {
 "w": "confident",
 "hu": "magabiztos",
 "l": "8.4",
 "c": "adj",
-"d": "sure of yourself and your abilities"
+"d": "sure of yourself and your abilities",
+"e": "She's [confident] when she speaks English.",
+"s": "Ooo"
 },
 {
 "w": "write down",
 "hu": "leír, felír",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to write something on paper"
+"d": "to write something on paper",
+"e": "[Write down] the new words in your notebook."
 },
 {
 "w": "hang up",
 "hu": "leteszi (a telefont)",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to end a phone call"
+"d": "to end a phone call",
+"e": "She was angry and [hung up] on me."
 },
 {
 "w": "turn up",
 "hu": "megjelenik, felbukkan",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to arrive, often without planning"
+"d": "to arrive, often without planning",
+"e": "He [turned up] at the party without an invitation."
 },
 {
 "w": "give up",
 "hu": "feladja, abbahagyja",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to stop trying to do something"
+"d": "to stop trying to do something",
+"e": "Don't [give up] – you can do it!"
 },
 {
 "w": "go by",
 "hu": "elmúlik (idő)",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "(of time) to pass"
+"d": "(of time) to pass",
+"e": "Three weeks [went by] and I didn't hear anything."
 },
 {
 "w": "run out of",
 "hu": "kifogy valamiből",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to have no more of something"
+"d": "to have no more of something",
+"e": "We've [run out of] milk."
 },
 {
 "w": "put off",
 "hu": "elhalaszt",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to change something to a later time"
+"d": "to change something to a later time",
+"e": "I always [put off] my homework until Sunday evening."
 },
 {
 "w": "work out",
 "hu": "jól alakul, sikerül",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to develop in a successful way"
+"d": "to develop in a successful way",
+"e": "Everything [worked out] well in the end."
 },
 {
 "w": "come round",
 "hu": "átjön, meglátogat",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to visit someone at their home"
+"d": "to visit someone at their home",
+"e": "My friends [came round] to watch a film."
 },
 {
 "w": "hear from",
 "hu": "hírt kap valakitől",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to get a message or call from someone"
+"d": "to get a message or call from someone",
+"e": "Have you [heard from] Anna recently?"
 },
 {
 "w": "get on with",
 "hu": "halad valamivel",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to make progress with something"
+"d": "to make progress with something",
+"e": "How are you [getting on with] your project?"
 },
 {
 "w": "hand over",
 "hu": "átad",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to give something officially to someone"
+"d": "to give something officially to someone",
+"e": "Please [hand over] your phones before the test."
 },
 {
 "w": "carry out",
 "hu": "elvégez, végrehajt",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to do a task"
+"d": "to do a task",
+"e": "The students [carried out] an experiment."
 },
 {
 "w": "take on",
 "hu": "elvállal",
 "l": "8.5",
 "c": "phrasal verb",
-"d": "to agree to do a job or a responsibility"
+"d": "to agree to do a job or a responsibility",
+"e": "I [took on] too much work this week."
 },
 {
 "w": "last-minute",
@@ -7498,7 +8999,9 @@ export const BOOK_DATA = {
 "l": "8.5",
 "c": "adj",
 "x": "booster",
-"d": "done at the latest possible time"
+"d": "done at the latest possible time",
+"e": "I did a [last-minute] revision before the test.",
+"s": "oOo"
 },
 {
 "w": "dull",
@@ -7506,7 +9009,8 @@ export const BOOK_DATA = {
 "l": "8.5",
 "c": "adj",
 "x": "booster",
-"d": "boring"
+"d": "boring",
+"e": "The lesson was so [dull] that I nearly fell asleep."
 },
 {
 "w": "sensible",
@@ -7514,7 +9018,9 @@ export const BOOK_DATA = {
 "l": "8.5",
 "c": "adj",
 "x": "booster",
-"d": "practical and showing good judgement"
+"d": "practical and showing good judgement",
+"e": "That's a [sensible] idea.",
+"s": "Ooo"
 },
 {
 "w": "honest",
@@ -7522,7 +9028,9 @@ export const BOOK_DATA = {
 "l": "8.5",
 "c": "adj",
 "x": "booster",
-"d": "telling the truth"
+"d": "telling the truth",
+"e": "Thank you for being [honest] with me.",
+"s": "Oo"
 },
 {
 "w": "well-organised",
@@ -7530,42 +9038,51 @@ export const BOOK_DATA = {
 "l": "8.5",
 "c": "adj",
 "x": "booster",
-"d": "good at planning and keeping things in order"
+"d": "good at planning and keeping things in order",
+"e": "The school trip was very [well-organised]."
 },
 {
 "w": "caretaker",
 "hu": "gondnok",
 "l": "8.7",
 "c": "noun",
-"d": "a person whose job is to look after a building"
+"d": "a person whose job is to look after a building",
+"e": "The school [caretaker] fixed the broken window.",
+"s": "Ooo"
 },
 {
 "w": "remote",
 "hu": "távoli, elszigetelt",
 "l": "8.7",
 "c": "adj",
-"d": "far away from towns and other people"
+"d": "far away from towns and other people",
+"e": "They live on a [remote] island with only fifty people.",
+"s": "oO"
 },
 {
 "w": "rough",
 "hu": "viharos, zord (tenger)",
 "l": "8.7",
 "c": "adj",
-"d": "(of the sea) with big waves because of strong wind"
+"d": "(of the sea) with big waves because of strong wind",
+"e": "The sea was too [rough] for the boat to sail."
 },
 {
 "w": "sandy",
 "hu": "homokos",
 "l": "8.7",
 "c": "adj",
-"d": "covered with sand"
+"d": "covered with sand",
+"e": "We walked along a long [sandy] beach.",
+"s": "Oo"
 },
 {
 "w": "be fed up with",
 "hu": "elege van valamiből",
 "l": "8.7",
 "c": "phrase",
-"d": "to be bored and unhappy with something"
+"d": "to be bored and unhappy with something",
+"e": "I [am fed up with] all this homework!"
 }
 ],
 "jeopardy": [
@@ -7872,6 +9389,116 @@ export const BOOK_DATA = {
 "w": "Reykjavik",
 "en": "the capital and largest city of Iceland",
 "hu": "Reykjavík"
+}
+],
+"texts": [
+{
+"l": "8.1",
+"title": "My summer job",
+"v": 1,
+"text": "Last summer I had a part-time job in a café. I served customers, took orders and worked on the checkout. It was tiring because I was on my feet all day, and sometimes it was stressful when the café was busy. But I earned some money, I worked in a team, and I learned a lot."
+},
+{
+"l": "8.1",
+"title": "Summer job adverts",
+"v": 2,
+"text": "Lifeguard wanted – July and August. You must be a strong swimmer. Shop assistant needed – part-time, weekends only. Friendly and creative people welcome. Dog walker – look after two friendly dogs, mornings. Café staff – serve customers and take orders; be ready to be on your feet all day!"
+},
+{
+"l": "8.2",
+"title": "A bad first day",
+"v": 1,
+"text": "When I arrived at the café on my first day, the other waiters had already started work. I realised I had forgotten my uniform at home! Then I dropped a cup because I had never carried so many plates before. By the end of the day, I was tired, but the manager said I had done well."
+},
+{
+"l": "8.2",
+"title": "The lost key",
+"v": 2,
+"text": "When I got home, I realised I had lost my key. I had put it in my bag in the morning, but now it wasn't there. I called my mum, but she had already left for work. Then I remembered: I had taken my bag out at the café. I ran back, and the waiter had kept it for me!"
+},
+{
+"l": "8.3",
+"title": "Lost jobs",
+"v": 1,
+"text": "Many jobs from the past don't exist anymore. Before electric street lights, lamplighters walked around the city every evening and lit the lamps. Before alarm clocks, some people's job was to knock on windows in the morning to wake people up. Today, machines do many of these jobs. Which jobs will disappear in the future?"
+},
+{
+"l": "8.3",
+"title": "The town crier",
+"v": 2,
+"text": "Before newspapers and radio, many towns had a town crier. He walked through the streets ringing a bell and shouting the news. People came out of their houses to listen. He told them about new laws, markets and important events. Today, some towns still have a town crier, but only for festivals."
+},
+{
+"l": "8.4",
+"title": "What are your strengths?",
+"v": 1,
+"text": "Everyone has different strengths. Mia is very organised – she always knows where everything is. Ben is sociable and loves working with people. Lili is reliable: if she promises to do something, she does it. Tom is focused and can work for hours without stopping. What are your strengths, and which job would suit you?"
+},
+{
+"l": "8.4",
+"title": "Which job is right for you?",
+"v": 2,
+"text": "If you're creative, you might enjoy a job in design or photography. If you're sociable, you could work in a shop or a hotel. Reliable and organised people often make great team leaders. And if you're focused and enjoy solving problems, maybe you'll become an engineer or a programmer."
+},
+{
+"l": "8.5",
+"title": "Stop putting it off!",
+"v": 1,
+"text": "I always put off my homework. I say, \"I'll do it later,\" but then time goes by and I run out of time. Last week I took on too much and couldn't finish everything. So I made a new plan: I write down my tasks every morning and get on with the most difficult one first. It's working out well!"
+},
+{
+"l": "8.5",
+"title": "A procrastinator's diary",
+"v": 2,
+"text": "Monday: I'll start my project later. Tuesday: I put it off again – I watched a series instead. Wednesday: A friend came round, so no work. Thursday: Time went by so fast! Friday: I ran out of time and finished it at midnight. Next time I'll get on with it on Monday!"
+},
+{
+"l": "8.6",
+"title": "What did they say?",
+"v": 1,
+"text": "Yesterday my teacher said that the test was on Friday. She told us that we had to revise chapter eight. My friend said she didn't understand the passive. I told her that I would help her after school. Then my mum called and said she was going to be late, so I made dinner."
+},
+{
+"l": "8.6",
+"title": "An interview with a lifeguard",
+"v": 2,
+"text": "We asked a lifeguard about her job. She said she loved working outside. She told us that she had worked at the pool for three years. She said the job was sometimes stressful because she had to watch hundreds of swimmers. She said that she was going to study medicine next year."
+},
+{
+"l": "8.7",
+"title": "A job on an island",
+"v": 1,
+"text": "Imagine a job as a caretaker on a remote island. You live in a small house near a sandy beach. Your job is to look after the island, help visitors and write a blog about the wildlife. Sounds perfect? But the sea is often rough, and sometimes no boats arrive for weeks. Some caretakers get fed up with being alone."
+},
+{
+"l": "8.7",
+"title": "A job testing water slides",
+"v": 2,
+"text": "Some people have unusual dream jobs. One young man travels around the world and tests water slides in holiday parks. He checks if they're safe and fun, and writes reports. He says it sounds easy, but it's hard work – he goes down the slides many times a day, in rain or sun!"
+},
+{
+"l": "8.8",
+"title": "Two places to study",
+"v": 1,
+"text": "Both photos show places to study. In the first photo, a student is working alone in a quiet library. In the second one, a group of students are studying together in a café. The library looks calmer, but the café looks more fun. Personally, I prefer studying with friends, because we can help each other."
+},
+{
+"l": "8.8",
+"title": "Two summer jobs",
+"v": 2,
+"text": "Both photos show teenagers working in the summer. In the first picture, a boy is working in a busy café. In the second one, a girl is looking after children at a camp. The café job looks more stressful, but the camp looks tiring too. I'd prefer the camp because I love working with children."
+},
+{
+"l": "8.9",
+"title": "Application: lifeguard",
+"v": 1,
+"text": "Dear Sir or Madam, I am writing to apply for the job of lifeguard at your swimming pool, which I saw on your website. I am sixteen years old and I am an excellent swimmer. Last summer I worked at a children's camp, so I am used to working with young people. I am reliable and well-organised. I look forward to hearing from you. Yours faithfully, Anna Kovács"
+},
+{
+"l": "8.9",
+"title": "Application: shop assistant",
+"v": 2,
+"text": "Dear Sir or Madam, I am writing to apply for the part-time shop assistant job I saw in your shop window. I am seventeen and I am a student at a secondary school. I am sociable, reliable and I enjoy working with people. I am available at weekends. I look forward to hearing from you. Yours faithfully, Bence Szabó"
 }
 ]
 }
@@ -8387,5 +10014,1296 @@ export const IRREGULAR = [
 "ps": "wrote",
 "pp": "written",
 "hu": "ír"
+}
+]
+
+// Sound Code: fonetikus átírás 7 szinten (wrong: két hibás átírás) és minimálpárok
+export const PHONEMIC = [
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "bed",
+"ipa": "/bed/",
+"hu": "ágy",
+"x": [
+"/bæd/",
+"/bɪd/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "pen",
+"ipa": "/pen/",
+"hu": "toll",
+"x": [
+"/pɪn/",
+"/pæn/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "desk",
+"ipa": "/desk/",
+"hu": "íróasztal",
+"x": [
+"/dæsk/",
+"/dɪsk/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "red",
+"ipa": "/red/",
+"hu": "piros",
+"x": [
+"/rɪd/",
+"/ræd/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "sit",
+"ipa": "/sɪt/",
+"hu": "ül",
+"x": [
+"/set/",
+"/siːt/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "big",
+"ipa": "/bɪɡ/",
+"hu": "nagy",
+"x": [
+"/bɪdʒ/",
+"/bɪk/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "film",
+"ipa": "/fɪlm/",
+"hu": "film",
+"x": [
+"/felm/",
+"/fiːlm/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "milk",
+"ipa": "/mɪlk/",
+"hu": "tej",
+"x": [
+"/melk/",
+"/miːlk/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "hot",
+"ipa": "/hɒt/",
+"hu": "forró",
+"x": [
+"/hʌt/",
+"/hɔːt/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "dog",
+"ipa": "/dɒɡ/",
+"hu": "kutya",
+"x": [
+"/dɒdʒ/",
+"/dɔːɡ/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "clock",
+"ipa": "/klɒk/",
+"hu": "óra (fali)",
+"x": [
+"/klʌk/",
+"/klɔːk/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "put",
+"ipa": "/pʊt/",
+"hu": "tesz",
+"x": [
+"/pʌt/",
+"/puːt/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "book",
+"ipa": "/bʊk/",
+"hu": "könyv",
+"x": [
+"/buːk/",
+"/bʌk/"
+]
+},
+{
+"lv": 1,
+"name": "Short vowels and familiar consonants",
+"new": "e ɪ ɒ ʊ ɡ",
+"w": "foot",
+"ipa": "/fʊt/",
+"hu": "lábfej",
+"x": [
+"/fʌt/",
+"/fuːt/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "see",
+"ipa": "/siː/",
+"hu": "lát",
+"x": [
+"/seɪ/",
+"/sɪ/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "seat",
+"ipa": "/siːt/",
+"hu": "ülés",
+"x": [
+"/seɪt/",
+"/sɪt/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "tree",
+"ipa": "/triː/",
+"hu": "fa",
+"x": [
+"/treɪ/",
+"/trɪ/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "car",
+"ipa": "/kɑː/",
+"hu": "autó",
+"x": [
+"/kæ/",
+"/kʌ/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "park",
+"ipa": "/pɑːk/",
+"hu": "park",
+"x": [
+"/pʌk/",
+"/pæk/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "horse",
+"ipa": "/hɔːs/",
+"hu": "ló",
+"x": [
+"/həʊs/",
+"/hɒs/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "door",
+"ipa": "/dɔː/",
+"hu": "ajtó",
+"x": [
+"/dəʊ/",
+"/dɒ/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "food",
+"ipa": "/fuːd/",
+"hu": "étel",
+"x": [
+"/fjuːd/",
+"/fʊd/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "school",
+"ipa": "/skuːl/",
+"hu": "iskola",
+"x": [
+"/skʊl/",
+"/skjuːl/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "bird",
+"ipa": "/bɜːd/",
+"hu": "madár",
+"x": [
+"/bed/",
+"/bɔːd/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "girl",
+"ipa": "/ɡɜːl/",
+"hu": "lány",
+"x": [
+"/ɡɔːl/",
+"/ɡel/"
+]
+},
+{
+"lv": 2,
+"name": "Long vowels (ː)",
+"new": "iː ɑː ɔː uː ɜː",
+"w": "first",
+"ipa": "/fɜːst/",
+"hu": "első",
+"x": [
+"/fɔːst/",
+"/fest/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "ship",
+"ipa": "/ʃɪp/",
+"hu": "hajó",
+"x": [
+"/sɪp/",
+"/tʃɪp/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "shop",
+"ipa": "/ʃɒp/",
+"hu": "bolt",
+"x": [
+"/tʃɒp/",
+"/sɒp/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "fish",
+"ipa": "/fɪʃ/",
+"hu": "hal",
+"x": [
+"/fɪtʃ/",
+"/fɪs/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "chips",
+"ipa": "/tʃɪps/",
+"hu": "sült krumpli",
+"x": [
+"/dʒɪps/",
+"/ʃɪps/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "cheese",
+"ipa": "/tʃiːz/",
+"hu": "sajt",
+"x": [
+"/ʃiːz/",
+"/dʒiːz/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "jeans",
+"ipa": "/dʒiːnz/",
+"hu": "farmer",
+"x": [
+"/tʃiːnz/",
+"/ʒiːnz/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "job",
+"ipa": "/dʒɒb/",
+"hu": "munka",
+"x": [
+"/tʃɒb/",
+"/ʒɒb/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "bridge",
+"ipa": "/brɪdʒ/",
+"hu": "híd",
+"x": [
+"/brɪtʃ/",
+"/brɪʒ/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "sing",
+"ipa": "/sɪŋ/",
+"hu": "énekel",
+"x": [
+"/sɪŋɡ/",
+"/sɪn/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "long",
+"ipa": "/lɒŋ/",
+"hu": "hosszú",
+"x": [
+"/lɒn/",
+"/lɒŋɡ/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "yes",
+"ipa": "/jes/",
+"hu": "igen",
+"x": [
+"/dʒes/",
+"/ʒes/"
+]
+},
+{
+"lv": 3,
+"name": "New consonant symbols",
+"new": "ʃ tʃ dʒ ŋ j",
+"w": "use",
+"ipa": "/juːz/",
+"hu": "használ",
+"x": [
+"/dʒuːz/",
+"/ʒuːz/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "think",
+"ipa": "/θɪŋk/",
+"hu": "gondol",
+"x": [
+"/sɪŋk/",
+"/tɪŋk/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "three",
+"ipa": "/θriː/",
+"hu": "három",
+"x": [
+"/sriː/",
+"/triː/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "bath",
+"ipa": "/bɑːθ/",
+"hu": "fürdés, kád",
+"x": [
+"/bɑːs/",
+"/bɑːt/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "this",
+"ipa": "/ðɪs/",
+"hu": "ez",
+"x": [
+"/dɪs/",
+"/zɪs/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "then",
+"ipa": "/ðen/",
+"hu": "akkor",
+"x": [
+"/zen/",
+"/den/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "wet",
+"ipa": "/wet/",
+"hu": "nedves",
+"x": [
+"/fet/",
+"/vet/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "week",
+"ipa": "/wiːk/",
+"hu": "hét",
+"x": [
+"/fiːk/",
+"/viːk/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "walk",
+"ipa": "/wɔːk/",
+"hu": "sétál",
+"x": [
+"/fɔːk/",
+"/vɔːk/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "bad",
+"ipa": "/bæd/",
+"hu": "rossz",
+"x": [
+"/bed/",
+"/bʌd/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "cat",
+"ipa": "/kæt/",
+"hu": "macska",
+"x": [
+"/ket/",
+"/kʌt/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "map",
+"ipa": "/mæp/",
+"hu": "térkép",
+"x": [
+"/mep/",
+"/mʌp/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "cup",
+"ipa": "/kʌp/",
+"hu": "csésze",
+"x": [
+"/kæp/",
+"/kɑːp/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "bus",
+"ipa": "/bʌs/",
+"hu": "busz",
+"x": [
+"/bæs/",
+"/bɑːs/"
+]
+},
+{
+"lv": 4,
+"name": "The tricky ones for Hungarians",
+"new": "θ ð w æ ʌ",
+"w": "much",
+"ipa": "/mʌtʃ/",
+"hu": "sok",
+"x": [
+"/mɑːtʃ/",
+"/mætʃ/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "teacher",
+"ipa": "/ˈtiːtʃə/",
+"hu": "tanár",
+"x": [
+"/tiːˈtʃə/",
+"/ˈtiːtʃʌ/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "doctor",
+"ipa": "/ˈdɒktə/",
+"hu": "orvos",
+"x": [
+"/dɒkˈtə/",
+"/ˈdɒkte/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "sister",
+"ipa": "/ˈsɪstə/",
+"hu": "lánytestvér",
+"x": [
+"/sɪsˈtə/",
+"/ˈsɪstʌ/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "banana",
+"ipa": "/bəˈnɑːnə/",
+"hu": "banán",
+"x": [
+"/ˈbænɑːnə/",
+"/bəˈnɑːnʌ/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "again",
+"ipa": "/əˈɡen/",
+"hu": "újra",
+"x": [
+"/ˈeɡen/",
+"/eˈɡen/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "collect",
+"ipa": "/kəˈlekt/",
+"hu": "gyűjt",
+"x": [
+"/ˈkɒlekt/",
+"/kʌˈlekt/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "computer",
+"ipa": "/kəmˈpjuːtə/",
+"hu": "számítógép",
+"x": [
+"/ˈkɒmpjuːtə/",
+"/kəmˈpjuːtʌ/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "canteen",
+"ipa": "/kænˈtiːn/",
+"hu": "menza",
+"x": [
+"/ˈkæntiːn/",
+"/kenˈtiːn/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "pottery",
+"ipa": "/ˈpɒtəri/",
+"hu": "fazekasság",
+"x": [
+"/pɒˈteri/",
+"/ˈpɒteri/"
+]
+},
+{
+"lv": 5,
+"name": "Schwa (ə) and stress (ˈ)",
+"new": "ə ˈ",
+"w": "salad",
+"ipa": "/ˈsæləd/",
+"hu": "saláta",
+"x": [
+"/səˈlæd/",
+"/ˈsæled/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "day",
+"ipa": "/deɪ/",
+"hu": "nap",
+"x": [
+"/daɪ/",
+"/de/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "rain",
+"ipa": "/reɪn/",
+"hu": "eső",
+"x": [
+"/raɪn/",
+"/ren/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "my",
+"ipa": "/maɪ/",
+"hu": "az én …-m",
+"x": [
+"/meɪ/",
+"/mɔɪ/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "bike",
+"ipa": "/baɪk/",
+"hu": "bicikli",
+"x": [
+"/beɪk/",
+"/bɔɪk/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "boy",
+"ipa": "/bɔɪ/",
+"hu": "fiú",
+"x": [
+"/baɪ/",
+"/bɔː/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "now",
+"ipa": "/naʊ/",
+"hu": "most",
+"x": [
+"/nɔː/",
+"/nəʊ/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "house",
+"ipa": "/haʊs/",
+"hu": "ház",
+"x": [
+"/həʊs/",
+"/hɔːs/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "go",
+"ipa": "/ɡəʊ/",
+"hu": "megy",
+"x": [
+"/ɡɔː/",
+"/ɡaʊ/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "phone",
+"ipa": "/fəʊn/",
+"hu": "telefon",
+"x": [
+"/fɔːn/",
+"/faʊn/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "here",
+"ipa": "/hɪə/",
+"hu": "itt",
+"x": [
+"/heə/",
+"/hiː/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "hair",
+"ipa": "/heə/",
+"hu": "haj",
+"x": [
+"/hɪə/",
+"/he/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "chair",
+"ipa": "/tʃeə/",
+"hu": "szék",
+"x": [
+"/tʃe/",
+"/tʃɪə/"
+]
+},
+{
+"lv": 6,
+"name": "Diphthongs (two sounds together)",
+"new": "eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə",
+"w": "tour",
+"ipa": "/tʊə/",
+"hu": "túra",
+"x": [
+"/tɔː/",
+"/tuː/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "weather",
+"ipa": "/ˈweðə/",
+"hu": "időjárás",
+"x": [
+"/ˈfeðə/",
+"/ˈwɪðə/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "healthy",
+"ipa": "/ˈhelθi/",
+"hu": "egészséges",
+"x": [
+"/ˈhelθaɪ/",
+"/ˈhelθe/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "through",
+"ipa": "/θruː/",
+"hu": "át, keresztül",
+"x": [
+"/θrʊ/",
+"/truː/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "thought",
+"ipa": "/θɔːt/",
+"hu": "gondolt",
+"x": [
+"/θəʊt/",
+"/sɔːt/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "journey",
+"ipa": "/ˈdʒɜːni/",
+"hu": "utazás",
+"x": [
+"/ˈdʒɜːnaɪ/",
+"/ˈdʒɜːne/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "neighbour",
+"ipa": "/ˈneɪbə/",
+"hu": "szomszéd",
+"x": [
+"/ˈneɪbe/",
+"/ˈnebə/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "mountain",
+"ipa": "/ˈmaʊntən/",
+"hu": "hegy",
+"x": [
+"/ˈməʊntən/",
+"/ˈmaʊnten/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "smoothie",
+"ipa": "/ˈsmuːði/",
+"hu": "smoothie",
+"x": [
+"/ˈsmuːðaɪ/",
+"/ˈsmuːðe/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "costume",
+"ipa": "/ˈkɒstjuːm/",
+"hu": "jelmez",
+"x": [
+"/ˈkɔːstjuːm/",
+"/ˈkɒstdʒuːm/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "glacier",
+"ipa": "/ˈɡlæsiə/",
+"hu": "gleccser",
+"x": [
+"/ˈɡlæsaɪə/",
+"/ˈɡlæseə/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "earthquake",
+"ipa": "/ˈɜːθkweɪk/",
+"hu": "földrengés",
+"x": [
+"/ˈeθkweɪk/",
+"/ˈɔːθkweɪk/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "television",
+"ipa": "/ˈtelɪvɪʒn/",
+"hu": "televízió",
+"x": [
+"/ˈtelɪvɪʃn/",
+"/ˈtelɪvɪdʒn/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "usually",
+"ipa": "/ˈjuːʒuəli/",
+"hu": "általában",
+"x": [
+"/ˈjuːʒuəle/",
+"/ˈjuːʒuəlaɪ/"
+]
+},
+{
+"lv": 7,
+"name": "Mixed: words from the units",
+"new": "ʒ i (all symbols)",
+"w": "vegetables",
+"ipa": "/ˈvedʒtəblz/",
+"hu": "zöldségek",
+"x": [
+"/ˈvetʃtəblz/",
+"/ˈveʒtəblz/"
+]
+}
+]
+
+export const MINIMAL_PAIRS = [
+{
+"lv": 2,
+"a": "ship",
+"ia": "/ʃɪp/",
+"b": "sheep",
+"ib": "/ʃiːp/",
+"c": "ɪ – iː"
+},
+{
+"lv": 2,
+"a": "sit",
+"ia": "/sɪt/",
+"b": "seat",
+"ib": "/siːt/",
+"c": "ɪ – iː"
+},
+{
+"lv": 2,
+"a": "full",
+"ia": "/fʊl/",
+"b": "fool",
+"ib": "/fuːl/",
+"c": "ʊ – uː"
+},
+{
+"lv": 2,
+"a": "pull",
+"ia": "/pʊl/",
+"b": "pool",
+"ib": "/puːl/",
+"c": "ʊ – uː"
+},
+{
+"lv": 2,
+"a": "shop",
+"ia": "/ʃɒp/",
+"b": "sport",
+"ib": "/spɔːt/",
+"c": "ɒ – ɔː"
+},
+{
+"lv": 3,
+"a": "sip",
+"ia": "/sɪp/",
+"b": "ship",
+"ib": "/ʃɪp/",
+"c": "s – ʃ"
+},
+{
+"lv": 3,
+"a": "sea",
+"ia": "/siː/",
+"b": "she",
+"ib": "/ʃiː/",
+"c": "s – ʃ"
+},
+{
+"lv": 3,
+"a": "ship",
+"ia": "/ʃɪp/",
+"b": "chip",
+"ib": "/tʃɪp/",
+"c": "ʃ – tʃ"
+},
+{
+"lv": 3,
+"a": "thin",
+"ia": "/θɪn/",
+"b": "thing",
+"ib": "/θɪŋ/",
+"c": "n – ŋ"
+},
+{
+"lv": 4,
+"a": "think",
+"ia": "/θɪŋk/",
+"b": "sink",
+"ib": "/sɪŋk/",
+"c": "θ – s"
+},
+{
+"lv": 4,
+"a": "three",
+"ia": "/θriː/",
+"b": "tree",
+"ib": "/triː/",
+"c": "θ – t"
+},
+{
+"lv": 4,
+"a": "thank",
+"ia": "/θæŋk/",
+"b": "tank",
+"ib": "/tæŋk/",
+"c": "θ – t"
+},
+{
+"lv": 4,
+"a": "mouth",
+"ia": "/maʊθ/",
+"b": "mouse",
+"ib": "/maʊs/",
+"c": "θ – s"
+},
+{
+"lv": 4,
+"a": "they",
+"ia": "/ðeɪ/",
+"b": "day",
+"ib": "/deɪ/",
+"c": "ð – d"
+},
+{
+"lv": 4,
+"a": "wet",
+"ia": "/wet/",
+"b": "vet",
+"ib": "/vet/",
+"c": "w – v"
+},
+{
+"lv": 4,
+"a": "west",
+"ia": "/west/",
+"b": "vest",
+"ib": "/vest/",
+"c": "w – v"
+},
+{
+"lv": 4,
+"a": "wine",
+"ia": "/waɪn/",
+"b": "vine",
+"ib": "/vaɪn/",
+"c": "w – v"
+},
+{
+"lv": 4,
+"a": "bad",
+"ia": "/bæd/",
+"b": "bed",
+"ib": "/bed/",
+"c": "æ – e"
+},
+{
+"lv": 4,
+"a": "man",
+"ia": "/mæn/",
+"b": "men",
+"ib": "/men/",
+"c": "æ – e"
+},
+{
+"lv": 4,
+"a": "cat",
+"ia": "/kæt/",
+"b": "cut",
+"ib": "/kʌt/",
+"c": "æ – ʌ"
+},
+{
+"lv": 4,
+"a": "cap",
+"ia": "/kæp/",
+"b": "cup",
+"ib": "/kʌp/",
+"c": "æ – ʌ"
+},
+{
+"lv": 4,
+"a": "hat",
+"ia": "/hæt/",
+"b": "hut",
+"ib": "/hʌt/",
+"c": "æ – ʌ"
+},
+{
+"lv": 6,
+"a": "walk",
+"ia": "/wɔːk/",
+"b": "work",
+"ib": "/wɜːk/",
+"c": "ɔː – ɜː"
+},
+{
+"lv": 6,
+"a": "bird",
+"ia": "/bɜːd/",
+"b": "bed",
+"ib": "/bed/",
+"c": "ɜː – e"
+},
+{
+"lv": 6,
+"a": "coat",
+"ia": "/kəʊt/",
+"b": "caught",
+"ib": "/kɔːt/",
+"c": "əʊ – ɔː"
+},
+{
+"lv": 6,
+"a": "here",
+"ia": "/hɪə/",
+"b": "hair",
+"ib": "/heə/",
+"c": "ɪə – eə"
+},
+{
+"lv": 6,
+"a": "pen",
+"ia": "/pen/",
+"b": "pain",
+"ib": "/peɪn/",
+"c": "e – eɪ"
 }
 ]

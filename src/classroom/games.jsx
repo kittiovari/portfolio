@@ -19,6 +19,18 @@ export const GAMES = [
   { id: 'volunteer', label: 'Volunteer speaking', note: 'One minute in front of the class – Be brave +½', art: 'energy', tool: 'speak', mode: 'volunteer', skills: ['speaking'] },
   { id: 'fluency', label: '4 / 3 / 2', note: 'The same story, less and less time', art: 'fastest', tool: 'speak', mode: 'fluency', skills: ['speaking'] },
   { id: 'circles', label: 'Conversation circles', note: 'New partner, new topic every round', art: 'speaking', tool: 'speak', mode: 'circles', skills: ['speaking', 'listening'] },
+  { id: 'gaptext', label: 'Gapped text', note: 'A lesson text with missing words – fill the gaps', art: 'reading', tool: 'text', mode: 'gaptext', skills: ['reading', 'vocabulary'] },
+  { id: 'order', label: 'Sentence order', note: 'Put the mixed-up sentences of a text in order', art: 'directions', tool: 'text', mode: 'order', skills: ['reading'] },
+  { id: 'tfrace', label: 'True / False race', note: 'Read fast – true or false?', art: 'fastest', soon: true, skills: ['reading'] },
+  { id: 'scan', label: 'Scan it!', note: 'Find the answer in the text – quick!', art: 'question', soon: true, skills: ['reading'] },
+  { id: 'dictogloss', label: 'Dictogloss', note: 'Listen twice, then rebuild the text in groups', art: 'headphones', tool: 'text', mode: 'dictogloss', skills: ['listening', 'writing'] },
+  { id: 'race', label: 'Sentence race', note: 'Mixed-up words – who says the sentence first?', art: 'fastest', tool: 'text', mode: 'race', skills: ['grammar'] },
+  { id: 'auction', label: 'Sentence auction', note: '100 points per team – buy only the correct sentences', art: 'ticket', tool: 'text', mode: 'auction', skills: ['grammar'] },
+  { id: 'tennis', label: 'Verb tennis', note: 'Irregular verbs: past simple and past participle, fast!', art: 'energy', tool: 'text', mode: 'tennis', skills: ['grammar', 'speaking'] },
+  { id: 'sound', label: 'Sound Code', note: 'Crack the phonemic code: read, choose, hear', art: 'pronunciation', tool: 'text', mode: 'sound', skills: ['pronunciation', 'listening'] },
+  { id: 'stress', label: 'Stress patterns', note: '●○ or ○●? Sort the words by their stress', art: 'pronunciation', tool: 'text', mode: 'stress', skills: ['pronunciation', 'listening'] },
+  { id: 'chain', label: 'Chain story', note: 'One sentence each – keep the tense, use the words', art: 'creative', tool: 'text', mode: 'chain', skills: ['speaking', 'grammar'] },
+  { id: 'story3', label: '3-minute story', note: 'Three words, three minutes – write in pairs', art: 'writing', tool: 'text', mode: 'story3', skills: ['writing', 'vocabulary'] },
 ]
 // a területek sorrendje és rövid leírása; csak az jelenik meg, amelyikhez van játék
 const SKILLS = [
@@ -26,7 +38,7 @@ const SKILLS = [
   { id: 'grammar', art: 'grammar', sub: 'Structures and mistakes' },
   { id: 'speaking', art: 'speaking', sub: 'Fluency and courage' },
   { id: 'listening', art: 'listening', sub: 'Understand what you hear' },
-  { id: 'writing', art: 'writing', sub: 'Spelling' },
+  { id: 'writing', art: 'writing', sub: 'Spelling and stories' },
   { id: 'reading', art: 'reading', sub: 'Texts of the unit' },
   { id: 'pronunciation', art: 'pronunciation', sub: 'Sounds and stress' },
 ].map((s) => ({ ...s, ...tagOf(s.id), games: GAMES.filter((g) => g.skills.includes(s.id)) })).filter((s) => s.games.length)
@@ -39,7 +51,7 @@ export function GamesMenu({ onPick, onClose }) {
           <li key={s.id}>
             <button type="button" onClick={() => onPick(s.id)} style={{ '--gc': s.color }}>
               <span className="cr-games__ic"><Art name={s.art} className="cr-art" /></span>
-              <span><b>{s.label}</b><small>{s.sub} · {s.games.length} game{s.games.length > 1 ? 's' : ''}</small></span>
+              <span><b>{s.label}</b><small>{s.sub} · {s.games.filter((g) => !g.soon).length} game{s.games.filter((g) => !g.soon).length === 1 ? '' : 's'}</small></span>
               <span className="cr-games__n" aria-hidden>›</span>
             </button>
           </li>
@@ -67,7 +79,8 @@ export function SkillGames({ skill, onPlay, onBack, onClose }) {
         <ul className="cr-skg__grid">
           {s.games.map((g, i) => (
             <motion.li key={g.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.05 }}>
-              <motion.button type="button" onClick={() => onPlay(g)} whileHover="hover" whileTap={{ scale: 0.97 }}>
+              <motion.button type="button" className={g.soon ? 'is-soon' : ''} disabled={g.soon} onClick={() => onPlay(g)} whileHover={g.soon ? undefined : 'hover'} whileTap={g.soon ? undefined : { scale: 0.97 }}>
+                {g.soon && <span className="cr-skg__soon">Coming soon</span>}
                 <motion.span className="cr-skg__gart" variants={{ hover: { rotate: [0, -8, 6, 0], scale: 1.1, transition: { duration: 0.45 } } }}><Art name={g.art} className="cr-art" /></motion.span>
                 <b>{g.label}</b>
                 <small>{g.note}</small>
