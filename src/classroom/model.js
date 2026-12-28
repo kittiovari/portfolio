@@ -95,12 +95,6 @@ export function pickName(s, students = []) {
 export const fullName = (s) => [s.last, s.first].filter(Boolean).join(' ')
 export const shortName = (s) => `${s.first}${s.last ? ` ${s.last[0]}.` : ''}`
 
-// ── Pontok ──
-export function pointsBy(events) {
-  const map = {}
-  for (const e of events) map[e.s] = (map[e.s] || 0) + e.v
-  return map
-}
 
 // ── Dátumok ──
 export const dayKey = (d = new Date()) => {
@@ -108,39 +102,9 @@ export const dayKey = (d = new Date()) => {
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`
 }
 
-const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
-const startOfWeek = (d) => {
-  const s = startOfDay(d)
-  const wd = (s.getDay() + 6) % 7 // hétfő = 0
-  s.setDate(s.getDate() - wd)
-  return s
-}
 
-export const RANGES = [
-  { id: 'today', label: 'Today' },
-  { id: 'yesterday', label: 'Yesterday' },
-  { id: 'week', label: 'This week' },
-  { id: 'lastweek', label: 'Last week' },
-  { id: 'month', label: 'This month' },
-  { id: 'lastmonth', label: 'Last month' },
-  { id: 'all', label: 'All time' },
-]
 
-export function rangeBounds(id, now = new Date()) {
-  const today = startOfDay(now)
-  const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
-  switch (id) {
-    case 'today': return [today, add(today, 1)]
-    case 'yesterday': return [add(today, -1), today]
-    case 'week': return [startOfWeek(now), add(startOfWeek(now), 7)]
-    case 'lastweek': return [add(startOfWeek(now), -7), startOfWeek(now)]
-    case 'month': return [new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth() + 1, 1)]
-    case 'lastmonth': return [new Date(now.getFullYear(), now.getMonth() - 1, 1), new Date(now.getFullYear(), now.getMonth(), 1)]
-    default: return [new Date(0), new Date(8.64e15)]
-  }
-}
 
-export const inRange = (t, [from, to]) => t >= from.getTime() && t < to.getTime()
 
 // ── Óraterv ──
 // doc.schedule = [{ id, day: 1–6 (hétfő = 1), time: 'HH:MM' }]  – heti órarend
@@ -205,9 +169,6 @@ export const FIXED = {
   reflection: { minutes: 2, aim: 'Overall evaluation', org: 'individual', tags: ['reflection'] },
 }
 const fixedItem = (role) => ({ id: `fixed-${role}`, role, activity: '', equipment: '', resources: [], done: false, ...FIXED[role] })
-export const reflectionItem = () => fixedItem('reflection')
-export const warmerItem = () => fixedItem('warmer')
-export const hwReviewItem = () => fixedItem('hwreview')
 
 // Régi tervek fix lépéseinek felismerése + a hiányzók pótlása.
 // A sorrend szabad (a tanár bármit átrendezhet): a meglévő lépések a helyükön maradnak,
@@ -248,7 +209,6 @@ export function withSkeleton(plan) {
   return { ...plan, items }
 }
 export const ROLE_LABELS = { attendance: 'Attendance', warmer: 'Warmer', hwreview: 'Homework review', homework: 'Next homework', extra: 'Extra task', reflection: 'Overall evaluation' }
-export const isFixed = (it) => Boolean(it.role)
 // házi feladat: a fix „Next homework” lépés vagy bármelyik további, házinak jelölt lépés
 // (egy órán több is lehet, bárhol az óra menetében – a diákoldalon egy blokkban látszanak)
 export const isHomeworkItem = (it) => it?.role === 'homework' || (!it?.role && Boolean(it?.tags?.includes('homework')))
@@ -291,10 +251,6 @@ export const POINT_RULES = {
   hwreview: ['hw_done', 'no_hw', 'perfect_hw', 'extra_hw'],
   attendance: ['late', 'quizlet'],
 }
-// A tanár által szerkesztett szabályok: doc.pointRules[ctx] = [skill id-k]; ha nincs, az alapértelmezés.
-// A Homework review és az Attendance kötött folyamat (kész / nincs házi / bónusz, késés / Quizlet): ott a tételek
-// törölhetők (és visszatehetők), de csak az alapértelmezettek – a lépés ezekhez köti a pontadást.
-export const RULE_FIXED = ['hwreview', 'attendance']
 export function ruleSkills(doc, ctx) {
   const ids = doc?.pointRules?.[ctx]
   if (Array.isArray(ids)) {
@@ -305,13 +261,6 @@ export function ruleSkills(doc, ctx) {
 }
 // Szerepel-e az adott kategória (key) a lépés szabályai között? (pl. ruleHas(doc, 'attendance', 'late'))
 export const ruleHas = (doc, ctx, key) => ruleSkills(doc, ctx).some((k) => k.key === key)
-export const RULE_LABELS = {
-  frontal: 'Frontal work', individual: 'Individual work', pairs: 'Pair work', groups: 'Group work',
-  reflection: 'Overall evaluation', hwreview: 'Homework review', attendance: 'Attendance',
-}
-// Követett viselkedések (statisztika és E-Kréta-küszöbök)
-export const TRACKED = ['passivity', 'disruptive', 'extra_hw', 'active', 'late', 'no_hw', 'missing_eq']
-export const THRESHOLDS = [3, 5, 10]
 
 // A hiányzó kategóriák pótlása és a meglévők kulcsolása (egyszer, betöltéskor)
 export function ensureSkills(doc) {
@@ -349,12 +298,6 @@ export function ensureCodes(doc) {
 }
 export const skillByKey = (doc, key) => [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])].find((k) => k.key === key)
 
-// Az adott lépésnél adható pontok (a munkaforma szerint; Future homeworknél nincs)
-export function stepSkills(doc, item) {
-  if (!item || isHomeworkItem(item) || item.role === 'extra' || item.role === 'attendance' || item.role === 'hwreview') return []
-  const rule = item.role === 'reflection' ? 'reflection' : item.org
-  return ruleSkills(doc, rule)
-}
 const hasContent = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length)
 
 export const newItem = () => ({ id: uid(), minutes: 5, aim: '', activity: '', org: '', equipment: '', tags: [], resources: [], done: false })
@@ -558,13 +501,6 @@ export const lessonLabel = (key, opts = { weekday: 'short', day: 'numeric', mont
   return `${d} · ${start}${p >= 0 ? ` · ${periodLabel(p)}` : ''}${short}`
 }
 
-// ── Jelenlét ──
-export const ATTENDANCE = {
-  present: { label: 'Present', next: 'absent' },
-  absent: { label: 'Absent', next: 'late' },
-  late: { label: 'Late', next: 'left' },
-  left: { label: 'Left early', next: 'present' },
-}
 export const isAbsent = (doc, id, day = dayKey()) => doc.attendance?.[day]?.[id] === 'absent'
 
 // ── Csoportkészítés („ne kerüljenek egy csoportba” párokkal) ──
@@ -612,11 +548,6 @@ export function makeGroups(ids, size, avoid = []) {
   return best
 }
 
-// ── CSV export ──
-export function toCsv(rows) {
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
-  return '﻿' + rows.map((r) => r.map(esc).join(';')).join('\r\n')
-}
 
 export function download(name, text, type = 'text/csv;charset=utf-8') {
   const url = URL.createObjectURL(new Blob([text], { type }))

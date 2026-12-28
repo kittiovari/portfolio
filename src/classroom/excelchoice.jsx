@@ -47,7 +47,7 @@ function optionsOf(cur, metro) {
       { key: 'cancel', cls: 'is-card', ic: <span className="cr-xchoice__ic is-cancel"><CardMark on /></span>, raw: true, b: 'Cancel a yellow card', small: `${st.cardCount}/${CARD_PER_ONE} → ${st.cardCount - 1}/${CARD_PER_ONE} · no step this time` },
       { key: 'step', cls: 'is-step', ic: `+${fmtSteps(EXCEL_STEP)}`, b: `Take +${fmtSteps(EXCEL_STEP)} and move on`, small: `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos + EXCEL_STEP)}/${STEPS}${st.pos + EXCEL_STEP >= STEPS ? ' · finish!' : ''}` },
     ],
-    note: `The excellence counts towards the ${EXCEL_PER_FIVE}th either way${excelNow >= EXCEL_PER_FIVE ? ' – and this is the 5th!' : '.'}`,
+    note: `The excellence counts towards the ${EXCEL_PER_FIVE}th either way${excelNow >= EXCEL_PER_FIVE ? ` – and this is the ${EXCEL_PER_FIVE}th!` : '.'}`,
   }
 }
 

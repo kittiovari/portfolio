@@ -5,7 +5,6 @@ import { LevelBadge, BADGE } from './progress.jsx'
 import { sightsOf } from './cities.js'
 import { CityMap } from './citymap.jsx'
 import { LEVELS } from './levels.js'
-import { nameOf } from './model.js'
 
 /*
   English passport – minden beadott szorgalmi feladat és minden elért szint egy bélyeg.
@@ -210,7 +209,6 @@ const visaPlace = (l) => ({
 })
 // egy elfogadott szorgalmi annyi lépést (nevezetességet) ér, amennyit a tanár megadott (alap: 1)
 const stepsOf = (e) => Math.max(1, Math.min(5, Math.round(Number(e.sp) || 1)))
-export const extraCount = (events = []) => events.filter(isExtraSub).reduce((n, e) => n + stepsOf(e), 0)
 // Utazás: minden elfogadott szorgalmi a következő nevezetességhez visz; egy város 5–8 állomás.
 // Ha egy város minden állomása megvan → városbélyeg, és jön a következő város.
 export function journey(events = []) {
@@ -469,44 +467,3 @@ export async function downloadPassportPdf({ root, stamps, events, name, classLab
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
-// ── Tanári összesítő: minden diák aktuális XP-je, szintje és útlevele ──
-// Csak a tanárnak; ábécérendben (nincs rangsor). Egy sorra kattintva lenyílik a diák teljes útlevele.
-export function ClassPassports({ doc, classLabel = '' }) {
-  const [open, setOpen] = useState(null)
-  const coll = new Intl.Collator('hu', { sensitivity: 'base' })
-  const rows = [...doc.students].sort((a, b) => coll.compare(a.first, b.first) || coll.compare(a.last || '', b.last || '')).map((s) => {
-    const ev = doc.events.filter((e) => e.s === s.id)
-    return { s, ev, lv: levelInfo(ev), stamps: stampsOf(ev) }
-  })
-  return (
-    <div className="cr-classpass">
-      <p className="cr-muted">Current XP (positive points, all years), level and passport for each student – alphabetical, only you can see this overview.</p>
-      <ul>
-        {rows.map(({ s, ev, lv, stamps }) => {
-          const prevMin = lv.level ? lv.level.min : 0
-          const pct = lv.next ? Math.round(((lv.pts - prevMin) / (lv.next.min - prevMin)) * 100) : 100
-          const name = [s.last, s.first].filter(Boolean).join(' ')
-          return (
-            <li key={s.id} className={open === s.id ? 'is-open' : ''}>
-              <button className="cr-classpass__row" onClick={() => setOpen(open === s.id ? null : s.id)} aria-expanded={open === s.id}>
-                <span className="cr-classpass__who"><b>{nameOf(s)}</b><small>{s.last}</small></span>
-                <span className="cr-classpass__xp"><b>{lv.pts}</b><small>XP</small></span>
-                <span className="cr-classpass__lv">
-                  <LevelBadge id={lv.level?.id || 'start'} className="cr-art cr-art--sm" />
-                  <span><b>{lv.level?.name || 'Just starting'}</b>
-                    <i className="cr-classpass__bar"><i style={{ width: `${Math.max(4, pct)}%` }} /></i>
-                    <small>{lv.next ? `${lv.toNext} to ${lv.next.name}` : 'Top level'}</small></span>
-                </span>
-                <span className="cr-classpass__stamps" aria-label={`${stamps.length} stamps`}>
-                  {stamps.slice(-5).map((st, i) => <Stamp key={i} place={st.place} className="cr-classpass__stamp" />)}
-                  <small title={nextCity(ev) ? `${nextCity(ev).have} / ${nextCity(ev).need} sights of ${nextCity(ev).place.city}` : 'All cities visited'}>{stamps.length}<i className="cr-classpass__next">{nextCity(ev) ? `${nextCity(ev).have}/${nextCity(ev).need}` : 'all'}</i></small>
-                </span>
-              </button>
-              {open === s.id && <div className="cr-classpass__detail"><Passport events={ev} name={name} classLabel={classLabel} /></div>}
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
-}

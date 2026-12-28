@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { useTranslation } from '../i18n/LanguageContext.jsx'
+import { copyText } from '../utils/clipboard.js'
 import '../components/CV.css'
 
 function CV() {

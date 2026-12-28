@@ -346,8 +346,6 @@ export const ART = {
   ),
 }
 
-// Ikonválasztóhoz: a választható saját illusztrációk ('art:<név>' formában tárolva)
-export const ART_CHOICES = ['active', 'question', 'perfect_task', 'team1', 'team2', 'team3', 'creative', 'fastest', 'hw_done', 'perfect_hw', 'extra_hw', 'quizlet', 'star', 'trophy', 'directions', 'headphones', 'relax', 'energy', 'disruptive', 'passivity', 'missing_eq', 'late', 'no_hw', 'warning', 'bag']
 
 export function Art({ name, className = 'cr-art', title }) {
   const g = ART[name]
@@ -359,32 +357,8 @@ export function Art({ name, className = 'cr-art', title }) {
   )
 }
 
-// Egy pontkategória vagy esemény ikonja: kulcs → saját rajz; 'art:név' → rajz;
-// régi emoji → a hozzá legközelebbi rajz (vagy csillag/figyelmeztetés)
-const LEGACY = { '💡': 'active', '❓': 'question', '🎯': 'perfect_task', '🥇': 'team1', '🥈': 'team2', '🥉': 'team3', '🎨': 'creative', '⚡': 'fastest', '👍': 'hw_done', '📁': 'perfect_hw', '🌟': 'extra_hw', '⭐': 'star', '🛸': 'disruptive', '😶': 'passivity', '🧩': 'missing_eq', '⏰': 'late', '🗑️': 'no_hw', '🗑': 'no_hw', '🏆': 'trophy', '⚠️': 'warning', '👑': 'trophy' }
-export function artName({ key, icon, value } = {}) {
-  // a kézzel választott ikon az erősebb (a Point rules panelen bármelyik kategóriáé cserélhető)
-  if (typeof icon === 'string' && icon.startsWith('art:') && ART[icon.slice(4)]) return icon.slice(4)
-  if (key && ART[key]) return key
-  if (icon && LEGACY[icon]) return LEGACY[icon]
-  return value < 0 ? 'warning' : 'star'
-}
-export function SkillArt({ skill, className = 'cr-art' }) {
-  return <Art name={artName(skill || {})} className={className} />
-}
-// eseményhez: a kategória (e.k) kulcsa alapján
-export function EventArt({ doc, e, className = 'cr-art' }) {
-  const all = [...(doc?.skills?.positive || []), ...(doc?.skills?.negative || [])]
-  const sk = all.find((k) => k.id === e.k)
-  return <Art name={artName(sk || { key: e.auto === 'late' ? 'late' : null, icon: e.i, value: e.v })} className={className} />
-}
 export function fileArt(mime = '') {
   return mime.includes('pdf') ? 'pdf' : /word|opendocument\.text/.test(mime) ? 'doc' : /presentation|powerpoint/.test(mime) ? 'slides' : /sheet|excel/.test(mime) ? 'sheet' : 'file'
-}
-export function eventArtName(doc, e) {
-  const all = [...(doc?.skills?.positive || []), ...(doc?.skills?.negative || [])]
-  const sk = all.find((k) => k.id === e.k)
-  return artName(sk || { key: e.auto === 'late' ? 'late' : null, icon: e.i, value: e.v })
 }
 // Egy óralépés illusztrációja: a fix lépés szerepe, különben az első címke
 const STEP_ART = { attendance: 'attendance', warmer: 'warmup', hwreview: 'hw_done', homework: 'homework', extra: 'extra_hw', reflection: 'reflection', reading: 'reading', listening: 'listening', speaking: 'speaking', writing: 'writing', grammar: 'grammar', vocabulary: 'vocabulary', pronunciation: 'pronunciation' }

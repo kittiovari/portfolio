@@ -231,13 +231,6 @@ export const AVATAR_THEMES = [
   { id: 'food', label: 'Food & drinks', colors: ['#F6D2B5', '#F4AFC4', '#F7E3A3', '#C9A27E', '#A9D18E', '#9FD3E8', '#FBF6EC', '#E9B872'] },
   { id: 'tales', label: 'Fairy tales', colors: ['#F4AFC4', '#C3B0EA', '#9FD3E8', '#A9D18E', '#F7C873', '#F2A283', '#8FD6C3', '#E9D772'] },
 ]
-export const EXTRA_LABELS = {
-  monsters: ['None', 'Horns', 'Antenna', 'Ears'],
-  animals: ['None', 'Bow', 'Glasses', 'Scarf'],
-  fruits: ['None', 'Big leaf', 'Seeds', 'Shine'],
-  food: ['None', 'Cherry', 'Sprinkles', 'Steam'],
-  tales: ['None', 'Crown', 'Wand', 'Cape'],
-}
 
 // Az osztály avatar-családja (a lapon egyszer állítjuk be, minden avatar ezt követi)
 export const AvatarThemeContext = createContext('monsters')

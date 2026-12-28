@@ -56,12 +56,20 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
         <Row ic={<SparkIcon on />} out="+½ / +1" note="extra work" chips={[`max ${JOKER_CAP} / level`]} />
         <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note="excellence" chips={[<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /></>, <>cancels <CardIcon className="cr-book__mini" /></>]} />
       </Group>
-      <Group label="Homework" tone="hw">
-        <Row ic={<HwIcon state="done" />} out="+½" note="done" />
-        <Row ic={<HwIcon state="perfect" />} out="+1" note="flawless" />
-        <Row ic={<HwIcon state="missing" />} out="0" note="just counted" />
-        <Row ic={<FreeHwIcon />} out="0" note="free homework" chips={[<>not done → <CardIcon className="cr-book__mini" /></>]} bad />
-      </Group>
+      <section className="cr-book__group is-hw">
+        <h4 className="cr-book__label">Homework</h4>
+        <div className="cr-book__bad">
+          {/* fokozatok: hiányzik → kész → hibátlan */}
+          <ol className="cr-book__ladder cr-book__ladder--good" aria-label="Homework">
+            <li style={{ '--lv': 1 }}><HwIcon state="missing" /><small>missing</small><b>0</b><em>just counted</em></li>
+            <li style={{ '--lv': 2 }}><HwIcon state="done" /><small>done</small><b>+½</b></li>
+            <li style={{ '--lv': 3 }}><HwIcon state="perfect" /><small>flawless</small><b>+1</b></li>
+          </ol>
+          <ul className="cr-book__rows cr-book__rows--one">
+            <Row ic={<FreeHwIcon />} out="0" note="free homework" chips={[<>not done → <CardIcon className="cr-book__mini" /></>]} bad />
+          </ul>
+        </div>
+      </section>
       <section className="cr-book__group is-bad">
         <h4 className="cr-book__label">Behaviour</h4>
         <div className="cr-book__bad">

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { lessonLabel, splitKey, dayKey } from './model.js'
-import { CARD_PER_ONE, CARD_REASONS, EXCEL_STEP, MISS_PER_ONE, fmtSteps } from './track.js'
+import { CARD_PER_ONE, CARD_REASONS, EXCEL_STEP, fmtSteps } from './track.js'
 import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark } from './trackicons.jsx'
 
 /*

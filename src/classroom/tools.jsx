@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { Sheet, FullScreen, Icon, play } from './ui.jsx'
-import { dayKey, fmtTime, isAbsent, makeGroups, makeGroupsByCount, shortName, shuffle, sortStudents, uid, pickName, nameOf } from './model.js'
+import { dayKey, isAbsent, makeGroups, makeGroupsByCount, shortName, sortStudents, uid, nameOf } from './model.js'
 
 export const TOOLS = [
   { id: 'session', label: 'Timer & music', color: '#6A4BC4', icon: Icon.timer },
@@ -15,21 +15,6 @@ export const TOOLS = [
 ]
 const tool = (id) => TOOLS.find((t) => t.id === id)
 
-// ── Eszköztár ──
-export function Toolkit({ onPick, onClose }) {
-  return (
-    <Sheet title="Toolkit" onClose={onClose} wide>
-      <div className="cr-toolkit">
-        {TOOLS.map((t) => (
-          <button key={t.id} className="cr-tool" onClick={() => onPick(t.id)}>
-            <span className="cr-tool__icon" style={{ background: t.color, color: t.dark ? '#241422' : '#fff' }}><t.icon /></span>
-            <span className="cr-tool__label">{t.label}</span>
-          </button>
-        ))}
-      </div>
-    </Sheet>
-  )
-}
 
 // Visszaszámláló: endAt-hez mérve (a böngésző altatásakor sem csúszik el)
 export function useCountdown(initial, onDone) {
@@ -257,118 +242,5 @@ function AvoidPairs({ doc, update, color, onBack, onClose }) {
   )
 }
 
-// ── Utasítások ──
-export function DirectionsTool({ doc, update, onClose, onBack }) {
-  const t = tool('directions')
-  const [show, setShow] = useState(false)
-  const [step, setStep] = useState(0)
-  const [draft, setDraft] = useState('')
-  const items = doc.directions
-  const setItems = (fn) => update((d) => ({ ...d, directions: fn(d.directions) }))
 
-  if (show && items.length) {
-    return (
-      <FullScreen color={t.color} onClose={onClose}>
-        <ol className="cr-directions">
-          {items.map((it, i) => (
-            <li key={i} className={i === step ? 'is-current' : i < step ? 'is-done' : ''} onClick={() => setStep(i)}>
-              <span>{i < step ? '✓' : i + 1}</span>{it}
-            </li>
-          ))}
-        </ol>
-        <div className="cr-controls">
-          <button className="cr-ctrl" onClick={() => setStep((s) => Math.max(0, s - 1))} aria-label="Previous"><Icon.back /></button>
-          <button className="cr-ctrl cr-ctrl--main" onClick={() => setStep((s) => Math.min(items.length, s + 1))} aria-label="Next"><Icon.next /></button>
-          <button className="cr-ctrl" onClick={() => setShow(false)} aria-label="Edit"><Icon.pencil /></button>
-        </div>
-      </FullScreen>
-    )
-  }
-  return (
-    <Sheet title={t.label} color={t.color} icon={<t.icon />} onClose={onClose} onBack={onBack}>
-      <ol className="cr-editlist">
-        {items.map((it, i) => (
-          <li key={i}>
-            <span>{i + 1}.</span>
-            <input value={it} onChange={(e) => setItems((l) => l.map((x, j) => (j === i ? e.target.value : x)))} aria-label={`Step ${i + 1}`} />
-            <button className="cr-iconbtn cr-iconbtn--sm" aria-label="Delete" onClick={() => setItems((l) => l.filter((_, j) => j !== i))}><Icon.close /></button>
-          </li>
-        ))}
-      </ol>
-      <form className="cr-addrow" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) { setItems((l) => [...l, draft.trim()]); setDraft('') } }}>
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="New step…" />
-        <button className="cr-btn" type="submit"><Icon.plus />Add</button>
-      </form>
-      <div className="cr-form__actions">
-        <span className="cr-spacer" />
-        <button className="cr-btn cr-btn--primary" disabled={!items.length} onClick={() => { setStep(0); setShow(true) }}><Icon.play />Present</button>
-      </div>
-    </Sheet>
-  )
-}
 
-// ── Gondold – Párban – Oszd meg ──
-const PHASES = [
-  { key: 'think', label: 'Think it over!', sub: 'Alone, in silence' },
-  { key: 'pair', label: 'Discuss with your partner!', sub: 'In pairs' },
-  { key: 'share', label: 'Share with the class!', sub: 'Together' },
-]
-export function TpsTool({ doc, update, onClose, onBack }) {
-  const t = tool('tps')
-  const [run, setRun] = useState(false)
-  const tps = doc.tps
-  const setDur = (k, min) => update((d) => ({ ...d, tps: { ...d.tps, [k]: Math.max(10, Math.round(min * 60)) } }))
-  if (run) return <TpsRun doc={doc} color={t.color} onClose={onClose} />
-  return (
-    <Sheet title={t.label} color={t.color} icon={<t.icon />} onClose={onClose} onBack={onBack}>
-      <div className="cr-tps-setup">
-        {PHASES.map((p, i) => (
-          <label key={p.key} className="cr-field cr-field--inline">
-            <span><b>{i + 1}.</b> {p.label}</span>
-            <input type="number" min="0.5" max="30" step="0.5" value={tps[p.key] / 60} onChange={(e) => setDur(p.key, Number(e.target.value) || 1)} /> min
-          </label>
-        ))}
-      </div>
-      <div className="cr-form__actions">
-        <span className="cr-spacer" />
-        <button className="cr-btn cr-btn--primary" onClick={() => setRun(true)}><Icon.play />Start</button>
-      </div>
-    </Sheet>
-  )
-}
-
-function TpsRun({ doc, color, onClose }) {
-  const [i, setI] = useState(0)
-  const phase = PHASES[i]
-  const present = useMemo(() => shuffle(doc.students.filter((s) => !isAbsent(doc, s.id))), [doc])
-  const pairs = useMemo(() => {
-    const out = []
-    for (let k = 0; k < present.length; k += 2) out.push(present.slice(k, k + 2))
-    if (out.length > 1 && out[out.length - 1].length === 1) out[out.length - 2].push(out.pop()[0])
-    return out
-  }, [present])
-  const next = () => { if (i < PHASES.length - 1) { setI(i + 1); play('phase') } }
-  const c = useCountdown(doc.tps[phase.key], () => { if (i < PHASES.length - 1) next(); else play('alarm') })
-  useEffect(() => { c.restart(doc.tps[phase.key]) }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  return (
-    <FullScreen color={color} onClose={onClose}>
-      <ol className="cr-tps-steps">
-        {PHASES.map((p, k) => <li key={p.key} className={k === i ? 'is-current' : k < i ? 'is-done' : ''}>{k + 1}. {p.sub}</li>)}
-      </ol>
-      <AnimatePresence mode="wait">
-        <motion.h2 key={phase.key} className="cr-tps-title" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>{phase.label}</motion.h2>
-      </AnimatePresence>
-      <div className="cr-bigtime cr-bigtime--md">{fmtTime(c.left)}</div>
-      {phase.key === 'pair' && pairs.length > 0 && (
-        <div className="cr-tps-pairs">
-          {pairs.map((p, k) => <span key={k}>{p.map((s) => pickName(s, doc.students)).join(' + ')}</span>)}
-        </div>
-      )}
-      <div className="cr-controls">
-        <button className="cr-ctrl cr-ctrl--main" onClick={c.toggle} aria-label={c.running ? 'Pause' : 'Resume'}>{c.running ? <Icon.pause /> : <Icon.play />}</button>
-        <button className="cr-ctrl" onClick={next} disabled={i === PHASES.length - 1} aria-label="Next phase"><Icon.next /></button>
-      </div>
-    </FullScreen>
-  )
-}

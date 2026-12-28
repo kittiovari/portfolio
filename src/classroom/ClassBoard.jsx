@@ -2,23 +2,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Avatar, { ClassAvatar, AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { AvatarEditor } from './StudentModal.jsx'
-import { sortStudents, fullName, lessonLabel, nameOf, tagOf, pickName } from './model.js'
+import { sortStudents, fullName, lessonLabel, nameOf, tagOf } from './model.js'
 import { PlanTimeline, Resource, useTrackNav, TrackArrows } from './plan.jsx'
 import { RichText } from './richtext.jsx'
 import { StudentQuizletCard, StudentTestsCard } from './quizletui.jsx'
 import { Art } from './art.jsx'
-import { ReportPanel } from './report.jsx'
 import SeasonScene from './SeasonScene.jsx'
-import { ExtraTaskSheet, taskIdOf, XtChips, CurrentTag } from './extratask.jsx'
+import { ExtraTaskSheet, taskIdOf, CurrentTag } from './extratask.jsx'
 import { ArchiveIcon } from './bank.jsx'
 import { Footprint } from './passport.jsx'
-import { LevelCard } from './progress.jsx'
-import { Passport } from './passport.jsx'
 import { PrivilegeShop } from './privmenu.jsx'
 import { StudentMessages, unreadFromTeacher } from './inbox.jsx'
 import { levelIndex, positiveTotal } from './levels.js'
 import { ErrorState } from './ErrorState.jsx'
-import { TrophyIcon } from './podium.jsx'
 import { MyJourney, MyCollection } from './mytrack.jsx'
 import { themeOf as trackTheme } from './track.js'
 import TrackBoard, { TrackStrip } from './trackboard.jsx'
@@ -162,7 +158,6 @@ export default function ClassBoard({ cls }) {
     .sort((a, b) => (a.setOn < b.setOn ? 1 : -1))
   const notDone = (t) => !me?.subs?.[t.taskId] || me.subs[t.taskId].draft
   const myOpen = myExtras.filter(notDone).length
-  const nextTask = myExtras.filter((t) => t.item.task.current !== false).find(notDone) || openExtras.find(notDone) || null
   const openMine = (tab) => { if (!meStudent) return; setMeTab(tab); setOpen({ ids: [meStudent.id], title: fullName(meStudent), student: meStudent }) }
 
   return (
@@ -244,7 +239,6 @@ export default function ClassBoard({ cls }) {
 
       <div className="cr-main">
         {data.track && <TrackStrip doc={{ ...publicDoc, students: data.students }} cls={cls} pub={data.track} onOpen={() => setTrackOpen(true)} />}
-        {!data.track && data.podium?.places?.length > 0 && <StudentPodium podium={data.podium} students={data.students} doc={publicDoc} />}
         {!students.length ? (
           <p className="cr-hint cr-hint--center">Your class will appear here soon.</p>
         ) : (
@@ -270,9 +264,7 @@ export default function ClassBoard({ cls }) {
         {open && me && open.student?.id === me.id && (() => {
           const mine = true
           const doc = mine ? myDoc : publicDoc
-          const trackOn = Number.isFinite(data.trackFrom) || data.trackLive === true
           const myAvatar = data.students.find((x) => x.id === me.id)?.avatar
-          const sum = open.ids.reduce((a, id) => a + doc.events.filter((e) => e.s === id).reduce((x, e) => x + e.v, 0), 0)
           return (
             <Sheet key="rep" onClose={() => { setOpen(null); setEditing(null) }} wide className="cr-target cr-readonly">
               <header className="cr-target__head">
@@ -283,7 +275,6 @@ export default function ClassBoard({ cls }) {
                   )}
                 </span>
                 <h2>{open.title}</h2>
-                {!trackOn && <span className={`cr-chip ${sum < 0 ? 'cr-chip--neg' : ''}`}><b>{sum}</b> point{Math.abs(sum) === 1 ? '' : 's'}</span>}
               </header>
               <div className="cr-target__content">
                 {mine && editing ? (
@@ -300,15 +291,14 @@ export default function ClassBoard({ cls }) {
                 ) : (
                   <>
                     <div className="cr-seg cr-seg--mine" role="tablist" aria-label="My page">
-                      {[['report', trackOn ? 'My journey' : 'Report'], ['passport', trackOn && trackTheme(publicDoc, cls) === 'run' ? 'Medals' : 'Passport'], ...(myExtras.length ? [['tasks', 'Extra tasks']] : []), ['privileges', 'Privileges'], ['messages', 'Messages']].map(([id, label]) => (
+                      {[['report', 'My journey'], ['passport', trackTheme(publicDoc, cls) === 'run' ? 'Medals' : 'Passport'], ...(myExtras.length ? [['tasks', 'Extra tasks']] : []), ['privileges', 'Privileges'], ['messages', 'Messages']].map(([id, label]) => (
                         <button key={id} role="tab" aria-selected={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab(id)}>{label}
                           {id === 'messages' && unreadFromTeacher(me.msgs) > 0 && meTab !== 'messages' ? <i className="cr-tabdot" aria-label="New reply" /> : null}
                           {id === 'tasks' && myOpen > 0 && meTab !== 'tasks' ? <i className="cr-tabdot" aria-label="Not handed in yet" /> : null}
                         </button>
                       ))}
                     </div>
-                    {trackOn && meTab === 'report' && <MyJourney doc={doc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />}
-                    {!trackOn && !['privileges', 'messages', 'tasks'].includes(meTab) && <LevelCard events={me.events} own avatar={data.students.find((x) => x.id === me.id)?.avatar} />}
+                    {meTab === 'report' && <MyJourney doc={doc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />}
                     {meTab === 'tasks' && myExtras.length > 0
                       ? (
                         <div className="cr-mytasks">
@@ -322,12 +312,9 @@ export default function ClassBoard({ cls }) {
                       ? <StudentMessages cls={cls} code={ssGet(codeKey(cls))} me={me} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />
                       : meTab === 'privileges'
                       ? <PrivilegeShop cls={cls} code={ssGet(codeKey(cls))} me={me} privileges={data.privileges || []} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />
-                      : meTab === 'passport' && trackOn
-                      ? <MyCollection doc={doc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />
                       : meTab === 'passport'
-                      ? <Passport events={me.events} name={fullName(data.students.find((x) => x.id === me.id) || open.student)} classLabel={data.label || ''} own nextTask={nextTask && { title: nextTask.item.aim || 'Extra task', onOpen: () => setTask(nextTask) }} />
-                      : trackOn ? null
-                      : <ReportPanel doc={doc} update={null} ids={open.ids} isClass={false} studentId={mine ? me.id : null} publicView={!mine} />}
+                      ? <MyCollection doc={doc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />
+                      : null}
                   </>
                 )}
               </div>
@@ -449,27 +436,3 @@ function ExtraCards({ extras, me, cls, openTask }) {
   )
 }
 
-// ── A legutóbbi óra dobogósai (az avatarok fölött): 2. – 1. – 3. sorrendben, pontszám nélkül ──
-const PODIUM_MEDAL = { 1: '#F2C14E', 2: '#C9CED6', 3: '#D98A4A' }
-function StudentPodium({ podium, students, doc }) {
-  const byId = Object.fromEntries(students.map((s) => [s.id, s]))
-  const order = [2, 1, 3].map((p) => podium.places.find((x) => x.place === p)).filter(Boolean)
-  return (
-    <section className="cr-spodium" aria-label="Top of the last lesson">
-      <h3 className="cr-spodium__h"><TrophyIcon className="cr-spodium__icon" />Top of the last lesson
-        <small>{lessonLabel(podium.day, { weekday: 'long', day: 'numeric', month: 'long' }, doc)}</small></h3>
-      <div className="cr-spodium__stage">
-        {order.map((pl) => (
-          <div key={pl.place} className={`cr-spodium__col is-p${pl.place}`}>
-            <div className="cr-spodium__who">
-              {pl.ids.map((id) => byId[id]).filter(Boolean).map((s) => (
-                <span key={s.id} className="cr-spodium__one"><span className="cr-spodium__face"><Avatar a={s.avatar} /></span><b>{pickName(s, students)}</b></span>
-              ))}
-            </div>
-            <div className="cr-spodium__block"><span className="cr-spodium__medal" style={{ background: PODIUM_MEDAL[pl.place] }}>{pl.place}</span></div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}

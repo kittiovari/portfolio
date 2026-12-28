@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { CARDS_MAX, CARDS_TO_FREEZE, STEPS, MISS_PER_ONE, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor, lineOf, EXCEL_STEP, CARD_REASONS } from './track.js'
+import { CARDS_MAX, CARDS_TO_FREEZE, STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor, lineOf, EXCEL_STEP, CARD_REASONS } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
@@ -153,6 +153,14 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
         </div>}
       </header>
 
+      {/* gyors gombok egy sávban, az első diák fölött */}
+      {!board && <div className="cr-lanes__bar">
+        <button type="button" className="cr-btn cr-btn--sm" onClick={onAttendance}>Attendance</button>
+        <button type="button" className="cr-btn cr-btn--sm" onClick={onClass}>Whole class</button>
+        <button type="button" className="cr-btn cr-btn--sm" onClick={onAdd}>Add students</button>
+        <small className="cr-muted">Tap a lane to select · hover an avatar for the history</small>
+      </div>}
+
       <ul className="cr-lanes__list">
         {students.map((s) => {
           const st = trackFor(map, s.id)
@@ -300,12 +308,6 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
         })}
       </ul>
       {rules && <TrackRules theme={metro ? 'metro' : 'run'} doc={doc} onClose={() => setRules(false)} />}
-      {!board && <footer className="cr-lanes__foot">
-        <button type="button" className="cr-btn cr-btn--sm" onClick={onAttendance}>Attendance</button>
-        <button type="button" className="cr-btn cr-btn--sm" onClick={onClass}>Whole class</button>
-        <button type="button" className="cr-btn cr-btn--sm" onClick={onAdd}>Add students</button>
-        <small className="cr-muted">Tap a lane to select · hover an avatar for the history</small>
-      </footer>}
     </section>
     </Hold.Provider>
   )

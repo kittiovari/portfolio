@@ -7,7 +7,7 @@
 import { hasSession, json } from '../lib/security.mjs'
 import { isClass, loadClass, withSchool, loadAvatars, mergeAvatars, loadRegistry } from '../lib/classroomStore.mjs'
 import { taskMeta, publicExtra, isPersonal, allWorkEvents, loadAllWorkFast } from '../lib/studentWork.mjs'
-import { publicTrack, trackIsOn } from '../../src/classroom/track.js'
+import { publicTrack } from '../../src/classroom/track.js'
 import { privilegesOf } from '../lib/privileges.mjs'
 import { quizletOn, unitOn, helpersOn, newestSet, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
 
@@ -60,36 +60,13 @@ export default async (req, context) => {
     // csoportok csak arra a napra érvényesek, amikor készültek
     const groups = []
     const deskmates = []
-    // a legutóbbi óra dobogósai (a nap legtöbb pontját gyűjtők, holtversenyben közös fokon) – csak a
-    // helyezés és a név megy ki, pontszám nem (a pontokat mindenki csak a saját kódjával látja)
-    const podium = (() => {
-      const byDay = new Map()
-      for (const e of doc.events || []) {
-        if (!ids.has(e.s)) continue
-        const d = dayKey(new Date(e.t))
-        if (d > today) continue
-        const t = byDay.get(d) || {}
-        t[e.s] = (t[e.s] || 0) + (Number(e.v) || 0)
-        byDay.set(d, t)
-      }
-      for (const day of [...byDay.keys()].sort().reverse()) {
-        const groups = new Map()
-        for (const [id, v] of Object.entries(byDay.get(day))) if (v > 0) groups.set(v, [...(groups.get(v) || []), id])
-        if (!groups.size) continue
-        const places = [...groups.entries()].sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, list], i) => ({ place: i + 1, ids: list }))
-        return { day, places }
-      }
-      return null
-    })()
-    // az új pontrendszer pályája (ha a csoportnál be van kapcsolva): mindenki látja, ki hol tart a vonalon –
+    // a pálya: mindenki látja, ki hol tart a vonalon –
     // de csak a pozíciót, a célba érések számát és a futambeli jokereket (hiányzó házi, sárga lap NEM)
     let track = null
-    if (trackIsOn(doc)) {
-      try {
-        const work = await loadAllWorkFast(cls, [...ids], { budgetMs: 2500 }).catch(() => ({}))
-        track = publicTrack(doc, [...(doc.events || []).filter((e) => e.src !== 'x' && ids.has(e.s)), ...allWorkEvents(doc, work)])
-      } catch (err) { console.error('track failed', cls, err?.message) }
-    }
+    try {
+      const work = await loadAllWorkFast(cls, [...ids], { budgetMs: 2500 }).catch(() => ({}))
+      track = publicTrack(doc, [...(doc.events || []).filter((e) => e.src !== 'x' && ids.has(e.s)), ...allWorkEvents(doc, work)])
+    } catch (err) { console.error('track failed', cls, err?.message) }
     const skills = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])].map((k) => ({ id: k.id, key: k.key, name: k.name, icon: k.icon, value: k.value }))
 
     // Minden betervezett óra (a tanév idővonala), a házi-ellenőrzés az előző óra házijából
@@ -147,10 +124,10 @@ export default async (req, context) => {
     const next = [...lessons].reverse().find((l) => !l.upcoming) || null
 
     return json(200, {
-      students, events, groups, deskmates, skills, lessons, podium,
+      students, events, groups, deskmates, skills, lessons,
       calendar: doc.calendar || {}, units: doc.units || [], shortDays,
       // az új pontrendszer: témája és kezdete (pontadatot nem tartalmaz)
-      trackTheme: doc.trackTheme || null, trackFrom: Number.isFinite(doc.trackFrom) ? doc.trackFrom : null, trackLive: trackIsOn(doc), track,
+      trackTheme: doc.trackTheme || null, trackFrom: Number.isFinite(doc.trackFrom) ? doc.trackFrom : null, track,
       // kompatibilitás: a legutóbbi megtartott (vagy éppen zajló) óra
       plan: next ? { title: next.title, items: next.items } : { title: '', items: [] },
       planKey: next?.key || null, planDate: next?.date || null, planTime: next?.time || null, isToday: next?.date === today,

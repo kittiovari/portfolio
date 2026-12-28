@@ -1,28 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import Avatar, { AvatarThemeContext, ClassAvatar } from '../classroom/Avatar.jsx'
+import Avatar, { AvatarThemeContext } from '../classroom/Avatar.jsx'
 import { Icon, play, isMuted, setMuted } from '../classroom/ui.jsx'
 import { ErrorState } from '../classroom/ErrorState.jsx'
 import { classSlugOf } from '../lib/unlock.js'
-import { TargetModal, AddStudents, GroupEditor, HomeworkWizard, AttendanceWizard, PointsWizard } from '../classroom/StudentModal.jsx'
-import {
-  Toolkit, RandomTool, GroupMakerTool,
-} from '../classroom/tools.jsx'
-import { PlanEditor, ClassSettings, LessonBoard, OrgIcon, ExtraTasksPanel } from '../classroom/plan.jsx'
+import { TargetModal, AddStudents, GroupEditor, AttendanceWizard } from '../classroom/StudentModal.jsx'
+import { RandomTool, GroupMakerTool } from '../classroom/tools.jsx'
+import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
 import { TimetableSheet } from '../classroom/timetable.jsx'
-import { StepsRun, DirectionsTool, hasSteps } from '../classroom/steps.jsx'
+import { StepsRun, hasSteps } from '../classroom/steps.jsx'
 import { autoConnect } from '../classroom/spotify.js'
 import { useClassroom } from '../classroom/useClassroom.js'
-import { SkillArt } from '../classroom/art.jsx'
 import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.jsx'
 import { classArt } from '../components/AreaIllustrations.jsx'
 import SeasonScene from '../classroom/SeasonScene.jsx'
-import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor, ExtraPointsSheet } from '../classroom/extratask.jsx'
+import { useStudentWork, ExtraReview, pendingCount, ExtraTaskEditor } from '../classroom/extratask.jsx'
 import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
-import Podium, { TrophyIcon } from '../classroom/podium.jsx'
-import TrackBoard from '../classroom/trackboard.jsx'
 import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackLanes from '../classroom/tracklanes.jsx'
 import CardFlash from '../classroom/cardflash.jsx'
@@ -32,11 +27,10 @@ import ExcelFlash from '../classroom/excelflash.jsx'
 import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
-import TrackSwitch from '../classroom/trackswitch.jsx'
-import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, EXCEL_STEP, CARDS_MAX, CARDS_TO_FREE_HW, CARDS_TO_FREEZE } from '../classroom/track.js'
+import { themeOf as trackTheme, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, EXCEL_STEP, CARDS_MAX, CARDS_TO_FREE_HW, CARDS_TO_FREEZE } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
-import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, ruleHas, pointsBy, sortStudents, uid } from '../classroom/model.js'
+import { nameOf, dayKey, pickName, getPlan, withSkeleton } from '../classroom/model.js'
 import { unitOn } from '../classroom/quizlet.js'
 import '../components/PasswordModal.css'
 import '../classroom/Classroom.css'
@@ -107,11 +101,8 @@ export default function Classroom({ clsId = null }) {
     document.addEventListener('keydown', esc)
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc) }
   }, [moreOpen, classesOpen])
-  const [mode, setMode] = useState('normal') // normal | attendance | select
   const [selected, setSelected] = useState(() => new Set())
-  const [draftAtt, setDraftAtt] = useState({})
   const [modal, setModal] = useState(null) // { kind, ... }
-  const [toast, setToast] = useState(null)
   const [floats, setFloats] = useState([])
   // sárga lap: teljes képernyős játékvezetői jelenet
   // teljes képernyős jelenetek (sárga lap, kiválóság, célba érés) – sorban, egymás után
@@ -129,10 +120,7 @@ export default function Classroom({ clsId = null }) {
   const pushFlash = (f) => setFlashes((q) => [...q, { key: `${Date.now()}-${Math.random()}`, ...f }])
   const [muted, setMutedState] = useState(isMuted())
   const [session, setSession] = useState(null) // futó „Időzítő és zene”
-  const [activeStep, setActiveStep] = useState(null) // { key, itemId, title } – erre a feladatra mennek a pontok
-  // pontadás a lapon (Give points): kijelölés a párokon / csoportokon / diákokon, majd egy kattintással
-  const [aw, setAw] = useState(null) // { step, skillId, times, given: { unitId: pont } }
-  const unitsRef = useRef(null)
+  const [activeStep, setActiveStep] = useState(null) // { key, itemId, title } – a kijelölt feladat a tervben
 
   useEffect(() => { try { localStorage.setItem('cr-class', cls) } catch { /* */ } }, [cls])
   // Spotify: ha ezen az eszközön még nincs összekötve, a tanári belépéssel a szerverről átveszi
@@ -143,28 +131,10 @@ export default function Classroom({ clsId = null }) {
     document.title = `${meta?.label || cls.toUpperCase()} · Classroom`
     return () => { document.title = prev }
   }, [meta?.label, cls])
-  useEffect(() => { setMode('normal'); setSelected(new Set()); setModal(null); setActiveStep(null); setAw(null) }, [cls])
-  // másik feladat kijelölésekor a pontadás véget ér
-  useEffect(() => {
-    if (mode === 'award' && (!activeStep || !aw || activeStep.key !== aw.step.key || activeStep.itemId !== aw.step.itemId)) { setMode('normal'); setSelected(new Set()); setAw(null) }
-  }, [activeStep?.key, activeStep?.itemId]) // eslint-disable-line react-hooks/exhaustive-deps
-  // kijelölt feladat → a diáknézet a munkaformát követi (pár → Pairs, csoport → Groups)
+  useEffect(() => { setSelected(new Set()); setModal(null); setActiveStep(null) }, [cls])
   const stepOrgNow = activeStep && doc ? (withSkeleton(getPlan(doc, activeStep.key)).items.find((x) => x.id === activeStep.itemId)?.org || '') : ''
-  // feladat kijelölésekor a munkaformához illő nézet az elsődleges (pár/csoport → a beosztás, egyéb → a diáklista);
-  // a fülekkel bármikor átváltható, és kijelölés nélkül a legutóbbi nézet marad
-  useEffect(() => {
-    if (activeStep && stepOrgNow && !trackIsOn(doc)) setView(stepOrgNow === 'pairs' || stepOrgNow === 'groups' ? 'groups' : 'students')
-  }, [activeStep?.key, activeStep?.itemId]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!toast) return
-    const id = setTimeout(() => setToast(null), 2200)
-    return () => clearTimeout(id)
-  }, [toast])
-
-  const points = useMemo(() => (doc ? pointsBy(doc.events) : {}), [doc])
-  // ── Az új pályarendszer (ha a csoportnál be van kapcsolva) ──
-  const trackOn = !!doc && trackIsOn(doc)
-  const trackMap = useMemo(() => (doc && trackIsOn(doc) ? trackOf(doc.events, trackOpts(doc)) : new Map()), [doc])
+  // ── A pályarendszer: minden diák állása ──
+  const trackMap = useMemo(() => (doc ? trackOf(doc.events, trackOpts(doc)) : new Map()), [doc])
   const [boardLesson, setBoardLesson] = useState(null) // a naptárban kiválasztott óra – ide könyvelünk
   // minden hook a korai visszatérés előtt (különben egy törölt/eltűnt osztálynál összeomlik az oldal)
   const [notice, setNotice] = useState(null)
@@ -174,44 +144,6 @@ export default function Classroom({ clsId = null }) {
   const today = dayKey()
   const att = doc?.attendance?.[today] || {}
   const absent = (id) => att[id] === 'absent'
-  const classTotal = doc ? doc.events.reduce((s, e) => s + e.v, 0) : 0
-
-  // ── Pont adása (egy vagy több diáknak) ──
-  const award = (ids, skill, label, forStep = null, counts = null) => {
-    if (trackOn) return // az új rendszerben nincs feladathoz kötött pontadás
-    // a hiányzónak jelölt diák semmilyen módon nem kaphat pontot
-    ids = ids.filter((id) => !absent(id))
-    if (!ids.length) return
-    const now = Date.now()
-    const at = forStep || activeStep
-    const step = at ? { l: at.key, st: at.itemId, sn: at.title } : {}
-    // összesítve: diákonként a darabszám × a tétel pontja egyetlen tételként
-    const times = (s) => Math.max(1, counts?.[s] || 1)
-    const evs = ids.map((s) => ({ id: uid(), s, k: skill.id, n: times(s) > 1 ? `${skill.name} ×${times(s)}` : skill.name, i: skill.icon, v: skill.value * times(s), t: now, ...step }))
-    update((d) => ({ ...d, events: [...d.events, ...evs] }))
-    play(skill.value > 0 ? 'positive' : 'negative')
-    const one = ids.length === 1 ? doc.students.find((s) => s.id === ids[0]) : null
-    const same = counts && ids.every((x) => times(x) === times(ids[0])) ? times(ids[0]) : 1
-    setToast({ key: now, student: one, label: one ? fullName(one) : label, skill: same > 1 ? { ...skill, value: skill.value * same } : skill, count: ids.length, step: activeStep?.title })
-    setFloats((f) => [...f, ...ids.map((s) => ({ key: `${now}-${s}`, s, v: skill.value * times(s) }))])
-    setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
-    if (mode === 'select') { setMode('normal'); setSelected(new Set()) }
-  }
-
-  // szorgalmi pont órától / feladattól függetlenül: nincs óra-kötés (és a hiányzás sem számít – otthoni munka);
-  // az útlevélben is lépést ér (xw, sp)
-  const awardExtra = (ids, { skill, note, steps }) => {
-    if (!ids.length) return
-    if (trackOn) return markTrack('extra', ids, { note, v: 1 })
-    const now = Date.now()
-    const evs = ids.map((s) => ({ id: uid(), s, k: skill.id, n: note ? `Extra work: ${note}` : 'Extra work', i: skill.icon, v: skill.value, t: now, sn: note ? `Extra task: ${note}` : 'Extra work', xw: 1, sp: steps }))
-    update((d) => ({ ...d, events: [...d.events, ...evs] }))
-    play('positive')
-    const one = ids.length === 1 ? doc.students.find((s) => s.id === ids[0]) : null
-    setToast({ key: now, student: one, label: one ? fullName(one) : `${ids.length} students`, skill, count: ids.length, step: note || null })
-    setFloats((f) => [...f, ...ids.map((s) => ({ key: `${now}-${s}`, s, v: skill.value }))])
-    setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
-  }
 
   // ── Az új rendszer órai jelölése (tömegesen is) – mindig a kiválasztott órához könyvelve ──
   const markLesson = boardLesson || today
@@ -402,85 +334,10 @@ export default function Classroom({ clsId = null }) {
     setNotice(msg)
   }
 
-  const presentIds = doc ? doc.students.filter((s) => !absent(s.id)).map((s) => s.id) : []
-  // a csoportok csak arra a napra érvényesek, amikor készültek – minden új órán üresen indul
-  // a csoportok a mai vagy egy előre megtervezett (későbbi) óra napjára érvényesek
-  // a csoportok megmaradnak, amíg újat nem készítünk → az új csoportmunkánál a korábbi az alapértelmezett
   const groupsToday = doc?.groups || []
 
-  // ── Pontadás: mindig egy kijelölt lépéshez (feladathoz) kötve ──
-  const stepItem = (step) => step && doc ? withSkeleton(getPlan(doc, step.key)).items.find((x) => x.id === step.itemId) : null
-  const givePoints = (ids = [], step = activeStep) => {
-    ids = ids.filter((id) => !absent(id))
-    // kijelölt feladat nélkül is adható pont (általános lista, a feladathoz nem kötve)
-    if (!step) return setModal({ kind: 'points', step: null, preselect: ids })
-    if (step.role === 'hwreview') return setModal({ kind: 'homework', preselect: ids })
-    if (step.role === 'attendance') return setModal({ kind: 'attendance', date: step.key.slice(0, 10) })
-    setModal({ kind: 'points', step, preselect: ids })
-  }
-
-  // ── Pontadás a lapon: a „Give points” a pár/csoport/diák-blokkhoz görget, ott jelölünk ki ──
-  const picking = mode === 'select' || mode === 'award'
-  const pairsSaved = groupsToday.length > 0 && groupsToday.every((g) => /^pair\b/i.test(g.name || '') || (g.ids || []).length <= 2)
-  const awItem = aw ? stepItem(aw.step) : null
-  const awSkills = awItem ? stepSkills(doc, awItem) : []
-  const awSkill = awSkills.find((k) => k.id === aw?.skillId) || awSkills[0] || null
-  const awPts = awSkill ? awSkill.value * (aw?.times || 1) : 0
-  const sign = (n) => (n > 0 ? `+${n}` : `${n}`)
-  const presentOf = (g) => (g.ids || []).filter((id) => !absent(id) && doc?.students.some((x) => x.id === id))
-  const unitsOn = view === 'groups' ? groupsToday.filter((g) => { const ids = presentOf(g); return ids.length && ids.every((id) => selected.has(id)) }) : []
-  const unitsCover = unitsOn.length > 0 && new Set(unitsOn.flatMap(presentOf)).size === selected.size
-  const awTarget = unitsCover
-    ? (unitsOn.length === 1 ? unitsOn[0].name : `${unitsOn.length} ${pairsSaved ? 'pairs' : 'groups'}`)
-    : `${selected.size} student${selected.size === 1 ? '' : 's'}`
-  const startAward = (step) => {
-    const item = stepItem(step)
-    const skills = item ? stepSkills(doc, item) : []
-    if (!skills.length || step.role === 'hwreview' || step.role === 'attendance') return givePoints([], step)
-    setActiveStep(step)
-    setAw({ step, skillId: (skills.find((k) => k.value > 0) || skills[0]).id, times: 1, given: {} })
-    setSelected(new Set())
-    setMode('award')
-    setTimeout(() => unitsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
-  }
-  const endAward = () => { setMode('normal'); setSelected(new Set()); setAw(null) }
-  const doAward = () => {
-    const ids = [...selected]
-    if (!ids.length || !awSkill) return
-    const times = aw.times || 1
-    award(ids, awSkill, awTarget, aw.step, times > 1 ? Object.fromEntries(ids.map((id) => [id, times])) : null)
-    setAw((x) => ({ ...x, times: 1, given: { ...x.given, ...Object.fromEntries(unitsOn.map((g) => [g.id, (x.given?.[g.id] || 0) + awPts])) } }))
-    setSelected(new Set())
-  }
-
-  // ── Csempe kattintás módtól függően ──
-  const onStudent = (s) => {
-    if (mode === 'attendance') {
-      setDraftAtt((a) => ({ ...a, [s.id]: ATTENDANCE[a[s.id] || 'present'].next }))
-    } else if (absent(s.id)) {
-      setNotice(`${nameOf(s)} is marked absent – change it in Attendance`)
-    } else if (picking) {
-      setSelected((set) => { const n = new Set(set); n.has(s.id) ? n.delete(s.id) : n.add(s.id); return n })
-    } else if (activeStep && !trackOn) {
-      givePoints([s.id])
-    } else {
-      setModal({ kind: 'target', target: { type: 'student', id: s.id } })
-    }
-  }
-
-  const startAttendance = () => {
-    const base = Object.fromEntries(doc.students.map((s) => [s.id, att[s.id] || 'present']))
-    setDraftAtt(base)
-    setMode('attendance')
-  }
-  const saveAttendance = () => {
-    update((d) => ({ ...d, attendance: { ...d.attendance, [today]: draftAtt } }))
-    setMode('normal')
-  }
-
-  const openTool = (id) => setModal({ kind: 'tool', id, fromKit: true })
   const closeModal = () => setModal(null)
-  const backToKit = () => setModal({ kind: 'toolkit' })
+  const pairsSaved = groupsToday.length > 0 && groupsToday.every((g) => /^pair\b/i.test(g.name || '') || (g.ids || []).length <= 2)
 
   const header = (
     <header className="cr-top">
@@ -572,45 +429,7 @@ export default function Classroom({ clsId = null }) {
     )
   }
 
-  const studentTile = (s) => {
-    const p = points[s.id] || 0
-    const a = mode === 'attendance' ? draftAtt[s.id] || 'present' : att[s.id]
-    const sel = selected.has(s.id)
-    return (
-      <motion.button
-        layout
-        key={s.id}
-        className={`cr-tile ${a === 'absent' ? 'is-absent' : ''} ${sel ? 'is-selected' : ''} ${toast?.student?.id === s.id ? 'is-awarded' : ''}`}
-        onClick={() => onStudent(s)}
-        aria-pressed={picking ? sel : undefined}
-        aria-disabled={mode !== 'attendance' && a === 'absent' ? true : undefined}
-        aria-label={`${nameOf(s)} ${s.last}, ${trackOn ? `at ${fmtSteps(trackFor(trackMap, s.id).pos)}` : `${p} point${Math.abs(p) === 1 ? '' : 's'}`}${a && a !== 'present' ? `, ${ATTENDANCE[a].label}` : ''}`}
-      >
-        <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
-        {mode === 'attendance' ? (
-          <span className={`cr-att cr-att--${a || 'present'}`} title={ATTENDANCE[a || 'present'].label}><AttIcon /></span>
-        ) : picking ? (
-          <span className={`cr-tick ${sel ? 'is-on' : ''}`}>{sel && <Icon.check />}</span>
-        ) : (
-          trackOn
-            ? (() => { const st = trackFor(trackMap, s.id); return <span className={`cr-badge cr-badge--trk ${st.pos ? '' : 'is-zero'}`} title={`${fmtSteps(st.pos)} of 15 · ${st.finishes} finished`}>{fmtSteps(st.pos)}</span> })()
-            : <span className={`cr-badge ${p < 0 ? 'is-neg' : p === 0 ? 'is-zero' : ''}`}>{p}</span>
-        )}
-        {mode !== 'attendance' && a && <span className={`cr-att cr-att--mini cr-att--${a}`} title={ATTENDANCE[a].label}><AttIcon /></span>}
-        <span className="cr-tile__last">{s.last || ' '}</span>
-        <span className="cr-tile__first">{nameOf(s)}</span>
-        <AnimatePresence>
-          {floats.filter((f) => f.s === s.id).map((f) => (
-            <motion.span key={f.key} className={`cr-float ${f.v < 0 ? 'is-neg' : ''}`}
-              initial={{ opacity: 0, y: 6, scale: 0.6 }} animate={{ opacity: 1, y: -26, scale: 1 }} exit={{ opacity: 0, y: -40 }}
-              transition={{ duration: 0.5 }}>{f.label || (f.v > 0 ? `+${f.v}` : f.v)}</motion.span>
-          ))}
-        </AnimatePresence>
-      </motion.button>
-    )
-  }
-
-  const lanesEl = trackOn ? (
+  const lanesEl = (
     <TrackLanes onFreeHw={checkFreeHw} hold={sceneOn || laneHold} doc={doc} map={trackMap} metro={trackTheme(doc, cls) === 'metro'} lesson={markLesson}
             absentOn={(id) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[id] === 'absent'}
             selected={selected}
@@ -622,29 +441,25 @@ export default function Classroom({ clsId = null }) {
             onClass={() => setModal({ kind: 'target', target: { type: 'class' } })}
             onAdd={() => setModal({ kind: 'add' })}
             onAttendance={() => setModal({ kind: 'attendance', date: String(markLesson).slice(0, 10), key: String(markLesson).includes('@') ? markLesson : undefined })} />
-  ) : null
+  )
   return (
     <AvatarThemeContext.Provider value={doc?.avatarTheme || 'monsters'}>
-    <div className={`cr cr--${mode}`}>
+    <div className="cr cr--normal">
       {header}
 
       <div className="cr-main cr-main--board">
         {(
           <LessonBoard key={cls} doc={doc} update={update} cls={cls} active={activeStep} onSelect={setActiveStep}
             onMakeGroups={(size, date) => setModal({ kind: 'tool', id: 'groups', size, date, fromBoard: true })}
-            onCheckHomework={() => (trackOn ? (setView('students'), setSelected(new Set(doc.students.filter((s) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[s.id] !== 'absent').map((s) => s.id)))) : setModal({ kind: 'homework', preselect: [] }))}
-            trackMode={trackOn} onLessonChange={setBoardLesson} onRunBoard={({ text, secs, key, itemId }) => setModal({ kind: 'tool', id: 'board', init: { text, secs }, key, itemId })}
+            onCheckHomework={() => { setView('students'); setSelected(new Set(doc.students.filter((s) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[s.id] !== 'absent').map((s) => s.id))) }}
+            onLessonChange={setBoardLesson} onRunBoard={({ text, secs, key, itemId }) => setModal({ kind: 'tool', id: 'board', init: { text, secs }, key, itemId })}
             onTakeAttendance={(date, key, itemId) => setModal({ kind: 'attendance', date, key, itemId })}
-            onGivePoints={startAward}
             work={studentWork.work} onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
             onRunSteps={(x) => setModal({ kind: 'steps', ...x })}
-            onPodium={(day) => setModal({ kind: 'podium', day })}
             // a diáknézet csak a munkaforma átállításakor vált – különben megmarad
             onOrgChange={(org) => setView(org === 'pairs' || org === 'groups' ? 'groups' : 'students')}
             onOpenQuizlet={() => setModal({ kind: 'settings', tab: 'quizlet' })}
-            onQuizlet={({ ids, skill, step }) => {
-              const names = ids.map((id) => doc.students.find((s) => s.id === id)).filter(Boolean).map((s) => s.nick?.trim() || s.first).join(', ')
-              if (!trackOn) award(ids, skill, names, step)
+            onQuizlet={({ step }) => {
               // a unit szókészlete feltöltve (a diákoldalon ez a legújabb szókészlet dátuma)
               const u = unitOn(doc, String(step?.key || dayKey()).slice(0, 10))
               if (u) update((d) => {
@@ -657,89 +472,37 @@ export default function Classroom({ clsId = null }) {
         )}
       </div>
 
-      {trackOn && selected.size > 0 && mode !== 'attendance' && (
+      {selected.size > 0 && (
         <div className="cr-main cr-main--track cr-main--mark">
           <TrackMarkBar doc={doc} count={selected.size} lesson={markLesson}
             lessonOptions={[...new Set([...todaysLessons(doc), ...(boardLesson ? [boardLesson] : [])])].sort()}
             onLesson={setBoardLesson} onMark={(kind, x) => markTrack(kind, [...selected], x, true)} onClear={() => setSelected(new Set())} />
         </div>
       )}
-      <div className="cr-subbar" ref={unitsRef}>
-        {mode === 'award' && aw ? (
-          <div className="cr-awbar">
-            <p className="cr-formlabel"><OrgIcon id={stepOrgNow || 'frontal'} /><span><b>{aw.step.title}</b> · {view === 'groups' && groupsToday.length ? `tick the ${pairsSaved ? 'pairs' : 'groups'} who get points` : 'tick the students who get points'}</span></p>
-            {awSkills.length > 1 && (
-              <div className="cr-awbar__skills" role="radiogroup" aria-label="What for?">
-                {awSkills.map((k) => (
-                  <button key={k.id} role="radio" aria-checked={awSkill?.id === k.id} className={`cr-awskill ${awSkill?.id === k.id ? 'is-on' : ''}`}
-                    onClick={() => setAw((a) => ({ ...a, skillId: k.id, times: 1 }))}>
-                    <SkillArt skill={k} className="cr-art cr-art--sm" />{k.name}<b className={k.value < 0 ? 'is-neg' : 'is-pos'}>{k.value > 0 ? `+${k.value}` : k.value}</b>
-                  </button>
-                ))}
-              </div>
-            )}
-            <button className="cr-link cr-awbar__more" onClick={() => setModal({ kind: 'points', step: aw.step, preselect: [...selected] })}>Different points for each student…</button>
-          </div>
-        ) : activeStep ? (
-          <p className="cr-formlabel"><OrgIcon id={stepOrgNow || 'frontal'} /><span><b>{activeStep.title}</b> · {stepOrgNow === 'pairs' ? 'pair work – tap a pair or a student' : stepOrgNow === 'groups' ? 'group work – tap a group or a student' : stepOrgNow === 'individual' ? 'individual work – tap a student' : 'tap a student or the class'}</span></p>
-        ) : null}
+      <div className="cr-subbar">
         {/* a saját avatarlista mindig elérhető; a párok/csoportok fül a mentett beosztást mutatja */}
           <div className="cr-seg" role="tablist" aria-label="View">
             <button role="tab" aria-selected={view === 'students'} className={view === 'students' ? 'is-active' : ''} onClick={() => setView('students')}>Students</button>
             <button role="tab" aria-selected={view === 'groups'} className={view === 'groups' ? 'is-active' : ''} onClick={() => setView('groups')}>{pairsSaved ? 'Pairs' : 'Groups'}</button>
           </div>
-        {mode === 'attendance' && <p className="cr-modehint">Attendance – tap a student: present → absent → late → left early</p>}
-        {mode === 'select' && !trackOn && <p className="cr-modehint">Select who gets points ({selected.size})</p>}
       </div>
 
       <main className="cr-main">
-        {view === 'students' && trackOn && mode !== 'attendance' ? (
-          lanesEl
-        ) : view === 'students' ? ((
-          <div className="cr-grid">
-            <button
-              className={`cr-tile cr-tile--class ${mode !== 'normal' ? 'is-dim' : ''}`}
-              onClick={() => picking
-                ? setSelected(selected.size === presentIds.length ? new Set() : new Set(presentIds))
-                : mode === 'normal' && (activeStep && !trackOn ? givePoints([]) : setModal({ kind: 'target', target: { type: 'class' } }))}
-              disabled={mode === 'attendance'}
-            >
-              <span className="cr-tile__art"><ClassAvatar /></span>
-              {mode === 'normal' && !trackOn && <span className={`cr-badge ${classTotal < 0 ? 'is-neg' : ''}`}>{classTotal}</span>}
-              <span className="cr-tile__first">{picking ? (selected.size === presentIds.length && presentIds.length ? 'Nobody' : 'Everyone') : 'Class'}</span>
-            </button>
-            {sortStudents(doc.students).map(studentTile)}
-            {mode === 'normal' && (
-              <button className="cr-tile cr-tile--add" onClick={() => setModal({ kind: 'add' })}>
-                <span className="cr-tile__plus"><Icon.plus /></span>
-                <span className="cr-tile__first">Add students</span>
-              </button>
-            )}
-          </div>
-        )) : (
+        {view === 'students' ? lanesEl : (
           <div className="cr-desks cr-units">
             {groupsToday.map((g) => {
               const allMembers = g.ids.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean)
               const ids = allMembers.filter((x) => !absent(x.id)).map((x) => x.id)
-              const on = picking && ids.length > 0 && ids.every((id) => selected.has(id))
-              const got = mode === 'award' ? aw?.given?.[g.id] : 0
-              const tap = () => {
-                if (!ids.length) return
-                if (picking) return setSelected((p) => { const n = new Set(p); ids.forEach((id) => (on ? n.delete(id) : n.add(id))); return n })
-                // eredménykövetővel: a csoport tagjai kijelölődnek a pályán – ott jelölhetők egyszerre (nincs régi pont)
-                if (trackOn) { setSelected(new Set(ids)); setView('students'); return }
-                return activeStep ? givePoints(ids) : setModal({ kind: 'target', target: { type: 'multi', ids, title: g.name } })
-              }
+              // a csoport tagjai kijelölődnek a pályán – ott jelölhetők egyszerre
+              const tap = () => { if (ids.length) { setSelected(new Set(ids)); setView('students') } }
               return (
-                <div key={g.id} role="button" tabIndex={0} aria-pressed={picking ? on : undefined}
-                  className={`cr-desk cr-unit-card ${on ? 'is-selected' : ''} ${picking ? 'is-picking' : ''}`}
+                <div key={g.id} role="button" tabIndex={0}
+                  className="cr-desk cr-unit-card"
                   onClick={tap} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap() } }}>
                   <div className="cr-desk__head">
-                    {picking && <span className={`cr-tick ${on ? 'is-on' : ''}`}>{on && <Icon.check />}</span>}
                     <b>{g.name}</b>
-                    {got ? <span className={`cr-unit-card__got ${got < 0 ? 'is-neg' : ''}`}>{got > 0 ? `+${got}` : got}</span> : null}
                     <span className="cr-spacer" />
-                    {!picking && (
+                    {(
                       <span className="cr-unit-card__actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                         <button className="cr-iconbtn cr-iconbtn--sm" aria-label={`Edit ${g.name}`} title="Edit" onClick={() => setModal({ kind: 'group', group: g })}><Icon.pencil /></button>
                         <button className="cr-iconbtn cr-iconbtn--sm" aria-label={`Delete ${g.name}`} title="Delete"
@@ -777,7 +540,6 @@ export default function Classroom({ clsId = null }) {
               <button className="cr-tile cr-tile--add cr-group--add" onClick={() => setModal({ kind: 'group', group: null })}>
                 <span className="cr-tile__plus"><Icon.plus /></span>
                 <span className="cr-tile__first">New group</span>
-                <small className="cr-muted">or: Toolkit → Group maker</small>
               </button>
             )}
             {groupsToday.length > 1 && (
@@ -788,7 +550,7 @@ export default function Classroom({ clsId = null }) {
           </div>
         )}
         {/* az eredménykövető pályája a párok/csoportok alatt is mindig látszik */}
-        {view === 'groups' && trackOn && mode !== 'attendance' && <div className="cr-lanes__under">{lanesEl}</div>}
+        {view === 'groups' && <div className="cr-lanes__under">{lanesEl}</div>}
       </main>
 
       {/* Szorgalmi feladatok: dedikált hely a diákok (avatarok) alatt */}
@@ -797,7 +559,7 @@ export default function Classroom({ clsId = null }) {
           onEdit={(k, itemId) => setModal({ kind: 'tool', id: 'today', key: k, open: itemId || null })} onOpenSettings={() => setModal({ kind: 'settings' })}
           onReviewExtra={(task) => { studentWork.reload(); setModal({ kind: 'extra', task }) }}
           onNewExtra={() => setModal({ kind: 'xedit', task: null })} onEditExtra={(task) => setModal({ kind: 'xedit', task })}
-          onExtraPoints={() => (trackOn ? setView('students') : setModal({ kind: 'xpoints' }))}
+          onExtraPoints={() => setView('students')}
           onRunSteps={(x) => setModal({ kind: 'steps', ...x })} />
       </div>
 
@@ -829,54 +591,11 @@ export default function Classroom({ clsId = null }) {
 
       {/* Alsó eszközsor */}
       <nav className="cr-dock" aria-label="Tools">
-        {mode === 'normal' && (
+        {(
           <>
-            {!trackOn && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'toolkit' })}><Icon.grid />Toolkit</button>}
-            {!trackOn && <button className="cr-dockbtn" onClick={() => { setMode('select'); setSelected(new Set()) }} disabled={!doc.students.length} title={trackOn ? 'Pick students, then mark homework, classwork, extra work, excellence or a yellow card' : 'Pick students one by one, then give points'}><Icon.checkbox />Select</button>}
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
-            {/* a pálya mindig látszik az óraterv alatt – a dokkban csak a bekapcsolás (átállás) gombja marad */}
-            {!trackIsOn(doc) && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'trackswitch' })} disabled={!doc.students.length} title="Where is everyone on the way to the next grade 5?"><TrackIcon run={trackTheme(doc, cls) === 'run'} />{trackTheme(doc, cls) === 'run' ? 'Our race' : 'Our line'}</button>}
-            {!trackOn && <button className="cr-dockbtn" onClick={() => setModal({ kind: 'podium' })} disabled={!doc.students.length} title="End of the lesson – who collected the most points today?"><TrophyIcon />Podium</button>}
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'board' })} title="Put any text on the board, big – with an optional timer"><Icon.board />Board</button>
-          </>
-        )}
-        {mode === 'attendance' && (
-          <>
-            <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => setDraftAtt(Object.fromEntries(doc.students.map((s) => [s.id, 'present'])))}><span className="cr-att cr-att--present cr-att--inline"><AttIcon /></span>All present</button>
-            <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => setDraftAtt(Object.fromEntries(doc.students.map((s) => [s.id, 'absent'])))}><span className="cr-att cr-att--absent cr-att--inline"><AttIcon /></span>All absent</button>
-            <span className="cr-spacer" />
-            <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => setMode('normal')}>Cancel</button>
-            <button className="cr-dockbtn cr-dockbtn--primary" onClick={saveAttendance}><Icon.check />Save attendance</button>
-          </>
-        )}
-        {mode === 'award' && aw && (
-          <>
-            <span className="cr-awpts" title="Points for each selected student">
-              <button type="button" className="cr-iconbtn" aria-label="Fewer points" disabled={(aw.times || 1) <= 1} onClick={() => setAw((x) => ({ ...x, times: Math.max(1, (x.times || 1) - 1) }))}>−</button>
-              <b className={awPts < 0 ? 'is-neg' : 'is-pos'}>{sign(awPts)}</b>
-              <button type="button" className="cr-iconbtn" aria-label="More points" onClick={() => setAw((x) => ({ ...x, times: Math.min(20, (x.times || 1) + 1) }))}>+</button>
-            </span>
-            <span className="cr-spacer" />
-            <button className="cr-dockbtn cr-dockbtn--flat" onClick={endAward}>Done</button>
-            <button className="cr-dockbtn cr-dockbtn--primary" disabled={!selected.size || !awSkill} onClick={doAward}>
-              <Icon.plus />{selected.size ? `Add ${sign(awPts)} to ${awTarget}` : `Add ${sign(awPts)}`}
-            </button>
-          </>
-        )}
-        {mode === 'select' && (
-          <>
-            <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => setSelected(new Set(presentIds))}>Everyone</button>
-            <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => setSelected(new Set())}>Nobody</button>
-            <span className="cr-spacer" />
-            <button className="cr-dockbtn cr-dockbtn--flat" onClick={() => { setMode('normal'); setSelected(new Set()) }}>{trackOn ? 'Done' : 'Cancel'}</button>
-            {!trackOn && <button className="cr-dockbtn cr-dockbtn--primary" disabled={!selected.size}
-              onClick={() => {
-                // kijelölt feladatnál a kijelölt diákok a feladathoz kötve kapnak pontot (jelenlét / házi: a saját lépése)
-                const ids = [...selected]; setMode('normal'); setSelected(new Set()); givePoints(ids)
-              }}>
-              <Icon.plus />Give points ({selected.size})
-            </button>}
           </>
         )}
       </nav>
@@ -884,57 +603,15 @@ export default function Classroom({ clsId = null }) {
       {/* Modálok és eszközök */}
       <AnimatePresence>
         {modal?.kind === 'target' && (
-          <TargetModal cls={cls} key={`target-${modal.target.type}-${modal.target.id || (modal.target.ids || []).join('.')}`} classLabel={meta.label} doc={archives.events.length ? { ...doc, events: [...archives.events, ...doc.events] } : doc} target={modal.target} points={points} update={update} onClose={closeModal}
+          <TargetModal cls={cls} key={`target-${modal.target.type}-${modal.target.id || ''}`} doc={archives.events.length ? { ...doc, events: [...archives.events, ...doc.events] } : doc} target={modal.target} update={update} onClose={closeModal}
             absentIds={doc.students.filter((s) => absent(s.id)).map((s) => s.id)}
-            onAward={(ids, sk, label) => award(modal.target.type === 'class' ? presentIds : ids, sk, label)}
             onExtraTask={(ids) => setModal({ kind: 'xedit', task: null, preselect: ids })}
-            onExtraPoints={(ids) => (trackOn ? (setModal(null), setView('students'), setSelected(new Set(ids))) : setModal({ kind: 'xpoints', preselect: ids }))} />
+            onExtraPoints={(ids) => { setModal(null); setView('students'); setSelected(new Set(ids)) }} />
         )}
-        {modal?.kind === 'points' && (() => {
-          const step = modal.step || activeStep
-          const item = step ? stepItem(step) : null
-          const date = step ? step.key.slice(0, 10) : dayKey()
-          // feladat nélkül: az általános pontkategóriák (a jelenlét / házi automatikus tételei nélkül)
-          const generalSkills = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])].filter((k) => !['late', 'quizlet', 'hw_done', 'no_hw', 'perfect_hw', 'extra_hw'].includes(k.key))
-          const here = doc.students.filter((s) => doc.attendance?.[date]?.[s.id] !== 'absent').map((s) => s.id)
-          return (
-            <PointsWizard key="points" doc={doc} skills={step && stepSkills(doc, item).length ? stepSkills(doc, item) : generalSkills} stepTitle={step ? step.title : 'Points for any task'} presentIds={here} preselect={modal.preselect || []}
-              unitSets={(() => {
-                // a mentett csoportok/párok („Save as groups”) és a padtársak – a munkaformához illő elöl
-                const saved = groupsToday.filter((g) => (g.ids || []).length).map((g) => ({ id: g.id, label: g.name, ids: g.ids }))
-                const pairsSaved = saved.length > 0 && saved.every((g) => g.ids.length <= 2)
-                return saved.length ? [{ id: 'groups', label: pairsSaved ? 'Pairs' : 'Groups', units: saved }] : []
-              })()}
-              onAward={(skill, ids, label, counts) => award(ids, skill, label, step || null, counts)}
-              onClose={closeModal}
-              onSave={(skill, ids, counts) => { award(ids, skill, `${ids.length} student${ids.length === 1 ? '' : 's'}`, null, counts); closeModal() }} />
-          )
-        })()}
         {modal?.kind === 'attendance' && (
           <AttendanceWizard key="attendance" doc={doc} date={modal.date} onClose={closeModal}
             onSave={(map) => {
-              const late = !trackOn && ruleHas(doc, 'attendance', 'late') ? skillByKey(doc, 'late') : null
-              const lateIds = Object.keys(map).filter((id) => map[id] === 'late')
-              update((d) => {
-                // korábbi automatikus késés-pontok törlése ennél az óránál, majd az újak
-                const events = d.events.filter((e) => !(e.auto === 'late' && e.l === modal.key))
-                const add = late && modal.key ? lateIds.map((s) => ({ id: uid(), s, k: late.id, n: late.name, i: late.icon, v: late.value, t: Date.now(), l: modal.key, st: modal.itemId, sn: 'Attendance', auto: 'late' })) : []
-                return { ...d, attendance: { ...d.attendance, [modal.date]: map }, events: [...events, ...add] }
-              })
-              if (late && lateIds.length) play('negative')
-              closeModal()
-            }} />
-        )}
-        {modal?.kind === 'homework' && (
-          <HomeworkWizard key="homework" doc={doc} presentIds={activeStep?.key ? doc.students.filter((s) => doc.attendance?.[activeStep.key.slice(0, 10)]?.[s.id] !== 'absent').map((s) => s.id) : presentIds} preselect={modal.preselect || []} onClose={closeModal}
-            onSave={(doneIds, missingIds, doneSkill, missSkill, perfectIds = [], extraIds = []) => {
-              const ds = doneSkill || { id: 'hw-done', name: 'Homework done', icon: '👍', value: 2 }
-              const ms = missSkill || { id: 'hw-missing', name: 'No homework', icon: '🗑️', value: -2 }
-              if (doneIds.length && ruleHas(doc, 'hwreview', 'hw_done')) award(doneIds, ds, `${doneIds.length} student${doneIds.length === 1 ? '' : 's'}`)
-              if (missingIds.length && ruleHas(doc, 'hwreview', 'no_hw')) setTimeout(() => award(missingIds, ms, `${missingIds.length} student${missingIds.length === 1 ? '' : 's'}`), doneIds.length ? 900 : 0)
-              const ph = ruleHas(doc, 'hwreview', 'perfect_hw') ? skillByKey(doc, 'perfect_hw') : null, xh = ruleHas(doc, 'hwreview', 'extra_hw') ? skillByKey(doc, 'extra_hw') : null
-              if (ph && perfectIds.length) setTimeout(() => award(perfectIds, ph, `${perfectIds.length} student${perfectIds.length === 1 ? '' : 's'}`), 1800)
-              if (xh && extraIds.length) setTimeout(() => award(extraIds, xh, `${extraIds.length} student${extraIds.length === 1 ? '' : 's'}`), 2700)
+              update((d) => ({ ...d, attendance: { ...d.attendance, [modal.date]: map } }))
               closeModal()
             }} />
         )}
@@ -942,11 +619,9 @@ export default function Classroom({ clsId = null }) {
           <ExtraReview key="extra" doc={doc} cls={cls} work={studentWork.work} post={studentWork.post} initialTask={modal.task} onClose={closeModal} />
         )}
         {modal?.kind === 'xedit' && <ExtraTaskEditor key={`xedit-${modal.task?.id || 'new'}`} cls={cls} update={update} students={doc.students} task={modal.task} preselect={modal.preselect} onClose={closeModal} />}
-        {modal?.kind === 'xpoints' && <ExtraPointsSheet key="xpoints" doc={doc} preselect={modal.preselect || []} onClose={closeModal}
-          onSave={(ids, x) => { awardExtra(ids, x); closeModal() }} />}
         {modal?.kind === 'inbox' && studentWork.work && <InboxSheet key="inbox" doc={doc} work={studentWork.work} post={studentWork.post} onClose={closeModal} />}
         {modal?.kind === 'privreq' && studentWork.work && (
-          <PrivilegeRequests key="privreq" doc={doc} work={studentWork.work} post={studentWork.post} points={points} onClose={closeModal} />
+          <PrivilegeRequests key="privreq" doc={doc} work={studentWork.work} post={studentWork.post} onClose={closeModal} />
         )}
         {modal?.kind === 'steps' && (
           <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} title={modal.title} onClose={closeModal}
@@ -960,28 +635,21 @@ export default function Classroom({ clsId = null }) {
               return { title: t, onGo: () => setModal({ kind: 'steps', item: n, title: t, key: modal.key }) }
             })()} />
         )}
-        {modal?.kind === 'podium' && <Podium key="podium" doc={doc} day={modal.day} onClose={closeModal} />}
-        {modal?.kind === 'track' && <TrackBoard key="track" doc={modal.theme ? { ...doc, trackTheme: modal.theme } : doc} cls={cls} label={meta.label} onClose={modal.back ? () => setModal({ kind: 'trackswitch' }) : closeModal} />}
-        {modal?.kind === 'trackswitch' && <TrackSwitch key="trackswitch" doc={doc} cls={cls} label={meta.label} onClose={closeModal}
-          onPreview={(theme) => setModal({ kind: 'track', theme, back: true })}
-          onSwitch={(theme) => { update((d) => ({ ...d, trackLive: true, trackFrom: Date.now(), trackTheme: theme })); setModal(null) }} />}
         {modal?.kind === 'add' && <AddStudents key="add" update={update} onClose={closeModal} />}
         {/* csoportonként saját kulcs: a bezáródó szerkesztő állapota ne öröklődjön a következőre */}
         {modal?.kind === 'group' && <GroupEditor key={`group-${modal.group?.id || 'new'}`} doc={doc} group={modal.group} update={update} onClose={closeModal} />}
-        {modal?.kind === 'toolkit' && <Toolkit key="kit" onPick={openTool} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'session' && (
-          <SessionSetup key="session" doc={doc} update={update} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined}
+          <SessionSetup key="session" doc={doc} update={update} onClose={closeModal}
             onStart={(s) => { setSession(s); closeModal() }} />
         )}
         {modal?.kind === 'tool' && modal.id === 'board' && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} onClose={closeModal}
-            onGive={(id) => givePoints([id])} />
+            onGive={(id) => { closeModal(); setView('students'); setSelected(new Set([id])) }} />
         )}
         {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}
-          onClose={(o) => { closeModal(); if (o?.saved && !modal.fromBoard) setView('groups') }} onBack={modal.fromBoard ? undefined : backToKit} />}
-        {modal?.kind === 'tool' && (modal.id === 'directions' || modal.id === 'tps') && <DirectionsTool key="dir" doc={doc} update={update} onClose={closeModal} onBack={backToKit} />}
-        {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} initialOpen={modal.open || null} onClose={closeModal} onBack={modal.fromKit ? backToKit : undefined} onOpenSettings={() => setModal({ kind: 'settings' })} />}
+          onClose={closeModal} />}
+        {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} initialOpen={modal.open || null} onClose={closeModal} onOpenSettings={() => setModal({ kind: 'settings' })} />}
         {modal?.kind === 'timetable' && <TimetableSheet key="timetable" doc={doc} update={update} cls={cls} label={meta?.label} onClose={closeModal} />}
         {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} initialTab={modal.tab || 'timetable'} />}
         {modal?.kind === 'addclass' && <AddClassSheet key="addclass" taken={classList.map((c) => c.id)} onClose={closeModal} onAdded={async (id) => { await refreshClasses(); closeModal(); navigate(`/classroom/${id}`) }} />}
@@ -999,41 +667,7 @@ export default function Classroom({ clsId = null }) {
         )}
       </AnimatePresence>
 
-      {/* Pontozás visszajelzése */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div key={toast.key} className={`cr-toast ${toast.skill.value < 0 ? 'is-neg' : ''}`} role="status"
-            initial={{ opacity: 0, y: 30, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 26 }}>
-            <span className="cr-toast__avatar">{toast.student ? <Avatar a={toast.student.avatar} /> : <ClassAvatar />}</span>
-            <span className="cr-toast__text">
-              <b>{toast.label}</b>
-              <span>{toast.skill.value > 0 ? `+${toast.skill.value}` : toast.skill.value} · {toast.skill.name}{toast.count > 1 && !/student/.test(toast.label) ? ` · ${toast.count} students` : ''}{toast.step ? ` · ${toast.step}` : ''}</span>
-            </span>
-            <motion.span className="cr-toast__icon" initial={{ rotate: -20, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 12, delay: 0.1 }}>
-              <SkillArt skill={toast.skill} className="cr-art cr-art--toast" />
-              <i className={toast.skill.value < 0 ? 'is-neg' : ''}>{Math.abs(toast.skill.value)}</i>
-            </motion.span>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
     </AvatarThemeContext.Provider>
-  )
-}
-
-function TrackIcon({ run }) {
-  return run ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18h16M4 13h16M4 8h10" /><path d="M17 5v6M17 5h3l-1 1.5 1 1.5h-3" /></svg>
-  ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 12h18" strokeWidth="2.6" /><circle cx="6" cy="12" r="2.2" fill="#fff" /><circle cx="12" cy="12" r="2.2" fill="#fff" /><circle cx="18" cy="12" r="2.6" fill="currentColor" /></svg>
-  )
-}
-
-function AttIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 4.5c-2.6 0-4.5 1.9-4.5 4.4V13H6.2c-.7 0-1.2.6-1.1 1.3.1.6.6 1 1.2 1H7.5v3.2c0 .6.4 1 1 1s1-.4 1-1V17h5v1.5c0 .6.4 1 1 1s1-.4 1-1v-3.2h1.2c.6 0 1.1-.4 1.2-1 .1-.7-.4-1.3-1.1-1.3h-1.3V8.9c0-2.5-1.9-4.4-4.5-4.4z" />
-    </svg>
   )
 }

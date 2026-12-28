@@ -1474,8 +1474,6 @@
 .cr-book__ladder small { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #8A3A28; }
 .cr-book__ladder b { font-size: 1.15rem; display: inline-flex; align-items: center; gap: 0.25rem; }
 .cr-book__ladder em { font-style: normal; font-size: 0.74rem; font-weight: 600; color: #5E3A33; background: rgba(255, 255, 255, 0.75); border-radius: 99px; padding: 0.05rem 0.5rem; }
-.cr-book__ladder li[style*="3"] small, .cr-book__ladder li[style*="3"] b, .cr-book__ladder li[style*="3"] em { color: #fff; }
-.cr-book__ladder li[style*="3"] em { background: rgba(0, 0, 0, 0.18); }
 .cr-book__rows--one { grid-template-columns: 1fr; }
 /* a tempó „max” sora teljes szélességben – nem lóg ki */
 .cr-book__lanes > div.is-max { grid-column: 1 / -1; }
@@ -1491,3 +1489,15 @@
 .cr-book__ladder li + li::before { top: auto; bottom: 2.2rem; transform: none; }
 .cr-book__lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 760px) { .cr-book__ladder li { min-height: 0; } .cr-book__ladder li + li::before { bottom: auto; } .cr-book__lanes { grid-template-columns: 1fr; } }
+/* gyors gombok sávja a pálya fejléce és az első diák között */
+.cr-lanes__bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem 0 0.6rem; margin-bottom: 0.4rem; border-bottom: 1px solid rgba(36, 20, 34, 0.06); }
+.cr-lanes__bar small { margin-left: auto; }
+/* házi feladat lépcső: halványtól a sötétzöldig */
+.cr-book__ladder > li > .cr-rules__hw, .cr-book__ladder > li > i, .cr-book__ladder > li > svg { width: 2rem; height: 2rem; }
+.cr-book__ladder--good li:nth-child(1) { background: #F1F4EE; }
+.cr-book__ladder--good li:nth-child(2) { background: #CFE8D6; }
+.cr-book__ladder--good li:nth-child(3) { background: #2E8B57; }
+.cr-book__ladder--good small { color: #2D5E3E; }
+.cr-book__ladder--good em { color: #3E5A47; }
+.cr-book__ladder--good li:nth-child(3) small, .cr-book__ladder--good li:nth-child(3) b { color: #fff; }
+.cr-book__ladder:not(.cr-book__ladder--good) li:nth-child(3) em { background: rgba(0, 0, 0, 0.18); }

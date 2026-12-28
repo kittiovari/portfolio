@@ -5,7 +5,7 @@ import { Art } from './art.jsx'
 import { Resource, uploadFile } from './plan.jsx'
 import { Footprint } from './passport.jsx'
 import { RichText } from './richtext.jsx'
-import { uid, sortStudents, fullName, lessonLabel, getPlan, withSkeleton, splitKey, nameOf, tagOf, TASK_TAGS } from './model.js'
+import { uid, sortStudents, fullName, lessonLabel, getPlan, withSkeleton, nameOf, tagOf, TASK_TAGS } from './model.js'
 
 /*
   Szorgalmi feladat (Extra task): tanári kulcs + diák beadás + tanári javítás.
@@ -680,8 +680,6 @@ export function ExtraReview({ doc, cls, work, post, initialTask = null, onClose 
   )
 }
 
-// a lecke dátuma (a diák beadás-listájához)
-export const taskLessonLabel = (taskId, doc) => lessonLabel(splitKey(taskId.split('~')[0]).date, { weekday: 'short', day: 'numeric', month: 'short' }, doc)
 
 // ── Tanár: önálló szorgalmi (nem órához kötött) – a szorgalmi szekcióból hozható létre ──
 export function ExtraTaskEditor({ cls, update, students = [], task = null, preselect = null, onClose }) {
@@ -759,66 +757,3 @@ export function ExtraTaskEditor({ cls, update, students = [], task = null, prese
   )
 }
 
-// ── Tanár: szorgalmi pont órától és feladattól függetlenül ──
-// Pl. önként hozott poszter, otthon elolvasott könyv. Az esemény nem kötődik órához (nincs l), és
-// a diák útlevelében is lépést ér (xw: 1, sp: lépések) – ugyanúgy, mint egy elfogadott szorgalmi.
-export function ExtraPointsSheet({ doc, preselect = [], onSave, onClose }) {
-  const sk = (doc.skills?.positive || []).find((k) => k.key === 'extra_hw')
-  const [ids, setIds] = useState(() => new Set(preselect))
-  const [note, setNote] = useState('')
-  const [value, setValue] = useState(() => Math.max(1, Math.min(5, Number(sk?.value) || 1)))
-  const [steps, setSteps] = useState(1)
-  const flip = (id) => setIds((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
-  const save = (e) => {
-    e.preventDefault()
-    if (!ids.size) return
-    onSave([...ids], { skill: { id: sk?.id || 'extra-work', name: 'Extra work', icon: sk?.icon || 'art:extra_hw', value }, note: note.trim(), steps })
-  }
-  return (
-    <Sheet title="Points for extra work" onClose={onClose} wide className="cr-xpoints">
-      <form className="cr-form" onSubmit={save}>
-        <p className="cr-muted">For extra work that isn’t a set task or tied to a lesson – a poster, a book read at home, a project. It counts like an accepted extra task: points and steps in the passport.</p>
-        <label className="cr-field"><span>What for? <small className="cr-muted">optional – the student sees it</small></span>
-          <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={80} placeholder="e.g. Poster about London" />
-        </label>
-        <div className="cr-xtset__row">
-          <div className="cr-field cr-field--num">
-            <span>Points</span>
-            <span className="cr-seg cr-seg--xs" role="radiogroup" aria-label="Points">
-              {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={value === n} className={value === n ? 'is-active' : ''} onClick={() => setValue(n)}>+{n}</button>)}
-            </span>
-          </div>
-          <div className="cr-field cr-field--steps">
-            <span>Worth</span>
-            <span className="cr-xtsteps" role="radiogroup" aria-label="Steps on the passport journey">
-              {[1, 2, 3, 4, 5].map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={steps === k} className={`cr-xtsteps__f ${k <= steps ? 'is-on' : ''}`} onClick={() => setSteps(k)}
-                  aria-label={`${k} step${k === 1 ? '' : 's'}`} title={`${k} step${k === 1 ? '' : 's'}`}>
-                  <Footprint on={k <= steps} right={k % 2 === 0} />
-                </button>
-              ))}
-            </span>
-          </div>
-        </div>
-        <div className="cr-xtwho">
-          <h4>Who? <small>{ids.size} selected</small></h4>
-          <div className="cr-xtassign__grid" role="group" aria-label="Students">
-            {sortStudents(doc.students).map((s) => {
-              const on = ids.has(s.id)
-              return (
-                <button key={s.id} type="button" className={`cr-qpick ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => flip(s.id)}>
-                  <Avatar a={s.avatar} /><span>{nameOf(s)}</span>{on && <small>✓</small>}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-        <div className="cr-form__actions">
-          <span className="cr-spacer" />
-          <button type="button" className="cr-btn" onClick={onClose}>Cancel</button>
-          <button type="submit" className="cr-btn cr-btn--primary" disabled={!ids.size}><Art name="extra_hw" className="cr-art cr-art--xs" />Give +{value}{ids.size > 1 ? ` to ${ids.size}` : ''}</button>
-        </div>
-      </form>
-    </Sheet>
-  )
-}

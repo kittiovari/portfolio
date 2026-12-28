@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { LEVELS } from './levels.js'
 import { LevelBadge, LockMark, RewardMark, REWARDS, unlocksAt } from './progress.jsx'
-import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
 import { STATIONS, cityOf, raceOf, MedalIcon, Stamp } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import TrackEditor from './trackedit.jsx'
@@ -96,7 +96,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
           <em className="cr-my__area">Classwork</em>
           <small>Excellence</small>
           <span className="cr-my__dots">{Array.from({ length: EXCEL_PER_FIVE }, (_, i) => <i key={i} className={i < st.excels % EXCEL_PER_FIVE ? 'is-on is-crown' : ''} />)}</span>
-          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · +1 step each · the 5th one: a grade 5 or a mini test skip – you choose</p>
+          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · +1 step each · the {EXCEL_PER_FIVE}th one: a grade 5 or a mini test skip – you choose</p>
         </div>
         <div className="cr-my__stat is-hw">
           <em className="cr-my__area">Homework</em>

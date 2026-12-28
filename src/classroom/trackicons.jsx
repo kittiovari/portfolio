@@ -71,7 +71,7 @@ export function CrownIcon({ on = false, className = '' }) {
     <svg viewBox="0 0 24 24" className={`cr-ico cr-ico--crown ${on ? 'is-on' : ''} ${anim} ${className}`} aria-hidden="true">
       {/* kiválóság: angyalszárny glóriával – a jobb szárny a bal pontos tükörképe (x = 12 tengely) */}
       <path d="M11 14.5C10.2 9.6 6.6 6.2 1.6 6.4c.8 1.3 1.9 2 3 2.3-1.5.4-2.6 1.4-3 2.8 1.4-.3 2.7-.2 3.8.3-1.1.7-1.7 1.8-1.7 3.1 2.6-.9 5.3-.9 7.3-.4z" className="cr-ico__body" />
-      <path d="M11 14.5C10.2 9.6 6.6 6.2 1.6 6.4c.8 1.3 1.9 2 3 2.3-1.5.4-2.6 1.4-3 2.8 1.4-.3 2.7-.2 3.8.3-1.1.7-1.7 1.8-1.7 3.1 2.6-.9 5.3-.9 7.3-.4z" className="cr-ico__body" transform="matrix(-1 0 0 1 24 0)" />
+      <path d="M13 14.5C13.8 9.6 17.4 6.2 22.4 6.4c-.8 1.3-1.9 2-3 2.3 1.5.4 2.6 1.4 3 2.8-1.4-.3-2.7-.2-3.8.3 1.1.7 1.7 1.8 1.7 3.1-2.6-.9-5.3-.9-7.3-.4z" className="cr-ico__body" />
       <ellipse cx="12" cy="4.2" rx="3.4" ry="1.3" className="cr-ico__base" fill="none" />
     </svg>
   )

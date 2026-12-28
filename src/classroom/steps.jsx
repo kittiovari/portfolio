@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FullScreen, Sheet, Icon, play } from './ui.jsx'
+import { FullScreen, Icon, play } from './ui.jsx'
 import { fmtTime, isAbsent, pickName, shuffle, uid } from './model.js'
 import { useCountdown } from './tools.jsx'
 import { MUSIC_CHANNELS, InlineMusic } from './session.jsx'
@@ -308,27 +308,3 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
   )
 }
 
-// ── Toolkit: a kombinált Directions (+ Think–Pair–Share / Think–Group–Share) eszköz ──
-// Óratervtől független, az osztályhoz mentett lépéssor (doc.toolSteps). Első megnyitáskor a régi
-// Directions-lista (doc.directions) lépései kerülnek bele.
-export function DirectionsTool({ doc, update, onClose, onBack }) {
-  const [run, setRun] = useState(false)
-  const SAMPLE = ['Take out your notebook', 'Open your book at page 50', 'Work in pairs for 10 minutes']
-  const old = (doc.directions || []).filter((t) => !SAMPLE.includes(t))
-  const item = doc.toolSteps || { steps: old.map((text) => ({ id: uid(), text, min: 0, mode: '' })), stepMusic: null }
-  const onChange = (patch) => update((d) => {
-    const cur = d.toolSteps || item
-    return { ...d, toolSteps: { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch) } }
-  })
-  if (run && hasSteps(item)) return <StepsRun doc={doc} item={item} title="" onClose={() => setRun(false)} />
-  return (
-    <Sheet title="Instructions" color={COLOR} icon={<Icon.list />} onClose={onClose} onBack={onBack} className="cr-dirtool">
-      <p className="cr-muted cr-dirtool__hint">Steps for any moment of the lesson – independent of the lesson plan. Optional timer and pairs / groups for each step.</p>
-      <StepsEditor item={item} onChange={onChange} doc={doc} bare />
-      <div className="cr-form__actions">
-        <span className="cr-spacer" />
-        <button className="cr-btn cr-btn--primary" disabled={!hasSteps(item)} onClick={() => setRun(true)}><Icon.play />Present</button>
-      </div>
-    </Sheet>
-  )
-}

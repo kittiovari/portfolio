@@ -3,13 +3,12 @@ import LessonCalendar from './lessoncal.jsx'
 import { createPortal } from 'react-dom'
 import { Reorder, useDragControls } from 'framer-motion'
 import { Sheet, Icon } from './ui.jsx'
-import { Art, SkillArt, fileArt, stepArt } from './art.jsx'
+import { Art, fileArt, stepArt } from './art.jsx'
 import { KretaSheet } from './kreta.jsx'
 import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.jsx'
 import { ExtraTaskSetup, taskIdOf, isCurrent, CurrentTag } from './extratask.jsx'
 import { PlanCopy } from './plancopy.jsx'
 import { PlanPaste, PasteIcon } from './planpasteui.jsx'
-import { TrophyIcon } from './podium.jsx'
 import { BankPicker, BankSheet, BankIcon, ArchiveIcon, SleepIcon, TrayIcon } from './bank.jsx'
 import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './timetable.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
@@ -17,22 +16,11 @@ import { StepsEditor, hasSteps } from './steps.jsx'
 import { QuizletSettings, TestsSettings } from './quizletui.jsx'
 import { helpersOn, quizletOn, testsOnLesson, testKindLabel } from './quizlet.js'
 import {
-  ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, stepSkills, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, nameOf, sortStudents,
+  ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, nameOf, sortStudents,
 } from './model.js'
 import Avatar from './Avatar.jsx'
 import { LessonNotes } from './notes.jsx'
 
-/*
-  Óraterv – osztályonként, naponként (előre több alkalomra is).
-  Kártyák (bemelegítés / feladat / házi feladat) skill-címkékkel és
-  forrásokkal: link, kép/képernyőkép, hangfájl, dokumentum.
-  A fájlok titkosítva a szerverre kerülnek (/api/classfile), és csak az
-  osztály jelszavával vagy tanárként érhetők el.
-*/
-
-// ── Dátum-segédek ──
-const parseDay = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d) }
-export const dayLabel = (k, opts = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }) => parseDay(k).toLocaleDateString('en-GB', opts)
 
 // ── Fájlok ──
 export const fileUrl = (cls, id) => `/api/classfile/${cls}/${id}`
@@ -184,11 +172,6 @@ function VideoRes({ url, name }) {
   )
 }
 
-// Linkek a leírásban kattinthatók legyenek
-export function Linkify({ text }) {
-  const parts = String(text || '').split(/(https?:\/\/[^\s]+)/g)
-  return parts.map((p, i) => (/^https?:\/\//.test(p) ? <a key={i} href={p} target="_blank" rel="noopener noreferrer">{hostOf(p)}</a> : p))
-}
 
 // ── Tanári szerkesztő ──
 // Fix váz: 1. Warmer, 2. Homework review | saját feladatok (húzhatók) | Future homework, Self-reflection
@@ -542,11 +525,6 @@ const roleLabel = (it) => ROLE_LABEL[it.role] || ''
 // A lépés típusának színe (sor háttere, bal csík, idősáv): fix lépésnél a szerepé, házinál a házié,
 // saját feladatnál az első készség-címkéé (Reading, Speaking…), címke nélkül semleges
 export const typeColor = (it) => tagOf(it.role || (isHomeworkItem(it) ? 'homework' : it.tags?.[0]))?.color || '#B9A9B6'
-const AIM_PLACEHOLDER = {
-  warmer: 'Warmer – e.g. Quizlet game, picture talk',
-  homework: 'Next homework – e.g. WB p3/5–6',
-  extra: 'Extra task (optional) – e.g. write a short story',
-}
 
 const BOARD_MINS = [0, 1, 2, 3, 5, 10]
 function BoardField({ board, onChange, onRemove }) {
@@ -816,16 +794,6 @@ export function OrgIcon({ id, className = 'cr-orgicon' }) {
   )
 }
 
-// A lépésnél adható pontok (a munkaforma szerint; a Class panelen módosíthatók)
-function RuleChips({ doc, item }) {
-  const list = stepSkills(doc, item)
-  if (!list.length) return item.role ? null : <p className="cr-ruleline cr-ruleline--hint">Choose the organisation form first</p>
-  return (
-    <p className="cr-ruleline">
-      {list.map((k) => <span key={k.id} className={`cr-rulechip ${k.value < 0 ? 'is-neg' : ''}`}><SkillArt skill={k} className="cr-art cr-art--xs" /> {k.name} <b>{k.value > 0 ? `+${k.value}` : k.value}</b></span>)}
-    </p>
-  )
-}
 
 function OrgPicker({ item, onChange }) {
   return (
@@ -1175,7 +1143,7 @@ function QuickAdd({ onAdd, onFiles }) {
   )
 }
 
-export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, onGivePoints, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onPodium, onOrgChange, onLessonChange = null, trackMode = false, onRunBoard = null }) {
+export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onOrgChange, onLessonChange = null, onRunBoard = null }) {
   const today = dayKey()
   const nowKey = nextLessonKey(doc)
   const planned = plannedKeys(doc)
@@ -1210,12 +1178,10 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const plan = key ? withSkeleton(getPlan(doc, key)) : { title: '', items: [] }
   const isPlanned = key && planned.includes(key)
   const prevHw = key ? previousHomework(doc, key) : null
-  const filled = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
   // a szorgalmi nem az óra része (több órán át beadható): az avatarok alatti Extra tasks panelen kezeljük
   const items = plan.items.filter((it) => !(it.role === 'hwreview' && !prevHw && !it.forced) && it.role !== 'extra')
   const boardHwNo = homeworkNumbers(items)
   const nav = useTrackNav(track)
-  const { time } = key ? splitKey(key) : {}
 
   // a kijelölt feladat középre csúszik
   useEffect(() => {
@@ -1282,7 +1248,6 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
     if (it.org === 'pairs' || it.org === 'groups') onOrgChange?.(it.org)
     setTimeout(() => track.current?.querySelector(`[data-step="${it.id}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }), 120)
   }
-  let acc = 0
 
   return (
     <section className={`cr-lboard ${dropOn ? 'is-drop' : ''}`} aria-label="Lesson timeline" {...dropProps}>
@@ -1350,17 +1315,11 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
           <TrackArrows nav={nav} />
           <Reorder.Group as="ol" axis="x" values={items.map((x) => x.id)} onReorder={reorderBoard} layoutScroll className="cr-timeline__track cr-lboard__track" ref={track}>
             {items.map((it, i) => {
-              const start = addMinutes(lessonStart(doc, key), acc)
-              acc += (it.role === 'hwreview' && !prevHw && !it.forced) || it.moved ? 0 : Number(it.minutes) || 0
               const title = it.role === 'hwreview'
                 ? (prevHw ? `Homework review: ${prevHw.items.map((h) => h.aim).filter(Boolean).join(' · ') || 'homework'}` : `Homework review${(it.aim || '').trim() ? `: ${it.aim.trim()}` : ''}`)
                 : it.aim || (boardHwNo[it.id] ? `Next homework ${boardHwNo[it.id]}` : ROLE_LABEL[it.role]) || `Task ${i + 1}`
               const tags = (it.role ? [tagOf(it.role === 'reflection' ? 'reflection' : it.role)] : (it.tags || []).map(tagOf)).filter(Boolean)
                 .map((t) => (t.id === 'homework' && boardHwNo[it.id] ? { ...t, label: `${t.label} ${boardHwNo[it.id]}` } : t))
-              const org = ORG_FORMS.find((o) => o.id === it.org)
-              const evs = doc.events.filter((e) => e.l === key && e.st === it.id)
-              const sum = evs.reduce((s, e) => s + e.v, 0)
-              const kids = new Set(evs.map((e) => e.s)).size
               const sel = active?.key === key && active?.itemId === it.id
               return (
                 <BoardCard key={it.id} id={it.id} className={`cr-tcard cr-lcard ${sel ? 'is-selected' : ''} ${it.moved ? 'is-moved' : ''}`} style={{ '--tg': tags[0]?.color || '#C9B8C6' }}>
@@ -1372,10 +1331,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     {tags.length > 0 && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
                     <b className="cr-tcard__title">{title}</b>
                     {it.from && <small className="cr-lcard__from">↪ from {lessonLabel(it.from, undefined, doc)}</small>}
-                    {!isHomeworkItem(it) && it.role !== 'extra' && (!trackMode || it.role === 'attendance') && <span className={`cr-lcard__pts ${evs.length ? 'has' : ''}`}>
-                      {it.role === 'attendance' ? attSummary(doc, splitKey(key).date)
-                        : evs.length ? `${sum > 0 ? '+' : ''}${sum} pts · ${kids} student${kids === 1 ? '' : 's'}` : sel ? 'Give points above ↑' : 'No points yet'}
-                    </span>}
+                    {it.role === 'attendance' && <span className="cr-lcard__pts has">{attSummary(doc, splitKey(key).date)}</span>}
                   </button>
                   {/* részletek: leírás és feltöltött tartalmak. Kompakt nézetben rövidítve, kattintásra nyílik */}
                   {(() => {
@@ -1427,21 +1383,6 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                       onMakeGroups(it.org === 'pairs' ? 2 : null, splitKey(key).date)
                     }}>
                       ✦ {it.org === 'pairs' ? 'Make pairs' : 'Make groups'}
-                    </button>
-                  )}
-                  {/* pontadás ehhez a lépéshez */}
-                  {!trackMode && !it.moved && stepSkills(doc, it).length > 0 && (
-                    <button className="cr-btn cr-btn--primary cr-btn--sm cr-lcard__action" onClick={() => {
-                      const step = { key, itemId: it.id, title, role: it.role || null }
-                      onSelect(step)
-                      onGivePoints(step)
-                    }}>✓ Give points</button>
-                  )}
-                  {/* Overall evaluation: az óra dobogósai (a nap pontjai alapján) */}
-                  {!trackMode && !it.moved && it.role === 'reflection' && onPodium && (
-                    <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" disabled={!doc.students.length}
-                      title="Who collected the most points in this lesson?" onClick={() => onPodium(splitKey(key).date)}>
-                      <TrophyIcon className="cr-lcard__trophy" />Podium
                     </button>
                   )}
                   {/* a jelenlét és a házi-ellenőrzés gombja magán a kártyán */}
@@ -1503,9 +1444,6 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   )
 }
 
-// ── Szorgalmi feladatok: dedikált hely a tanári nézetben, a diákok (avatarok) alatt ──
-// Az összes kiírt szorgalmi feladat: a még nyitottak elöl, a lezártak (határidő után) összecsukva.
-const todayIso = () => dayKey()
 // Órán bemutatta / papíron hozta: a tanár itt rendeli hozzá a diákokat → lépés az útlevélbe (mint a fotós elfogadás).
 // Ugyanaz a „paper” beadás, mint a javító nézet „On paper ✓” gombja; újra kattintva visszavonható.
 function ExtraAssign({ doc, t, work, post }) {

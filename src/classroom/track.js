@@ -45,7 +45,7 @@ export const CARD_REASONS = ['Disruptive behaviour', 'Poor attitude', 'Late', 'M
 // a kiválóság értéke (a korábban kapott ½-es kiválóságok ½-ek maradnak)
 export const EXCEL_STEP = 1
 // minden 5. kiválóság egy félévben = naplós 5-ös órai munkára
-export const EXCEL_PER_FIVE = 5
+export const EXCEL_PER_FIVE = 10
 export const HW_STEP = 0.5
 // röpdolgozat-kihagyás: 10 lépésért beváltható (vagy az 5. kiválóság helyett választható)
 export const QUIZ_STEPS = 15
@@ -199,13 +199,6 @@ export const fixEvent = ({ s, slot, l, ref, val, note, at, ed = false }) => ({
   ...(Number.isFinite(at) ? { at } : {}),
 })
 
-// a félév határa (a második félév első napja): doc.calendar.semester, különben január 23.
-export function semesterSplit(calendar, now = Date.now()) {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(calendar?.semester || '')) return calendar.semester
-  const d = new Date(now)
-  const y = d.getMonth() >= 7 ? d.getFullYear() + 1 : d.getFullYear()
-  return `${y}-01-23`
-}
 
 // ── Egy diák (vagy mindenki) állása ──
 // eredmény diákonként: { total, pos, run, finishes, finishTimes[], jokers, jokerRoom, misses, ones, missesLeft, history[] }
@@ -266,7 +259,8 @@ export function trackOf(events = [], opts = {}) {
       st.excels += 1
       if (st.excels % EXCEL_PER_FIVE === 0) {
         const n = st.excels / EXCEL_PER_FIVE
-        const key = `excel5|${n}`
+        // 10 kiválóság = egy 5-ös (a kulcs a régi, 5-ös szabálytól független)
+        const key = `excel10|${n}`
         // a diák választ: naplós 5-ös VAGY egy röpdolgozat-kihagyás (döntés nélkül: 5-ös)
         if (xc.get(`${x.s}|${key}`)?.val === 'skip') st.skips.push({ key, from: 'excel', n, t: x.t, l: x.l })
         else st.grades.push({ type: 'excel5', grade: 5, n, t: x.t, l: x.l, key, choosable: true })
@@ -319,22 +313,12 @@ export function trackOf(events = [], opts = {}) {
 
 export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, hwCards: 0, freeHw: [], freeDue: [], missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
-// be van-e kapcsolva az új rendszer a csoportnál: trackLive (az eddigi pontbejegyzésekből számolva)
-// vagy trackFrom (onnantól az új, órai értékelés bejegyzései számítanak)
-export const trackIsOn = (doc) => Number.isFinite(doc?.trackFrom) || doc?.trackLive === true
 export const trackOpts = (doc) => ({ skills: doc?.skills, from: Number.isFinite(doc?.trackFrom) ? doc.trackFrom : undefined, calendar: doc?.calendar })
 
 // az órai jelöléshez: a mai órák (kulcs) és az épp tartó / legutóbbi mai óra
 export function todaysLessons(doc, now = new Date()) {
   const today = dayKey(now)
   return lessonTimeline(doc).filter((k) => splitKey(k).date === today)
-}
-export function currentLesson(doc, now = new Date()) {
-  const list = todaysLessons(doc, now)
-  if (!list.length) return dayKey(now)
-  const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-  const started = list.filter((k) => (splitKey(k).time || '00:00') <= hm)
-  return started.length ? started[started.length - 1] : list[0]
 }
 
 // a szint (avatar-elemek, kiváltságok): a célba érések száma, legfeljebb 5

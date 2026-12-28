@@ -51,13 +51,6 @@ export function useTrack(doc) {
   return useMemo(() => trackOf(doc?.events || [], trackOpts(doc)), [doc])
 }
 
-export function StarIcon({ className = '', filled = true }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.1l-5.7 3.2 1.2-6.4-4.7-4.4 6.4-.8z" fill={filled ? '#E0B33A' : 'none'} stroke="#241422" strokeWidth="1.6" strokeLinejoin="round" />
-    </svg>
-  )
-}
 
 export function CardIcon({ className = '' }) {
   return (
@@ -189,114 +182,8 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
   )
 }
 
-// Elrendezés: minden utas a saját megállója alatt áll (x = a helye a vonalon). Ha egy korábban elhelyezett utashoz
-// vízszintesen túl közel kerülne, egy sorral lejjebb kerül – így soha nem lógnak egymásra.
-// A legnagyobb arcméretet keressük, amivel minden sor kifér a jelmagyarázat fölé.
-const RIDER_W = 1.5 // egy utas szélessége (arc + név) az arcméret arányában
-const RIDER_H = 1.62 // egy sor magassága (arc + név + lépésszám)
-function fitLayout({ h, w }, riders) {
-  const best = Math.min(78, Math.max(34, window.innerWidth * 0.038))
-  const plan = (face) => {
-    const cw = face * RIDER_W
-    const ends = []
-    const out = riders.map((r) => {
-      const x = Math.max(cw / 2, Math.min(w - cw / 2, (r.p / STEPS) * w))
-      let row = ends.findIndex((e) => x - e >= cw)
-      if (row < 0) { row = ends.length; ends.push(-Infinity) }
-      ends[row] = x
-      return { id: r.id, x, row }
-    })
-    return { face, rows: ends.length, pos: out }
-  }
-  for (let face = Math.floor(best); face > 18; face -= 1) {
-    const pl = plan(face)
-    if (pl.rows * face * RIDER_H <= h - 6) return pl
-  }
-  return plan(18)
-}
 
-// ── metró: egy közös vonal, a megállóknál oszlopokban az utasok ──
-function Metro({ students, doc, detail = false }) {
-  // előrébb állók balra; azonos helyen név szerint
-  const riders = useMemo(() => students
-    .map((x) => ({ ...x, id: x.s.id, p: Math.min(STEPS, Math.round(x.st.pos * 2) / 2) }))
-    .sort((a, b) => a.p - b.p || pickName(a.s, doc.students).localeCompare(pickName(b.s, doc.students), 'hu')), [students, doc.students])
-  // az arcok mérete a legmagasabb oszlophoz igazodik, hogy mindenki kiférjen a jelmagyarázat fölé
-  const ridersRef = useRef(null)
-  const [box, setBox] = useState(null)
-  useLayoutEffect(() => {
-    const el = ridersRef.current
-    if (!el) return undefined
-    const measure = () => setBox({ h: el.clientHeight, w: el.clientWidth })
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  const fit = useMemo(() => (box ? fitLayout(box, riders) : null), [box, riders])
-  const face = fit?.face
-  return (
-    <div className="cr-metro" style={face ? { '--face': `${face}px` } : undefined}>
-      <div className="cr-metro__names">
-        {STATIONS.map((n, i) => (
-          <span key={n} className="cr-metro__name" style={{ '--x': i / STEPS }}><b>{i === 0 ? 'Start' : i}</b>{n}</span>
-        ))}
-      </div>
-      <div className="cr-metro__line">
-        {STATIONS.map((n, i) => (
-          <i key={n} className={`cr-metro__stop ${i === STEPS ? 'is-end' : ''}`} style={{ '--x': i / STEPS }}>{i === STEPS ? '5' : null}</i>
-        ))}
-      </div>
-      <div className="cr-metro__riders" ref={ridersRef}>
-        {fit && riders.map(({ s, st }, i) => {
-          const at = fit.pos[i]
-          const face = <span className="cr-rider__face"><Avatar a={s.avatar} />{st.jokers > 0 && <SparkIcon on className="cr-rider__star" />}{st.finishes > 0 && <i className="cr-rider__fives" title={detail ? undefined : `${st.finishes} stamp${st.finishes === 1 ? '' : 's'}`}>{st.finishes}</i>}</span>
-          return (
-            <motion.div key={s.id} className="cr-rider" style={{ left: at.x, top: `calc(var(--face) * ${RIDER_H} * ${at.row})` }}
-              initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.03 }}>
-              {at.row > 0 && <i className="cr-rider__pin" style={{ height: `calc(var(--face) * ${RIDER_H} * ${at.row})` }} aria-hidden="true" />}
-              {detail ? <HoverInfo content={<TrackHistory st={st} metro />}>{face}</HoverInfo> : face}
-              <b>{pickName(s, doc.students)}</b>
-              <small>{fmtSteps(st.pos)}</small>
-            </motion.div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
 
-// ── futás: mindenkinek saját sáv ──
-function Run({ students, doc, detail = false }) {
-  return (
-    <div className="cr-run" style={{ '--lanes': students.length || 1 }}>
-      <div className="cr-run__kms" aria-hidden="true">
-        {Array.from({ length: STEPS + 1 }, (_, i) => <span key={i} style={{ '--x': i / STEPS }}>{i === 0 ? 'Start' : i === 1 && STEPS > 20 ? '' : i}</span>)}
-      </div>
-      <div className="cr-run__track">
-        {students.map(({ s, st }, i) => {
-          const lessonPart = Math.max(0, st.pos - Math.min(st.pos, st.jokers))
-          return (
-            <div key={s.id} className="cr-run__lane">
-              <span className="cr-run__who">
-                <em>{i + 1}</em><b>{pickName(s, doc.students)}</b>
-                <span className="cr-run__medals">{Array.from({ length: Math.min(st.finishes, 6) }, (_, k) => <MedalIcon key={k} race={raceOf(k + 1)} className="cr-run__medal" />)}{st.finishes > 6 && <small>+{st.finishes - 6}</small>}</span>
-              </span>
-              <span className="cr-run__lanebody">
-                <motion.i className="cr-run__trail" initial={{ width: 0 }} animate={{ width: `${(lessonPart / STEPS) * 100}%` }} transition={{ duration: 0.9, delay: 0.1 + i * 0.03 }} />
-                {st.jokers > 0 && st.pos > 0 && <motion.i className="cr-run__joker" style={{ left: `${(lessonPart / STEPS) * 100}%` }} initial={{ width: 0 }} animate={{ width: `${(Math.min(st.pos, st.jokers) / STEPS) * 100}%` }} transition={{ duration: 0.5, delay: 1 + i * 0.03 }} />}
-                <span className="cr-run__runner" style={{ left: `max(calc(var(--face) * 0.4), ${(st.pos / STEPS) * 100}%)`, animationDelay: `${0.5 + i * 0.03}s` }}>
-                  {detail ? <HoverInfo className="cr-run__hover" content={<TrackHistory st={st} metro={false} />}><Avatar a={s.avatar} /></HoverInfo> : <Avatar a={s.avatar} />}
-                  <small>{fmtSteps(st.pos)}</small>
-                </span>
-              </span>
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
 
 // ── Kompakt pálya a közös diáknézetben (a tile-rács fölött); kattintásra a teljes nézet nyílik ──
 // pub: a közös diáknézet adatai · teacher: a tanári oldal (a teljes doc-ból számol, buborékkal)

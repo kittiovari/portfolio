@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, fmtSteps, themeOf, trackFor } from './track.js'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, fmtSteps, themeOf, trackFor } from './track.js'
 import { useTrack, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import TrackRules from './trackrules.jsx'
 import { SparkIcon, HwIcon, CardMark, CrownIcon } from './trackicons.jsx'

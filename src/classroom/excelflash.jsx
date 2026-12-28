@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { play } from './ui.jsx'
-import { CARD_PER_ONE, EXCEL_STEP, fmtSteps } from './track.js'
+import { CARD_PER_ONE, EXCEL_STEP, EXCEL_PER_FIVE, fmtSteps } from './track.js'
 
 /*
   Kiválóság – teljes képernyős jelenet: égbolt, felhők; a diák avatarja angyalszárnnyal, glóriával repked,
@@ -162,7 +162,7 @@ export default function ExcelFlash({ students, onDone }) {
         )}
         {students.some((s) => s.five) && (
           <motion.p className="cr-xflash__five" initial={still ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.7, type: 'spring', stiffness: 300, damping: 12 }}>
-            5th excellence – grade 5 or a mini test skip!{many ? ` ${students.filter((s) => s.five).map((s) => s.name).join(', ')}` : ''}
+            {EXCEL_PER_FIVE}th excellence – grade 5 or a mini test skip!{many ? ` ${students.filter((s) => s.five).map((s) => s.name).join(', ')}` : ''}
           </motion.p>
         )}
       </motion.div>
