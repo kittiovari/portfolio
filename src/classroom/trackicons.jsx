@@ -64,12 +64,15 @@ export function SparkIcon({ on = false, className = '' }) {
 }
 
 // tanári kiválósági pont: korona
+// angyalszárny (a kiválóság jele)
 export function CrownIcon({ on = false, className = '' }) {
   const anim = useAnim(on)
   return (
     <svg viewBox="0 0 24 24" className={`cr-ico cr-ico--crown ${on ? 'is-on' : ''} ${anim} ${className}`} aria-hidden="true">
-      <path d="M3.5 8l4.3 3.6L12 5l4.2 6.6L20.5 8l-1.6 10H5.1z" className="cr-ico__body" />
-      <path d="M5.5 20.5h13" className="cr-ico__base" />
+      {/* kiválóság: angyalszárny (glóriával) – a név (CrownIcon) a korábbi hivatkozások miatt maradt */}
+      <path d="M11.2 11.5C10 7.6 6.6 5.6 2.6 6.3c.7 1 1.7 1.5 2.8 1.6-1.3.6-2.1 1.6-2.4 2.8 1.2-.2 2.2-.1 3.1.3-1 .8-1.5 1.9-1.4 3.1 1-.5 2-.7 2.9-.6-.4.9-.4 1.9 0 2.9 1.6-1.3 3-2.8 3.6-4.9z" className="cr-ico__body" />
+      <path d="M11.2 11.5C10 7.6 6.6 5.6 2.6 6.3c.7 1 1.7 1.5 2.8 1.6-1.3.6-2.1 1.6-2.4 2.8 1.2-.2 2.2-.1 3.1.3-1 .8-1.5 1.9-1.4 3.1 1-.5 2-.7 2.9-.6-.4.9-.4 1.9 0 2.9 1.6-1.3 3-2.8 3.6-4.9z" className="cr-ico__body" transform="matrix(-1 0 0 1 24 0)" />
+      <ellipse cx="12" cy="4" rx="3.2" ry="1.2" className="cr-ico__base" fill="none" />
     </svg>
   )
 }
@@ -90,6 +93,18 @@ export function TicketIcon({ on = false, className = '' }) {
       <path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z" className="cr-ico__body" />
       <path d="M15 6.5v11" className="cr-ico__sep" strokeDasharray="1.6 1.8" />
       <path d="M6.5 10.5h5M6.5 13.5h3.5" className="cr-ico__sep" />
+    </svg>
+  )
+}
+
+// „free homework” füzet: a 2. / 3. sárga lappal járó, jutalom nélküli plusz házi
+export function FreeHwIcon({ className = '', label = false }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`cr-ico cr-ico--free ${className}`} aria-hidden="true">
+      <path d="M5 3.5h12.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5z" fill="#E8467C" stroke="#8E1F47" strokeWidth="1.6" />
+      <path d="M7 3.5v17" stroke="rgba(255,255,255,.5)" strokeWidth="1.4" />
+      <rect x="8.6" y="8.2" width="9.4" height="6" rx="1.2" fill="#fff" />
+      {label ? <text x="13.3" y="12.6" textAnchor="middle" fontSize="3.6" fontWeight="900" fill="#8E1F47">FREE</text> : <path d="M10.4 11.2h5.8" stroke="#8E1F47" strokeWidth="1.4" strokeLinecap="round" />}
     </svg>
   )
 }

@@ -66,13 +66,15 @@ export function useConfetti(ref, on, ms = SHOW_MS) {
 }
 
 function Crown() {
+  // angyalszárny glóriával (a kiválóság jele)
+  const w = 'M30 30C27 18 17 11 4 13c2 3 5 4.6 8.6 5C8.4 20 6 23 5 27c3.8-.7 7-.4 9.8.8-3 2.4-4.6 6-4.3 9.6 3-1.6 6.2-2.2 9.2-2 -1.2 2.8-1.2 6 0 9 5-4 9.2-8.6 10.3-14.4z'
   return (
-    <svg viewBox="0 0 64 44" className="cr-xflash__crown" aria-hidden="true">
-      <path d="M4 14l14 12L32 4l14 22 14-12-5 26H9z" fill="#F2B92C" stroke="#9A6E06" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M10 40h44" stroke="#9A6E06" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="32" cy="27" r="4" fill="#E8467C" stroke="#9A6E06" strokeWidth="2" />
-      <circle cx="18" cy="31" r="2.6" fill="#3B82F6" /><circle cx="46" cy="31" r="2.6" fill="#2E9C95" />
-      <path d="M20 12l3 5M42 12l-3 5" stroke="#FFF3B0" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
+    <svg viewBox="0 0 64 50" className="cr-xflash__crown" aria-hidden="true">
+      <ellipse cx="32" cy="7" rx="10" ry="3.6" fill="none" stroke="#F2B92C" strokeWidth="3.4" />
+      <path d={w} fill="#FFFFFF" stroke="#9A6E06" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d={w} fill="#FFFFFF" stroke="#9A6E06" strokeWidth="2.4" strokeLinejoin="round" transform="matrix(-1 0 0 1 64 0)" />
+      <path d="M12 18c5 0 10 2 13 6M10 26c5-.3 9 1 12 4" stroke="#F2D98C" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <path d="M52 18c-5 0-10 2-13 6M54 26c-5-.3-9 1-12 4" stroke="#F2D98C" strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </svg>
   )
 }

@@ -246,11 +246,13 @@ export const themeOf = (ctx, a = {}) => (ctx === 'mixed' ? (a.t && THEME_BODIES[
 export const themeColors = (theme) => (AVATAR_THEMES.find((t) => t.id === theme) || AVATAR_THEMES[0]).colors
 export const themeBodies = (theme) => THEME_BODIES[theme] || THEME_BODIES.monsters
 
-function Eyes({ kind, y }) {
+function Eyes({ kind, y, red = false }) {
+  // red: az „ördög” (2. sárga lap) izzó piros szeme – minden szemfajtánál nyitott szem
+  if (red && (kind === 'sleepy' || kind === 'wink')) kind = 'two'
   const eye = (cx, cy, r, key) => (
     <g key={key}>
-      <circle cx={cx} cy={cy} r={r} fill="#fff" />
-      <circle cx={cx + r * 0.12} cy={cy + r * 0.1} r={r * 0.45} fill={INK} stroke="none" />
+      <circle cx={cx} cy={cy} r={r} fill={red ? '#FFE3E3' : '#fff'} />
+      <circle className={red ? 'cr-av__redeye' : undefined} cx={cx + r * 0.12} cy={cy + r * 0.1} r={r * (red ? 0.55 : 0.45)} fill={red ? '#E0262B' : INK} stroke="none" />
       <circle cx={cx + r * 0.3} cy={cy - r * 0.15} r={r * 0.14} fill="#fff" stroke="none" />
     </g>
   )
@@ -369,7 +371,17 @@ function Head({ h, hc, body, layer }) {
   }
 }
 
-export default function Avatar({ a = {}, className = 'cr-avatar', title, theme: forced, ...rest }) {
+// mod: { noHead, headOnly, devil } – a sárga lapos jelenetekhez (a fejfedő külön rétegben leesik, szarv nő, piros szem)
+function Horns({ body }) {
+  const half = Math.max(9, Math.min(17, (body.w[1] - body.w[0]) / 4))
+  const t = body.top + 5
+  const horn = (cx, dir, key) => (
+    <path key={key} className={`cr-av__horn cr-av__horn--${key}`} d={`M${cx - 5.5} ${t + 3}C${cx - 4} ${t - 8} ${cx + dir * 3} ${t - 14} ${cx + dir * 8} ${t - 19}C${cx + dir * 4} ${t - 10} ${cx + 6} ${t - 5} ${cx + 5.5} ${t + 3}Z`} fill="#D7263D" />
+  )
+  return <g>{horn(50 - half, -1, 'l')}{horn(50 + half, 1, 'r')}</g>
+}
+
+export default function Avatar({ a = {}, className = 'cr-avatar', title, theme: forced, mod, ...rest }) {
   const ctx = useAvatarTheme()
   const theme = forced || themeOf(ctx, a)
   const colors = themeColors(theme)
@@ -383,6 +395,15 @@ export default function Avatar({ a = {}, className = 'cr-avatar', title, theme: 
   const x = Number.isInteger(a.x) ? a.x : 0
   const h = Number.isInteger(a.h) ? a.h : 0
   const mouthY = body.eyeY + (eyes === 'one' ? 20 : eyes === 'big' ? 19 : 17)
+  if (mod?.headOnly) {
+    return (
+      <svg className={className} viewBox="0 0 100 112" {...rest} fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <Head h={h} hc={a.hc} body={body} layer="back" />
+        <Head h={h} hc={a.hc} body={body} layer="front" />
+      </svg>
+    )
+  }
+  const head = !mod?.noHead && !mod?.devil
 
   return (
     <svg
@@ -401,7 +422,8 @@ export default function Avatar({ a = {}, className = 'cr-avatar', title, theme: 
       {/* talaj-árnyék */}
       <ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none" />
       <Extra theme={theme} x={x} body={body} fill={fill} layer="back" />
-      <Head h={h} hc={a.hc} body={body} layer="back" />
+      {head && <Head h={h} hc={a.hc} body={body} layer="back" />}
+      {mod?.devil && <Horns body={body} />}
       {body.back?.(fill)}
       {/* lábak */}
       {body.legs !== false && <><path className="cr-av__leg cr-av__leg--l" d="M36 100v5h9v-5" fill={fill} /><path className="cr-av__leg cr-av__leg--r" d="M55 100v5h9v-5" fill={fill} /></>}
@@ -416,12 +438,13 @@ export default function Avatar({ a = {}, className = 'cr-avatar', title, theme: 
       })()}
       {body.front?.(fill)}
       <Extra theme={theme} x={x} body={body} fill={fill} layer="front" />
-      <Head h={h} hc={a.hc} body={body} layer="front" />
+      {head && <Head h={h} hc={a.hc} body={body} layer="front" />}
       {/* pír */}
       <circle cx="31" cy={mouthY - 2} r="4" fill="#F08A9B" stroke="none" opacity=".45" />
       <circle cx="69" cy={mouthY - 2} r="4" fill="#F08A9B" stroke="none" opacity=".45" />
-      <Eyes kind={eyes} y={body.eyeY} />
-      <Mouth kind={mouth} y={mouthY} />
+      <Eyes kind={eyes} y={body.eyeY} red={!!mod?.devil} />
+      {mod?.devil && <path d={`M31 ${body.eyeY - 12}L45 ${body.eyeY - 7}M69 ${body.eyeY - 12}L55 ${body.eyeY - 7}`} strokeWidth="3.2" />}
+      <Mouth kind={mod?.devil ? 'grin' : mouth} y={mouthY} />
     </svg>
   )
 }

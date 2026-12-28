@@ -1330,3 +1330,52 @@
 .cr-ico--hw .cr-ico__star { fill: #fff; stroke: none; }
 .cr .cr-lane__btn:has(.cr-ico--hw.is-perfect) { background: #FFF3CF; box-shadow: inset 0 0 0 1.5px #F2D27A; }
 .cr-ico--hw.is-perfect.is-anim { animation: cr-ico-book 0.7s cubic-bezier(.3, 1.6, .5, 1); }
+/* ── több sárga lap egy órán ── */
+.cr-lane { position: relative; }
+.cr .cr-lane__btn b.cr-lane__cnum { position: absolute; top: -6px; left: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 99px; background: #C0392B; color: #fff; font-size: 0.7rem; font-weight: 900; line-height: 20px; box-shadow: 0 0 0 2px #FBF8F4; }
+.cr-lane__frz { display: block; color: #3B7DB5; font-weight: 700; }
+.cr-lane.is-frozen { background: linear-gradient(90deg, rgba(186, 223, 247, 0.45), rgba(186, 223, 247, 0.1)); }
+.cr-lane.is-frozen .cr-lane__me { filter: saturate(0.4) hue-rotate(170deg) brightness(1.08); }
+.cr-lane__free { position: absolute; left: calc(1.8rem + 0.7rem); bottom: 2px; display: flex; gap: 0.4rem; align-items: center; z-index: 5; }
+.cr-lanes.is-board .cr-lane__free { display: none; }
+.cr-lane__freebtn { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.6rem 0.15rem 0.35rem; border-radius: 99px; border: 1.5px solid #E8467C; background: #FFE3EC; color: #8E1F47; font: inherit; font-size: 0.74rem; font-weight: 800; cursor: pointer; animation: cr-free-pulse 1.6s ease-in-out infinite; }
+.cr-lane__freenew { display: inline-flex; align-items: center; gap: 0.25rem; color: #8E1F47; font-size: 0.72rem; font-weight: 700; }
+.cr-ico--free { width: 18px; height: 18px; }
+@keyframes cr-free-pulse { 50% { box-shadow: 0 0 0 4px rgba(232, 70, 124, 0.18); } }
+.cr-lane__free .cr-lane__pop { left: 0; top: auto; bottom: calc(100% + 6px); }
+/* angyalszárny: fehér szárny, arany körvonal; kikapcsolva halvány */
+.cr .cr-ico--crown .cr-ico__body { stroke-width: 1.4; }
+.cr .cr-ico--crown.is-on .cr-ico__body { fill: #fff; stroke: #B7860C; }
+.cr .cr-ico--crown.is-on .cr-ico__base { stroke: #F2B92C; stroke-width: 1.8; }
+/* ── 2. / 3. sárga lap: ördög- és jégjelenet ── */
+.cr-dflash.is-devil { background: radial-gradient(circle at 50% 40%, #5A1420, #1C0A10 75%); }
+.cr-dflash.is-ice { background: radial-gradient(circle at 50% 40%, #1F4A6B, #0B1824 75%); }
+.cr-dflash.is-devil .cr-cflash__spot { background: radial-gradient(circle, rgba(255, 80, 60, 0.35), transparent 65%); }
+.cr-dflash.is-ice .cr-cflash__spot { background: radial-gradient(circle, rgba(170, 225, 255, 0.35), transparent 65%); }
+.cr-dflash__title { position: relative; display: flex; align-items: center; gap: 0.9rem; margin: 0; font-family: var(--font-heading); font-size: clamp(2.2rem, 6.5vmin, 4.6rem); line-height: 1; color: #FFD43B; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); }
+.cr-dflash.is-ice .cr-dflash__title { color: #CFEFFF; }
+.cr-dflash__cards { display: inline-flex; gap: 0.2rem; }
+.cr-dflash__cards i { display: block; width: 0.55em; height: 0.78em; border-radius: 6px; background: #FFD43B; border: 3px solid #C99A06; }
+.cr-dflash__who { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1rem 2.2rem; max-width: 92vw; margin: 0.6rem 0; }
+.cr-dflash__st { --sz: 22vmin; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; color: #FFF8E1; }
+.cr-dflash__st.is-big { --sz: min(42vmin, 380px); }
+.cr-dflash__stage { position: relative; width: calc(var(--sz) * 1.5); height: calc(var(--sz) * 1.12); }
+.cr-dflash__layer { position: absolute; left: calc(var(--sz) * 0.25); bottom: 0; width: var(--sz); height: calc(var(--sz) * 1.12); }
+.cr-dflash__layer svg, .cr-dflash__body svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cr-dflash__body { display: block; width: 100%; height: 100%; }
+.cr-dflash__layer.is-hat { z-index: 3; }
+.cr-dflash__layer.is-devil .cr-av__horn { transform-box: fill-box; transform-origin: 50% 100%; animation: cr-horn-grow 0.7s var(--horn-delay, 0s) cubic-bezier(.3, 1.6, .5, 1) both; }
+.cr-dflash__layer.is-still .cr-av__horn, .cr-dflash.is-ice .cr-av__horn { animation: none; }
+.cr-dflash__layer.is-devil .cr-av__redeye { animation: cr-redeye 1.2s var(--horn-delay, 0s) ease-in-out infinite; }
+@keyframes cr-horn-grow { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes cr-redeye { 50% { fill: #FF5A3C; filter: drop-shadow(0 0 2px #FF3B2F); } }
+.cr-dflash__hand { position: absolute; z-index: 4; right: 0; bottom: calc(var(--sz) * 0.12); width: calc(var(--sz) * 0.5); }
+.cr-dflash__book { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
+.cr-dflash__ice { position: absolute; z-index: 5; left: calc(var(--sz) * 0.14); bottom: -2%; width: calc(var(--sz) * 1.22); height: calc(var(--sz) * 1.22); overflow: visible; filter: drop-shadow(0 0 18px rgba(170, 225, 255, 0.6)); }
+.cr-dflash__pile { position: absolute; z-index: 6; left: 50%; bottom: -4%; width: 0; height: 0; }
+.cr-dflash__pb { position: absolute; left: calc(var(--x) * var(--sz) * 0.26 - var(--sz) * 0.13); bottom: calc(var(--r) * var(--sz) * 0.15); width: calc(var(--sz) * 0.26); }
+.cr-dflash__name { font-size: clamp(1.2rem, 3.6vmin, 2.2rem); font-weight: 800; }
+.cr-dflash__st:not(.is-big) .cr-dflash__name { font-size: clamp(1rem, 2.4vmin, 1.4rem); }
+.cr-dflash__why { padding: 0.2rem 0.8rem; border-radius: 99px; background: rgba(255, 212, 59, 0.16); border: 1.5px solid rgba(255, 212, 59, 0.55); color: #FFE27A; font-weight: 700; }
+.cr-dflash__txt { position: relative; text-align: center; color: #FFF8E1; }
+.cr-dflash__txt p { margin: 0.2rem 0; font-size: clamp(0.95rem, 2.2vmin, 1.25rem); opacity: 0.9; line-height: 1.45; }

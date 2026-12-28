@@ -26,12 +26,13 @@ import TrackBoard from '../classroom/trackboard.jsx'
 import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackLanes from '../classroom/tracklanes.jsx'
 import CardFlash from '../classroom/cardflash.jsx'
+import DevilFlash from '../classroom/devilflash.jsx'
 import ExcelFlash from '../classroom/excelflash.jsx'
 import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
 import TrackSwitch from '../classroom/trackswitch.jsx'
-import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, EXCEL_STEP } from '../classroom/track.js'
+import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, EXCEL_STEP, CARDS_MAX, CARDS_TO_FREE_HW, CARDS_TO_FREEZE } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
 import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, ruleHas, pointsBy, sortStudents, uid } from '../classroom/model.js'
@@ -213,6 +214,14 @@ export default function Classroom({ clsId = null }) {
 
   // ── Az új rendszer órai jelölése (tömegesen is) – mindig a kiválasztott órához könyvelve ──
   const markLesson = boardLesson || today
+  // free homework ellenőrzése: kész → lezárva; nincs kész → lezárva + újabb sárga lap az aktuális órán
+  const checkFreeHw = (id, key, done) => {
+    if (!doc) return
+    update((d) => ({ ...d, events: [...d.events, fixEvent({ s: id, slot: 'fh', ref: key, l: markLesson, val: done ? 'done' : 'missing' })] }))
+    if (!done) setTimeout(() => markTrackRef.current?.('card', [id], { note: 'Free homework missing' }), 60)
+    else setNotice('Free homework done – nothing to add, it was free')
+  }
+  const markTrackRef = useRef(null)
   const markTrack = (kind, ids, { note = '', v = 1, cancel = false, decided = false } = {}, bulk = false) => {
     if (!doc || !ids.length) return
     const l = markLesson
@@ -220,7 +229,7 @@ export default function Classroom({ clsId = null }) {
     const isAbsent = (id) => doc.attendance?.[date]?.[id] === 'absent'
     let here = ids.filter((id) => !isAbsent(id))
     // sárga lap azon az órán → kiválóság sem jár
-    const cardHere = (id) => trackFor(trackMap, id).history.some((x) => x.kind === 'card' && x.l === l)
+    const cardHere = (id) => trackFor(trackMap, id).history.filter((x) => x.kind === 'card' && x.l === l).length >= CARDS_TO_FREEZE
     const noExcel = kind === 'excel' ? here.filter(cardHere) : []
     if (noExcel.length) here = here.filter((id) => !noExcel.includes(id))
     // kiválóság sárga lappal rendelkező diáknak: a diák dönt (lap kiütése vagy +½) – döntési képernyő
@@ -246,8 +255,21 @@ export default function Classroom({ clsId = null }) {
     if (kind === 'excelnone') target = target.filter((id) => excelsHere(id).length)
     // sárga lap: az azon az órán kapott kiválóság is elvész
     const dropExcel = (s) => excelsHere(s).map((x) => fixEvent({ s, slot: 'bx', l, ref: x.ref, val: 'none' }))
-    const lostExcel = kind === 'card' ? target.filter((id) => excelsHere(id).length) : []
-    const evs = kind === 'excelnone' ? target.flatMap(dropExcel) : kind === 'card' ? [...target.flatMap(dropExcel), ...target.map((s) => fixEvent({ s, slot: 'lp', l, val: 'card', note }))] : target.map((s) => (
+    // egy órán legfeljebb CARDS_MAX sárga lap: card → card2 → card3 (az okok sorban); cardminus: az utolsó visszavonása
+    const cardsHere = (id) => trackFor(trackMap, id).history.filter((x) => x.kind === 'card' && x.l === l)
+    const cardVal = (n) => (n <= 0 ? 'none' : n === 1 ? 'card' : `card${n}`)
+    let maxed = []
+    if (kind === 'card') { maxed = target.filter((id) => cardsHere(id).length >= CARDS_MAX); target = target.filter((id) => cardsHere(id).length < CARDS_MAX) }
+    if (kind === 'cardminus') target = target.filter((id) => cardsHere(id).length)
+    const cardFix = (s, d) => {
+      const have = cardsHere(s)
+      const n = have.length + d
+      const why = [...have.map((x) => x.why || ''), ...(d > 0 ? [note || ''] : [])].slice(0, Math.max(0, n))
+      return fixEvent({ s, slot: 'lp', l, val: cardVal(n), note: why.some(Boolean) ? why.join(' · ') : '' })
+    }
+    // a 3. lap befagyasztja az órát: az azon az órán kapott kiválóság is elvész
+    const lostExcel = kind === 'card' ? target.filter((id) => excelsHere(id).length && cardsHere(id).length + 1 >= CARDS_TO_FREEZE) : []
+    const evs = kind === 'excelnone' ? target.flatMap(dropExcel) : kind === 'cardminus' ? target.map((s) => cardFix(s, -1)) : kind === 'card' ? [...lostExcel.flatMap(dropExcel), ...target.map((s) => cardFix(s, 1))] : target.map((s) => (
       kind === 'hwnone' ? fixEvent({ s, slot: 'hw', l, val: 'excused' })
         : kind === 'lpnone' ? fixEvent({ s, slot: 'lp', l, val: 'none' })
         : kind === 'hw' ? fixEvent({ s, slot: 'hw', l, val: 'done' })
@@ -271,7 +293,9 @@ export default function Classroom({ clsId = null }) {
         const a = trackFor(trackMap, id), b = trackFor(after, id)
         if (b.finishes > a.finishes) finishers.push(who(id, { finishes: b.finishes }))
         if (kind === 'card') {
-          cardInfo[id] = { n: b.cardOnes > a.cardOnes ? CARD_PER_ONE : b.cardCount, one: b.cardOnes > a.cardOnes, why: note }
+          cardInfo[id] = { n: b.cardOnes > a.cardOnes ? CARD_PER_ONE : b.cardCount, one: b.cardOnes > a.cardOnes, why: note, here: cardsHere(id).length + 1 }
+          if (cardInfo[id].here === CARDS_TO_FREE_HW) msgs.push(`${nm(id)}: 2nd yellow card this lesson – free homework for next time`)
+          if (cardInfo[id].here >= CARDS_TO_FREEZE) msgs.push(`${nm(id)}: 3rd yellow card – points frozen for this lesson + free homework`)
           if (b.cardOnes > a.cardOnes) msgs.push(`${nm(id)}: ${CARD_PER_ONE}th yellow card – grade 1 for classwork added to To-do (e-KRÉTA)`)
           else msgs.push(`${nm(id)}: ${cardInfo[id].n}/${CARD_PER_ONE} yellow cards – an excellence cancels one`)
         }
@@ -291,23 +315,28 @@ export default function Classroom({ clsId = null }) {
       }
       update((d) => ({ ...d, events: [...d.events, ...evs] }))
       if (kind === 'card') {
-        pushFlash({ type: 'card', students: target.map((id) => who(id, cardInfo[id])).filter(Boolean) })
+        // az órán 1. lap: a játékvezetős jelenet; 2. / 3. lap: ördög- és jégjelenet
+        const cs = target.map((id) => who(id, cardInfo[id])).filter(Boolean)
+        const first = cs.filter((x) => (x.here || 1) < 2), worse = cs.filter((x) => x.here >= 2)
+        if (first.length) pushFlash({ type: 'card', students: first })
+        if (worse.length) pushFlash({ type: 'devil', students: worse })
       } else if (kind === 'excel') {
         pushFlash({ type: 'excel', students: target.map((id) => who(id, excelInfo[id])).filter(Boolean) })
-      } else if (kind !== 'hwnone' && kind !== 'lpnone' && kind !== 'excelnone') play(kind === 'nohw' ? 'negative' : 'positive')
+      } else if (kind !== 'hwnone' && kind !== 'lpnone' && kind !== 'excelnone' && kind !== 'cardminus') play(kind === 'nohw' ? 'negative' : 'positive')
       if (fives.length) setChoice((q) => [...q, ...fives])
       if (finishers.length) pushFlash({ type: 'finish', students: finishers.filter(Boolean), metro: trackTheme(doc, cls) !== 'run' })
-      const gain = { hwnone: '', lpnone: '', excelnone: '', hw: '+½', hwperfect: '+1', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : `+${fmtSteps(EXCEL_STEP)}`, nohw: '✗', card: '▮' }[kind]
+      const gain = { hwnone: '', lpnone: '', excelnone: '', cardminus: '', hw: '+½', hwperfect: '+1', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : `+${fmtSteps(EXCEL_STEP)}`, nohw: '✗', card: '▮' }[kind]
       const now = Date.now()
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
       setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     }
-    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', hw: 'Homework done', hwperfect: 'Flawless homework', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: cancel ? 'Excellence – yellow card cancelled' : `Excellence +${fmtSteps(EXCEL_STEP)}`, card: 'Yellow card' }[kind]
+    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', cardminus: 'Yellow card removed', hw: 'Homework done', hwperfect: 'Flawless homework', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: cancel ? 'Excellence – yellow card cancelled' : `Excellence +${fmtSteps(EXCEL_STEP)}`, card: 'Yellow card' }[kind]
     const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
     const tail = [
       ...(blocked.length ? [`no classwork 👍 with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
-      ...(noExcel.length ? [`no excellence with a yellow card this lesson: ${noExcel.map(nm).join(', ')}`] : []),
-      ...(lostExcel.length ? [`excellence removed (yellow card): ${lostExcel.map(nm).join(', ')}`] : []),
+      ...(noExcel.length ? [`points frozen this lesson (3 yellow cards): ${noExcel.map(nm).join(', ')}`] : []),
+      ...(lostExcel.length ? [`excellence frozen (3rd yellow card): ${lostExcel.map(nm).join(', ')}`] : []),
+      ...(maxed.length ? [`already ${CARDS_MAX} yellow cards this lesson: ${maxed.map(nm).join(', ')}`] : []),
       ...(already.length ? [`one excellence per lesson – already given: ${already.map(nm).join(', ')}`] : []),
       ...(skippedAbsent ? [`${skippedAbsent} absent – skipped`] : []),
       ...msgs,
@@ -315,6 +344,8 @@ export default function Classroom({ clsId = null }) {
     setNotice([head, ...tail].join(' · '))
     if (bulk) setSelected(new Set())
   }
+  markTrackRef.current = markTrack
+
 
   // ── Röpdolgozat-kihagyás és az 5. kiválóság beváltása (a diák döntése a teljes képernyős ablakban) ──
   const redeem = (id, mode, pick, gkey) => {
@@ -576,7 +607,7 @@ export default function Classroom({ clsId = null }) {
   }
 
   const lanesEl = trackOn ? (
-    <TrackLanes hold={sceneOn || laneHold} doc={doc} map={trackMap} metro={trackTheme(doc, cls) === 'metro'} lesson={markLesson}
+    <TrackLanes onFreeHw={checkFreeHw} hold={sceneOn || laneHold} doc={doc} map={trackMap} metro={trackTheme(doc, cls) === 'metro'} lesson={markLesson}
             absentOn={(id) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[id] === 'absent'}
             selected={selected}
             onToggle={(id) => setSelected((set) => { const n = new Set(set); n.has(id) ? n.delete(id) : n.add(id); return n })}
@@ -787,7 +818,7 @@ export default function Classroom({ clsId = null }) {
           const next = () => setFlashes((q) => q.slice(1))
           if (f.type === 'excel') return <ExcelFlash key={f.key} students={f.students} onDone={next} />
           if (f.type === 'finish') return <FinishFlash key={f.key} students={f.students} metro={f.metro} onDone={next} />
-          return <CardFlash key={f.key} students={f.students} onDone={next} />
+          return f.type === 'devil' ? <DevilFlash key={f.key} students={f.students} onDone={next} /> : <CardFlash key={f.key} students={f.students} onDone={next} />
         })()}
       </AnimatePresence>
 

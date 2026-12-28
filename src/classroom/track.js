@@ -34,6 +34,12 @@ export const JOKER_CAP = 10
 export const MISS_PER_ONE = 5
 // minden 5. sárga lap egy félévben = naplós 1-es órai munkára
 export const CARD_PER_ONE = 10
+// egy órán: a 2. laptól free homework jár, a 3. lap befagyasztja az óra pontjait
+export const CARDS_TO_FREE_HW = 2
+export const CARDS_TO_FREEZE = 3
+export const CARDS_MAX = 3
+// a sárga lapok számlálója minden csoportban ettől a naptól indul (új szabályok)
+export const CARDS_FROM = '2026-12-28'
 // a sárga lap okai (zavaró viselkedés, késés, felszereléshiány) – mind ugyanabba a 10-es számlálóba
 export const CARD_REASONS = ['Disruptive behaviour', 'Poor attitude', 'Late', 'Missing equipment']
 // a kiválóság értéke (a korábban kapott ½-es kiválóságok ½-ek maradnak)
@@ -129,7 +135,8 @@ export const lessonTime = (l) => {
 // xc: az 5. kiválóság beváltása (ref = a jegy kulcsa) – val 'grade' | 'skip'
 // qs: 10 lépés beváltása egy röpdolgozat-kihagyásra – val 'steps' | 0 (visszavonva)
 // qu: egy kihagyás felhasználása (ref = a kihagyás kulcsa) – val 'used' | 0
-const REF_SLOTS = new Set(['jk', 'bx', 'xc', 'qs', 'qu'])
+// fh: a 2. / 3. sárga lappal járó „free homework” ellenőrzése (ref = fh|óra|n) – val 'done' | 'missing' | 0
+const REF_SLOTS = new Set(['jk', 'bx', 'xc', 'qs', 'qu', 'fh'])
 const fixKey = (f) => `${f.s}|${f.slot}|${REF_SLOTS.has(f.slot) ? f.ref : f.l}`
 
 // a tanári javítások: egy (diák, hely) párra a legutolsó számít
@@ -151,7 +158,12 @@ export function applyFixes(entries, events) {
     const base = { s: f.s, t, ...(f.ed ? { edited: true } : {}), fixId: f.id, ...(old ? { old: old.old } : {}) }
     if (f.slot === 'lp') {
       if (f.val === 'point') out.push({ ...base, kind: 'lesson', v: 1, l: f.l, why: f.note || (f.ed ? 'Set by the teacher' : 'Classwork') })
-      else if (f.val === 'card') out.push({ ...base, kind: 'card', v: 0, l: f.l, why: f.note || (f.ed ? 'Set by the teacher' : '') })
+      else if (/^card[23]?$/.test(f.val)) {
+        // egy órán több sárga lap: card (1), card2, card3 – az okok „ · ”-tal elválasztva
+        const n = f.val === 'card' ? 1 : Number(f.val.slice(4))
+        const why = String(f.note || '').split(' · ')
+        for (let i = 1; i <= n; i++) out.push({ ...base, t: base.t + i - 1, kind: 'card', n: i, v: 0, l: f.l, why: why[i - 1] || (f.ed ? 'Set by the teacher' : '') })
+      }
     } else if (f.slot === 'hw') {
       if (f.val === 'done') out.push({ ...base, kind: 'hw', v: HW_STEP, l: f.l })
       // hibátlan házi: még egy ½ jutalom (összesen +1)
@@ -209,14 +221,18 @@ export function trackOf(events = [], opts = {}) {
     }
     return m
   }
-  const xc = latest('xc'), qu = latest('qu')
+  const xc = latest('xc'), qu = latest('qu'), fh = latest('fh')
+  // 3. sárga lap egy órán: az óra pontjai befagynak (házi, 👍, kiválóság)
+  const frozen = new Set(list.filter((x) => x.kind === 'card' && x.n >= CARDS_TO_FREEZE).map((x) => `${x.s}|${x.l}`))
   const by = new Map()
   const get = (s) => {
-    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, hwCards: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, grades: [], skips: [], checks: [], history: [], runFrom: 0, carry: 0, base: 0 })
+    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, hwCards: 0, freeHw: [], missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, grades: [], skips: [], checks: [], history: [], runFrom: 0, carry: 0, base: 0 })
     return by.get(s)
   }
   // folytatólagos sárgalap-számláló: a CARD_PER_ONE. lapnál 1-es, és a számláló újraindul
   const addCard = (st, x) => {
+    // új kezdet: az ez előtti órák sárga lapjai nem számítanak bele a 10-es egységbe (a történetben megmaradnak)
+    if (String(x.l || '').slice(0, 10) < CARDS_FROM && (x.l || x.t < Date.parse(`${CARDS_FROM}T00:00:00`))) { x.before = true; return }
     st.cardsAll += 1
     st.cardCount += 1
     if (st.cardCount >= CARD_PER_ONE) {
@@ -237,6 +253,12 @@ export function trackOf(events = [], opts = {}) {
     }
     if (x.kind === 'card') {
       addCard(st, x)
+      // a 2. és a 3. lap egy-egy „free homework”-öt is hoz (nem jár érte semmi; ha elmarad, újabb sárga lap)
+      if (x.n >= CARDS_TO_FREE_HW) {
+        const key = `fh|${x.l}|${x.n}`
+        const d = fh.get(`${x.s}|${key}`)
+        st.freeHw.push({ key, from: x.l, n: x.n, t: x.t, ...(d?.val === 'done' || d?.val === 'missing' ? { status: d.val, at: d.l } : {}) })
+      }
       st.history.push({ ...x, gain: 0 })
       continue
     }
@@ -265,6 +287,7 @@ export function trackOf(events = [], opts = {}) {
       continue
     }
     let gain = x.v
+    if ((x.kind === 'hw' || x.kind === 'lesson' || x.kind === 'bonus') && frozen.has(`${x.s}|${x.l}`)) { st.history.push({ ...x, gain: 0, frozen: true }); continue }
     if (x.kind === 'joker') { gain = Math.max(0, Math.min(x.v, JOKER_CAP - st.jokers)); st.jokers += gain }
     if (!gain) { st.history.push({ ...x, gain: 0 }); continue }
     st.total += gain
@@ -289,11 +312,12 @@ export function trackOf(events = [], opts = {}) {
     st.missesLeft = MISS_PER_ONE - (st.misses % MISS_PER_ONE)
     st.cards = st.cardOnes * CARD_PER_ONE + st.cardCount // a kiütött lapok nélkül
     st.excelFives = Math.floor(st.excels / EXCEL_PER_FIVE)
+    st.freeDue = st.freeHw.filter((k) => !k.status)
   }
   return by
 }
 
-export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, hwCards: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, hwCards: 0, freeHw: [], freeDue: [], missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
 // be van-e kapcsolva az új rendszer a csoportnál: trackLive (az eddigi pontbejegyzésekből számolva)
 // vagy trackFrom (onnantól az új, órai értékelés bejegyzései számítanak)
