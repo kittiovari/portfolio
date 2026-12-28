@@ -2002,7 +2002,7 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-stepsrun { padding-top: 4.5rem; }
 
 /* ── Óratervező: a lépéstípusok saját színe (a felső idősávval egyezik) ── */
-.cr-prows .cr-prow { --tg: #B9A9B6; background: color-mix(in srgb, var(--tg) 15%, #fff); border-left: 5px solid var(--tg); }
+.cr-prows .cr-prow { --tg: #B9A9B6; background: color-mix(in srgb, var(--tg) 15%, #fff); }
 .cr-prows .cr-prow.is-open { background: color-mix(in srgb, var(--tg) 8%, #fff); }
 .cr-prows .cr-prow .cr-prow__details { background: transparent; }
 /* lépésikon az óratervező soraiban (mint az idővonal kártyáján) */
@@ -2306,7 +2306,7 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-lcard__tools svg { width: 14px; height: 14px; }
 
 .cr-bank { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.cr-bank__item { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.8rem; border-radius: 16px; background: #FAF8F6; border-left: 5px solid var(--tg, #B9A9B6); }
+.cr-bank__item { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.8rem; border-radius: 16px; background: #FAF8F6; }
 .cr-bank__icon { width: 38px; height: 38px; flex-shrink: 0; }
 .cr-bank__icon .cr-art { width: 100%; height: 100%; }
 .cr-bank__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }

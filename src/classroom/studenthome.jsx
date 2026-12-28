@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import Avatar from './Avatar.jsx'
 import { STEPS, fmtSteps } from './track.js'
-import { STATIONS } from './trackboard.jsx'
+import { STATIONS, Stamp, MedalIcon, cityOf, raceOf } from './trackboard.jsx'
+import { TrackCell } from './tracklanes.jsx'
+import './track.css'
 import { StarMark, CrownIcon, CardMark, HwIcon, SparkIcon, FreeHwIcon } from './trackicons.jsx'
 import { skillOf, skillSummary, totalOf } from './results.js'
 import './studenthome.css'
@@ -33,19 +35,24 @@ export function UpNext({ items }) {
 export function NearRace({ st, avatar, near = [], metro, onRules }) {
   const total = (x) => x.finishes * STEPS + x.pos
   const others = [...near].sort((a, b) => total(b) - total(a))
+  // ugyanaz a pálya, mint a tanári oldalon: metrókocsi az állomások között, vagy futópálya
   const Row = ({ x, me = false, i }) => (
-    <li className={`cr-near__row ${me ? 'is-me' : 'is-other'}`} style={{ '--x': Math.min(1, x.pos / STEPS) }}>
+    <li className={`cr-near__row ${me ? 'is-me' : 'is-other'}`}>
       <span className="cr-near__lvl" title={`${metro ? 'Stamps' : 'Medals'}: ${x.finishes}`}>{x.finishes ? `×${x.finishes}` : ''}</span>
-      <span className="cr-near__track">
-        <i className="cr-near__done" />
-        <span className="cr-near__av"><Avatar a={x.avatar} /></span>
-      </span>
-      {me ? <b className="cr-near__pos">{fmtSteps(x.pos)}<small>/{STEPS}</small></b> : <span className="cr-near__pos" aria-label={x.ahead ? 'ahead of you' : 'behind you'}>{x.ahead ? '▲' : '▼'}</span>}
+      <TrackCell className="cr-lane__track cr-near__lane" pct={Math.min(100, (x.pos / STEPS) * 100)} fin={x.finishes || 0} metro={metro}>
+        <i className="cr-lane__rail" />
+        <i className="cr-lane__done" />
+        {metro && <span className="cr-lane__stops">{Array.from({ length: STEPS + 1 }, (_, k) => <i key={k} style={{ '--x': k / STEPS }} className={k <= x.pos ? 'is-past' : ''} />)}</span>}
+        <span className="cr-lane__me">
+          {metro ? <span className="cr-lane__car"><span className="cr-lane__win"><Avatar a={x.avatar} /></span><i className="cr-lane__door" /></span> : <Avatar a={x.avatar} />}
+        </span>
+      </TrackCell>
+      {me ? <span className="cr-near__pos cr-near__mine"><span className="cr-near__goal" title={metro ? 'Next stamp at the end of the line' : 'Next medal at the finish'}>{metro ? <Stamp city={cityOf((x.finishes || 0) + 1)} small /> : <MedalIcon race={raceOf((x.finishes || 0) + 1)} className="cr-lane__medal" />}</span><b>{fmtSteps(x.pos)}<small>/{STEPS}</small></b></span> : <span className="cr-near__pos" aria-label={x.ahead ? 'ahead of you' : 'behind you'}>{x.ahead ? '▲' : '▼'}</span>}
       {!me && <span className="sr-only">Classmate {i + 1}</span>}
     </li>
   )
   return (
-    <section className={`cr-near cr-near--${metro ? 'metro' : 'run'}`} aria-label={metro ? 'Our line' : 'Our race'}>
+    <section className={`cr-near cr-near--${metro ? 'metro' : 'run'} cr-lanes--${metro ? 'metro' : 'run'}`} aria-label={metro ? 'Our line' : 'Our race'}>
       <header className="cr-near__head">
         <h3>{metro ? 'Our line' : 'Our race'}</h3>
         <small>{metro ? <>{STATIONS[0]} → {STATIONS[STEPS]}</> : <>Start → Finish</>} · you and the classmates closest to you</small>

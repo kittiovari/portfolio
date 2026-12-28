@@ -68,7 +68,7 @@
 .cr-log__list li.is-frozen { background: #EEF5FA; }
 
 /* Tesztek és visszajelzés */
-.cr-tres__focus { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.1rem 0.6rem; padding: 0.7rem 0.9rem; margin-bottom: 0.8rem; border-radius: 12px; background: color-mix(in srgb, var(--sk) 12%, #fff); border-left: 5px solid var(--sk); }
+.cr-tres__focus { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.1rem 0.6rem; padding: 0.7rem 0.9rem; margin-bottom: 0.8rem; border-radius: 12px; background: color-mix(in srgb, var(--sk) 12%, #fff); }
 .cr-tres__focus small { grid-column: 1 / -1; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.68rem; font-weight: 700; color: var(--muted); }
 .cr-tres__focus > b { font-size: 1.15rem; color: var(--sk); }
 .cr-tres__focus span { font-size: 0.82rem; color: var(--muted); }
@@ -98,3 +98,27 @@
 .cr-sh { min-width: 0; width: 100%; box-sizing: border-box; }
 .cr-sh > *, .cr-sh__details > * { min-width: 0; max-width: 100%; }
 .cr-next { width: 100%; }
+
+/* a pálya a tanári sávok elemeivel (track.css) – itt csak a méretek és a többiek elhomályosítása */
+.cr-near.cr-lanes--metro { --line: #C8372D; }
+.cr-near.cr-lanes--run { --line: #C86A4A; }
+.cr-near { --face: 46px; }
+.cr-near__row { grid-template-columns: 2.2rem 1fr 3.4rem; height: auto; }
+.cr-near__row.is-me { --face: 58px; height: auto; }
+.cr-near__lane { cursor: default; }
+.cr-near__row.is-other .cr-lane__me { filter: blur(2.5px) grayscale(0.35); opacity: 0.75; }
+.cr-near__row.is-other .cr-lane__rail, .cr-near__row.is-other .cr-lane__done, .cr-near__row.is-other .cr-lane__stops { opacity: 0.5; }
+.cr-near__row.is-other { opacity: 1; }
+@media (max-width: 640px) { .cr-near { --face: 34px; } .cr-near__row.is-me { --face: 42px; } }
+.cr-board .cr-near.cr-lanes--metro, .cr-board .cr-near.cr-lanes--run { border-color: rgba(36, 20, 34, 0.08); }
+
+/* a célbélyegző / érem a pontszám mellett, egy vonalban */
+.cr-near__row { grid-template-columns: 2.2rem 1fr 6.2rem; }
+.cr-near__mine { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.45rem; }
+.cr-near__mine > b { font-weight: 700; white-space: nowrap; }
+.cr-near__mine > b small { font-weight: 400; color: var(--muted); }
+.cr-near__goal { width: 30px; height: 30px; display: grid; place-items: center; flex: none; overflow: visible; }
+.cr-near__goal .cr-stamp { transform: scale(0.42); transform-origin: center; }
+.cr-near__goal .cr-lane__medal { width: 100%; height: 100%; }
+.cr-near__goal { position: relative; }
+.cr-near__goal .cr-stamp { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%) scale(0.42); }

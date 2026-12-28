@@ -67,7 +67,7 @@ const Tip = ({ head, lines = [], children, className = '', off = false }) => (of
 )
 
 // A sáv helyzete: célba éréskor előbb végiggurul a célig, aztán az új futam elején tűnik fel (nem hátrafelé).
-function TrackCell({ pct, fin, metro, className, onClick, children }) {
+export function TrackCell({ pct, fin, metro, className, onClick, children }) {
   const [shown, setShown] = useState(pct)
   const [jump, setJump] = useState(false)
   // a szint (kocsiszín / pályaburkolat) csak akkor vált, amikor a diák az új futam elején feltűnik
