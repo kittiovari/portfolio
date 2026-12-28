@@ -104,7 +104,7 @@ export function SpeakingTool({ doc, day, onClose }) {
               <button className="cr-sp__go" onClick={() => (left > 0 ? setRunning((r) => !r) : next())}>{running ? 'Pause' : left === mode.rounds[round] ? 'Start' : left > 0 ? 'Go on' : 'Next round'}</button>
               <button className="cr-sp__ghost" onClick={() => { setRunning(false); setLeft(mode.rounds[round]) }}>Reset</button>
               {mode.id === 'jam' && (
-                <span className="cr-sp__hes">Hesitations: <b>{hes}</b>
+                <span className="cr-sp__hes" title="Click + each time the speaker stops, says “ummm” or repeats a word">Hesitations: <b>{hes}</b>
                   <button onClick={() => setHes((h) => Math.max(0, h - 1))} aria-label="One less">−</button>
                   <button onClick={() => setHes((h) => h + 1)} aria-label="One more">+</button>
                 </span>

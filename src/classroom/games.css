@@ -1,0 +1,7 @@
+.cr-games__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.cr-games__list button { width: 100%; display: flex; gap: 1rem; align-items: center; text-align: left; border: 0; border-radius: 16px; padding: 0.9rem 1rem; background: #F7F3F6; cursor: pointer; font: inherit; color: #241422; }
+.cr-games__list button:hover { background: #EFE7ED; }
+.cr-games__ic { flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--gc); color: #fff; display: grid; place-items: center; }
+.cr-games__ic svg { width: 26px; height: 26px; }
+.cr-games__list b { display: block; font-size: 1.1rem; }
+.cr-games__list small { color: #6B5A69; }
