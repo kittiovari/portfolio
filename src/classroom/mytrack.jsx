@@ -6,7 +6,7 @@ import { STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, tr
 import { STATIONS, cityOf, raceOf, MedalIcon, Stamp } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import TrackEditor from './trackedit.jsx'
-import { SparkIcon, CrownIcon, StarMark } from './trackicons.jsx'
+import { SparkIcon, CrownIcon, StarMark, GameIcon } from './trackicons.jsx'
 import './track.css'
 
 /*
@@ -28,6 +28,7 @@ export function useMyTrack(doc, sid, own = null) {
 const LINE = {
   lesson: { label: 'Classwork 👍' },
   bonus: { label: 'Excellence' },
+  game: { label: 'Class game win' },
   hw: { label: 'Homework done' },
   nohw: { label: 'Missing homework' },
   card: { label: 'Yellow card', sub: 'No classwork 👍 that day' },
@@ -136,8 +137,8 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
               const gain = x.gain || 0
               return (
                 <li key={i} className={`is-${x.kind}`}>
-                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarMark on className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <SparkIcon on className="cr-my__ic" /> : x.kind === 'bonus' ? <CrownIcon on className="cr-my__ic" /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
-                  <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{x.edited ? ' · edited by the teacher' : (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why) ? ` · ${x.why}` : m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
+                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarMark on className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <SparkIcon on className="cr-my__ic" /> : x.kind === 'game' ? <GameIcon on className="cr-my__ic" /> : x.kind === 'bonus' ? <CrownIcon on className="cr-my__ic" /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
+                  <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{x.edited ? ' · edited by the teacher' : (x.kind === 'joker' || x.kind === 'bonus' || x.kind === 'game') && x.why && !/^(extra (work|task)|class game win)$/i.test(x.why) ? ` · ${x.why}` : m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
                   <em className={gain ? 'is-plus' : x.kind === 'nohw' ? 'is-miss' : ''}>{gain ? `+${fmtSteps(gain)}` : x.kind === 'nohw' ? `${'●'}` : '–'}</em>
                 </li>
               )

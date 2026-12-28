@@ -39,7 +39,7 @@ const fmt = (date, o) => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB'
 
 // a teljes tanmenet-vázlat (unitok, leckék) a szerverről – csak tanárnak
 let bookCache = null
-function useBook() {
+export function useBook() {
   const [book, setBook] = useState(bookCache)
   useEffect(() => {
     if (bookCache) return

@@ -5,7 +5,7 @@ import { CARDS_MAX, CARDS_TO_FREEZE, STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, 
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
-import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark, TicketIcon, FreeHwIcon } from './trackicons.jsx'
+import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark, TicketIcon, FreeHwIcon, GameIcon } from './trackicons.jsx'
 import { carOf, surfaceOf, carVars } from './levelstyles.js'
 import { lessonLabel, splitKey, pickName, sortStudents } from './model.js'
 
@@ -176,7 +176,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
           const extras = here.filter((x) => x.kind === 'joker').length
           const excels = here.filter((x) => x.kind === 'bonus').length
           // az órán kapott szorgalmi / kiválósági pontok jegyzetei – csak a hover-buborékban (a pályára nem írjuk ki)
-          const notes = here.filter((x) => (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why))
+          const notes = here.filter((x) => (x.kind === 'joker' || x.kind === 'bonus' || x.kind === 'game') && x.why && !/^(extra (work|task)|class game win)$/i.test(x.why))
           const sel = selected.has(s.id)
           const pct = (Math.min(st.pos, STEPS) / STEPS) * 100
           const mark = (kind, x = {}) => !off && onMark(kind, [s.id], x)
@@ -215,7 +215,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
                   <b className="cr-thist__who">{pickName(s, doc.students)}</b>
                   {notes.length > 0 && (
                     <ul className="cr-lnotes-tip" aria-label="Notes this lesson">
-                      {notes.map((x, i) => <li key={i}>{x.kind === 'bonus' ? <CrownIcon on /> : <SparkIcon on />}<span>{x.why}</span><em>{x.kind === 'joker' && (x.gain ?? x.v) < x.v ? (x.gain ? `+${fmtSteps(x.gain)} (limit)` : 'over the joker limit') : `+${fmtSteps(x.v)}`}</em></li>)}
+                      {notes.map((x, i) => <li key={i}>{x.kind === 'bonus' ? <CrownIcon on /> : x.kind === 'game' ? <GameIcon on /> : <SparkIcon on />}<span>{x.why}</span><em>{x.kind === 'joker' && (x.gain ?? x.v) < x.v ? (x.gain ? `+${fmtSteps(x.gain)} (limit)` : 'over the joker limit') : `+${fmtSteps(x.v)}`}</em></li>)}
                     </ul>
                   )}
                   <TrackHistory st={st} metro={metro} max={10} />

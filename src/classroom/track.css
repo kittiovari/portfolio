@@ -1141,6 +1141,10 @@
 .cr-nowrap { white-space: nowrap; }
 
 /* ── röpdolgozat-kihagyás (jegy) ── */
+.cr-ico--game .cr-ico__body { fill: none; stroke: #CBC0C8; stroke-width: 1.7; stroke-linejoin: round; }
+.cr-ico--game .cr-ico__sep { fill: none; stroke: #CBC0C8; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cr-ico--game.is-on .cr-ico__body { fill: #FFD66B; stroke: #A8740E; }
+.cr-ico--game.is-on .cr-ico__sep { stroke: #A8740E; }
 .cr-ico--ticket .cr-ico__body { fill: none; stroke: #CBC0C8; stroke-width: 1.7; stroke-linejoin: round; }
 .cr-ico--ticket.is-on .cr-ico__body { fill: #CFE7FF; stroke: #2F6DB5; }
 .cr-ico--ticket.is-on .cr-ico__sep { stroke: #2F6DB5; }

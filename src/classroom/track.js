@@ -16,6 +16,7 @@
 //       slot 'hw' (l = óra): val 'done' | 'perfect' | 'missing' | 'excused'
 //       slot 'jk' (ref = a szorgalmi bejegyzés azonosítója, vagy új ref): val 0 | 0.5 | 1 (0 = törölve)
 //       slot 'bx' (ref): kiválósági pont tanári jogon, val 0 | 0.5 (0 = törölve) – nincs korlát
+//       slot 'gw' (ref): osztályjáték győztes csapata, val 0.5 | 0 (0 = törölve) – nincs korlát (a jokerplafonba sem számít)
 //     Az új rendszerben az órai jelölés (tömeges kijelölés) is ilyen bejegyzés; az utólagos javításon ed: 1.
 //
 // Átállás: doc.trackFrom (ms). Az előtte keletkezett, régi pontokat egyszer, szabály szerint
@@ -51,6 +52,8 @@ export const PRAISE_LABEL = 'Praise'
 export const HW_STEP = 0.5
 // röpdolgozat-kihagyás: 10 lépésért beváltható (vagy az 5. kiválóság helyett választható)
 export const QUIZ_STEPS = 15
+// osztályjáték (Jeopardy, Board race…) győztes csapata: ½ lépés fejenként, korlát nélkül
+export const GAME_STEP = 0.5
 
 // osztályonként választható tematika: 'metro' (útlevél + városbélyegek) | 'run' (éremfal)
 export const THEMES = ['metro', 'run']
@@ -137,20 +140,21 @@ export const lessonTime = (l) => {
 // xc: (régi) az 5. kiválóság beváltása – már nem használt, a régi bejegyzések miatt marad a listában
 // qs: 10 lépés beváltása egy röpdolgozat-kihagyásra – val 'steps' | 0 (visszavonva)
 // qu: egy kihagyás felhasználása (ref = a kihagyás kulcsa) – val 'used' | 0
+// gw: osztályjáték győztes csapata – val 0.5 | 0 (törölve)
 // fh: a 2. / 3. sárga lappal járó „free homework” ellenőrzése (ref = fh|óra|n) – val 'done' | 'missing' | 0
-const REF_SLOTS = new Set(['jk', 'bx', 'xc', 'qs', 'qu', 'fh'])
+const REF_SLOTS = new Set(['jk', 'bx', 'gw', 'xc', 'qs', 'qu', 'fh'])
 const fixKey = (f) => `${f.s}|${f.slot}|${REF_SLOTS.has(f.slot) ? f.ref : f.l}`
 
 // a tanári javítások: egy (diák, hely) párra a legutolsó számít
 export function applyFixes(entries, events) {
   const fixes = new Map()
   for (const e of events) {
-    if (e?.tr !== 'fix' || !e.s || !['lp', 'hw', 'jk', 'bx', 'qs'].includes(e.slot)) continue
+    if (e?.tr !== 'fix' || !e.s || !['lp', 'hw', 'jk', 'bx', 'gw', 'qs'].includes(e.slot)) continue
     const k = fixKey(e)
     if (!fixes.has(k) || fixes.get(k).t <= e.t) fixes.set(k, e)
   }
   if (!fixes.size) return entries
-  const slotOf = (x) => (x.kind === 'lesson' || x.kind === 'card' ? 'lp' : x.kind === 'hw' || x.kind === 'nohw' ? 'hw' : x.kind === 'bonus' ? 'bx' : x.kind === 'spend' ? 'qs' : 'jk')
+  const slotOf = (x) => (x.kind === 'lesson' || x.kind === 'card' ? 'lp' : x.kind === 'hw' || x.kind === 'nohw' ? 'hw' : x.kind === 'bonus' ? 'bx' : x.kind === 'game' ? 'gw' : x.kind === 'spend' ? 'qs' : 'jk')
   const keyOf = (x) => `${x.s}|${slotOf(x)}|${REF_SLOTS.has(slotOf(x)) ? x.ref : x.l}`
   const was = new Map()
   const out = entries.filter((x) => { const k = keyOf(x); if (!fixes.has(k)) return true; if (!was.has(k)) was.set(k, x); return false })
@@ -175,6 +179,8 @@ export function applyFixes(entries, events) {
       if (f.val === 0.5 || f.val === 1) out.push({ ...base, kind: 'bonus', v: f.val, ref: f.ref, l: f.l, why: f.note || '' })
       // kiválóság, amivel a diák egy sárga lapot váltott be (nincs +½)
       else if (f.val === 'cancel') out.push({ ...base, kind: 'bonus', v: 0, cancel: true, ref: f.ref, l: f.l, why: f.note || '' })
+    } else if (f.slot === 'gw') {
+      if (f.val === 0.5) out.push({ ...base, kind: 'game', v: GAME_STEP, ref: f.ref, l: f.l, why: f.note || 'Class game win' })
     } else if (f.slot === 'qs') {
       if (f.val === 'steps') out.push({ ...base, kind: 'spend', v: -QUIZ_STEPS, ref: f.ref, l: f.l, why: 'Mini test retake' })
     } else if (f.val === 0.5 || f.val === 1) {
@@ -281,7 +287,7 @@ export function trackOf(events = [], opts = {}) {
       continue
     }
     let gain = x.v
-    if ((x.kind === 'hw' || x.kind === 'lesson' || x.kind === 'bonus') && frozen.has(`${x.s}|${x.l}`)) { st.history.push({ ...x, gain: 0, frozen: true }); continue }
+    if ((x.kind === 'hw' || x.kind === 'lesson' || x.kind === 'bonus' || x.kind === 'game') && frozen.has(`${x.s}|${x.l}`)) { st.history.push({ ...x, gain: 0, frozen: true }); continue }
     if (x.kind === 'joker') { gain = Math.max(0, Math.min(x.v, JOKER_CAP - st.jokers)); st.jokers += gain }
     if (!gain) { st.history.push({ ...x, gain: 0 }); continue }
     st.total += gain

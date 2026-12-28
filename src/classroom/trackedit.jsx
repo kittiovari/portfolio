@@ -48,7 +48,7 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
     return [...keys].sort().reverse().map((l) => ({ l, ...(byL.get(l) || {}), absent: doc.attendance?.[splitKey(l).date]?.[sid] === 'absent' }))
   }, [doc, sid, st])
 
-  const jokers = st.history.filter((x) => x.kind === 'joker' || x.kind === 'bonus').slice().reverse()
+  const jokers = st.history.filter((x) => x.kind === 'joker' || x.kind === 'bonus' || x.kind === 'game').slice().reverse()
 
   const apply = (fix) => {
     const next = [...doc.events, fix]
@@ -71,6 +71,7 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
         : x.kind === 'hw' || x.kind === 'nohw' ? (x.l && { slot: 'hw', l: x.l, val: 'excused' })
           : x.kind === 'bonus' ? (x.ref && { slot: 'bx', ref: x.ref, l: x.l, val: 0 })
             : x.kind === 'joker' ? (x.ref && { slot: 'jk', ref: x.ref, l: x.l, val: 0 })
+              : x.kind === 'game' ? (x.ref && { slot: 'gw', ref: x.ref, l: x.l, val: 0 })
               : x.kind === 'spend' ? (x.ref && { slot: 'qs', ref: x.ref, l: x.l, val: 'none' }) : null
       if (!f) continue
       const k = `${f.slot}|${f.ref || f.l}`
@@ -120,9 +121,9 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
           <ul className="cr-ted__rows">
             {jokers.map((x) => (
               <li key={x.ref || x.t}>
-                <span className="cr-ted__when"><b>{new Date(x.t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b><small>{x.kind === 'bonus' ? `Excellence${x.why ? ` · ${x.why}` : ''}` : x.why}{x.gain < x.v ? (x.gain ? ` · counts ${fmtSteps(x.gain)} (limit)` : ' · over the limit') : ''}</small></span>
-                <Seg label="Value" value={String(x.v)} options={x.kind === 'bonus' ? [['0.5', '+½', 'Half a step'], ['1', '+1', 'One step'], ['0', 'Remove', 'Remove this excellence point']] : [['0.5', '+½', 'Half a step'], ['1', '+1', 'One step'], ['0', 'Remove', 'Remove this joker']]}
-                  onPick={(val) => x.ref && apply(fixEvent({ ed: true, s: sid, slot: x.kind === 'bonus' ? 'bx' : 'jk', ref: x.ref, l: x.l, val: Number(val), note: x.why }))} />
+                <span className="cr-ted__when"><b>{new Date(x.t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b><small>{x.kind === 'bonus' ? `Excellence${x.why ? ` · ${x.why}` : ''}` : x.kind === 'game' ? `Game win${x.why && x.why !== 'Class game win' ? ` · ${x.why}` : ''}` : x.why}{x.gain < x.v ? (x.gain ? ` · counts ${fmtSteps(x.gain)} (limit)` : ' · over the limit') : ''}</small></span>
+                <Seg label="Value" value={String(x.v)} options={x.kind === 'game' ? [['0.5', '+½', 'Half a step'], ['0', 'Remove', 'Remove this game win']] : x.kind === 'bonus' ? [['0.5', '+½', 'Half a step'], ['1', '+1', 'One step'], ['0', 'Remove', 'Remove this excellence point']] : [['0.5', '+½', 'Half a step'], ['1', '+1', 'One step'], ['0', 'Remove', 'Remove this joker']]}
+                  onPick={(val) => x.ref && apply(fixEvent({ ed: true, s: sid, slot: x.kind === 'bonus' ? 'bx' : x.kind === 'game' ? 'gw' : 'jk', ref: x.ref, l: x.l, val: Number(val), note: x.why }))} />
               </li>
             ))}
           </ul>

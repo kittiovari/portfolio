@@ -1,0 +1,149 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Sheet } from './ui.jsx'
+import { Art } from './art.jsx'
+import { tagOf, ORG_FORMS, getPlan, lessonTimeline, lessonLabel } from './model.js'
+import { unitOn } from './quizlet.js'
+import { useBook } from './syllabus.jsx'
+import './methodbank.css'
+
+// Módszertár: warmer / filler / review / cooler ötletek az óratervhez, a lecke kódja (pl. 4.2) szerint rangsorolva.
+// Az adat (methods.js) csak akkor töltődik be, amikor a tanár megnyitja.
+let cache = null
+function useMethods() {
+  const [list, setList] = useState(cache)
+  useEffect(() => {
+    if (cache) return
+    let alive = true
+    import('./methods.js').then((m) => { cache = m.METHODS; if (alive) setList(cache) })
+    return () => { alive = false }
+  }, [])
+  return list
+}
+
+export const METHOD_TYPES = [
+  { id: 'warmer', label: 'Warmer' },
+  { id: 'filler', label: 'Filler' },
+  { id: 'review', label: 'Review' },
+  { id: 'cooler', label: 'Cooler' },
+]
+const SKILL_OF = { Grammar: 'grammar', Vocabulary: 'vocabulary', Reading: 'reading', Listening: 'listening', Speaking: 'speaking', Writing: 'writing' }
+// előkészület kell hozzá: nyomtatás, kézzel írt kártyák, Wordwall-készlet, lap a falon
+export const needsPrep = (m) => Boolean(m.prn) || /handwritten|printed|sheet on the wall|wordwall|device per team/i.test(m.eq)
+
+// a lecke kódja: az óraterv címéből, különben a tanmenetből
+export const lessonCode = (doc, key) => {
+  const code = (t) => String(t || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''
+  return code(getPlan(doc, key)?.title) || doc.syllabus?.[key]?.secs?.[0] || code(doc.syllabus?.[key]?.t)
+}
+
+// a legutóbbi (legfeljebb 5) betervezett óra, ahol a módszer már szerepelt: { [id]: hány órával korábban }
+function recentUse(doc, key, list) {
+  const keys = lessonTimeline(doc).filter((k) => k < key && (doc.plans?.[k]?.items || []).length).slice(-5).reverse()
+  const byName = new Map(list.map((m) => [m.n.toLowerCase(), m.id]))
+  const out = {}
+  keys.forEach((k, i) => {
+    for (const it of doc.plans[k].items) {
+      const id = it.mb || byName.get(String(it.aim || '').trim().toLowerCase())
+      if (id && out[id] == null) out[id] = i + 1
+    }
+  })
+  return out
+}
+
+// rangsor: a lecke kódjára szabott → a unit / a lecke sorszáma szerint illő → a lecke készsége → bármikor jó
+export function rankMethods(list, { code = '', skill = '', used = {} }) {
+  const [u, n] = code.split('.')
+  const esc = (s) => s.replace('.', '\\.')
+  return list.map((m) => {
+    const f = m.fit
+    let score = 0, why = ''
+    if (code && new RegExp(`(^|[^\\d.])${esc(code)}(?![\\d])`).test(f)) { score += 6; why = `made for ${code}` }
+    else if (u && new RegExp(`(^|[^\\d.])${u}\\.x\\b`).test(f)) { score += 3; why = `Unit ${u}` }
+    else if (n && new RegExp(`\\bx\\.${n}\\b`).test(f)) { score += 3; why = `fits x.${n}` }
+    else if (u && /spaced recall|previous unit/i.test(f)) { score += 1; why = 'spaced recall' }
+    else if (/\bany\b|every unit|every lesson/i.test(f)) score += 1
+    if (skill && m.tags.includes(skill)) { score += 2; if (!why) why = tagOf(skill)?.label.replace(' practice', '').toLowerCase() || '' }
+    const ago = used[m.id]
+    return { m, score: ago === 1 ? score - 100 : ago ? score - 2 : score, why, ago }
+  }).sort((a, b) => b.score - a.score || a.m.min - b.m.min)
+}
+
+const ORG_LABEL = Object.fromEntries(ORG_FORMS.map((o) => [o.id, o.label]))
+const MAX_MIN = [null, 5, 10, 15]
+
+// a lépés mezői a kiválasztott módszerből (a warmer kártya saját címkéje megmarad)
+export const itemFromMethod = (m, role) => ({
+  aim: m.n, activity: m.how, minutes: m.min, org: m.org, equipment: m.eq === 'nothing' ? '' : m.eq, mb: m.id,
+  tags: [...new Set([...(role === 'warmer' ? ['warmer'] : []), ...m.tags])],
+})
+
+export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', onPick, onClose }) {
+  const list = useMethods()
+  const book = useBook()
+  const code = lessonCode(doc, lessonKey)
+  const sec = useMemo(() => book?.units?.flatMap((u) => u.sections || []).find((s) => s.code === code) || null, [book, code])
+  const skill = SKILL_OF[sec?.skill] || ''
+  const [type, setType] = useState(initialType)
+  const [max, setMax] = useState(null)
+  const [still, setStill] = useState(false)
+  const [noPrep, setNoPrep] = useState(false)
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(null)
+  const used = useMemo(() => (list ? recentUse(doc, lessonKey, list) : {}), [doc, lessonKey, list])
+  const ranked = useMemo(() => {
+    if (!list) return []
+    const s = q.trim().toLowerCase()
+    return rankMethods(list, { code, skill, used }).filter(({ m }) => (!type || m.type === type) && (!max || m.min <= max) && (!still || m.mv === 'low') && (!noPrep || !needsPrep(m))
+      && (!s || `${m.n} ${m.fit} ${m.how}`.toLowerCase().includes(s)))
+  }, [list, code, skill, used, type, max, still, noPrep, q])
+  const unit = unitOn(doc, lessonKey.slice(0, 10))
+  const title = `${type ? METHOD_TYPES.find((t) => t.id === type).label + 's' : 'Ideas'}${code ? ` for ${code}` : ''}`
+
+  return (
+    <Sheet title={title} color="#E0915A" icon={<Art name="star" className="cr-art cr-art--sm" />} onClose={onClose} wide className="cr-mb">
+      <p className="cr-mb__sub">
+        {lessonLabel(lessonKey, undefined, doc)}{sec ? ` · ${sec.code} ${sec.skill} – ${sec.title}` : unit ? ` · ${unit.name}` : ''} · best fits first
+      </p>
+      <div className="cr-mb__filters" role="group" aria-label="Filters">
+        {METHOD_TYPES.map((t) => <button key={t.id} type="button" className={`cr-mb__f ${type === t.id ? 'is-on is-dark' : ''}`} aria-pressed={type === t.id} onClick={() => setType(type === t.id ? null : t.id)}>{t.label}</button>)}
+        <span className="cr-mb__sep" aria-hidden="true" />
+        {MAX_MIN.slice(1).map((n) => <button key={n} type="button" className={`cr-mb__f ${max === n ? 'is-on' : ''}`} aria-pressed={max === n} onClick={() => setMax(max === n ? null : n)}>≤ {n} min</button>)}
+        <button type="button" className={`cr-mb__f ${still ? 'is-on' : ''}`} aria-pressed={still} onClick={() => setStill(!still)}>Seated</button>
+        <button type="button" className={`cr-mb__f ${noPrep ? 'is-on' : ''}`} aria-pressed={noPrep} onClick={() => setNoPrep(!noPrep)}>Nothing to prepare</button>
+        <input className="cr-mb__q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" aria-label="Search the method bank" />
+      </div>
+      {!list ? <p className="cr-hint">Loading…</p> : !ranked.length ? <p className="cr-hint">Nothing matches these filters.</p> : (
+        <ul className="cr-mb__list">
+          {ranked.map(({ m, why, ago, score }) => (
+            <li key={m.id} className={`cr-mb__card ${ago === 1 ? 'is-recent' : ''} ${score >= 6 ? 'is-best' : ''}`}>
+              <div className="cr-mb__top">
+                <b>{m.n}</b>
+                {ago === 1 ? <em className="cr-mb__badge is-muted">used last lesson</em> : ago ? <em className="cr-mb__badge is-muted">{ago} lessons ago</em> : why && <em className={`cr-mb__badge ${score >= 6 ? 'is-best' : ''}`}>{why}</em>}
+              </div>
+              <p className="cr-mb__how">{m.how}</p>
+              <div className="cr-mb__meta">
+                <span>{m.min}'</span>
+                {!type && <span>{METHOD_TYPES.find((t) => t.id === m.type)?.label}</span>}
+                {m.org && <span>{ORG_LABEL[m.org]}</span>}
+                <span>{m.eq === 'nothing' ? 'Nothing needed' : m.eq[0].toUpperCase() + m.eq.slice(1)}</span>
+                {m.mv !== 'low' && <span className="is-warn">Some movement</span>}
+                {m.noise === 'high' && <span className="is-warn">Loud</span>}
+                {m.tags.map((t) => <span key={t} className="cr-mb__tag" style={{ '--tg': tagOf(t)?.color }}>{tagOf(t)?.label.replace(' practice', '')}</span>)}
+              </div>
+              {open === m.id && (
+                <div className="cr-mb__more">
+                  <p lang="hu">{m.hu}</p>
+                  <p className="cr-mb__fit"><b>Fits:</b> {m.fit}{m.src ? <> · <b>Source:</b> {m.src}</> : null}</p>
+                </div>
+              )}
+              <div className="cr-mb__acts">
+                <button type="button" className={`cr-btn cr-btn--sm ${score >= 6 && ago !== 1 ? 'cr-btn--primary' : ''}`} onClick={() => onPick(m)}>{mode === 'fill' ? 'Use for this warmer' : 'Add to the lesson'}</button>
+                <button type="button" className="cr-link" aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}>{open === m.id ? 'Less' : 'More'}</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Sheet>
+  )
+}

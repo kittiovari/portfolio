@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, paceOf, lessonsLeftOf, EXCEL_STEP, fmtSteps } from './track.js'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, paceOf, lessonsLeftOf, EXCEL_STEP, GAME_STEP, fmtSteps } from './track.js'
 import { CardIcon, Stamp, MedalIcon, cityOf, raceOf, STATIONS } from './trackboard.jsx'
-import { StarMark, SparkIcon, CrownIcon, TicketIcon, HwIcon, FreeHwIcon, PraiseIcon } from './trackicons.jsx'
+import { StarMark, SparkIcon, CrownIcon, TicketIcon, HwIcon, FreeHwIcon, PraiseIcon, GameIcon } from './trackicons.jsx'
 
 /*
   „How it works” – a pontszerzés szabályai egy ablakban (diákoknak és a tanárnak, kivetítve is).
@@ -54,6 +54,7 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
       <Group label="Classwork" tone="work">
         <Row ic={<StarMark on />} out="+1" note="classwork" chips={['1 / lesson']} />
         <Row ic={<SparkIcon on />} out="+½ / +1" note="extra work" chips={[`max ${JOKER_CAP} / level`]} />
+        <Row ic={<GameIcon on />} out={`+${fmtSteps(GAME_STEP)}`} note="class game win" chips={['winning team', 'no limit']} />
       </Group>
       <section className="cr-book__group is-hw">
         <h4 className="cr-book__label">Homework</h4>
@@ -148,6 +149,10 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
           <li>
             <span className="cr-rules__ic"><SparkIcon on /></span>
             <span><b>Extra work joker · +½ or +1 {step}</b><small>A short task is worth ½, a big one 1 – you can get more than one in a lesson. Up to {JOKER_CAP} {steps} from jokers on each {trip}. It counts even on a day you already got your classwork star.</small></span>
+          </li>
+          <li>
+            <span className="cr-rules__ic"><GameIcon on /></span>
+            <span><b>Class game win · +{fmtSteps(GAME_STEP)} {step}</b><small>Everyone in the winning team of a class game (Jeopardy, board race…) who is in the lesson. No limit – it doesn’t count towards the joker maximum.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><CrownIcon on /></span>

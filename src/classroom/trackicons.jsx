@@ -86,6 +86,16 @@ export function CardMark({ on = false, className = '' }) {
   )
 }
 
+// osztályjáték győztes csapata: kupa
+export function GameIcon({ on = false, className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`cr-ico cr-ico--game ${on ? 'is-on' : ''} ${className}`} aria-hidden="true">
+      <path d="M7 4h10v5a5 5 0 0 1-10 0z" className="cr-ico__body" />
+      <path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.6M17 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 14v3.5M8.5 20h7M9.5 17.5h5v2.5h-5z" className="cr-ico__sep" />
+    </svg>
+  )
+}
+
 // röpdolgozat-kihagyás: jegy (belépő) bevágott szélekkel és szaggatott tépővonallal
 export function TicketIcon({ on = false, className = '' }) {
   return (
