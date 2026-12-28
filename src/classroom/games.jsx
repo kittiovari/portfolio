@@ -15,21 +15,22 @@ export const GAMES = [
 
 export function GamesMenu({ onPick, onClose }) {
   return (
-    <Sheet title="Let’s play!" color="#2A2350" onClose={onClose} wide className="cr-games">
+    <Sheet title="Class games" color="#2A2350" onClose={onClose} wide className="cr-games">
       <ul className="cr-games__list">
         {GAMES.map((g, i) => (
           <motion.li key={g.id} initial={{ opacity: 0, y: 24, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.06 + i * 0.07, type: 'spring', stiffness: 260, damping: 20 }}>
-            <motion.button type="button" onClick={() => onPick(g.id)} style={{ '--gc': g.color }} whileHover={{ y: -6 }} whileTap={{ scale: 0.97 }}>
-              <motion.span className="cr-games__art" animate={{ y: [0, -6, 0], rotate: [-4, 3, -4] }} transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}>
+            <motion.button type="button" onClick={() => onPick(g.id)} style={{ '--gc': g.color }} whileHover="hover" whileTap={{ scale: 0.98 }}>
+              <motion.span className="cr-games__art" variants={{ hover: { rotate: [0, -8, 6, 0], scale: 1.08, transition: { duration: 0.5 } } }}>
                 <Art name={g.art} className="cr-art" />
               </motion.span>
-              <b>{g.label}</b>
-              <small>{g.note}</small>
-              <span className="cr-games__tags">
-                {g.tags.map((t) => tagOf(t)).map((t) => <i key={t.id}>{t.label.replace(' practice', '')}</i>)}
-                {g.also && <i className="is-also">{g.also}</i>}
+              <span className="cr-games__txt">
+                <b>{g.label}</b>
+                <small>{g.note}</small>
+                <span className="cr-games__tags">
+                  {g.tags.map((t) => tagOf(t)).map((t) => <i key={t.id} style={{ '--tg': t.color }}>{t.label.replace(' practice', '')}</i>)}
+                  {g.also && <i className="is-also">{g.also}</i>}
+                </span>
               </span>
-              <span className="cr-games__play" aria-hidden>▶ Play</span>
             </motion.button>
           </motion.li>
         ))}
