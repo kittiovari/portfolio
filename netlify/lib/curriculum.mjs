@@ -151,6 +151,11 @@ export const CURRICULUM = Object.fromEntries(Object.entries(BOOK_DATA).map(([n, 
   return [n, { ...own, sections }]
 }))
 
+// a tanári felkészüléshez: minden unit leckéi, szavai, nyelvtani mondatpárjai és Jeopardy-válaszai (kereséshez)
+export function prepData() {
+  return Object.entries(BOOK_DATA).map(([n, b]) => ({ n: Number(n), title: b.title, toc: b.toc, words: b.words, grammar: b.grammar, jeopardy: b.jeopardy }))
+}
+
 // a mini osztályjátékok adatai egy unithoz: szólista, Jeopardy-kérdések, beszédtémák, nyelvtani mondatpárok
 export function gameData(n) {
   const b = BOOK_DATA[n]

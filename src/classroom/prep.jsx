@@ -1,0 +1,194 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Sheet } from './ui.jsx'
+import { getPlan } from './model.js'
+import { unitOn } from './quizlet.js'
+import './prep.css'
+
+// Felkészülés egy órára („Prep”): a lecke szavai (magyar jelentés, kiejtés), a tipikus nyelvtani hibák,
+// a unit korábbi szavai és egy kereső az egész könyvben – hogy az órán ne érjen meglepetés.
+// Az adatok a szerverről jönnek (/api/curriculum?prep=1), csak tanári belépéssel.
+let cache = null
+function usePrep() {
+  const [data, setData] = useState(cache)
+  const [err, setErr] = useState('')
+  useEffect(() => {
+    if (cache) return
+    let off = false
+    fetch('/api/curriculum?prep=1', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j) => { if (!off) { cache = j.units; setData(j.units) } })
+      .catch(() => { if (!off) setErr('Could not load the book data.') })
+    return () => { off = true }
+  }, [])
+  return [data, err]
+}
+
+// az óra leckekódjai: a terv címéből és a tanmenet sorából
+const CODE = /\b(\d{1,2}\.(?:\d{1,2}|V360|C))\b/g
+export function lessonCodes(doc, key) {
+  const row = doc.syllabus?.[key]
+  return [...new Set([
+    ...(String(getPlan(doc, key)?.title || '').match(CODE) || []),
+    ...(row?.secs || []),
+    ...(String(row?.t || '').match(CODE) || []),
+  ])]
+}
+
+// kiejtés: a böngésző brit angol hangja
+export function say(text) {
+  try {
+    const u = new SpeechSynthesisUtterance(String(text).replace(/\(.*?\)/g, ''))
+    u.lang = 'en-GB'
+    u.rate = 0.9
+    const v = window.speechSynthesis.getVoices().find((x) => /en-GB/i.test(x.lang))
+    if (v) u.voice = v
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(u)
+  } catch { /* nincs beszédszintézis */ }
+}
+const canSay = typeof window !== 'undefined' && 'speechSynthesis' in window
+const dict = (w) => `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(String(w).replace(/\(.*?\)/g, '').trim().toLowerCase().replace(/\s+/g, '-'))}`
+
+function SpeakBtn({ text }) {
+  if (!canSay) return null
+  return (
+    <button type="button" className="cr-prep__say" onClick={() => say(text)} aria-label={`Say “${text}”`} title="Hear it (British English)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></svg>
+    </button>
+  )
+}
+
+function WordRow({ w, unit }) {
+  return (
+    <li className="cr-prep__word">
+      <SpeakBtn text={w.w} />
+      <b>{w.w}</b>
+      <span className="cr-prep__hu">{w.hu}</span>
+      <span className="cr-prep__wc">{w.c}{w.x ? ` · ${w.x === 'real' ? 'Real English' : 'booster'}` : ''}{unit != null ? ` · ${w.l}` : ''}</span>
+      <a className="cr-prep__dict" href={dict(w.w)} target="_blank" rel="noreferrer" title="Open in the Cambridge Dictionary">dictionary ↗</a>
+    </li>
+  )
+}
+
+function Pair({ g }) {
+  return (
+    <li className="cr-prep__pair">
+      <span className="cr-prep__pt">{g.pt}</span>
+      <s>{g.bad}</s>
+      <span>{g.ok}</span>
+    </li>
+  )
+}
+
+export function PrepSheet({ doc, lessonKey, onClose }) {
+  const [units, err] = usePrep()
+  const planned = useMemo(() => (lessonKey ? lessonCodes(doc, lessonKey) : []), [doc, lessonKey])
+  const [picked, setPicked] = useState(null)
+  const codes = picked ? [picked] : planned
+  const [q, setQ] = useState('')
+  const unitOf = (code) => units?.find((u) => u.n === Number(String(code).split('.')[0]))
+  // a választható leckék: az óra unitja (a leckekódból, különben a naptár szerinti unit)
+  const unitN = planned[0] ? Number(planned[0].split('.')[0]) : Number(String(unitOn(doc, String(lessonKey || '').slice(0, 10))?.name || '').match(/(\d{1,2})/)?.[1])
+  const [showUnit, setShowUnit] = useState(null)
+  const chipUnit = units?.find((u) => u.n === (showUnit ?? (picked ? Number(picked.split('.')[0]) : unitN))) || null
+  const lessons = units ? codes.map((c) => ({ code: c, u: unitOf(c), t: unitOf(c)?.toc.find((x) => x.code === c) })).filter((x) => x.u) : []
+  const first = lessons[0]
+  const words = lessons.flatMap((x) => x.u.words.filter((w) => w.l === x.code))
+  const core = words.filter((w) => !w.x)
+  const extra = words.filter((w) => w.x)
+  const pairs = lessons.flatMap((x) => (x.u.grammar || []).filter((g) => g.l === x.code))
+  // a unit korábbi leckéinek szavai – előkerülhetnek
+  const before = first ? first.u.words.filter((w) => !w.x && !codes.includes(w.l) && Number(w.l.split('.')[1]) < Number(first.code.split('.')[1])) : []
+  // ha a leckének nincs saját nyelvtana: a unit eddigi nyelvtanából (legfeljebb 6) – ezeket használhatják a diákok
+  const lessonNo = (c) => Number(String(c).split('.')[1]) || 99
+  const unitPairs = first && !pairs.length ? (first.u.grammar || []).filter((g) => lessonNo(g.l) < lessonNo(first.code)).slice(-6) : []
+
+  // kereső az egész könyvben (angol vagy magyar)
+  const hits = useMemo(() => {
+    const s = q.trim().toLowerCase()
+    if (!units || s.length < 2) return null
+    const has = (x) => String(x || '').toLowerCase().includes(s)
+    return {
+      words: units.flatMap((u) => u.words.filter((w) => has(w.w) || has(w.hu)).map((w) => ({ ...w, n: u.n }))).slice(0, 30),
+      grammar: units.flatMap((u) => (u.grammar || []).filter((g) => has(g.ok) || has(g.bad) || has(g.pt))).slice(0, 10),
+      lessons: units.flatMap((u) => u.toc.filter((t) => has(t.title) || has(t.focus))).slice(0, 8),
+      jeopardy: units.flatMap((u) => u.jeopardy.filter((j) => has(j.q) || has(j.a)).map((j) => ({ ...j, n: u.n }))).slice(0, 6),
+    }
+  }, [q, units])
+  const none = hits && !hits.words.length && !hits.grammar.length && !hits.lessons.length && !hits.jeopardy.length
+
+  const title = first ? `Prep for ${codes.join(', ')}` : 'Prep & look-up'
+  return (
+    <Sheet title={title} color="#2F6F73" onClose={onClose} wide className="cr-prep">
+      <div className="cr-prep__search">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Look anything up – an English or Hungarian word, a grammar point…" aria-label="Search the whole book" />
+        {q.trim().length >= 2 && <a className="cr-prep__dict" href={dict(q)} target="_blank" rel="noreferrer">Cambridge Dictionary ↗</a>}
+      </div>
+      {err && <p className="cr-muted">{err}</p>}
+      {!units && !err && <p className="cr-muted">Loading…</p>}
+
+      {hits && (
+        <div className="cr-prep__hits">
+          {none && <p className="cr-muted">Not in the book. Try the dictionary link above.</p>}
+          {hits.words.length > 0 && <section><h4>Words</h4><ul className="cr-prep__words">{hits.words.map((w, i) => <WordRow key={i} w={w} unit={w.n} />)}</ul></section>}
+          {hits.grammar.length > 0 && <section><h4>Grammar sentences</h4><ul className="cr-prep__pairs">{hits.grammar.map((g, i) => <Pair key={i} g={g} />)}</ul></section>}
+          {hits.lessons.length > 0 && <section><h4>Lessons</h4><ul className="cr-prep__lessons">{hits.lessons.map((t) => <li key={t.code}><b>{t.code}</b> {t.title}<small>{t.focus}</small></li>)}</ul></section>}
+          {hits.jeopardy.length > 0 && <section><h4>Game questions</h4><ul className="cr-prep__lessons">{hits.jeopardy.map((j, i) => <li key={i}><b>Unit {j.n}</b> {j.q}<small>{j.a}</small></li>)}</ul></section>}
+        </div>
+      )}
+
+      {!hits && units && (
+        <div className="cr-prep__pick">
+          <select value={chipUnit?.n ?? ''} onChange={(e) => setShowUnit(Number(e.target.value))} aria-label="Unit">
+            {!chipUnit && <option value="">Unit…</option>}
+            {units.map((u) => <option key={u.n} value={u.n}>{u.n ? `Unit ${u.n}` : 'Intro'} · {u.title}</option>)}
+          </select>
+          {chipUnit?.toc.map((t) => (
+            <button key={t.code} type="button" className={`cr-prep__chip${codes.includes(t.code) ? ' is-on' : ''}${planned.includes(t.code) ? ' is-plan' : ''}`}
+              title={`${t.skill} – ${t.title}${planned.includes(t.code) ? ' (this lesson)' : ''}`}
+              onClick={() => setPicked(planned.length === 1 && planned[0] === t.code ? null : t.code)}>{t.code}</button>
+          ))}
+        </div>
+      )}
+      {!hits && units && !first && (
+        <p className="cr-prep__empty">This lesson has no book lesson yet – pick one above (or in the syllabus planner), or use the search.</p>
+      )}
+
+      {!hits && first && (
+        <>
+          {lessons.map((x) => x.t && (
+            <div key={x.code} className="cr-prep__focus">
+              <span className="cr-prep__code">{x.code}</span>
+              <div><b>{x.t.title}</b><p>{x.t.focus}</p></div>
+            </div>
+          ))}
+          {core.length > 0 && (
+            <section>
+              <h4>Words in this lesson <small>{core.length}</small></h4>
+              <ul className="cr-prep__words">{core.map((w, i) => <WordRow key={i} w={w} />)}</ul>
+            </section>
+          )}
+          {extra.length > 0 && (
+            <section>
+              <h4>Booster & Real English <small>students may ask about these</small></h4>
+              <ul className="cr-prep__words">{extra.map((w, i) => <WordRow key={i} w={w} />)}</ul>
+            </section>
+          )}
+          {(pairs.length > 0 || unitPairs.length > 0) && (
+            <section>
+              <h4>{pairs.length ? 'Typical mistakes' : `Grammar so far in Unit ${first.u.n}`} <small>wrong → right</small></h4>
+              <ul className="cr-prep__pairs">{(pairs.length ? pairs : unitPairs).map((g, i) => <Pair key={i} g={g} />)}</ul>
+            </section>
+          )}
+          {before.length > 0 && (
+            <section>
+              <h4>Earlier in Unit {first.u.n} <small>may come up again</small></h4>
+              <ul className="cr-prep__chips">{before.map((w, i) => <li key={i} title={`${w.l} · ${w.c}`}><b>{w.w}</b> {w.hu}</li>)}</ul>
+            </section>
+          )}
+          <p className="cr-prep__note">Hungarian meanings were written with AI help – check anything that looks odd.</p>
+        </>
+      )}
+    </Sheet>
+  )
+}
