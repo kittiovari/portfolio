@@ -160,7 +160,6 @@ function NotesPanel({ doc, update, lessonKey, label, kreta, onClose }) {
         <small>{label}</small>
         <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={onClose} aria-label="Close to-do" title="Close (Esc)"><Icon.close /></button>
       </div>
-      <p className="cr-npanel__hint">Only you see this – never shown to students.</p>
       <div className="cr-npanel__body">
         {kreta.length > 0 && <KretaList items={kreta} onTick={tick} />}
         <small className="cr-lnotes__sub">My to-do · this lesson</small>
