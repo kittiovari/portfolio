@@ -47,3 +47,7 @@
 .cr-ws__called li { background: rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 0.3rem 0.9rem; font-size: 0.95rem; }
 .cr-ws__called li.is-last { background: #fff; color: #173A5C; font-size: 1.4rem; }
 @media (max-width: 1000px) { .cr-ws__grid { grid-template-columns: repeat(2, 1fr); } }
+.cr-ws .cr-ws__called button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.cr-ws__called i { opacity: 0.55; font-style: normal; }
+.cr-ws__called li { padding-bottom: 0.3rem; }
+.cr-ws__wrap { padding-bottom: 4.5rem; }

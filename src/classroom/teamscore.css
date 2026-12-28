@@ -1,0 +1,23 @@
+.cr-ts__open, .cr-ts__bar, .cr-ts__sheet { position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 5; }
+.cr-full .cr-ts__open { border: 0; border-radius: 999px; padding: 0.5rem 1rem; background: rgba(255, 255, 255, 0.14); color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.cr-ts__bar { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.96); border-radius: 999px; padding: 0.35rem 0.45rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); color: #22202A; }
+.cr-ts__team { display: flex; align-items: center; gap: 0.25rem; }
+.cr-ts__team b { background: var(--tc); color: #fff; border-radius: 999px; padding: 0.25rem 0.8rem; font-size: 1.05rem; white-space: nowrap; }
+.cr-ts__team em { font-style: normal; font-size: 1.35rem; margin-left: 0.25rem; }
+.cr-full .cr-ts__team button { border: 0; width: 2rem; height: 2rem; border-radius: 50%; background: #EFEDF2; font-weight: 800; font-size: 1.1rem; cursor: pointer; color: #22202A; }
+.cr-full .cr-ts__go { border: 0; border-radius: 999px; padding: 0.5rem 1.1rem; background: #22202A; color: #fff; font-weight: 800; cursor: pointer; }
+.cr-full .cr-ts__go:disabled { opacity: 0.6; cursor: default; }
+.cr-full .cr-ts__ghost { border: 0; border-radius: 999px; padding: 0.5rem 0.9rem; background: #EFEDF2; color: #22202A; font-weight: 700; cursor: pointer; }
+.cr-ts__sheet { width: min(640px, calc(100vw - 2.4rem)); background: #fff; color: #22202A; border-radius: 20px; padding: 1rem 1.1rem; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3); }
+.cr-ts__title { margin: 0 0 0.7rem; font-weight: 800; font-size: 1.25rem; }
+.cr-ts__title small { font-weight: 600; font-size: 0.8rem; color: #77727F; margin-left: 0.4rem; }
+.cr-ts__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.cr-ts__cols > div { background: color-mix(in srgb, var(--tc) 10%, #fff); border-radius: 14px; padding: 0.5rem; }
+.cr-ts__cols > div > b { color: var(--tc); display: block; margin: 0 0 0.3rem 0.2rem; }
+.cr-ts__cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; max-height: 40vh; overflow: auto; }
+.cr-full .cr-ts__cols button { border: 0; background: #fff; border-radius: 999px; padding: 0.15rem 0.6rem 0.15rem 0.2rem; display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #22202A; }
+.cr-ts__cols .cr-avatar { width: 24px; height: 24px; }
+.cr-ts__row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
+.cr-ts__final { display: flex; gap: 0.6rem; margin: 0; }
+.cr-ts__final span { background: var(--tc); color: #fff; border-radius: 999px; padding: 0.3rem 0.9rem; font-weight: 700; }
+.cr-ts__final b { font-size: 1.3rem; margin-left: 0.2rem; }

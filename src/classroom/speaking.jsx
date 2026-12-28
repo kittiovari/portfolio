@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { FullScreen, play } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
+import { TeamScore } from './teamscore.jsx'
 import './speaking.css'
 
 // Beszédidő a kivetítőre, a téma a unit beszédtémáiból (pörgetés vagy választás).
@@ -22,7 +23,7 @@ const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || n
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
 
-export function SpeakingTool({ doc, day, onClose }) {
+export function SpeakingTool({ doc, day, onClose, onWin }) {
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
   const [unit, setUnit] = useState(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
@@ -169,6 +170,7 @@ export function SpeakingTool({ doc, day, onClose }) {
         </div>
       </div>
 
+      {mode.id === 'volunteer' && !flash && <TeamScore doc={doc} day={day} game="Speaking · Volunteer" onWin={onWin} />}
       {flash && (
         <motion.div className="cr-sp__flash" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
           {mode.id === 'pairs' ? (

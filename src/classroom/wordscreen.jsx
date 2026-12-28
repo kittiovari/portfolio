@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { FullScreen, play } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
+import { TeamScore } from './teamscore.jsx'
 import './wordscreen.css'
 
 // Szóképernyő a kivetítőre a unit szólistájából: Anagrams, Gapped words, Kim's game, Mystery word, Hot seat, Notebook bingo.
@@ -9,7 +10,7 @@ import './wordscreen.css'
 const MODES = [
   { id: 'anagram', label: 'Anagrams', n: 8 },
   { id: 'gap', label: 'Gapped words', n: 8 },
-  { id: 'kim', label: 'Kim’s game', n: 10 },
+  { id: 'kim', label: 'Kim’s game', n: 8 },
   { id: 'mystery', label: 'Mystery word', n: 1 },
   { id: 'taboo', label: 'Hot seat', n: 1 },
   { id: 'bingo', label: 'Notebook bingo', n: 16 },
@@ -40,7 +41,7 @@ function Gapped({ w }) {
   )
 }
 
-export function WordScreenTool({ doc, day, onClose }) {
+export function WordScreenTool({ doc, day, onClose, onWin }) {
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 0 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
   const [unit, setUnit] = useState(now >= 0 && now <= 8 ? now : units[units.length - 1] || 1)
@@ -58,19 +59,22 @@ export function WordScreenTool({ doc, day, onClose }) {
     return [...mine, ...shuffle(old).slice(0, Math.ceil(mine.length / 3))]
   }, [data, prev, off, booster, mix])
 
+  // Kim's game: csak (egyszavas) főnevek – ezeket könnyű megjegyezni; Anagrams: többszavas kifejezések nélkül
+  const usable = useMemo(() => (mode.id === 'kim' ? pool.filter((w) => w.c === 'noun' && !clean(w.w).includes(' '))
+    : mode.id === 'anagram' ? pool.filter((w) => !clean(w.w).includes(' ')) : pool), [pool, mode])
   const [words, setWords] = useState([])
   const [open, setOpen] = useState({}) // felfedett elemek
   const [hints, setHints] = useState(false) // magyar jelentések a lista alatt
-  const deal = () => { setWords(shuffle(pool).slice(0, mode.n)); setOpen({}); setStage('show') }
+  const deal = () => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show') }
   // Kim's game / bingo / mystery állapota
   const [stage, setStage] = useState('show')
   const [gone, setGone] = useState(null)
   const [called, setCalled] = useState([])
   const [letters, setLetters] = useState(0)
-  useEffect(() => { setWords(shuffle(pool).slice(0, mode.n)); setOpen({}); setStage('show'); setGone(null); setCalled([]); setLetters(0) }, [pool, mode])
+  useEffect(() => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show'); setGone(null); setCalled([]); setLetters(0) }, [usable, mode])
 
   const reveal = (k) => setOpen((o) => ({ ...o, [k]: true }))
-  const next = () => { setWords(shuffle(pool.filter((w) => !words.includes(w))).slice(0, mode.n)); setOpen({}); setLetters(0) }
+  const next = () => { setWords(shuffle(usable.filter((w) => !words.includes(w))).slice(0, mode.n)); setOpen({}); setLetters(0) }
   const word = words[0]
 
   return (
@@ -86,10 +90,11 @@ export function WordScreenTool({ doc, day, onClose }) {
           {lessons.map((l) => <button key={l} className={`cr-ws__chip${off.includes(l) ? '' : ' is-on'}`} onClick={() => setOff((o) => (o.includes(l) ? o.filter((x) => x !== l) : [...o, l]))}>{l}</button>)}
           <button className={`cr-ws__chip${booster ? ' is-on' : ''}`} onClick={() => setBooster((b) => !b)}>+ booster</button>
           {unit > 1 && <button className={`cr-ws__chip${mix ? ' is-on' : ''}`} onClick={() => setMix((b) => !b)}>Mix in Unit {unit - 1}</button>}
-          <span className="cr-ws__count">{pool.length} words</span>
+          <span className="cr-ws__count">{usable.length} {mode.id === 'kim' ? 'nouns' : 'words'}</span>
         </div>
 
         {!data && <p className="cr-ws__msg">Loading words…</p>}
+        {data && pool.length > 0 && !usable.length && <p className="cr-ws__msg">No {mode.id === 'kim' ? 'nouns' : 'single words'} here – switch a lesson on.</p>}
         {data && !pool.length && <p className="cr-ws__msg">No words – switch a lesson on.</p>}
 
         {data && pool.length > 0 && (mode.id === 'anagram' || mode.id === 'gap') && (
@@ -177,14 +182,17 @@ export function WordScreenTool({ doc, day, onClose }) {
                 <p className="cr-ws__lead">I say it in Hungarian – cross out the English word!</p>
                 {called.length > 0 && <p className="cr-ws__big is-hu">„{words[called[called.length - 1]].hu}”</p>}
                 <ul className="cr-ws__called">
-                  {called.slice(0, -1).map((k) => <li key={k}><b>{clean(words[k].w)}</b> {words[k].hu}</li>)}
-                  {called.length > 0 && open[`c${called.length}`] && <li className="is-last"><b>{clean(words[called[called.length - 1]].w)}</b></li>}
+                  {called.map((k, n) => (
+                    <li key={k} className={n === called.length - 1 ? 'is-last' : ''}>
+                      <button onClick={() => reveal(`e${k}`)} title="Show the English">{words[k].hu}{open[`e${k}`] ? <b> = {clean(words[k].w)}</b> : <i> = ?</i>}</button>
+                    </li>
+                  ))}
                 </ul>
                 <div className="cr-ws__btns">
                   {called.length < words.length
                     ? <button className="cr-ws__go" onClick={() => { const left = words.map((_, k) => k).filter((k) => !called.includes(k)); setCalled([...called, left[Math.floor(Math.random() * left.length)]]); play('pick') }}>{called.length ? 'Next word' : 'First word'} ({called.length}/{words.length})</button>
                     : <span className="cr-ws__msg">All words called.</span>}
-                  {called.length > 0 && <button className="cr-ws__ghost" onClick={() => reveal(`c${called.length}`)}>Show the English</button>}
+                  {called.length > 0 && <button className="cr-ws__ghost" onClick={() => reveal(`e${called[called.length - 1]}`)}>Show the English</button>}
                   <button className="cr-ws__ghost" onClick={() => setStage('show')}>Back to the list</button>
                 </div>
               </>
@@ -192,6 +200,7 @@ export function WordScreenTool({ doc, day, onClose }) {
           </>
         )}
       </div>
+      <TeamScore doc={doc} day={day} game={`Word games · ${mode.label}`} onWin={onWin} />
     </FullScreen>
   )
 }

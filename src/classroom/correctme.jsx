@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { FullScreen, play } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
+import { TeamScore } from './teamscore.jsx'
 import './correctme.css'
 
 // Correct me: a nyelvtani mondatbankból egy mondat a kivetítőn – vagy helyes, vagy hibás.
@@ -24,7 +25,7 @@ function diff(a, b) {
   return out
 }
 
-export function CorrectMeTool({ doc, day, onClose }) {
+export function CorrectMeTool({ doc, day, onClose, onWin }) {
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
   const [unit, setUnit] = useState(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
@@ -35,24 +36,33 @@ export function CorrectMeTool({ doc, day, onClose }) {
   const [count, setCount] = useState(10)
   const [deck, setDeck] = useState(null) // [{ g, wrong }]
   const [i, setI] = useState(0)
-  const [shown, setShown] = useState(false)
+  // 0: szavazás (Right or wrong?) · 1: válasz · 2: javítás (csak hibásnál)
+  const [shown, setShown] = useState(0)
   useEffect(() => { setOff([]) }, [unit])
 
   const start = () => {
     const pool = shuffle(bank.filter((g) => !off.includes(g.l))).slice(0, count)
     // kb. kétharmad hibás, egyharmad helyes – hogy ne lehessen mindig „hibás”-t mondani
     setDeck(pool.map((g) => ({ g, wrong: Math.random() < 0.65 })))
-    setI(0); setShown(false)
+    setI(0); setShown(0)
+  }
+  // egy lépés előre: válasz → (hibásnál) javítás → következő mondat
+  const step = () => {
+    if (!deck) return
+    const w = deck[i].wrong
+    if (shown === 0) { setShown(1); play(w ? 'negative' : 'positive'); return }
+    if (shown === 1 && w) { setShown(2); return }
+    if (i < deck.length - 1) { setI(i + 1); setShown(0) }
   }
   useEffect(() => {
     if (!deck) return
     const k = (e) => {
       if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return
-      if (e.code === 'Space') { e.preventDefault(); if (!shown) { setShown(true); play(deck[i].wrong ? 'negative' : 'positive') } else if (i < deck.length - 1) { setI(i + 1); setShown(false) } }
-      if (e.code === 'ArrowRight' && shown && i < deck.length - 1) { setI(i + 1); setShown(false) }
+      if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); step() }
     }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck, i, shown])
 
   if (!deck) {
@@ -88,29 +98,33 @@ export function CorrectMeTool({ doc, day, onClose }) {
   const cur = deck[i]
   const text = cur.wrong ? cur.g.bad : cur.g.ok
   return (
-    <FullScreen color={shown ? (cur.wrong ? '#A63A32' : '#2E7D4F') : '#1F5E54'} onClose={onClose} className="cr-cm">
+    <FullScreen color={shown > 0 ? (cur.wrong ? '#A63A32' : '#2E7D4F') : '#1F5E54'} onClose={onClose} className="cr-cm">
       <div className="cr-cm__play">
         <div className="cr-cm__top">
           <span>Unit {unit} · {cur.g.pt}</span>
           <span className="cr-cm__dots">{deck.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span>
         </div>
-        <p className={`cr-cm__sent${shown && cur.wrong ? ' is-wrong' : ''}`}>{text}</p>
-        {!shown && <p className="cr-cm__ask">Right or wrong? <span>👍 / 👎</span></p>}
-        {shown && (
+        <p className={`cr-cm__sent${shown === 2 ? ' is-wrong' : ''}`}>{text}</p>
+        {shown === 0 && <p className="cr-cm__ask">Right or wrong? <span>👍 / 👎</span></p>}
+        {shown > 0 && (
           <div className="cr-cm__verdict">
             <b>{cur.wrong ? '✗ Wrong' : '✓ Right!'}</b>
-            {cur.wrong && <p className="cr-cm__fix">{diff(cur.g.bad, cur.g.ok).map((t, k) => (t.t === 'del' ? <del key={k}>{t.w}</del> : <span key={k} className={t.t === 'add' ? 'is-fix' : ''}>{t.w}</span>))}</p>}
+            {cur.wrong && shown === 1 && <p className="cr-cm__ask">Who can correct it?</p>}
+            {cur.wrong && shown === 2 && <p className="cr-cm__fix">{diff(cur.g.bad, cur.g.ok).map((t, k) => (t.t === 'del' ? <del key={k}>{t.w}</del> : <span key={k} className={t.t === 'add' ? 'is-fix' : ''}>{t.w}</span>))}</p>}
           </div>
         )}
         <div className="cr-cm__btns">
-          {!shown
-            ? <button className="cr-cm__go" onClick={() => { setShown(true); play(cur.wrong ? 'negative' : 'positive') }}>Show <kbd>Space</kbd></button>
-            : i < deck.length - 1
-              ? <button className="cr-cm__go" onClick={() => { setI(i + 1); setShown(false) }}>Next sentence <kbd>Space</kbd></button>
-              : <button className="cr-cm__go" onClick={() => setDeck(null)}>Finish</button>}
+          {shown === 0
+            ? <button className="cr-cm__go" onClick={step}>Show answer <kbd>Space</kbd></button>
+            : shown === 1 && cur.wrong
+              ? <button className="cr-cm__go" onClick={step}>Show the correction <kbd>Space</kbd></button>
+              : i < deck.length - 1
+                ? <button className="cr-cm__go" onClick={step}>Next sentence <kbd>Space</kbd></button>
+                : <button className="cr-cm__go" onClick={() => setDeck(null)}>Finish</button>}
           <button className="cr-cm__ghost" onClick={() => setDeck(null)}>Settings</button>
         </div>
       </div>
+      <TeamScore doc={doc} day={day} game="Correct me!" onWin={onWin} />
     </FullScreen>
   )
 }
