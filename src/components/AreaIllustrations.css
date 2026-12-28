@@ -158,3 +158,9 @@
   [class^='a-'],
   [class*=' a-'] { animation: none !important; }
 }
+
+/* NYEK9B: a ferde torony kijelöléskor billeg – a figura épp megtartja */
+.a-lean { transform-origin: 30px 108px; transform-box: view-box; }
+:is(.pw-profile:hover, .pw-profile:focus-visible, .pw-profile--active, .area:hover, .pw-art) .a-lean { animation: a-lean 1.4s ease-in-out infinite alternate; }
+@keyframes a-lean { from { transform: rotate(0deg); } to { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .a-lean { animation: none !important; } }

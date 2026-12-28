@@ -17,7 +17,8 @@ import { MyJourney, MyCollection } from './mytrack.jsx'
 import { themeOf as trackTheme, emptyTrack } from './track.js'
 import TrackRules from './trackrules.jsx'
 import { UnitBar } from './unitbar.jsx'
-import { UpNext, NearRace, LessonLog, TestResults, FreeHwIcon } from './studenthome.jsx'
+import { UpNext, NearRace, LessonLog, TestResults, FreeHwIcon, skillSummary } from './studenthome.jsx'
+import { skillOf } from './results.js'
 import './Classroom.css'
 
 /*
@@ -187,11 +188,15 @@ export default function ClassBoard({ cls }) {
   const nextTest = tests[0]
   const daysTo = (d) => Math.round((new Date(`${d}T12:00`) - new Date(`${today}T12:00`)) / 86400000)
   const extrasOpen = [...myExtras, ...openExtras].filter(notDone)
+  // a felmérők alapján a következő cél (leggyengébb készség) – az ehhez illő szorgalmik kiemelve
+  const goalSum = skillSummary(me?.results || [])
+  const goalSkill = goalSum.length > 1 ? goalSum[0].skill : null
+  const goalExtras = goalSkill ? openExtras.filter((x) => (x.item.task?.skills || []).includes(goalSkill)) : []
   const items = [
     ...(st.freeDue?.length ? [{ id: 'free', tone: 'urgent', icon: <FreeHwIcon />, label: `Free homework${st.freeDue.length > 1 ? ` ×${st.freeDue.length}` : ''}`, sub: 'not done = another yellow card', onClick: () => setSheet('free') }] : []),
     ...(homework ? [{ id: 'hw', tone: homework.due && daysTo(homework.due.slice(0, 10)) <= 1 ? 'soon' : '', icon: <Art name="homework" className="cr-art" />, label: 'Homework', sub: homework.due ? `due ${fmtDate(homework.due.slice(0, 10))}` : homework.items[0]?.aim || '', onClick: () => setSheet('hw') }] : []),
     ...(nextTest ? [{ id: 'test', tone: daysTo(nextTest.date) <= 7 ? 'soon' : '', icon: <Art name="perfect_task" className="cr-art" />, label: testKindLabel(nextTest.kind) + (nextTest.title ? ` – ${nextTest.title}` : ''), sub: daysTo(nextTest.date) === 0 ? 'today' : daysTo(nextTest.date) === 1 ? 'tomorrow' : fmtDate(nextTest.date), onClick: () => setSheet('tests') }] : []),
-    ...(extrasOpen.length ? [{ id: 'extra', icon: <Art name="extra_hw" className="cr-art" />, label: `Extra work${extrasOpen.length > 1 ? ` · ${extrasOpen.length}` : ''}`, sub: myExtras.some(notDone) ? 'one just for you' : extrasOpen[0].item.aim || 'open', onClick: () => setSheet('extras') }] : []),
+    ...(extrasOpen.length ? [{ id: 'extra', icon: <Art name="extra_hw" className="cr-art" />, label: `Extra work${extrasOpen.length > 1 ? ` · ${extrasOpen.length}` : ''}`, sub: myExtras.some(notDone) ? 'one just for you' : goalExtras.some((x) => notDone(x)) ? `${goalExtras.filter(notDone).length} for your next goal` : extrasOpen[0].item.aim || 'open', onClick: () => setSheet('extras') }] : []),
     ...(latest ? [{ id: 'lesson', icon: <Icon.list />, label: 'Last lesson', sub: `${fmtDate(latest.key.slice(0, 10))}${latest.title ? ` · ${latest.title}` : ''}`, onClick: () => { setLessonKey(null); setSheet('lesson') } }] : []),
     ...(data.quizlet ? [{ id: 'quizlet', icon: <Art name="quizlet" className="cr-art" />, label: 'Quizlet', sub: data.quizlet.lastSetTitle || 'word sets', onClick: () => setSheet('quizlet') }] : []),
   ]
@@ -211,12 +216,12 @@ export default function ClassBoard({ cls }) {
 
       {data.unitNow && <UnitBar unit={data.unitNow} info={data.unitNow.info} current={String(latest?.title || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''} />}
       <UpNext items={items} />
-      <NearRace st={st} avatar={myAvatar} near={me.near || []} metro={metro} onRules={() => setRules(true)} />
+      <NearRace st={st} avatar={myAvatar} metro={metro} onRules={() => setRules(true)} />
 
       <div className="cr-sh__details">
         <MyJourney doc={myDoc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} noLine />
         <LessonLog st={st} />
-        <TestResults results={me.results || []} />
+        <TestResults results={me.results || []} extras={[...myExtras, ...openExtras].filter(notDone)} onOpen={(x) => setTask({ item: x.item, taskId: x.taskId })} />
         <nav className="cr-seg cr-seg--mine" aria-label="More">
           {[['passport', metro ? 'Passport' : 'Medals'], ...(myExtras.length ? [['tasks', 'My extra tasks']] : []), ['privileges', 'Privileges']].map(([id, label]) => (
             <button key={id} type="button" aria-pressed={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab((t) => (t === id ? null : id))}>{label}
@@ -265,8 +270,14 @@ export default function ClassBoard({ cls }) {
         <Sheet title="Extra work" onClose={() => setSheet(null)} wide>
           {myExtras.length > 0 && <><h3 className="cr-sh__h">Just for you</h3><ul className="cr-xgrid">{myExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={(t) => { setSheet(null); setTask(t) }} />)}</ul></>}
           {curUnit && <p className="cr-muted">{curUnit.name || 'This unit'} – pick one in the area you want to practise. Hand it in on Teams.</p>}
+          {goalExtras.length > 0 && (
+            <div className="cr-xgoal">
+              <h3 className="cr-sh__h"><Art name={goalSkill} className="cr-art cr-art--sm" />For your next goal: {skillOf(goalSkill).label}</h3>
+              <ul className="cr-xgrid">{goalExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} forYou openTask={(t) => { setSheet(null); setTask(t) }} />)}</ul>
+            </div>
+          )}
           {XT_AREAS.concat('other').map((area) => {
-            const list = openExtras.filter((x) => ((x.item.task?.skills || []).find((k) => XT_AREAS.includes(k)) || 'other') === area)
+            const list = openExtras.filter((x) => !goalExtras.includes(x) && ((x.item.task?.skills || []).find((k) => XT_AREAS.includes(k)) || 'other') === area)
             if (!list.length) return null
             const tg = tagOf(area)
             return <div key={area}><h3 className="cr-sh__h"><span className="cr-tag" style={{ '--tg': tg?.color || '#8A6BBE' }}>{tg ? tg.label.replace(/ practice$/, '') : 'More'}</span></h3><ul className="cr-xgrid">{list.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={(t) => { setSheet(null); setTask(t) }} />)}</ul></div>
@@ -348,13 +359,14 @@ function CodeSheet({ cls, student, onClose, onOk }) {
 
 // Egy szorgalmi kártya – ugyanaz a kártya-felépítés, mint az óra idővonalán (főoldali sáv és archívum is ezt használja)
 const EXTRA_COLOR = '#8A6BBE'
-function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
+function XCard({ x: { item: h, taskId }, n, me, cls, openTask, forYou = false }) {
   const skills = (h.task?.skills || []).map(tagOf).filter(Boolean)
   return (
     <li className="cr-tcard cr-xcard" style={{ '--tg': EXTRA_COLOR }}>
       <span className="cr-tcard__badge"><Art name="extra_hw" className="cr-art" /></span>
       <span className="cr-tcard__kind cr-xcard__kind">
         Extra {n + 1}
+        {forYou && <span className="cr-xcard__foryou">For you</span>}
         {h.task?.gain && <span className="cr-xcard__gain" title="Joker for this task when your teacher accepts it">{h.task.gain === 0.5 ? '+½' : '+1'}</span>}
       </span>
       {(skills.length > 0 || h.task?.topic) && (

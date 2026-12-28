@@ -144,3 +144,12 @@
 @media (max-width: 720px) { .cr-tres__hero { grid-template-columns: 1fr; } .cr-tres__tests { grid-template-columns: 1fr; } }
 .cr-tres__ring b { white-space: nowrap; }
 .cr-tres__tests { align-items: start; }
+
+.cr-near__now { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; margin: 0.3rem 0 0 2.6rem; font-size: 0.95rem; color: #5A4A58; }
+.cr-near__now b { color: #241422; }
+.cr-near__roundel { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 4px solid #C8372D; background: #fff; margin-right: 0.2rem; }
+.cr-near__roundel i { position: absolute; left: -6px; right: -6px; top: 50%; height: 6px; translate: 0 -50%; background: #1C3F94; border-radius: 1px; }
+.cr-tres__try { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.55rem; padding: 0.45rem 0.95rem 0.45rem 0.55rem; border: 0; border-radius: 999px; background: #FFD25A; color: #241422; font: inherit; font-size: 0.9rem; cursor: pointer; box-shadow: 0 6px 14px -8px rgba(36, 20, 34, 0.45); transition: translate 0.15s; }
+.cr-tres__try:hover { translate: 0 -2px; }
+.cr-tres__try .cr-art { width: 26px; height: 26px; }
+.cr-tres__try em { font-style: normal; font-weight: 900; background: #fff; border-radius: 999px; padding: 0 0.45rem; }

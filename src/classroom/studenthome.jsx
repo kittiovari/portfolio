@@ -7,6 +7,7 @@ import { TrackCell } from './tracklanes.jsx'
 import './track.css'
 import { StarMark, CrownIcon, CardMark, HwIcon, SparkIcon, FreeHwIcon } from './trackicons.jsx'
 import { skillOf, skillSummary, totalOf } from './results.js'
+export { skillSummary }
 import './studenthome.css'
 
 /*
@@ -33,9 +34,7 @@ export function UpNext({ items }) {
 }
 
 // a saját sor legfelül, alatta a legközelebbiek (a szerver csak őket küldi el: pozíció, célba érések, avatar)
-export function NearRace({ st, avatar, near = [], metro, onRules }) {
-  const total = (x) => x.finishes * STEPS + x.pos
-  const others = [...near].sort((a, b) => total(b) - total(a))
+export function NearRace({ st, avatar, metro, onRules }) {
   // ugyanaz a pálya, mint a tanári oldalon: metrókocsi az állomások között, vagy futópálya
   const Row = ({ x, me = false, i }) => (
     <li className={`cr-near__row ${me ? 'is-me' : 'is-other'}`}>
@@ -56,13 +55,18 @@ export function NearRace({ st, avatar, near = [], metro, onRules }) {
     <section className={`cr-near cr-near--${metro ? 'metro' : 'run'} cr-lanes--${metro ? 'metro' : 'run'}`} aria-label={metro ? 'Our line' : 'Our race'}>
       <header className="cr-near__head">
         <h3>{metro ? 'Our line' : 'Our race'}</h3>
-        <small>{metro ? <>{STATIONS[0]} → {STATIONS[STEPS]}</> : <>Start → Finish</>} · you and the classmates closest to you</small>
+        <small>{metro ? <>{STATIONS[0]} → {STATIONS[STEPS]}</> : <>Start → Finish</>}</small>
         {onRules && <button type="button" className="cr-link cr-near__rules" onClick={onRules}>How it works</button>}
       </header>
       <ol className="cr-near__list">
         <Row x={{ pos: st.pos, finishes: st.finishes, avatar }} me />
-        {others.map((x, i) => <Row key={i} x={x} i={i} />)}
       </ol>
+      <p className="cr-near__now">
+        {metro ? (
+          <><span className="cr-near__roundel" aria-hidden="true"><i /></span>Now at <b>{STATIONS[Math.min(STEPS, Math.floor(st.pos))]}</b>
+            {st.pos < STEPS && <> · next stop: <b>{STATIONS[Math.min(STEPS, Math.floor(st.pos) + 1)]}</b></>}</>
+        ) : <>🏃 <b>{fmtSteps(st.pos)} km</b> of {STEPS} · {fmtSteps(Math.max(0, STEPS - st.pos))} km to the finish</>}
+      </p>
     </section>
   )
 }
@@ -144,7 +148,7 @@ const SKILL_TIP = {
   writing: 'Write a short text and use the linkers from the lesson.',
   speaking: 'Record yourself for one minute – then listen back.',
 }
-export function TestResults({ results = [] }) {
+export function TestResults({ results = [], extras = [], onOpen = null }) {
   const sum = useMemo(() => skillSummary(results), [results])
   const focus = sum.length > 1 ? sum[0] : null
   const best = sum.length > 1 ? sum[sum.length - 1] : null
@@ -161,6 +165,14 @@ export function TestResults({ results = [] }) {
                   <small>Your next goal</small>
                   <b>{skillOf(focus.skill).label}</b>
                   <p>{SKILL_TIP[focus.skill] || 'Practise this a little every week.'}</p>
+                  {(() => {
+                    const pick = extras.find((x) => (x.item.task?.skills || []).includes(focus.skill))
+                    return pick && onOpen ? (
+                      <button type="button" className="cr-tres__try" onClick={() => onOpen(pick)}>
+                        <Art name="extra_hw" className="cr-art" />Try this: <b>{pick.item.aim || 'Extra task'}</b>{pick.item.task?.gain ? <em>{pick.item.task.gain === 0.5 ? '+½' : '+1'}</em> : null}
+                      </button>
+                    ) : null
+                  })()}
                 </div>
                 <Ring pct={focus.pct} color={skillOf(focus.skill).color} size={70} />
               </div>
