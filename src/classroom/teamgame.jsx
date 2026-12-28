@@ -32,7 +32,7 @@ export function mixBoard(data) {
 }
 
 const cache = {}
-function useGameData(n) {
+export function useGameData(n) {
   const [data, setData] = useState(() => (n != null ? cache[n] : null) || null)
   const [err, setErr] = useState('')
   useEffect(() => {
