@@ -228,13 +228,17 @@ export function SyllabusPlanner({ doc, update }) {
       </div>
       {copied && <p className="cr-syl__ok" role="status">{copied}</p>}
       {coverage.length > 0 && (
-        <ul className="cr-syl__cover" aria-label="Grammar and vocabulary covered">
+        <ul className="cr-syl__cover" aria-label="Grammar and vocabulary planned per unit">
           {coverage.map((c) => (
-            <li key={c.u.id} className={c.missing.length ? '' : 'is-done'} style={{ '--uc': color(c.u) }} title={c.missing.length ? `Not planned yet: ${c.missing.map((s) => `${s.code} ${s.title}`).join(' · ')}` : 'All grammar and vocabulary lessons are planned'}>
-              <b>Unit {c.b.n}</b>
-              <span>{c.core.length - c.missing.length}/{c.core.length} grammar & vocabulary</span>
-              <small>{c.lessons} lessons</small>
-              {c.missing.length > 0 && <em>{c.missing.map((s) => s.code).join(', ')} missing</em>}
+            <li key={c.u.id} className={c.missing.length ? '' : 'is-done'}>
+              <b style={{ '--uc': color(c.u) }}>Unit {c.b.n}</b>
+              <span className="cr-syl__dots">
+                {c.core.map((s) => {
+                  const on = !c.missing.includes(s)
+                  return <i key={s.code} className={on ? 'is-on' : ''} style={{ '--sk': SKILL_COLOR[s.skill] }} title={`${s.code} ${s.skill} – ${s.title}${on ? ' ✓ planned' : ' – not planned yet'}`}>{s.code}</i>
+                })}
+              </span>
+              {!c.missing.length && <em aria-label="All planned">✓</em>}
             </li>
           ))}
         </ul>
