@@ -251,6 +251,7 @@ export default function Classroom({ clsId = null }) {
       kind === 'hwnone' ? fixEvent({ s, slot: 'hw', l, val: 'excused' })
         : kind === 'lpnone' ? fixEvent({ s, slot: 'lp', l, val: 'none' })
         : kind === 'hw' ? fixEvent({ s, slot: 'hw', l, val: 'done' })
+        : kind === 'hwperfect' ? fixEvent({ s, slot: 'hw', l, val: 'perfect' })
         : kind === 'nohw' ? fixEvent({ s, slot: 'hw', l, val: 'missing' })
           : kind === 'point' ? fixEvent({ s, slot: 'lp', l, val: 'point' })
             : kind === 'card' ? fixEvent({ s, slot: 'lp', l, val: 'card', note })
@@ -296,12 +297,12 @@ export default function Classroom({ clsId = null }) {
       } else if (kind !== 'hwnone' && kind !== 'lpnone' && kind !== 'excelnone') play(kind === 'nohw' ? 'negative' : 'positive')
       if (fives.length) setChoice((q) => [...q, ...fives])
       if (finishers.length) pushFlash({ type: 'finish', students: finishers.filter(Boolean), metro: trackTheme(doc, cls) !== 'run' })
-      const gain = { hwnone: '', lpnone: '', excelnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : `+${fmtSteps(EXCEL_STEP)}`, nohw: '✗', card: '▮' }[kind]
+      const gain = { hwnone: '', lpnone: '', excelnone: '', hw: '+½', hwperfect: '+1', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : `+${fmtSteps(EXCEL_STEP)}`, nohw: '✗', card: '▮' }[kind]
       const now = Date.now()
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
       setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     }
-    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: cancel ? 'Excellence – yellow card cancelled' : `Excellence +${fmtSteps(EXCEL_STEP)}`, card: 'Yellow card' }[kind]
+    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', hw: 'Homework done', hwperfect: 'Flawless homework', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: cancel ? 'Excellence – yellow card cancelled' : `Excellence +${fmtSteps(EXCEL_STEP)}`, card: 'Yellow card' }[kind]
     const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
     const tail = [
       ...(blocked.length ? [`no classwork 👍 with a yellow card: ${blocked.map(nm).join(', ')}`] : []),

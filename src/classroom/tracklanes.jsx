@@ -144,7 +144,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
           ))}
         </div>
         {false && <div className="cr-lanes__cols">
-          <Tip head="Homework" lines={['Done +½ · missing: just counted, no points taken']}><HwIcon /></Tip>
+          <Tip head="Homework" lines={['Done +½ · flawless +1 · missing: just counted, no points taken']}><HwIcon /></Tip>
           <Tip head="Classwork 👍 · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)}`} lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
@@ -158,7 +158,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
           const st = trackFor(map, s.id)
           const off = absentOn(s.id)
           const here = st.history.filter((x) => x.l === lesson)
-          const hw = here.some((x) => x.kind === 'nohw') ? 'missing' : here.some((x) => x.kind === 'hw') ? 'done' : null
+          const hw = here.some((x) => x.kind === 'nohw') ? 'missing' : here.some((x) => x.kind === 'hw' && x.perfect) ? 'perfect' : here.some((x) => x.kind === 'hw') ? 'done' : null
           const card = here.some((x) => x.kind === 'card')
           const star = here.some((x) => x.kind === 'lesson')
           const extras = here.filter((x) => x.kind === 'joker').length
@@ -203,12 +203,12 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
               </TrackCell>
               {!board && <div className="cr-lane__ctl" aria-label={`Marks for ${pickName(s, doc.students)}`}>
                 <Tip head="Homework" lines={[
-                  hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'missing' ? '✗ Missing this lesson' : 'Not marked yet',
+                  hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'perfect' ? '★ Flawless this lesson (+1)' : hw === 'missing' ? '✗ Missing this lesson' : 'Not marked yet',
                   `Missing so far: ${st.misses} – just counted, no points taken`,
-                  off ? 'Absent – can’t be marked' : hw === 'done' ? 'Click: missing' : hw === 'missing' ? 'Click: clear' : 'Click: done (+½) · again: missing',
+                  off ? 'Absent – can’t be marked' : hw === 'done' ? 'Click: flawless (+1)' : hw === 'perfect' ? 'Click: missing' : hw === 'missing' ? 'Click: clear' : 'Click: done (+½) · again: flawless (+1) · again: missing',
                 ]}>
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__hw is-${hw || 'none'}`} aria-label="Homework"
-                    onClick={() => mark(hw === 'done' ? 'nohw' : hw === 'missing' ? 'hwnone' : 'hw')}>
+                    onClick={() => mark(hw === 'done' ? 'hwperfect' : hw === 'perfect' ? 'nohw' : hw === 'missing' ? 'hwnone' : 'hw')}>
                     <HwIcon state={hw || 'off'} />
                     {st.misses > 0 && <i className="cr-lane__cc is-miss" title={`${st.misses} missing homework so far`}>{st.misses}</i>}
                   </button>

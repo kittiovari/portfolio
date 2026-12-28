@@ -23,13 +23,14 @@ function useAnim(sig) {
 }
 
 export function HwIcon({ state = 'off', className = '' }) {
-  const on = state === 'done' || state === 'missing'
+  const on = state === 'done' || state === 'missing' || state === 'perfect'
   const anim = useAnim(state)
   return (
     <svg viewBox="0 0 24 24" className={`cr-ico cr-ico--hw is-${state} ${anim} ${className}`} aria-hidden="true">
       <path d="M6 3.5h10.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5z" className="cr-ico__body" />
       <path d="M8 3.5v17" className="cr-ico__spine" />
       {state === 'done' && <path d="M10.5 12.3l2.2 2.2 4-4.3" className="cr-ico__mark" />}
+      {state === 'perfect' && <path d="M13.2 8.2l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" className="cr-ico__star" />}
       {state === 'missing' && <path d="M11 9.5l5 5M16 9.5l-5 5" className="cr-ico__mark" />}
       {!on && <path d="M11 9h4.5M11 12h4.5" className="cr-ico__lines" />}
     </svg>

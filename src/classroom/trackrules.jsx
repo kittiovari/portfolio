@@ -38,6 +38,7 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
       <ul className="cr-book__rows">
         <Row ic={<StarMark on />} out="+1" note="1 / lesson" />
         <Row ic={<HwIcon state="done" />} out="+½" note="homework" />
+        <Row ic={<HwIcon state="perfect" />} out="+1" note="flawless homework" />
         <Row ic={<SparkIcon on />} out="+½ / +1" note={`max ${JOKER_CAP} / ${'level'}`} />
         <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note={<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /> · cancels <CardIcon className="cr-book__mini" /></>} />
         <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
@@ -98,7 +99,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
           </li>
           <li>
             <span className="cr-rules__ic"><HwIcon state="done" /></span>
-            <span><b>Homework done · +½ {step}</b><small>Whenever homework is checked.</small></span>
+            <span><b>Homework done · +½ {step}</b><small>Whenever homework is checked. <b>Flawless</b> homework is worth half a step more: +1.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><SparkIcon on /></span>

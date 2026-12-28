@@ -13,7 +13,7 @@
 //   { tr: 'joker', v, xw: 1 }   kézi szorgalmi     szorgalmi beadás (src 'x', id 'xs-…'): jk = ½ | 1, ha a tanár döntött
 //   { tr: 'fix', v: 0, s, slot, l | ref, val }      utólagos tanári javítás (a korábbi bejegyzést nem írjuk át):
 //       slot 'lp' (l = óra): val 'point' | 'card' | 'none'
-//       slot 'hw' (l = óra): val 'done' | 'missing' | 'excused'
+//       slot 'hw' (l = óra): val 'done' | 'perfect' | 'missing' | 'excused'
 //       slot 'jk' (ref = a szorgalmi bejegyzés azonosítója, vagy új ref): val 0 | 0.5 | 1 (0 = törölve)
 //       slot 'bx' (ref): kiválósági pont tanári jogon, val 0 | 0.5 (0 = törölve) – nincs korlát
 //     Az új rendszerben az órai jelölés (tömeges kijelölés) is ilyen bejegyzés; az utólagos javításon ed: 1.
@@ -154,6 +154,8 @@ export function applyFixes(entries, events) {
       else if (f.val === 'card') out.push({ ...base, kind: 'card', v: 0, l: f.l, why: f.note || (f.ed ? 'Set by the teacher' : '') })
     } else if (f.slot === 'hw') {
       if (f.val === 'done') out.push({ ...base, kind: 'hw', v: HW_STEP, l: f.l })
+      // hibátlan házi: még egy ½ jutalom (összesen +1)
+      else if (f.val === 'perfect') out.push({ ...base, kind: 'hw', v: HW_STEP * 2, perfect: true, l: f.l })
       else if (f.val === 'missing') out.push({ ...base, kind: 'nohw', v: 0, l: f.l })
     } else if (f.slot === 'bx') {
       if (f.val === 0.5 || f.val === 1) out.push({ ...base, kind: 'bonus', v: f.val, ref: f.ref, l: f.l, why: f.note || '' })

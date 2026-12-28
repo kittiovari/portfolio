@@ -1324,3 +1324,9 @@
 /* nyitott választónál a buborék ne takarja el */
 .cr-lane__popwrap:has(.cr-lane__pop) .cr-ltip { display: none !important; }
 .cr-cflash__why { display: inline-block; margin-top: -0.2rem; padding: 0.35rem 1.1rem; border-radius: 999px; background: rgba(255, 212, 59, 0.16); border: 1.5px solid rgba(255, 212, 59, 0.55); color: #FFE58A; font-weight: 800; font-size: clamp(1.1rem, 2.6vmin, 1.6rem); letter-spacing: 0.02em; }
+/* hibátlan házi: arany könyv, csillaggal */
+.cr-ico--hw.is-perfect .cr-ico__body { fill: #E0A820; stroke: #B7860F; }
+.cr-ico--hw.is-perfect .cr-ico__spine { stroke: rgba(255, 255, 255, 0.5); }
+.cr-ico--hw .cr-ico__star { fill: #fff; stroke: none; }
+.cr .cr-lane__btn:has(.cr-ico--hw.is-perfect) { background: #FFF3CF; box-shadow: inset 0 0 0 1.5px #F2D27A; }
+.cr-ico--hw.is-perfect.is-anim { animation: cr-ico-book 0.7s cubic-bezier(.3, 1.6, .5, 1); }

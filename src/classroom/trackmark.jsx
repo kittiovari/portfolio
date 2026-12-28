@@ -12,6 +12,7 @@ import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark } from './trackicons.j
 
 export const MARKS = [
   { id: 'hw', label: 'Homework done', gain: '+½', hint: 'Homework done – half a step' },
+  { id: 'hwperfect', label: 'Flawless homework', gain: '+1', hint: 'Homework without mistakes – half a step more (+1 in all)' },
   { id: 'nohw', label: 'Missing homework', gain: '', hint: 'Just counted – no points taken' },
   { id: 'point', label: 'Classwork', gain: '+1', hint: '👍 for the lesson – not with a yellow card', star: true },
   { id: 'extra', label: 'Extra work', gain: '+½ / +1', hint: 'Joker – you can give it several times, with a note', note: true },
@@ -22,6 +23,7 @@ export const MARKS = [
 const Icon = ({ id }) => (id === 'point' ? <StarMark on className="cr-tmark__ic" />
   : id === 'card' ? <CardMark on className="cr-tmark__ic" />
     : id === 'hw' ? <HwIcon state="done" className="cr-tmark__ic" />
+    : id === 'hwperfect' ? <HwIcon state="perfect" className="cr-tmark__ic" />
       : id === 'nohw' ? <HwIcon state="missing" className="cr-tmark__ic" />
         : id === 'extra' ? <SparkIcon on className="cr-tmark__ic" />
           : <CrownIcon on className="cr-tmark__ic" />)

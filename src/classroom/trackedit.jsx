@@ -11,7 +11,7 @@ import { StarMark } from './trackicons.jsx'
 
 const PAGE = 12
 const LP = [['none', '–', 'No lesson point'], ['point', 'Point', 'Lesson point +1'], ['card', 'Card', 'Yellow card – no lesson point']]
-const HW = [['done', 'Done', 'Homework done +½'], ['missing', 'Missing', 'Missing homework'], ['excused', 'None', 'No homework / excused']]
+const HW = [['done', 'Done', 'Homework done +½'], ['perfect', 'Flawless', 'Flawless homework +1'], ['missing', 'Missing', 'Missing homework'], ['excused', 'None', 'No homework / excused']]
 
 function Seg({ value, options, onPick, label }) {
   return (
@@ -39,7 +39,7 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
     for (const x of st.history) if (x.l) {
       const r = byL.get(x.l) || {}
       if (x.kind === 'lesson' || x.kind === 'card') r.lp = x.kind === 'lesson' ? 'point' : 'card'
-      if (x.kind === 'hw' || x.kind === 'nohw') r.hw = x.kind === 'hw' ? 'done' : 'missing'
+      if (x.kind === 'hw' || x.kind === 'nohw') r.hw = x.kind === 'hw' ? (x.perfect ? 'perfect' : 'done') : 'missing'
       if (x.edited) r.edited = true
       byL.set(x.l, r)
     }
