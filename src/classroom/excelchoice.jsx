@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { CrownIcon, CardMark, TicketIcon } from './trackicons.jsx'
-import { STEPS, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps } from './track.js'
+import { STEPS, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, EXCEL_STEP } from './track.js'
 
 /*
   Teljes képernyős döntés (kivetítve) – a diák választ két lehetőség közül; a döntéshez szükséges
@@ -45,7 +45,7 @@ function optionsOf(cur, metro) {
     title: 'Excellence! Your choice:',
     opts: [
       { key: 'cancel', cls: 'is-card', ic: <span className="cr-xchoice__ic is-cancel"><CardMark on /></span>, raw: true, b: 'Cancel a yellow card', small: `${st.cardCount}/${CARD_PER_ONE} → ${st.cardCount - 1}/${CARD_PER_ONE} · no step this time` },
-      { key: 'step', cls: 'is-step', ic: '+½', b: 'Take +½ and move on', small: `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos + 0.5)}/${STEPS}${st.pos + 0.5 >= STEPS ? ' · finish!' : ''}` },
+      { key: 'step', cls: 'is-step', ic: `+${fmtSteps(EXCEL_STEP)}`, b: `Take +${fmtSteps(EXCEL_STEP)} and move on`, small: `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos + EXCEL_STEP)}/${STEPS}${st.pos + EXCEL_STEP >= STEPS ? ' · finish!' : ''}` },
     ],
     note: `The excellence counts towards the ${EXCEL_PER_FIVE}th either way${excelNow >= EXCEL_PER_FIVE ? ' – and this is the 5th!' : '.'}`,
   }

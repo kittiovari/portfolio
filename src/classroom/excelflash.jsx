@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { play } from './ui.jsx'
+import { CARD_PER_ONE, EXCEL_STEP, fmtSteps } from './track.js'
 
 /*
   Kiválóság – teljes képernyős ünneplés: a korona fentről a diák fejére ereszkedik,
@@ -139,10 +140,10 @@ export default function ExcelFlash({ students, onDone }) {
       </div>
       <motion.div className="cr-xflash__txt" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: still ? 0 : 0.9, duration: 0.45 }}>
         <h2>Excellence!</h2>
-        {students.some((s) => s.cancel == null) && <span className="cr-xflash__gain">+½ on the track{many && students.some((s) => s.cancel != null) ? ` · ${students.filter((s) => s.cancel == null).map((s) => s.name).join(', ')}` : ''}</span>}
+        {students.some((s) => s.cancel == null) && <span className="cr-xflash__gain">+{fmtSteps(EXCEL_STEP)} on the track{many && students.some((s) => s.cancel != null) ? ` · ${students.filter((s) => s.cancel == null).map((s) => s.name).join(', ')}` : ''}</span>}
         {students.some((s) => s.cancel != null) && (
           <motion.span className="cr-xflash__cancel" initial={still ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.3 }}>
-            <i aria-hidden="true" />Yellow card cancelled{!many ? ` · now ${students[0].cancel}/5` : `: ${students.filter((s) => s.cancel != null).map((s) => s.name).join(', ')}`}
+            <i aria-hidden="true" />Yellow card cancelled{!many ? ` · now ${students[0].cancel}/${CARD_PER_ONE}` : `: ${students.filter((s) => s.cancel != null).map((s) => s.name).join(', ')}`}
           </motion.span>
         )}
         {students.some((s) => s.five) && (

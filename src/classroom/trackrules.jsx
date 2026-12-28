@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, paceOf, lessonsLeftOf } from './track.js'
+import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, paceOf, lessonsLeftOf, EXCEL_STEP, fmtSteps } from './track.js'
 import { StarIcon, CardIcon, Stamp, MedalIcon, cityOf, raceOf, STATIONS } from './trackboard.jsx'
 import { StarMark, SparkIcon, CrownIcon, TicketIcon, HwIcon } from './trackicons.jsx'
 
@@ -39,7 +39,7 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
         <Row ic={<StarMark on />} out="+1" note="1 / lesson" />
         <Row ic={<HwIcon state="done" />} out="+½" note="homework" />
         <Row ic={<SparkIcon on />} out="+½ / +1" note={`max ${JOKER_CAP} / ${'level'}`} />
-        <Row ic={<CrownIcon on />} out="+½" note={<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /> · cancels <CardIcon className="cr-book__mini" /></>} />
+        <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note={<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /> · cancels <CardIcon className="cr-book__mini" /></>} />
         <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
         <Row ic={<CardIcon />} out="no 👍" note={<>×{CARD_PER_ONE} → <One /></>} bad />
         <Row ic={<HwIcon state="missing" />} out="0" note={<>×{MISS_PER_ONE} → <One /></>} bad />
@@ -106,7 +106,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
           </li>
           <li>
             <span className="cr-rules__ic"><CrownIcon on /></span>
-            <span><b>Excellence · +½ {step}</b><small>Now and then your teacher gives an extra half step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence <b>you choose</b> – a grade 5 for classwork or a mini test skip.</small></span>
+            <span><b>Excellence · +{fmtSteps(EXCEL_STEP)} {step}</b><small>Now and then your teacher gives an extra step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence <b>you choose</b> – a grade 5 for classwork or a mini test skip.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><TicketIcon on /></span>
@@ -118,7 +118,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
         <ul className="cr-rules__list cr-rules__list--small">
           <li>
             <span className="cr-rules__ic"><CardIcon /></span>
-            <span><b>Yellow card</b><small>If you disturb the lesson, you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards. But every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
+            <span><b>Yellow card</b><small>If you disturb the lesson, come late or forget your things (book, workbook…), you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards. But every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><HwIcon state="missing" /></span>

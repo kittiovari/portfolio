@@ -33,7 +33,11 @@ export const runLength = (t) => (t < LONG_FROM ? OLD_STEPS : STEPS)
 export const JOKER_CAP = 10
 export const MISS_PER_ONE = 5
 // minden 5. sárga lap egy félévben = naplós 1-es órai munkára
-export const CARD_PER_ONE = 5
+export const CARD_PER_ONE = 10
+// a sárga lap okai (zavaró viselkedés, késés, felszereléshiány) – mind ugyanabba a 10-es számlálóba
+export const CARD_REASONS = ['Disruptive behaviour', 'Late', 'Missing equipment']
+// a kiválóság értéke (a korábban kapott ½-es kiválóságok ½-ek maradnak)
+export const EXCEL_STEP = 1
 // minden 5. kiválóság egy félévben = naplós 5-ös órai munkára
 export const EXCEL_PER_FIVE = 5
 export const HW_STEP = 0.5
@@ -152,7 +156,7 @@ export function applyFixes(entries, events) {
       if (f.val === 'done') out.push({ ...base, kind: 'hw', v: HW_STEP, l: f.l })
       else if (f.val === 'missing') out.push({ ...base, kind: 'nohw', v: 0, l: f.l })
     } else if (f.slot === 'bx') {
-      if (f.val === 0.5) out.push({ ...base, kind: 'bonus', v: 0.5, ref: f.ref, l: f.l, why: f.note || '' })
+      if (f.val === 0.5 || f.val === 1) out.push({ ...base, kind: 'bonus', v: f.val, ref: f.ref, l: f.l, why: f.note || '' })
       // kiválóság, amivel a diák egy sárga lapot váltott be (nincs +½)
       else if (f.val === 'cancel') out.push({ ...base, kind: 'bonus', v: 0, cancel: true, ref: f.ref, l: f.l, why: f.note || '' })
     } else if (f.slot === 'qs') {

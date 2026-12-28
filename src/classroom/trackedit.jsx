@@ -121,7 +121,7 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
             {jokers.map((x) => (
               <li key={x.ref || x.t}>
                 <span className="cr-ted__when"><b>{new Date(x.t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b><small>{x.kind === 'bonus' ? `Excellence${x.why ? ` · ${x.why}` : ''}` : x.why}{x.gain < x.v ? (x.gain ? ` · counts ${fmtSteps(x.gain)} (limit)` : ' · over the limit') : ''}</small></span>
-                <Seg label="Value" value={String(x.v)} options={x.kind === 'bonus' ? [['0.5', '+½', 'Half a step'], ['0', 'Remove', 'Remove this excellence point']] : [['0.5', '+½', 'Half a step'], ['1', '+1', 'One step'], ['0', 'Remove', 'Remove this joker']]}
+                <Seg label="Value" value={String(x.v)} options={x.kind === 'bonus' ? [['0.5', '+½', 'Half a step'], ['1', '+1', 'One step'], ['0', 'Remove', 'Remove this excellence point']] : [['0.5', '+½', 'Half a step'], ['1', '+1', 'One step'], ['0', 'Remove', 'Remove this joker']]}
                   onPick={(val) => x.ref && apply(fixEvent({ ed: true, s: sid, slot: x.kind === 'bonus' ? 'bx' : 'jk', ref: x.ref, l: x.l, val: Number(val), note: x.why }))} />
               </li>
             ))}

@@ -31,7 +31,7 @@ import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
 import TrackSwitch from '../classroom/trackswitch.jsx'
-import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS } from '../classroom/track.js'
+import { themeOf as trackTheme, trackIsOn, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, EXCEL_STEP } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
 import { ATTENDANCE, nameOf, dayKey, fullName, pickName, getPlan, stepSkills, withSkeleton, skillByKey, ruleHas, pointsBy, sortStudents, uid } from '../classroom/model.js'
@@ -255,7 +255,7 @@ export default function Classroom({ clsId = null }) {
           : kind === 'point' ? fixEvent({ s, slot: 'lp', l, val: 'point' })
             : kind === 'card' ? fixEvent({ s, slot: 'lp', l, val: 'card', note })
               : kind === 'extra' ? fixEvent({ s, slot: 'jk', l, val: v === 0.5 ? 0.5 : 1, note: note || 'Extra work', at })
-                : fixEvent({ s, slot: 'bx', l, val: kind === 'excel' && cancel ? 'cancel' : 0.5, note, at })
+                : fixEvent({ s, slot: 'bx', l, val: kind === 'excel' && cancel ? 'cancel' : EXCEL_STEP, note, at })
     ))
     const nm = (id) => { const st = doc.students.find((x) => x.id === id); return st ? pickName(st, doc.students) : '' }
     const msgs = []
@@ -297,12 +297,12 @@ export default function Classroom({ clsId = null }) {
       } else if (kind !== 'hwnone' && kind !== 'lpnone' && kind !== 'excelnone') play(kind === 'nohw' ? 'negative' : 'positive')
       if (fives.length) setChoice((q) => [...q, ...fives])
       if (finishers.length) pushFlash({ type: 'finish', students: finishers.filter(Boolean), metro: trackTheme(doc, cls) !== 'run' })
-      const gain = { hwnone: '', lpnone: '', excelnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : '+½', nohw: '✗', card: '▮' }[kind]
+      const gain = { hwnone: '', lpnone: '', excelnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : `+${fmtSteps(EXCEL_STEP)}`, nohw: '✗', card: '▮' }[kind]
       const now = Date.now()
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
       setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     }
-    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: cancel ? 'Excellence – yellow card cancelled' : 'Excellence +½', card: 'Yellow card' }[kind]
+    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: cancel ? 'Excellence – yellow card cancelled' : `Excellence +${fmtSteps(EXCEL_STEP)}`, card: 'Yellow card' }[kind]
     const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
     const tail = [
       ...(blocked.length ? [`no classwork 👍 with a yellow card: ${blocked.map(nm).join(', ')}`] : []),

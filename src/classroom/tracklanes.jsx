@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { STEPS, MISS_PER_ONE, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor, lineOf } from './track.js'
+import { STEPS, MISS_PER_ONE, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor, lineOf, EXCEL_STEP, CARD_REASONS } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
@@ -147,7 +147,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
           <Tip head="Homework" lines={['Done +½ · missing: a step towards a grade 1 (every 5th)']}><HwIcon /></Tip>
           <Tip head="Classwork 👍 · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
-          <Tip head="Excellence · +½" lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
+          <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)}`} lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
           <Tip head="Yellow card" lines={['No classwork 👍 that lesson – never a step back']}><CardMark /></Tip>
           <Tip head={`Mini test skip · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${'level'} for a skip`, `Every ${EXCEL_PER_FIVE}th excellence can be a skip too`, 'Saved until used']}><TicketIcon /></Tip>
         </div>}
@@ -232,26 +232,35 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
                   {pop?.sid === s.id && pop.kind === 'extra' && <NotePop title="Extra work joker" init={lastOf('extra')} onGive={(x) => { remember('extra', x); mark('extra', x) }} onClose={() => setPop(null)} />}
                 </span>
                 <span className="cr-lane__popwrap">
-                  <Tip head={`Excellence · +½ · ${(st.excels % EXCEL_PER_FIVE) || (st.excels ? EXCEL_PER_FIVE : 0)}/${EXCEL_PER_FIVE}`} lines={[
+                  <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)} · ${(st.excels % EXCEL_PER_FIVE) || (st.excels ? EXCEL_PER_FIVE : 0)}/${EXCEL_PER_FIVE}`} lines={[
                     excels ? 'Given this lesson' : 'None this lesson',
                     `Every ${EXCEL_PER_FIVE}th excellence = grade 5 for classwork${st.excelFives ? ` (${st.excelFives}× so far)` : ''}`,
                     ...(st.cardCount ? [`Also cancels a yellow card (${st.cardCount}/${CARD_PER_ONE} now)`] : []),
-                    off ? 'Absent – can’t be marked' : excels ? 'Click: remove' : card ? 'Not possible: yellow card this lesson' : 'Click: give +½ (one per lesson)',
+                    off ? 'Absent – can’t be marked' : excels ? 'Click: remove' : card ? 'Not possible: yellow card this lesson' : `Click: give +${fmtSteps(EXCEL_STEP)} (one per lesson)`,
                   ]}>
                   <button type="button" disabled={off || (card && !excels)} className={`cr-lane__btn cr-lane__excel ${excels ? 'is-on' : ''}`} aria-label="Excellence"
                     onClick={() => mark(excels ? 'excelnone' : 'excel', { note: '' })}><CrownIcon on={excels > 0} />{st.excels > 0 && <i className={`cr-lane__cc is-crown ${st.excels % EXCEL_PER_FIVE === 0 ? 'is-full' : ''}`}>{(st.excels % EXCEL_PER_FIVE) || EXCEL_PER_FIVE}/{EXCEL_PER_FIVE}</i>}</button>
                   </Tip>
                 </span>
+                <span className="cr-lane__popwrap">
                 <Tip head={`Yellow card · ${st.cardCount}/${CARD_PER_ONE}`} lines={[
-                  card ? 'Given this lesson – no classwork 👍' : 'Not given',
+                  card ? `Given this lesson${here.find((x) => x.kind === 'card')?.why ? ` · ${here.find((x) => x.kind === 'card').why}` : ''} – no classwork 👍` : 'Not given',
                   `Every ${CARD_PER_ONE}th yellow card = grade 1 for classwork${st.cardOnes ? ` (${st.cardOnes}× so far)` : ''}`,
                   `An excellence cancels one${st.cardsCancelled ? ` · ${st.cardsCancelled} cancelled so far` : ''}`,
                   'Never a step back – just no 👍 for this lesson',
-                  off ? 'Absent – can’t be marked' : card ? 'Click: remove' : 'Click: give (any time in the lesson)',
+                  off ? 'Absent – can’t be marked' : card ? 'Click: remove' : 'Click: give – behaviour, late or missing equipment',
                 ]}>
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__card ${card ? 'is-on' : ''}`} aria-label="Yellow card"
-                    onClick={() => mark(card ? 'lpnone' : 'card')}><CardMark on={card} />{st.cardCount > 0 && <i className={`cr-lane__cc ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-full' : ''}`}>{st.cardCount}/{CARD_PER_ONE}</i>}</button>
+                    onClick={() => (card ? mark('lpnone') : setPop((p) => (p?.sid === s.id && p.kind === 'card' ? null : { sid: s.id, kind: 'card' })))}><CardMark on={card} />{st.cardCount > 0 && <i className={`cr-lane__cc ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-full' : ''}`}>{st.cardCount}/{CARD_PER_ONE}</i>}</button>
                 </Tip>
+                  {pop?.sid === s.id && pop.kind === 'card' && (
+                    <div className="cr-lane__pop cr-lane__why" role="group" aria-label="Why the yellow card?" onClick={(e) => e.stopPropagation()}>
+                      <b>Yellow card – why?</b>
+                      {CARD_REASONS.map((r) => <button key={r} type="button" className="cr-btn cr-btn--sm" onClick={() => { setPop(null); mark('card', { note: r }) }}>{r}</button>)}
+                      <button type="button" className="cr-link" onClick={() => setPop(null)}>Cancel</button>
+                    </div>
+                  )}
+                </span>
                 <Tip head="Mini test skip" lines={[
                   st.skipsLeft ? `${st.skipsLeft} saved – click to use one or get another` : `None saved yet`,
                   st.pos >= QUIZ_STEPS ? `Can swap ${QUIZ_STEPS} steps now (${fmtSteps(st.pos)} → ${fmtSteps(st.pos - QUIZ_STEPS)})` : `Swap needs ${QUIZ_STEPS} steps on this ${'level'} (now ${fmtSteps(st.pos)})`,

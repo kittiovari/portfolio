@@ -1318,3 +1318,8 @@
 .cr-coll__empty { padding: 0.3rem; box-sizing: border-box; font-size: clamp(0.7rem, 1.4vw, 0.95rem); }
 /* a fejléc a sor végéig ér → a „How it works” a sor jobb szélén */
 .cr-lanes:not(.is-board) .cr-lanes__title { grid-column: 2 / -1; }
+.cr-lane__why { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; min-width: 13rem; }
+.cr-lane__why .cr-btn { justify-content: flex-start; }
+.cr-tmark__why { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* nyitott választónál a buborék ne takarja el */
+.cr-lane__popwrap:has(.cr-lane__pop) .cr-ltip { display: none !important; }

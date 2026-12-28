@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { lessonLabel, splitKey, dayKey } from './model.js'
+import { CARD_PER_ONE, CARD_REASONS, EXCEL_STEP, MISS_PER_ONE, fmtSteps } from './track.js'
 import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark } from './trackicons.jsx'
 
 /*
@@ -11,11 +12,11 @@ import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark } from './trackicons.j
 
 export const MARKS = [
   { id: 'hw', label: 'Homework done', gain: '+½', hint: 'Homework done – half a step' },
-  { id: 'nohw', label: 'Missing homework', gain: '', hint: 'Counts towards a grade 1 (every 5th) – no step back' },
+  { id: 'nohw', label: 'Missing homework', gain: '', hint: `Counts towards a grade 1 (every ${MISS_PER_ONE}th) – no step back` },
   { id: 'point', label: 'Classwork', gain: '+1', hint: '👍 for the lesson – not with a yellow card', star: true },
   { id: 'extra', label: 'Extra work', gain: '+½ / +1', hint: 'Joker – you can give it several times, with a note', note: true },
-  { id: 'excel', label: 'Excellence', gain: '+½', hint: 'Teacher’s bonus for standing out – every 5th is a grade 5 for classwork' },
-  { id: 'card', label: 'Yellow card', gain: '', hint: 'No lesson point today – any time during the lesson' },
+  { id: 'excel', label: 'Excellence', gain: `+${fmtSteps(EXCEL_STEP)}`, hint: 'Teacher’s bonus for standing out – one per lesson, every 5th is a grade 5 for classwork' },
+  { id: 'card', label: 'Yellow card', gain: '', hint: `Disruptive behaviour, late or missing equipment – no lesson point today; every ${CARD_PER_ONE}th is a grade 1`, note: true },
 ]
 
 const Icon = ({ id }) => (id === 'point' ? <StarMark on className="cr-tmark__ic" />
@@ -52,8 +53,13 @@ export default function TrackMarkBar({ lesson, lessonOptions = [], onLesson, cou
           </button>
         ))}
       </div>
-      {open && (
-        <form className="cr-tmark__note" onSubmit={(e) => { e.preventDefault(); go(open, { note: note.trim(), v: open === 'excel' ? 0.5 : v }) }}>
+      {open === 'card' && (
+        <div className="cr-tmark__note cr-tmark__why" role="group" aria-label="Why the yellow card?">
+          {CARD_REASONS.map((r) => <button key={r} type="button" className="cr-btn" disabled={!count} onClick={() => go('card', { note: r })}><CardMark on className="cr-tmark__ic" />{r}</button>)}
+        </div>
+      )}
+      {open && open !== 'card' && (
+        <form className="cr-tmark__note" onSubmit={(e) => { e.preventDefault(); go(open, { note: note.trim(), v: open === 'excel' ? EXCEL_STEP : v }) }}>
           <input className="cr-input" autoFocus maxLength={120} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder={open === 'extra' ? 'What for? (optional) – e.g. Poster about London' : 'What for? (optional) – e.g. Brilliant presentation'} />
           {count > 1 && <small className="cr-tmark__same">Same note for all {count}</small>}
@@ -62,7 +68,7 @@ export default function TrackMarkBar({ lesson, lessonOptions = [], onLesson, cou
               {[[0.5, '+½'], [1, '+1']].map(([x, t]) => <button key={x} type="button" role="radio" aria-checked={v === x} className={v === x ? 'is-on' : ''} onClick={() => setV(x)}>{t}</button>)}
             </span>
           )}
-          <button type="submit" className="cr-btn cr-btn--primary" disabled={!count}>{open === 'extra' ? `Give ${v === 0.5 ? '+½' : '+1'} joker` : 'Give +½ excellence'}{count > 1 ? ` to ${count}` : ''}</button>
+          <button type="submit" className="cr-btn cr-btn--primary" disabled={!count}>{open === 'extra' ? `Give ${v === 0.5 ? '+½' : '+1'} joker` : `Give +${fmtSteps(EXCEL_STEP)} excellence`}{count > 1 ? ` to ${count}` : ''}</button>
         </form>
       )}
     </div>

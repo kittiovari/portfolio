@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { play } from './ui.jsx'
+import { CARD_PER_ONE } from './track.js'
 
 /*
   Sárga lap – teljes képernyős jelenet: a játékvezető keze lentről felemelkedik és magasba tartja a lapot,
@@ -53,12 +54,12 @@ export default function CardFlash({ students, onDone }) {
           {students.slice(0, 8).map((s) => (
             <span key={s.id} className={`cr-cflash__st ${s.one ? 'is-one' : ''}`}><span className="cr-cflash__av"><Avatar a={s.avatar} /></span><b>{s.name}</b>
               {s.n > 0 && (
-                <span className="cr-cflash__count" aria-label={`${s.n} of 5 yellow cards`}>
-                  {Array.from({ length: 5 }, (_, i) => (
+                <span className="cr-cflash__count" aria-label={`${s.n} of ${CARD_PER_ONE} yellow cards`}>
+                  {Array.from({ length: CARD_PER_ONE }, (_, i) => (
                     <motion.i key={i} className={i < s.n ? 'is-on' : ''} initial={i === s.n - 1 && !still ? { scale: 0, rotate: -40 } : false}
                       animate={{ scale: 1, rotate: -8 }} transition={{ delay: 1.1, type: 'spring', stiffness: 400, damping: 14 }} />
                   ))}
-                  <em>{s.n}/5</em>
+                  <em>{s.n}/{CARD_PER_ONE}</em>
                 </span>
               )}
             </span>
@@ -67,7 +68,7 @@ export default function CardFlash({ students, onDone }) {
         </div>
         {ones.length > 0 && (
           <motion.p className="cr-cflash__one" initial={still ? false : { scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.4, type: 'spring' }}>
-            5th yellow card – grade 1 for classwork{many ? `: ${ones.map((s) => s.name).join(', ')}` : ''}
+            {CARD_PER_ONE}th yellow card – grade 1 for classwork{many ? `: ${ones.map((s) => s.name).join(', ')}` : ''}
           </motion.p>
         )}
         <p>No classwork 👍 this lesson – nobody steps back on the track.</p>
