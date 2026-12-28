@@ -25,7 +25,7 @@ export const LESSON_KINDS = [
   { id: 'event', label: 'Event', art: 'calendar', hint: 'School event – the school year decides' },
 ]
 const kindOf = (id) => LESSON_KINDS.find((k) => k.id === id) || LESSON_KINDS[0]
-const SKILL_COLOR = { Reading: '#5B8DB8', Listening: '#8A6BBE', Speaking: '#D9774F', Writing: '#4E9A6A', Grammar: '#B5527A', Vocabulary: '#8F5A9E' }
+const SKILL_COLOR = { Reading: '#5B8DB8', Listening: '#8A6BBE', Speaking: '#D9774F', Writing: '#4E9A6A', Grammar: '#B5527A', Vocabulary: '#8F5A9E', 'Grammar & vocabulary': '#B5527A' }
 // a sor lecke-kódjai: a kiválasztottak + a szövegben említettek (régi / importált sorok)
 export const secsOf = (row) => [...new Set([...(row?.secs || []), ...(String(row?.t || '').match(/\b\d{1,2}\.\d{1,2}\b/g) || [])])]
 // a sor szövegként (export, unitsáv)
@@ -211,7 +211,7 @@ export function SyllabusPlanner({ doc, update }) {
     const b = bookUnit(u)
     if (!b) return null
     const done = new Set(rowsData.filter((r) => r.u?.id === u.id).flatMap((r) => secsOf(syl[r.k])))
-    const core = b.sections.filter((s) => s.skill === 'Grammar' || s.skill === 'Vocabulary')
+    const core = b.sections.filter((s) => s.skill === 'Grammar' || s.skill === 'Vocabulary' || s.skill === 'Grammar & vocabulary')
     const missing = core.filter((s) => !done.has(s.code))
     return { u, b, core, missing, lessons: rowsData.filter((r) => r.u?.id === u.id).length }
   }).filter(Boolean)

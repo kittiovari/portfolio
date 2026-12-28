@@ -1,11 +1,14 @@
 // A tankönyv (Life Vision Pre-Intermediate) unitjainak tartalma a tanmenet alapján – szerveroldalon,
 // hogy ne kerüljön a nyilvános kódba. A csoport Units beállításában megadott név („Unit 4 …”) számához tartozik.
 // materials: kapcsolódó anyagok; a teacher: true jelűek csak a tanári oldalon látszanak.
+import { BOOK_DATA } from './bookdata.mjs'
+
 const S = (code, skill, title) => ({ code, skill, title })
 
 export const BOOK = 'Life Vision Pre-Intermediate'
 
-export const CURRICULUM = {
+// a saját tanmenet (2–8. unit) leckecímei; a hiányzó leckéket és a fókuszt a könyv tartalomjegyzéke (BOOK_DATA) adja
+const OWN = {
   2: {
     title: 'Home sweet home',
     sections: [
@@ -137,6 +140,21 @@ export const CURRICULUM = {
     test: ['Past Perfect', 'Reported speech', 'Jobs, phrasal verbs'],
     materials: [{ title: 'Documentary – Ant Man', kind: 'video' }],
   },
+}
+
+// unitonként a teljes leckesor: a könyv sorrendje, a saját tanmenet címeivel (ha van), és a nyelvtani / szókincs fókusszal
+export const CURRICULUM = Object.fromEntries(Object.entries(BOOK_DATA).map(([n, b]) => {
+  const own = OWN[n] || { title: b.title, sections: [], test: [], materials: [] }
+  const mine = new Map(own.sections.map((x) => [x.code, x]))
+  const sections = b.toc.map((t) => ({ ...(mine.get(t.code) || S(t.code, t.skill, t.title)), ...(t.focus ? { focus: t.focus } : {}) }))
+  for (const x of own.sections) if (!b.toc.some((t) => t.code === x.code)) sections.push(x)
+  return [n, { ...own, sections }]
+}))
+
+// a mini osztályjátékok adatai egy unithoz: szólista, Jeopardy-kérdések, beszédtémák
+export function gameData(n) {
+  const b = BOOK_DATA[n]
+  return b ? { n: Number(n), title: b.title, words: b.words, jeopardy: b.jeopardy, topics: b.topics } : null
 }
 
 // a unit neve alapján („Unit 4 – …”, „U4”, „4”) a tartalma; teacher: a tanári anyagok is

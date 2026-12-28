@@ -5,7 +5,7 @@
       scores: { [sid]: { [testId]: { [partId]: number } } },
       notes:  { [sid]: { [testId]: string } },   // a tanár rövid visszajelzése
     }
-  Újraírás (Mini test retake): scores[sid]['<testId>~retake'] – ugyanígy részenként; a jobbik összpontszám számít.
+  Újraírás (Mini test retake): scores[sid]['<testId>~retake'] – ugyanígy részenként; a jobbik százalék számít (az újraírás lehet más változat, más pontszámmal).
   A diák csak a SAJÁT eredményeit kapja meg (resultsFor – a szerveren szűrve).
 */
 export const SKILLS = [
@@ -29,12 +29,13 @@ export function resultsFor(doc, sid) {
       const partsOf = (sc) => (t.parts || []).map((p) => ({ id: p.id, skill: p.skill, label: p.label || skillOf(p.skill).label, max: Number(p.max) || 0, score: sc?.[p.id] ?? null }))
       const first = partsOf(mine[t.id])
       const re = mine[`${t.id}~retake`] && Object.keys(mine[`${t.id}~retake`]).length ? partsOf(mine[`${t.id}~retake`]) : null
-      const sum = (ps) => ps.reduce((a, p) => a + (Number(p.score) || 0), 0)
-      const better = re && sum(re) > sum(first)
+      // az újraírás lehet másik változat más pontszámmal – ezért százalékot hasonlítunk
+      const pct = (ps) => { const sc = ps.filter((p) => p.score != null); const max = sc.reduce((a, p) => a + p.max, 0); return max ? sc.reduce((a, p) => a + (Number(p.score) || 0), 0) / max : 0 }
+      const better = re && pct(re) > pct(first)
       return {
         id: t.id, name: t.name, date: t.date || null, kind: t.kind || 'unit',
         parts: better ? re : first,
-        ...(re ? { retake: { better, first: sum(first), second: sum(re) } } : {}),
+        ...(re ? { retake: { better, first: Math.round(pct(first) * 100), second: Math.round(pct(re) * 100) } } : {}),
         note: r.notes?.[sid]?.[t.id] || '',
       }
     })
