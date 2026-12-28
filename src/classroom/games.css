@@ -5,3 +5,6 @@
 .cr-games__ic svg { width: 26px; height: 26px; }
 .cr-games__list b { display: block; font-size: 1.1rem; }
 .cr-games__list small { color: #6B5A69; }
+.cr-games__tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; }
+.cr-games__tags i { font-style: normal; font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 0.12rem 0.6rem; background: color-mix(in srgb, var(--tg) 16%, #fff); color: color-mix(in srgb, var(--tg) 85%, #000); }
+.cr-games__tags i.is-also { background: #EFE7ED; color: #6B5A69; }
