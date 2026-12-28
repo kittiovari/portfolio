@@ -69,10 +69,10 @@ export function CrownIcon({ on = false, className = '' }) {
   const anim = useAnim(on)
   return (
     <svg viewBox="0 0 24 24" className={`cr-ico cr-ico--crown ${on ? 'is-on' : ''} ${anim} ${className}`} aria-hidden="true">
-      {/* kiválóság: angyalszárny (glóriával) – a név (CrownIcon) a korábbi hivatkozások miatt maradt */}
-      <path d="M11.2 11.5C10 7.6 6.6 5.6 2.6 6.3c.7 1 1.7 1.5 2.8 1.6-1.3.6-2.1 1.6-2.4 2.8 1.2-.2 2.2-.1 3.1.3-1 .8-1.5 1.9-1.4 3.1 1-.5 2-.7 2.9-.6-.4.9-.4 1.9 0 2.9 1.6-1.3 3-2.8 3.6-4.9z" className="cr-ico__body" />
-      <path d="M11.2 11.5C10 7.6 6.6 5.6 2.6 6.3c.7 1 1.7 1.5 2.8 1.6-1.3.6-2.1 1.6-2.4 2.8 1.2-.2 2.2-.1 3.1.3-1 .8-1.5 1.9-1.4 3.1 1-.5 2-.7 2.9-.6-.4.9-.4 1.9 0 2.9 1.6-1.3 3-2.8 3.6-4.9z" className="cr-ico__body" transform="matrix(-1 0 0 1 24 0)" />
-      <ellipse cx="12" cy="4" rx="3.2" ry="1.2" className="cr-ico__base" fill="none" />
+      {/* kiválóság: angyalszárny glóriával – a jobb szárny a bal pontos tükörképe (x = 12 tengely) */}
+      <path d="M11 14.5C10.2 9.6 6.6 6.2 1.6 6.4c.8 1.3 1.9 2 3 2.3-1.5.4-2.6 1.4-3 2.8 1.4-.3 2.7-.2 3.8.3-1.1.7-1.7 1.8-1.7 3.1 2.6-.9 5.3-.9 7.3-.4z" className="cr-ico__body" />
+      <path d="M11 14.5C10.2 9.6 6.6 6.2 1.6 6.4c.8 1.3 1.9 2 3 2.3-1.5.4-2.6 1.4-3 2.8 1.4-.3 2.7-.2 3.8.3-1.1.7-1.7 1.8-1.7 3.1 2.6-.9 5.3-.9 7.3-.4z" className="cr-ico__body" transform="matrix(-1 0 0 1 24 0)" />
+      <ellipse cx="12" cy="4.2" rx="3.4" ry="1.3" className="cr-ico__base" fill="none" />
     </svg>
   )
 }

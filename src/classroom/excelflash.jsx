@@ -67,15 +67,13 @@ export function useConfetti(ref, on, ms = SHOW_MS) {
 }
 
 export function Crown() {
-  // angyalszárny glóriával (a kiválóság jele)
-  const w = 'M30 30C27 18 17 11 4 13c2 3 5 4.6 8.6 5C8.4 20 6 23 5 27c3.8-.7 7-.4 9.8.8-3 2.4-4.6 6-4.3 9.6 3-1.6 6.2-2.2 9.2-2 -1.2 2.8-1.2 6 0 9 5-4 9.2-8.6 10.3-14.4z'
+  // angyalszárny glóriával (a kiválóság jele) – ugyanaz a forma, mint az ikoné, a jobb szárny tükörkép
+  const w = 'M30 40C28 26 18 17 4 17.5c2.2 3.6 5.2 5.5 8.3 6.3-4.2 1.1-7.2 3.9-8.3 7.7 3.9-.8 7.5-.6 10.5.8-3 1.9-4.7 5-4.7 8.5 7.2-2.5 14.6-2.5 20.2-1.1z'
   return (
     <svg viewBox="0 0 64 50" className="cr-xflash__crown" aria-hidden="true">
-      <ellipse cx="32" cy="7" rx="10" ry="3.6" fill="none" stroke="#F2B92C" strokeWidth="3.4" />
+      <ellipse cx="32" cy="9" rx="9" ry="3.4" fill="none" stroke="#F2B92C" strokeWidth="3.2" />
       <path d={w} fill="#FFFFFF" stroke="#9A6E06" strokeWidth="2.4" strokeLinejoin="round" />
       <path d={w} fill="#FFFFFF" stroke="#9A6E06" strokeWidth="2.4" strokeLinejoin="round" transform="matrix(-1 0 0 1 64 0)" />
-      <path d="M12 18c5 0 10 2 13 6M10 26c5-.3 9 1 12 4" stroke="#F2D98C" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-      <path d="M52 18c-5 0-10 2-13 6M54 26c-5-.3-9 1-12 4" stroke="#F2D98C" strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </svg>
   )
 }
@@ -84,8 +82,8 @@ export function Crown() {
 export function Wing({ className = '' }) {
   return (
     <svg viewBox="0 0 100 80" className={className} aria-hidden="true">
-      <path d="M100 30C80 5 40 0 4 8c10 6 16 10 22 12C12 22 6 28 2 36c12 0 20 1 28 3C18 44 12 50 10 58c12-3 22-4 32-4-6 6-8 12-6 20 20-8 40-18 64-30z" fill="#FFFFFF" stroke="#C9A646" strokeWidth="2.6" strokeLinejoin="round" />
-      <path d="M96 32C76 20 50 16 22 18M94 38C72 32 50 34 30 40M92 42C74 42 58 48 42 54" fill="none" stroke="#E6D3A0" strokeWidth="2" strokeLinecap="round" />
+      <path d="M100 42C92 20 66 6 30 6 18 6 6 8 2 12c7 3 13 5 19 7C10 21 4 26 2 31c9 0 17 1 24 3-9 4-14 9-16 15 10-2 19-2 27-1-5 5-7 10-6 16 26-6 50-14 69-22z" fill="#FFFFFF" stroke="#C9A646" strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M95 43C78 28 54 20 26 19M92 46C74 39 52 36 30 35M90 49C74 48 56 50 40 55" fill="none" stroke="#E6D3A0" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
 }
@@ -133,7 +131,7 @@ export default function ExcelFlash({ students, onDone }) {
               initial={still ? false : { y: '70vh', opacity: 0 }}
               animate={still ? { y: 0, opacity: 1 } : { y: ['70vh', '-6vh', '0vh'], opacity: 1 }}
               transition={{ delay: 0.15 + i * 0.12, duration: 1.3, times: [0, 0.7, 1], ease: 'easeOut' }}>
-              <motion.span className="cr-aflash__bob" animate={still ? undefined : { y: [0, -18, 0, -10, 0], x: [0, 8, 0, -8, 0], rotate: [0, 3, 0, -3, 0] }}
+              <motion.span className="cr-aflash__bob" animate={still ? undefined : { y: [0, -18, 0, -10, 0] }}
                 transition={{ delay: 1.4 + i * 0.12, duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}>
                 <motion.span className="cr-aflash__wing is-l" animate={still ? undefined : { rotate: [0, -28, 0] }} transition={{ duration: 0.42, repeat: Infinity, ease: 'easeInOut', delay: i * 0.07 }}><Wing /></motion.span>
                 <motion.span className="cr-aflash__wing is-r" animate={still ? undefined : { rotate: [0, 28, 0] }} transition={{ duration: 0.42, repeat: Infinity, ease: 'easeInOut', delay: i * 0.07 }}><Wing /></motion.span>

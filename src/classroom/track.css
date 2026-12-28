@@ -1451,3 +1451,8 @@
 .cr-pflash__midin { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
 .cr-aflash .cr-xflash__txt h2 { color: #E0A100; -webkit-text-stroke: 0; text-shadow: 0 3px 0 #FFFFFF, 0 0 24px rgba(255, 255, 255, 0.9); }
 .cr-lane.has-free { padding-bottom: 1.7rem; }
+/* szimmetrikus szárnyak: a két szárny azonos magasságban, a tő az avatar közepéhez közel */
+.cr-aflash__wing { top: 12%; width: calc(var(--av) * 0.85); }
+.cr-aflash__wing.is-l { right: 58%; transform-origin: 100% 52%; }
+.cr-aflash__wing.is-r { left: 58%; transform-origin: 0% 52%; }
+.cr-aflash__halo { left: 50%; right: auto; width: 46%; margin-left: -23%; }
