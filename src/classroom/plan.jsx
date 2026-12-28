@@ -1521,23 +1521,21 @@ export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
       try { const r = await uploadFile(cls, f); patch(t, (x) => ({ resources: [...(x.resources || []), r] })) } catch (e) { setUpErr(e.message || 'Upload failed') } finally { setUploading((n) => n - 1) }
     }
   }
-  const card = (t) => (
-    <li key={t.id} className="cr-tcard cr-lcard cr-xtcard" style={{ '--tg': tagOf(xtArea(t.it))?.color || '#8A6BBE' }}>
-      <InlineText className="cr-tcard__title" value={t.it.aim || ''} placeholder="Title of the extra task" label="Title" autoEdit={fresh === t.it.id}
+  const card = (t, n) => (
+    <li key={t.id} className="cr-xtnote" style={{ '--tilt': `${[-0.8, 0.6, -0.4, 0.9][n % 4]}deg` }}>
+      <InlineText className="cr-xtnote__title" value={t.it.aim || ''} placeholder="Title of the extra task" label="Title" autoEdit={fresh === t.it.id}
         onSave={(v) => { patch(t, () => ({ aim: v })); if (fresh === t.it.id) setFresh(null) }} />
-      <div className="cr-lcard__detail">
-        <InlineNote value={t.it.activity || ''} onSave={(v) => patch(t, () => ({ activity: v }))} />
-        {t.it.resources?.length > 0 && (
-          <div className="cr-tcard__res">{t.it.resources.map((r) => (
-            <span key={r.id} className="cr-resdel"><Resource r={r} cls={cls} /><button type="button" aria-label={`Remove ${r.name || 'attachment'}`} title="Remove" onClick={() => patch(t, (x) => ({ resources: (x.resources || []).filter((y) => y.id !== r.id) }))}>×</button></span>
-          ))}</div>
-        )}
-      </div>
-      <div className="cr-lcard__tools">
+      <InlineNote value={t.it.activity || ''} onSave={(v) => patch(t, () => ({ activity: v }))} />
+      {t.it.resources?.length > 0 && (
+        <div className="cr-tcard__res">{t.it.resources.map((r) => (
+          <span key={r.id} className="cr-resdel"><Resource r={r} cls={cls} /><button type="button" aria-label={`Remove ${r.name || 'attachment'}`} title="Remove" onClick={() => patch(t, (x) => ({ resources: (x.resources || []).filter((y) => y.id !== r.id) }))}>×</button></span>
+        ))}</div>
+      )}
+      <div className="cr-xtnote__tools">
         <AddRes onFile={(f) => attach(t, f)} onLink={(r) => patch(t, (x) => ({ resources: [...(x.resources || []), r] }))} />
         <span className="cr-spacer" />
         {t.key !== 'x' && <small className="cr-muted">{lessonLabel(t.key, { day: 'numeric', month: 'short' }, doc)}</small>}
-        <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-lcard__del" aria-label="Delete this extra task" title="Delete – you can undo it for a few seconds" onClick={() => remove(t)}><Icon.trash /></button>
+        <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="Delete this extra task" title="Delete – you can undo it for a few seconds" onClick={() => remove(t)}><Icon.trash /></button>
       </div>
     </li>
   )
@@ -1568,13 +1566,16 @@ export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
         {areas.map((a) => {
           const list = shown.filter((t) => xtArea(t.it) === a)
           const tg = tagOf(a)
+          const label = tg ? tg.label.replace(/ practice$/, '') : 'Other'
           return (
-            <div key={a} className={`cr-xtbank__row ${list.length ? '' : 'is-empty'}`} style={{ '--tg': tg?.color || '#8A6BBE' }}>
-              <h4 className="cr-xtbank__h"><span className="cr-tag" style={{ '--tg': tg?.color || '#8A6BBE' }}>{tg ? tg.label.replace(/ practice$/, '') : 'Other'}</span></h4>
-              <ul className="cr-xtbank__cards">
-                {list.map(card)}
-                {a !== 'other' && <li><button type="button" className="cr-xtbank__add" onClick={() => addNew(a)} aria-label={`New ${tg.label.replace(/ practice$/, '')} task`}><Icon.plus />{list.length ? '' : 'Add task'}</button></li>}
-              </ul>
+            <div key={a} className={`cr-xtshelf ${list.length ? '' : 'is-empty'}`} style={{ '--tg': tg?.color || '#8A6BBE' }}>
+              <div className="cr-xtshelf__head">
+                <span className="cr-xtshelf__art"><Art name={tg ? a : 'extra_hw'} className="cr-art" /></span>
+                <b>{label}</b>
+                {list.length > 0 && <small>{list.length}</small>}
+              </div>
+              {list.length > 0 && <ul className="cr-xtshelf__notes">{list.map(card)}</ul>}
+              {a !== 'other' && <button type="button" className="cr-xtshelf__add" onClick={() => addNew(a)} aria-label={`New ${label} task`}><Icon.plus />{list.length ? 'Another one' : 'Add a task'}</button>}
             </div>
           )
         })}

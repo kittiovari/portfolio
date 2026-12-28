@@ -35,40 +35,42 @@ textarea.cr-inl--note { min-height: 4.5em; }
 @media (hover: none) { .cr-resdel > button { opacity: 1; } }
 
 /* Szorgalmi kártya a panelen – ugyanúgy szerkeszthető, mint az óra kártyái */
-.cr-xtpanel__cards { align-items: start; }
-.cr-xtcard { position: relative; display: flex; flex-direction: column; gap: 0.35rem; padding-top: 0.8rem; list-style: none; background: #fff; border-radius: 20px; border: 1px solid rgba(36, 20, 34, 0.1); }
-.cr-xtcard.is-closed { background: #FBF8F4; }
-.cr-xtcard__top { display: flex; align-items: center; gap: 0.5rem; padding-right: 0.8rem; }
-.cr-xtcard__top .cr-tcard__badge { position: static; order: 2; margin-left: auto; }
-.cr-xtcard__top .cr-tagpick { order: 1; }
-.cr-xtcard .cr-inl.cr-tcard__title { margin: 0 0.6rem; }
-.cr-xtcard__meta { display: flex; align-items: center; gap: 0.6rem; padding: 0 1rem; }
-.cr-xtcard__steps { display: inline-flex; gap: 0.1rem; }
-.cr-xtcard__steps button { padding: 0.15rem; border: none; background: none; cursor: pointer; border-radius: 6px; }
-.cr-xtcard__steps button:hover { background: rgba(36, 20, 34, 0.05); }
-.cr-xtcard > .cr-xtassign__grid, .cr-xtcard > .cr-xtassign, .cr-xtcard > .cr-xtdone { margin: 0 1rem; }
-.cr-xtpanel__add { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; min-height: 120px; margin: 0; cursor: pointer; font: inherit; font-weight: 700; color: var(--muted); }
-.cr-xtpanel__add:hover { color: var(--ink); background: #fff; }
-.cr-xtpanel__add svg { width: 18px; height: 18px; }
 .cr-xtview__how { margin-top: 1rem; }
-.cr-xtcard.cr-lcard::before, .cr-xtcard.cr-lcard::after { display: none; }
 
-/* Szorgalmi-bank: unit-fülek, készségterület-sorok */
-.cr-xtunits { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.2rem 0 0.9rem; }
-.cr-xtunits button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid rgba(36, 20, 34, 0.14); background: rgba(255, 255, 255, 0.8); font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+/* Szorgalmi-bank: unit-fülek, készség-polcok illusztrációval, a feladatok kis cetlik */
+.cr-xtunits { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.2rem 0 1rem; }
+.cr-xtunits button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.85rem; border-radius: 999px; border: 1px solid rgba(36, 20, 34, 0.14); background: rgba(255, 255, 255, 0.85); font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; }
 .cr-xtunits button.is-on { background: #241422; border-color: #241422; color: #fff; }
 .cr-xtunits i { font-style: normal; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.05rem 0.4rem; border-radius: 999px; background: #E0B33A; color: #241422; }
 .cr-xtunits small { font-size: 0.72rem; opacity: 0.7; }
-.cr-xtbank { display: flex; flex-direction: column; gap: 0.2rem; }
-.cr-xtbank__row { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.8rem; align-items: start; padding: 0.55rem 0; border-top: 1px dashed rgba(36, 20, 34, 0.1); }
-.cr-xtbank__row:first-child { border-top: none; }
-.cr-xtbank__h { margin: 0.35rem 0 0; font-size: 0.8rem; }
-.cr-xtbank__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; align-items: start; }
-.cr-xtbank__row.is-empty .cr-xtbank__cards { display: flex; }
-.cr-xtbank__add { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; min-width: 2.4rem; height: 2.2rem; padding: 0 0.8rem; border-radius: 12px; border: 1.5px dashed rgba(36, 20, 34, 0.2); background: rgba(255, 255, 255, 0.6); font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer; }
-.cr-xtbank__add:hover { color: var(--ink); background: #fff; border-color: color-mix(in srgb, var(--tg) 60%, transparent); }
-.cr-xtbank__add svg { width: 15px; height: 15px; }
-.cr-xtbank__row:not(.is-empty) .cr-xtbank__add { height: 100%; min-height: 3rem; }
-.cr-xtbank .cr-xtcard { padding-top: 0.6rem; border-top: 3px solid var(--tg); }
-@media (max-width: 640px) { .cr-xtbank__row { grid-template-columns: 1fr; gap: 0.4rem; } }
+
+.cr-xtbank { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 0.9rem; align-items: start; }
+.cr-xtshelf { position: relative; display: flex; flex-direction: column; gap: 0.7rem; padding: 0.9rem 0.9rem 0.8rem; border-radius: 22px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tg) 16%, #fff) 0%, color-mix(in srgb, var(--tg) 6%, #fff) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--tg) 28%, transparent); box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--tg) 80%, #000); }
+.cr-xtshelf.is-empty { background: rgba(255, 255, 255, 0.55); border-style: dashed; box-shadow: none; }
+.cr-xtshelf__head { display: flex; align-items: center; gap: 0.6rem; }
+.cr-xtshelf__art { flex: 0 0 auto; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #fff; box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--tg) 70%, #000); rotate: -4deg; transition: rotate 0.25s, scale 0.25s; }
+.cr-xtshelf:hover .cr-xtshelf__art { rotate: 4deg; scale: 1.06; }
+.cr-xtshelf__art .cr-art { width: 40px; height: 40px; }
+.cr-xtshelf.is-empty .cr-xtshelf__art { width: 42px; height: 42px; border-radius: 13px; opacity: 0.85; }
+.cr-xtshelf.is-empty .cr-xtshelf__art .cr-art { width: 32px; height: 32px; }
+.cr-xtshelf__head b { font-family: var(--font-heading); font-size: 1.08rem; color: color-mix(in srgb, var(--tg) 70%, #241422); }
+.cr-xtshelf__head small { margin-left: auto; min-width: 1.6rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--tg); color: #fff; font-size: 0.75rem; font-weight: 800; text-align: center; }
+
+.cr-xtshelf__notes { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.cr-xtnote { position: relative; padding: 0.75rem 0.7rem 0.4rem; border-radius: 14px; background: #fff; rotate: var(--tilt, 0deg); box-shadow: 0 1px 0 rgba(36, 20, 34, 0.05), 0 8px 18px -14px rgba(36, 20, 34, 0.45); transition: rotate 0.2s, translate 0.2s, box-shadow 0.2s; }
+.cr-xtnote::before { content: ''; position: absolute; top: -7px; left: 50%; translate: -50% 0; width: 46px; height: 14px; border-radius: 3px; background: color-mix(in srgb, var(--tg) 35%, #fff); opacity: 0.85; rotate: -3deg; }
+.cr-xtnote:hover, .cr-xtnote:focus-within { rotate: 0deg; translate: 0 -2px; box-shadow: 0 1px 0 rgba(36, 20, 34, 0.05), 0 14px 24px -16px rgba(36, 20, 34, 0.55); }
+.cr-xtnote .cr-inl.cr-xtnote__title { font-family: var(--font-heading); font-weight: 700; font-size: 1rem; line-height: 1.25; }
+.cr-xtnote .cr-inl--note { font-size: 0.86rem; color: #4A3A47; }
+.cr-xtnote .cr-tcard__res { margin: 0.3rem 0.35rem 0; }
+.cr-xtnote__tools { display: flex; align-items: center; gap: 0.15rem; margin-top: 0.2rem; opacity: 0.55; transition: opacity 0.15s; }
+.cr-xtnote:hover .cr-xtnote__tools, .cr-xtnote:focus-within .cr-xtnote__tools { opacity: 1; }
+@media (hover: none) { .cr-xtnote__tools { opacity: 1; } }
+.cr-xtnote__tools svg { width: 14px; height: 14px; }
+
+.cr-xtshelf__add { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.5rem 0.8rem; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--tg) 45%, transparent); background: rgba(255, 255, 255, 0.6); font: inherit; font-size: 0.85rem; font-weight: 700; color: color-mix(in srgb, var(--tg) 75%, #241422); cursor: pointer; transition: background 0.15s, translate 0.15s; }
+.cr-xtshelf__add:hover { background: #fff; translate: 0 -1px; }
+.cr-xtshelf__add svg { width: 15px; height: 15px; }
 .cr-xtpast { margin-top: 1rem; } .cr-xtpast summary { cursor: pointer; font-weight: 700; color: var(--muted); margin-bottom: 0.6rem; }
