@@ -1,22 +1,31 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
+import Avatar from './Avatar.jsx'
 import { FullScreen, play } from './ui.jsx'
+import { isAbsent, shortName, sortStudents } from './model.js'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
+import { GAME_STEP } from './track.js'
 import './speaking.css'
 
-// Beszédidő a kivetítőre: téma a unit beszédtémáiból (pörgetés), és három forma:
-// 4/3/2 – ugyanaz a történet egyre rövidebb idő alatt, új párral · Just a minute – 1 perc, akadások számolva ·
-// Conversation circles – körönként új pár és új téma. Az idő végén csengő és „Switch partners!”.
+// Beszédidő a kivetítőre, a téma a unit beszédtémáiból (pörgetés vagy választás).
+// Pairs (alap): közös visszaszámláló, A beszél → „Swap! B speaks” → B beszél → új pár, rövidebb idő (60 → 45 → 30).
+//   Opcionálisan „Try to use:” 6 szó a unit szólistájából.
+// Volunteer: egy önként vállaló diák 1 percig beszél, az akadásokat számoljuk; a végén egy gombbal +½ lépés (mint a játékgyőzelem).
+// 4/3/2 és Conversation circles: több kör, új pár.
 const MODES = [
+  { id: 'pairs', label: 'Pairs' },
+  { id: 'volunteer', label: 'Volunteer', rounds: [60], hint: 'one minute – no hesitation, no repetition' },
   { id: 'fluency', label: '4 / 3 / 2', rounds: [120, 90, 60], hint: 'same story, new partner', sw: 'Switch partners!', sub: 'Tell the same story again – faster.' },
-  { id: 'jam', label: 'Just a minute', rounds: [60], hint: 'no hesitation, no repetition', sw: 'Time!', sub: 'How many hesitations?' },
   { id: 'circles', label: 'Conversation circles', rounds: [90, 90, 90, 90], hint: 'new partner, new topic', sw: 'Switch partners!', sub: 'Inner circle: one step to the right.' },
 ]
+const PAIR_TIMES = [45, 60, 90, 120]
+const shorter = (s) => Math.max(30, Math.round((s * 0.75) / 15) * 15)
 const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || null
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
 
-export function SpeakingTool({ doc, day, onClose }) {
+export function SpeakingTool({ doc, day, onClose, onWin }) {
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
   const [unit, setUnit] = useState(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
@@ -35,11 +44,20 @@ export function SpeakingTool({ doc, day, onClose }) {
   useEffect(() => { setTopic(''); seen.current.clear() }, [unit])
   useEffect(() => { if (!topic && data?.topics?.length) { const t = data.topics[Math.floor(Math.random() * data.topics.length)]; seen.current.add(t); setTopic(t) } }, [data, topic])
 
+  // „Try to use:” – 6 szó a unit szólistájából
+  const [tryOn, setTryOn] = useState(false)
+  const [trySeed, setTrySeed] = useState(0)
+  const tryWords = useMemo(() => [...(data?.words || []).filter((w) => !w.x)].sort(() => Math.random() - 0.5).slice(0, 6),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data, trySeed])
+
   const [mode, setMode] = useState(MODES[0])
+  const [pairTime, setPairTime] = useState(60)
   const [round, setRound] = useState(0)
-  const [left, setLeft] = useState(MODES[0].rounds[0])
+  const [who, setWho] = useState('A') // páros mód: ki beszél
+  const [left, setLeft] = useState(60)
   const [running, setRunning] = useState(false)
-  const [flash, setFlash] = useState(false)
+  const [flash, setFlash] = useState(null) // 'swap' | 'done' | 'switch'
   const [hes, setHes] = useState(0)
   const endAt = useRef(0)
   useEffect(() => {
@@ -53,15 +71,50 @@ export function SpeakingTool({ doc, day, onClose }) {
     return () => clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running])
-  const pickMode = (m) => { setMode(m); setRound(0); setLeft(m.rounds[0]); setRunning(false); setHes(0) }
-  const last = round >= mode.rounds.length - 1
+  const full = mode.id === 'pairs' ? pairTime : mode.rounds[round]
+  const startAt = (s) => { setLeft(s); setTimeout(() => setRunning(true), 0) }
+  const pickMode = (m) => { setMode(m); setRound(0); setWho('A'); setLeft(m.id === 'pairs' ? pairTime : m.rounds[0]); setRunning(false); setHes(0); setFlash(null); setGiven(false) }
+  const last = mode.rounds ? round >= mode.rounds.length - 1 : false
+  // a kör vége után
   const next = () => {
-    setFlash(false); setHes(0)
+    setFlash(null)
+    if (mode.id === 'pairs') {
+      if (who === 'A') { setWho('B'); startAt(pairTime); return }
+      return
+    }
+    setHes(0)
     if (last) { setRound(0); setLeft(mode.rounds[0]); return }
     setRound(round + 1); setLeft(mode.rounds[round + 1])
     if (mode.id === 'circles') spin()
     setTimeout(() => setRunning(true), 0)
   }
+  const newPartner = () => {
+    const t = shorter(pairTime)
+    setFlash(null); setPairTime(t); setRound(round + 1); setWho('A'); startAt(t)
+  }
+  const resetPairs = (t = pairTime) => { setFlash(null); setRunning(false); setRound(0); setWho('A'); setPairTime(t); setLeft(t) }
+
+  // Volunteer: ki vállalta, és a +½
+  const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
+  const [vol, setVol] = useState(null)
+  const [given, setGiven] = useState(false)
+  const volStudent = present.find((s) => s.id === vol)
+  const give = () => { if (vol && !given) { onWin?.([vol], 'Volunteer speaking · Just a minute'); setGiven(true) } }
+  const half = GAME_STEP === 0.5 ? '½' : GAME_STEP
+  const volPicker = (
+    <div className="cr-sp__vol">
+      <span>Who volunteers?</span>
+      <ul>
+        {present.map((s) => (
+          <li key={s.id}>
+            <button className={vol === s.id ? 'is-on' : ''} onClick={() => { setVol(s.id); setGiven(false) }} title={shortName(s)}>
+              <Avatar a={s.avatar} /><small>{shortName(s)}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
   const [adding, setAdding] = useState('')
 
   return (
@@ -81,9 +134,16 @@ export function SpeakingTool({ doc, day, onClose }) {
 
         <div className="cr-sp__main">
           <div className="cr-sp__topic">
-            <small>Your topic</small>
+            <small>{mode.id === 'pairs' ? 'Talk about' : 'Your topic'}</small>
             <p>{topic || '…'}</p>
             <button className="cr-sp__spin" onClick={spin} disabled={topics.length < 2}>↻ Spin a new topic</button>
+            {mode.id === 'pairs' && tryOn && tryWords.length > 0 && (
+              <div className="cr-sp__try">
+                <b>Try to use:</b>
+                <ul>{tryWords.map((w) => <li key={w.w}>{clean(w.w)}</li>)}</ul>
+                <button className="cr-sp__mini" onClick={() => setTrySeed((n) => n + 1)} aria-label="Other words">↻</button>
+              </div>
+            )}
             <ul className="cr-sp__list">
               {topics.map((t) => <li key={t}><button className={t === topic ? 'is-on' : ''} onClick={() => setTopic(t)}>{t}</button></li>)}
               <li>
@@ -95,31 +155,78 @@ export function SpeakingTool({ doc, day, onClose }) {
           </div>
 
           <div className="cr-sp__clock">
-            <div className="cr-sp__rounds">
-              {mode.rounds.map((s, i) => <span key={i} className={i < round ? 'is-done' : i === round ? 'is-now' : ''}>{i < round ? '✓ ' : ''}{mode.rounds.length > 1 ? `Round ${i + 1} · ` : ''}{mmss(s)}</span>)}
-            </div>
+            {mode.id === 'pairs' ? (
+              <div className="cr-sp__rounds">
+                <span className="is-now">{round ? `Round ${round + 1} · new partner` : 'Round 1'}</span>
+                <span className={who === 'A' ? 'is-now is-who' : 'is-done'}>A speaks</span>
+                <span className={who === 'B' ? 'is-now is-who' : ''}>B speaks</span>
+              </div>
+            ) : (
+              <div className="cr-sp__rounds">
+                {mode.rounds.map((s, i) => <span key={i} className={i < round ? 'is-done' : i === round ? 'is-now' : ''}>{i < round ? '✓ ' : ''}{mode.rounds.length > 1 ? `Round ${i + 1} · ` : ''}{mmss(s)}</span>)}
+              </div>
+            )}
             <div className={`cr-sp__time${left <= 10 && running ? ' is-low' : ''}`}>{mmss(left)}</div>
-            <p className="cr-sp__hint">{mode.hint}</p>
+            {mode.id === 'pairs'
+              ? <p className="cr-sp__hint">{who} speaks, {who === 'A' ? 'B' : 'A'} listens and asks one question at the end</p>
+              : <p className="cr-sp__hint">{mode.hint}</p>}
             <div className="cr-sp__btns">
-              <button className="cr-sp__go" onClick={() => (left > 0 ? setRunning((r) => !r) : next())}>{running ? 'Pause' : left === mode.rounds[round] ? 'Start' : left > 0 ? 'Go on' : 'Next round'}</button>
-              <button className="cr-sp__ghost" onClick={() => { setRunning(false); setLeft(mode.rounds[round]) }}>Reset</button>
-              {mode.id === 'jam' && (
+              <button className="cr-sp__go" onClick={() => (left > 0 ? setRunning((r) => !r) : next())}>{running ? 'Pause' : left === full ? 'Start' : left > 0 ? 'Go on' : 'Next'}</button>
+              <button className="cr-sp__ghost" onClick={() => (mode.id === 'pairs' ? resetPairs() : (setRunning(false), setLeft(full)))}>Reset</button>
+              {mode.id === 'volunteer' && (
                 <span className="cr-sp__hes" title="Click + each time the speaker stops, says “ummm” or repeats a word">Hesitations: <b>{hes}</b>
                   <button onClick={() => setHes((h) => Math.max(0, h - 1))} aria-label="One less">−</button>
                   <button onClick={() => setHes((h) => h + 1)} aria-label="One more">+</button>
                 </span>
               )}
             </div>
+            {mode.id === 'pairs' && !running && left === full && round === 0 && who === 'A' && (
+              <div className="cr-sp__opts">
+                {PAIR_TIMES.map((t) => <button key={t} className={pairTime === t ? 'is-on' : ''} onClick={() => resetPairs(t)}>{mmss(t)}</button>)}
+                <button className={tryOn ? 'is-on' : ''} onClick={() => setTryOn((x) => !x)}>Try to use: words</button>
+              </div>
+            )}
+            {mode.id === 'pairs' && !(!running && left === full && round === 0 && who === 'A') && (
+              <div className="cr-sp__opts"><button className={tryOn ? 'is-on' : ''} onClick={() => setTryOn((x) => !x)}>Try to use: words</button></div>
+            )}
+            {mode.id === 'volunteer' && volPicker}
           </div>
         </div>
       </div>
 
       {flash && (
-          <motion.div className="cr-sp__flash" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} onClick={next}>
-            <b>{mode.sw}</b>
-            <span>{mode.id === 'jam' ? `${hes} hesitation${hes === 1 ? '' : 's'}` : last ? 'That was the last round.' : mode.sub}</span>
-            <button onClick={(e) => { e.stopPropagation(); next() }}>{last ? 'Done' : `Start round ${round + 2} · ${mmss(mode.rounds[round + 1])}`}</button>
-          </motion.div>
+        <motion.div className="cr-sp__flash" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+          {mode.id === 'pairs' ? (
+            who === 'A' ? (
+              <>
+                <b>Swap!</b>
+                <span>B speaks</span>
+                <button onClick={next}>Start · B speaks · {mmss(pairTime)}</button>
+              </>
+            ) : (
+              <>
+                <b>Time!</b>
+                <span>Ask your partner one question. Then find a new partner.</span>
+                <button onClick={newPartner}>New partner, shorter time · {mmss(shorter(pairTime))}</button>
+                <button className="is-ghost" onClick={() => resetPairs()}>Finish</button>
+              </>
+            )
+          ) : mode.id === 'volunteer' ? (
+            <>
+              <b>Time!</b>
+              <span>{volStudent ? `${shortName(volStudent)} · ` : ''}{hes} hesitation{hes === 1 ? '' : 's'}</span>
+              {volStudent && <button onClick={give} disabled={given}>{given ? `✓ +${half} given to ${shortName(volStudent)}` : `Give +${half} to ${shortName(volStudent)}`}</button>}
+              {!volStudent && volPicker}
+              <button className="is-ghost" onClick={() => { setFlash(null); setHes(0); setLeft(full); setVol(null); setGiven(false) }}>Next volunteer</button>
+            </>
+          ) : (
+            <>
+              <b>{mode.sw}</b>
+              <span>{last ? 'That was the last round.' : mode.sub}</span>
+              <button onClick={next}>{last ? 'Done' : `Start round ${round + 2} · ${mmss(mode.rounds[round + 1])}`}</button>
+            </>
+          )}
+        </motion.div>
       )}
     </FullScreen>
   )
