@@ -1308,3 +1308,4 @@
 .cr-lanes--metro .cr-lane .cr-lane__car { --c-stripe: var(--line); }
 /* a bezáró gomb mindig a táblaíró fölött legyen (különben a szövegfelület elnyeli a kattintást) */
 .cr-full > .cr-full__close { z-index: 50; }
+.cr-ted__headbtns { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-start; }

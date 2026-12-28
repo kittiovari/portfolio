@@ -219,9 +219,13 @@ export default function Classroom({ clsId = null }) {
     const date = String(l).slice(0, 10)
     const isAbsent = (id) => doc.attendance?.[date]?.[id] === 'absent'
     let here = ids.filter((id) => !isAbsent(id))
+    // sárga lap azon az órán → kiválóság sem jár
+    const cardHere = (id) => trackFor(trackMap, id).history.some((x) => x.kind === 'card' && x.l === l)
+    const noExcel = kind === 'excel' ? here.filter(cardHere) : []
+    if (noExcel.length) here = here.filter((id) => !noExcel.includes(id))
     // kiválóság sárga lappal rendelkező diáknak: a diák dönt (lap kiütése vagy +½) – döntési képernyő
     if (kind === 'excel' && !decided) {
-      const ask = here.filter((id) => trackFor(trackMap, id).cardCount > 0)
+      const ask = here.filter((id) => trackFor(trackMap, id).cardCount > 0 && !trackFor(trackMap, id).history.some((x) => x.kind === 'bonus' && x.l === l))
       if (ask.length) {
         setChoice((q) => [...q, ...ask.filter((id) => !q.some((x) => x.id === id)).map((id) => ({ id, lesson: l, mode: 'card' }))])
         here = here.filter((id) => !ask.includes(id))
@@ -235,7 +239,15 @@ export default function Classroom({ clsId = null }) {
     let target = here
     let blocked = []
     if (kind === 'point') { blocked = here.filter(hasCard); target = here.filter((id) => !hasCard(id)) }
-    const evs = target.map((s) => (
+    // kiválóság: óránként legfeljebb egy; a kapott kiválóság visszavonható
+    const excelsHere = (id) => trackFor(trackMap, id).history.filter((x) => x.kind === 'bonus' && x.l === l && x.ref)
+    let already = []
+    if (kind === 'excel') { already = target.filter((id) => excelsHere(id).length); target = target.filter((id) => !excelsHere(id).length) }
+    if (kind === 'excelnone') target = target.filter((id) => excelsHere(id).length)
+    // sárga lap: az azon az órán kapott kiválóság is elvész
+    const dropExcel = (s) => excelsHere(s).map((x) => fixEvent({ s, slot: 'bx', l, ref: x.ref, val: 'none' }))
+    const lostExcel = kind === 'card' ? target.filter((id) => excelsHere(id).length) : []
+    const evs = kind === 'excelnone' ? target.flatMap(dropExcel) : kind === 'card' ? [...target.flatMap(dropExcel), ...target.map((s) => fixEvent({ s, slot: 'lp', l, val: 'card', note }))] : target.map((s) => (
       kind === 'hwnone' ? fixEvent({ s, slot: 'hw', l, val: 'excused' })
         : kind === 'lpnone' ? fixEvent({ s, slot: 'lp', l, val: 'none' })
         : kind === 'hw' ? fixEvent({ s, slot: 'hw', l, val: 'done' })
@@ -282,18 +294,21 @@ export default function Classroom({ clsId = null }) {
         pushFlash({ type: 'card', students: target.map((id) => who(id, cardInfo[id])).filter(Boolean) })
       } else if (kind === 'excel') {
         pushFlash({ type: 'excel', students: target.map((id) => who(id, excelInfo[id])).filter(Boolean) })
-      } else if (kind !== 'hwnone' && kind !== 'lpnone') play(kind === 'nohw' ? 'negative' : 'positive')
+      } else if (kind !== 'hwnone' && kind !== 'lpnone' && kind !== 'excelnone') play(kind === 'nohw' ? 'negative' : 'positive')
       if (fives.length) setChoice((q) => [...q, ...fives])
       if (finishers.length) pushFlash({ type: 'finish', students: finishers.filter(Boolean), metro: trackTheme(doc, cls) !== 'run' })
-      const gain = { hwnone: '', lpnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : '+½', nohw: '✗', card: '▮' }[kind]
+      const gain = { hwnone: '', lpnone: '', excelnone: '', hw: '+½', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : '+½', nohw: '✗', card: '▮' }[kind]
       const now = Date.now()
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
       setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     }
-    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: cancel ? 'Excellence – yellow card cancelled' : 'Excellence +½', card: 'Yellow card' }[kind]
+    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', hw: 'Homework done', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', excel: cancel ? 'Excellence – yellow card cancelled' : 'Excellence +½', card: 'Yellow card' }[kind]
     const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
     const tail = [
       ...(blocked.length ? [`no classwork 👍 with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
+      ...(noExcel.length ? [`no excellence with a yellow card this lesson: ${noExcel.map(nm).join(', ')}`] : []),
+      ...(lostExcel.length ? [`excellence removed (yellow card): ${lostExcel.map(nm).join(', ')}`] : []),
+      ...(already.length ? [`one excellence per lesson – already given: ${already.map(nm).join(', ')}`] : []),
       ...(skippedAbsent ? [`${skippedAbsent} absent – skipped`] : []),
       ...msgs,
     ]

@@ -231,13 +231,13 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
                 </span>
                 <span className="cr-lane__popwrap">
                   <Tip head={`Excellence · +½ · ${(st.excels % EXCEL_PER_FIVE) || (st.excels ? EXCEL_PER_FIVE : 0)}/${EXCEL_PER_FIVE}`} lines={[
-                    excels ? `Given this lesson${excels > 1 ? ` ×${excels}` : ''}` : 'None this lesson',
+                    excels ? 'Given this lesson' : 'None this lesson',
                     `Every ${EXCEL_PER_FIVE}th excellence = grade 5 for classwork${st.excelFives ? ` (${st.excelFives}× so far)` : ''}`,
                     ...(st.cardCount ? [`Also cancels a yellow card (${st.cardCount}/${CARD_PER_ONE} now)`] : []),
-                    off ? 'Absent – can’t be marked' : 'Click: give +½',
+                    off ? 'Absent – can’t be marked' : excels ? 'Click: remove' : card ? 'Not possible: yellow card this lesson' : 'Click: give +½ (one per lesson)',
                   ]}>
-                  <button type="button" disabled={off} className={`cr-lane__btn cr-lane__excel ${excels ? 'is-on' : ''}`} aria-label="Excellence"
-                    onClick={() => mark('excel', { note: '' })}><CrownIcon on={excels > 0} />{st.excels > 0 && <i className={`cr-lane__cc is-crown ${st.excels % EXCEL_PER_FIVE === 0 ? 'is-full' : ''}`}>{(st.excels % EXCEL_PER_FIVE) || EXCEL_PER_FIVE}/{EXCEL_PER_FIVE}</i>}</button>
+                  <button type="button" disabled={off || (card && !excels)} className={`cr-lane__btn cr-lane__excel ${excels ? 'is-on' : ''}`} aria-label="Excellence"
+                    onClick={() => mark(excels ? 'excelnone' : 'excel', { note: '' })}><CrownIcon on={excels > 0} />{st.excels > 0 && <i className={`cr-lane__cc is-crown ${st.excels % EXCEL_PER_FIVE === 0 ? 'is-full' : ''}`}>{(st.excels % EXCEL_PER_FIVE) || EXCEL_PER_FIVE}/{EXCEL_PER_FIVE}</i>}</button>
                   </Tip>
                 </span>
                 <Tip head={`Yellow card · ${st.cardCount}/${CARD_PER_ONE}`} lines={[

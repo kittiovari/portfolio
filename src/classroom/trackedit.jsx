@@ -61,6 +61,29 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
     setMsg(notes.length ? `Saved · ${notes.join(' · ')} – update e-KRÉTA` : `Saved · now at ${fmtSteps(after.pos)} ${metro ? 'stops' : 'km'}`)
   }
 
+  // mindent nulláz: minden bejegyzéshez egy „törlő” javítás (az eredetiek a történetben maradnak)
+  const clearLesson = (lk) => {
+    if (!window.confirm(`Clear everything ${label(lk)}? Points, homework, jokers, excellences and yellow card of this lesson.`)) return
+    const seen = new Set()
+    const fixes = []
+    for (const x of st.history.filter((y) => y.l === lk)) {
+      const f = x.kind === 'lesson' || x.kind === 'card' ? (x.l && { slot: 'lp', l: x.l, val: 'none' })
+        : x.kind === 'hw' || x.kind === 'nohw' ? (x.l && { slot: 'hw', l: x.l, val: 'excused' })
+          : x.kind === 'bonus' ? (x.ref && { slot: 'bx', ref: x.ref, l: x.l, val: 0 })
+            : x.kind === 'joker' ? (x.ref && { slot: 'jk', ref: x.ref, l: x.l, val: 0 })
+              : x.kind === 'spend' ? (x.ref && { slot: 'qs', ref: x.ref, l: x.l, val: 'none' }) : null
+      if (!f) continue
+      const k = `${f.slot}|${f.ref || f.l}`
+      if (seen.has(k)) continue
+      seen.add(k)
+      fixes.push(fixEvent({ ed: true, s: sid, ...f }))
+    }
+    if (!fixes.length) { setMsg('Nothing to reset'); return }
+    const after = trackFor(trackOf([...doc.events, ...fixes], trackOpts(doc)), sid)
+    update((d) => ({ ...d, events: [...d.events, ...fixes] }))
+    setMsg(`Lesson cleared · now at ${fmtSteps(after.pos)} ${metro ? 'stops' : 'km'} · level ${after.run}`)
+  }
+
   const label = (l) => (l.includes('@') ? lessonLabel(l, undefined, doc) : `${lessonLabel(l)} · old entries`)
 
   return (
@@ -70,7 +93,9 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
           <h4>Edit points</h4>
           <p className="cr-muted">Change any earlier lesson – the {metro ? 'line' : 'race'} is recalculated straight away. Nothing is deleted: the original entries stay in the history.</p>
         </div>
-        <button type="button" className="cr-btn" onClick={onDone}>Done</button>
+        <span className="cr-ted__headbtns">
+          <button type="button" className="cr-btn" onClick={onDone}>Done</button>
+        </span>
       </header>
       {msg && <p className="cr-ted__msg" role="status">{msg}</p>}
 
@@ -79,7 +104,8 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
         <ul className="cr-ted__rows">
           {rows.slice(0, more * PAGE).map((r) => (
             <li key={r.l} className={r.edited ? 'is-edited' : ''}>
-              <span className="cr-ted__when"><b>{label(r.l)}</b>{r.absent ? <small className="cr-ted__abs">Absent</small> : r.edited ? <small>edited</small> : null}</span>
+              <span className="cr-ted__when"><b>{label(r.l)}</b>{r.absent ? <small className="cr-ted__abs">Absent</small> : r.edited ? <small>edited</small> : null}
+                {st.history.some((y) => y.l === r.l && (y.v || y.kind === 'card' || y.kind === 'nohw')) && <button type="button" className="cr-link cr-ted__clear" onClick={() => clearLesson(r.l)}>Clear this lesson</button>}</span>
               <Seg label="Lesson point" value={r.lp || 'none'} options={LP} onPick={(val) => apply(fixEvent({ ed: true, s: sid, slot: 'lp', l: r.l, val }))} />
               <Seg label="Homework" value={r.hw || 'excused'} options={HW} onPick={(val) => apply(fixEvent({ ed: true, s: sid, slot: 'hw', l: r.l, val }))} />
             </li>
