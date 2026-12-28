@@ -246,3 +246,7 @@
 .cr-wc__l.is-up { background: #EDE6FA; color: #3D2A6B; }
 .cr-wc__l.is-up small { font-family: var(--font-body, 'Inter', sans-serif); font-size: 0.42em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
 .cr-full .cr-wc__l.is-up .cr-wc__re { color: #3D2A6B; }
+
+.cr-wc__hu { font-family: var(--font-body, 'Inter', sans-serif); font-style: normal; font-weight: 600; font-size: 0.5em; opacity: 0.75; }
+.cr-full .cr-wc__meanings { border: 0; border-radius: 999px; padding: 0.55rem 1rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 800; cursor: pointer; }
+.cr-full .cr-wc__meanings.is-on { background: #fff; color: #24603A; }

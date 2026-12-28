@@ -1079,6 +1079,10 @@ function WritingChallenge({ doc, day, onClose }) {
   const [card, setCard] = useKept('card', null)
   const [mins, setMins] = useKept('mins', null)
   const [stage, setStage] = useKept('stage', 'card') // card | check
+  // magyar jelentések: otthoni felkészüléshez bekapcsolva, órán kikapcsolható (a gép megjegyzi)
+  const [hu, setHu] = useState(() => localStorage.getItem('cr-wc-hu') !== 'off')
+  const toggleHu = () => setHu((v) => { localStorage.setItem('cr-wc-hu', v ? 'off' : 'on'); return !v })
+  const huOf = (x) => data?.linkerHu?.[x] || data?.linkerHu?.[x.replace(/’/g, "'")] || ''
   const [burst, fire] = useBurst()
   const N = Math.max(1, unit)
   const open = all.filter((g) => (only ? g.unit === N : g.unit <= N))
@@ -1227,9 +1231,9 @@ function WritingChallenge({ doc, day, onClose }) {
           </section>
           <section>
             <h3>Must-use words</h3>
-            <div className="cr-wc__chips">{card.words.map((w, k) => <span key={k} className="cr-wc__w">{w.w}<small>{w.hu}</small><Re what="word" k={k} label="word" /></span>)}</div>
+            <div className="cr-wc__chips">{card.words.map((w, k) => <span key={k} className="cr-wc__w">{w.w}{hu && <small>{w.hu}</small>}<Re what="word" k={k} label="word" /></span>)}</div>
             <h3>{card.linkers.label}</h3>
-            <div className="cr-wc__chips">{card.linkers.items.map((x, k) => <span key={k} className={`cr-wc__l${isUp(card.linkers.label, x) ? ' is-up' : ''}`}>{isUp(card.linkers.label, x) && <small>level up</small>}{x}<Re what="linker" k={k} label="linker" /></span>)}</div>
+            <div className="cr-wc__chips">{card.linkers.items.map((x, k) => <span key={k} className={`cr-wc__l${isUp(card.linkers.label, x) ? ' is-up' : ''}`}>{isUp(card.linkers.label, x) && <small>level up</small>}{x}{hu && huOf(x) && <i className="cr-wc__hu">{huOf(x)}</i>}<Re what="linker" k={k} label="linker" /></span>)}</div>
             {card.twist && (
               <motion.div className="cr-wc__twist" initial={{ rotate: -4, scale: 0.8, opacity: 0 }} animate={{ rotate: -1.5, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.3 }}>
                 <b>🌀 Twist</b><span>{card.twist}</span><Re what="twist" label="twist" />
@@ -1250,6 +1254,7 @@ function WritingChallenge({ doc, day, onClose }) {
           )}
           {clock.left !== total && <button className="cr-cm__ghost" onClick={clock.reset}>Reset</button>}
         </div>
+        <button className={`cr-wc__meanings${hu ? ' is-on' : ''}`} onClick={toggleHu} title="Hungarian meanings under the words and linkers">HU {hu ? 'Meanings on' : 'Meanings off'}</button>
         <button className="cr-tx__soft" onClick={() => setStage('check')}>✓ Check</button>
         <button className="cr-cm__ghost" onClick={() => { clock.pause(); setCard(null) }}>Settings</button>
       </div>
