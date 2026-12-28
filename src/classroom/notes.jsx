@@ -66,7 +66,7 @@ const GRADE_WHAT = {
   finish: (g) => `Reached the finish (no. ${g.n})`,
   excel5: (g) => `${g.n * EXCEL_PER_FIVE}th excellence – classwork (chose the grade)`,
   hw1: (g) => `${g.n * MISS_PER_ONE}th missing homework`,
-  card1: (g) => `${g.n * CARD_PER_ONE}th yellow card – classwork`,
+  card1: (g) => `${g.n * CARD_PER_ONE}th yellow card`,
 }
 
 // az összes naplóba írandó jegy (nyitott és beírt), a legújabb elöl

@@ -144,7 +144,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
           ))}
         </div>
         {false && <div className="cr-lanes__cols">
-          <Tip head="Homework" lines={['Done +½ · missing: a step towards a grade 1 (every 5th)']}><HwIcon /></Tip>
+          <Tip head="Homework" lines={[`Done +½ · every ${MISS_PER_ONE}th missing one = a yellow card`]}><HwIcon /></Tip>
           <Tip head="Classwork 👍 · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)}`} lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
@@ -203,8 +203,8 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
               </TrackCell>
               {!board && <div className="cr-lane__ctl" aria-label={`Marks for ${pickName(s, doc.students)}`}>
                 <Tip head="Homework" lines={[
-                  hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'missing' ? `✗ Missing this lesson · ${st.misses % MISS_PER_ONE || (st.misses ? MISS_PER_ONE : 0)}/${MISS_PER_ONE} towards a grade 1` : 'Not marked yet',
-                  `Every ${MISS_PER_ONE}th missing homework = grade 1${st.ones ? ` (${st.ones}× so far)` : ''} · now ${st.misses % MISS_PER_ONE}/${MISS_PER_ONE}`,
+                  hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'missing' ? `✗ Missing this lesson · ${st.misses % MISS_PER_ONE || (st.misses ? MISS_PER_ONE : 0)}/${MISS_PER_ONE} towards a yellow card` : 'Not marked yet',
+                  `Every ${MISS_PER_ONE}th missing homework = a yellow card${st.hwCards ? ` (${st.hwCards}× so far)` : ''} · now ${st.misses % MISS_PER_ONE}/${MISS_PER_ONE}`,
                   off ? 'Absent – can’t be marked' : hw === 'done' ? 'Click: missing' : hw === 'missing' ? 'Click: clear' : 'Click: done (+½) · again: missing',
                 ]}>
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__hw is-${hw || 'none'}`} aria-label="Homework"

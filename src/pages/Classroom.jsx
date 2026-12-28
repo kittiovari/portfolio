@@ -285,8 +285,8 @@ export default function Classroom({ clsId = null }) {
           else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${EXCEL_PER_FIVE} excellence`)
         }
         if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
-        if (b.ones > a.ones) msgs.push(`${nm(id)}: ${MISS_PER_ONE}th missing homework – grade 1 added to To-do (e-KRÉTA)`)
-        else if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses % MISS_PER_ONE}/${MISS_PER_ONE} towards a grade 1`)
+        if (b.hwCards > a.hwCards) msgs.push(`${nm(id)}: ${MISS_PER_ONE}th missing homework – a yellow card (${b.cardOnes > a.cardOnes ? `${CARD_PER_ONE}th – grade 1 added to To-do (e-KRÉTA)` : `${b.cardCount}/${CARD_PER_ONE}`})`)
+        else if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses % MISS_PER_ONE}/${MISS_PER_ONE} towards a yellow card`)
         if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${'level'}`)
       }
       update((d) => ({ ...d, events: [...d.events, ...evs] }))

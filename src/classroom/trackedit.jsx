@@ -55,7 +55,7 @@ export default function TrackEditor({ doc, sid, metro, update, onDone }) {
     const after = trackFor(trackOf(next, trackOpts(doc)), sid)
     const notes = []
     if (after.finishes !== st.finishes) notes.push(`grade 5s: ${st.finishes} → ${after.finishes}`)
-    if (after.ones !== st.ones) notes.push(`grade 1s: ${st.ones} → ${after.ones}`)
+    if (after.cardOnes !== st.cardOnes) notes.push(`grade 1s: ${st.cardOnes} → ${after.cardOnes}`)
     if (notes.length && !window.confirm(`This changes the ${notes.join(' and ')}.\n\nRemember to update e-KRÉTA too. Save the change?`)) return
     update((d) => ({ ...d, events: [...d.events, fix] }))
     setMsg(notes.length ? `Saved · ${notes.join(' · ')} – update e-KRÉTA` : `Saved · now at ${fmtSteps(after.pos)} ${metro ? 'stops' : 'km'}`)

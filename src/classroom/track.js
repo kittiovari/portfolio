@@ -210,8 +210,17 @@ export function trackOf(events = [], opts = {}) {
   const xc = latest('xc'), qu = latest('qu')
   const by = new Map()
   const get = (s) => {
-    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, grades: [], skips: [], checks: [], history: [], runFrom: 0, carry: 0, base: 0 })
+    if (!by.has(s)) by.set(s, { total: 0, finishes: 0, finishTimes: [], jokers: 0, misses: 0, ones: 0, hwCards: 0, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, grades: [], skips: [], checks: [], history: [], runFrom: 0, carry: 0, base: 0 })
     return by.get(s)
+  }
+  // folytatólagos sárgalap-számláló: a CARD_PER_ONE. lapnál 1-es, és a számláló újraindul
+  const addCard = (st, x) => {
+    st.cardsAll += 1
+    st.cardCount += 1
+    if (st.cardCount >= CARD_PER_ONE) {
+      st.cardOnes += 1; st.cardCount = 0
+      st.grades.push({ type: 'card1', grade: 1, n: st.cardOnes, t: x.t, l: x.l, key: `card1|${st.cardOnes}` })
+    }
   }
   for (let x of list) {
     const st = get(x.s)
@@ -220,19 +229,14 @@ export function trackOf(events = [], opts = {}) {
       // a hiányzó házi félévente számít (minden MISS_PER_ONE. = 1-es)
       // folytatólagos számláló (a félévváltás nem nullázza): minden MISS_PER_ONE. = 1-es
       st.misses += 1
-      if (st.misses % MISS_PER_ONE === 0) st.grades.push({ type: 'hw1', grade: 1, n: st.misses / MISS_PER_ONE, t: x.t, l: x.l, key: `hw1|${st.misses / MISS_PER_ONE}` })
-      st.history.push({ ...x, gain: 0 })
+      // minden MISS_PER_ONE. hiányzó házi = egy sárga lap (a sárga lapok számlálójába, minden CARD_PER_ONE. = 1-es)
+      const toCard = st.misses % MISS_PER_ONE === 0
+      if (toCard) { st.hwCards += 1; addCard(st, x) }
+      st.history.push({ ...x, gain: 0, ...(toCard ? { hwCard: true } : {}) })
       continue
     }
     if (x.kind === 'card') {
-      st.cardsAll += 1
-      // félévi számláló: az 5. lapnál 1-es, és a számláló újraindul
-      // folytatólagos számláló: az 5. lapnál 1-es, és a számláló újraindul
-      st.cardCount += 1
-      if (st.cardCount >= CARD_PER_ONE) {
-        st.cardOnes += 1; st.cardCount = 0
-        st.grades.push({ type: 'card1', grade: 1, n: st.cardOnes, t: x.t, l: x.l, key: `card1|${st.cardOnes}` })
-      }
+      addCard(st, x)
       st.history.push({ ...x, gain: 0 })
       continue
     }
@@ -281,7 +285,7 @@ export function trackOf(events = [], opts = {}) {
     st.pos = st.total - st.base
     st.run = st.finishes + 1
     st.jokerRoom = JOKER_CAP - st.jokers
-    st.ones = Math.floor(st.misses / MISS_PER_ONE)
+    st.ones = 0 // a hiányzó házi már nem 1-es, hanem sárga lap
     st.missesLeft = MISS_PER_ONE - (st.misses % MISS_PER_ONE)
     st.cards = st.cardOnes * CARD_PER_ONE + st.cardCount // a kiütött lapok nélkül
     st.excelFives = Math.floor(st.excels / EXCEL_PER_FIVE)
@@ -289,7 +293,7 @@ export function trackOf(events = [], opts = {}) {
   return by
 }
 
-export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, hwCards: 0, missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
 // be van-e kapcsolva az új rendszer a csoportnál: trackLive (az eddigi pontbejegyzésekből számolva)
 // vagy trackFrom (onnantól az új, órai értékelés bejegyzései számítanak)

@@ -93,7 +93,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         <div className={`cr-my__stat ${st.missesLeft <= 1 ? 'is-warn' : ''}`}>
           <small>Missing homework</small>
           <span className="cr-my__dots">{Array.from({ length: MISS_PER_ONE }, (_, i) => <i key={i} className={i < st.misses % MISS_PER_ONE ? 'is-on' : ''} />)}</span>
-          <p><b>{st.misses % MISS_PER_ONE} of {MISS_PER_ONE}</b> · the 5th one means a grade 1{st.ones ? <><br />Grade 1s so far: {st.ones}</> : null}</p>
+          <p><b>{st.misses % MISS_PER_ONE} of {MISS_PER_ONE}</b> · every {MISS_PER_ONE}th one means a yellow card{st.hwCards ? <><br />Yellow cards from homework so far: {st.hwCards}</> : null}</p>
         </div>
         <div className="cr-my__stat">
           <small>Excellence</small>
@@ -107,7 +107,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         <div className={`cr-my__stat ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-warn' : ''}`}>
           <small>Yellow cards</small>
           <span className="cr-my__dots">{Array.from({ length: CARD_PER_ONE }, (_, i) => <i key={i} className={i < st.cardCount ? 'is-on is-card' : ''} />)}</span>
-          <p><b>{st.cardCount} of {CARD_PER_ONE}</b> · the 5th one means a grade 1 for classwork · an excellence cancels one{st.cardOnes ? <><br />Grade 1s so far: {st.cardOnes}</> : null}</p>
+          <p><b>{st.cardCount} of {CARD_PER_ONE}</b> · the {CARD_PER_ONE}th one means a grade 1 for classwork · an excellence cancels one{st.cardOnes ? <><br />Grade 1s so far: {st.cardOnes}</> : null}</p>
         </div>
         <div className="cr-my__stat">
           <small>Level</small>

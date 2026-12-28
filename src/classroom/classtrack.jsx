@@ -31,7 +31,7 @@ export default function ClassTrack({ doc, cls }) {
   })
 
   const fives = rows.reduce((n, r) => n + r.st.finishes, 0)
-  const ones = rows.reduce((n, r) => n + r.st.ones, 0)
+  const ones = rows.reduce((n, r) => n + r.st.hwCards, 0)
   const avg = rows.length ? rows.reduce((n, r) => n + r.st.pos, 0) / rows.length : 0
   const close = rows.filter((r) => STEPS - r.st.pos <= 3).length
 
@@ -47,7 +47,7 @@ export default function ClassTrack({ doc, cls }) {
         <div className="cr-stat"><b>{fives}</b><span>grade 5s so far ({metro ? 'stamps' : 'medals'})</span></div>
         <div className="cr-stat"><b>{fmtSteps(Math.round(avg * 2) / 2)}<small>/{STEPS}</small></b><span>average on this {trip}</span></div>
         <div className="cr-stat"><b>{close}</b><span>{close === 1 ? 'student is' : 'students are'} 2 steps or less from a 5</span></div>
-        <div className="cr-stat"><b>{ones}</b><span>grade 1s from missing homework</span></div>
+        <div className="cr-stat"><b>{ones}</b><span>yellow cards from missing homework</span></div>
       </div>
       <div className="cr-ctrack__bar">
         <span className="cr-muted">{STEPS} {metro ? 'stops' : 'km'} = a grade 5 · overflow carries over · sort by clicking a column</span>
@@ -61,7 +61,7 @@ export default function ClassTrack({ doc, cls }) {
               {head('fives', metro ? 'Stamps' : 'Medals', 'Each one is a grade 5')}
               {head('progress', `This ${trip}`)}
               <th scope="col" title={`Extra work jokers – at most ${JOKER_CAP} steps per ${trip}`}><span className="cr-ctrack__ic"><SparkIcon on />Jokers</span></th>
-              {head('misses', <span className="cr-ctrack__ic"><HwIcon state="missing" />Missing hw</span>, `Every ${MISS_PER_ONE}th missing homework is a grade 1 – private, counts all year`)}
+              {head('misses', <span className="cr-ctrack__ic"><HwIcon state="missing" />Missing hw</span>, `Every ${MISS_PER_ONE}th missing homework is a yellow card – private, counts all year`)}
               <th scope="col" title={`Excellence – every ${EXCEL_PER_FIVE}th is a grade 5 for classwork`}><span className="cr-ctrack__ic"><CrownIcon on />Excellence</span></th>
               <th scope="col" title={`Yellow cards – no classwork 👍 in that lesson; every ${CARD_PER_ONE}th is a grade 1 for classwork`}><span className="cr-ctrack__ic"><CardMark on />Cards</span></th>
             </tr>
@@ -84,9 +84,9 @@ export default function ClassTrack({ doc, cls }) {
                   <small>{fmtSteps(st.pos)}/{STEPS}</small>
                 </td>
                 <td><span className={st.jokers ? '' : 'cr-muted'}>{fmtSteps(st.jokers)}/{JOKER_CAP}</span></td>
-                <td title={st.misses ? `${st.missesLeft} more before the next grade 1` : ''}>
+                <td title={st.misses ? `${st.missesLeft} more before the next yellow card` : ''}>
                   <span className={st.misses ? '' : 'cr-muted'}>{st.misses}</span>
-                  {st.ones > 0 && <span className="cr-ctrack__one">{st.ones}× grade 1</span>}
+                  {st.hwCards > 0 && <span className="cr-ctrack__one">{st.hwCards}× yellow card</span>}
                   {st.misses > 0 && <small className="cr-muted"> · {(st.misses % MISS_PER_ONE) || MISS_PER_ONE}/{MISS_PER_ONE}</small>}
                 </td>
                 <td title={st.excels ? `${EXCEL_PER_FIVE - (st.excels % EXCEL_PER_FIVE)} more before the next grade 5` : ''}>

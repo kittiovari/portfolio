@@ -23,7 +23,7 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
   const map = useMemo(() => trackOf(doc.events || [], { skills: doc.skills, calendar: doc.calendar }), [doc.events, doc.skills, doc.calendar])
   const rows = useMemo(() => sortStudents(doc.students).map((s) => ({ s, st: trackFor(map, s.id) })), [doc.students, map])
   const fives = rows.reduce((n, r) => n + r.st.finishes, 0)
-  const ones = rows.reduce((n, r) => n + r.st.ones, 0)
+  const ones = rows.reduce((n, r) => n + r.st.cardOnes, 0)
   const avg = rows.length ? rows.reduce((n, r) => n + r.st.finishes, 0) / rows.length : 0
   const most = Math.max(0, ...rows.map((r) => r.st.finishes))
 
@@ -32,7 +32,7 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
       <p className="cr-tsw__lead">
         All points so far in <b>{label}</b> are recalculated with the new rules: a lesson point for the top of the lesson
         without a <i>Disruptive</i> entry, ½ for every homework done, and every extra task as a joker. Each finished line is a
-        grade 5; every 5th missing homework is a grade 1. Nothing is saved until you switch it on.
+        grade 5; every 5th missing homework is a yellow card, every 10th yellow card a grade 1. Nothing is saved until you switch it on.
       </p>
       <p className="cr-tsw__note">After switching on, the old points stop: use <b>Mark</b> at the bottom of the page – pick students, then Homework, Classwork star, Extra work, Excellence or Yellow card.</p>
 
@@ -72,13 +72,13 @@ export default function TrackSwitch({ doc, cls, label, onClose, onSwitch, onPrev
                 <td><HoverInfo content={<TrackHistory st={st} metro={metro} />}><span className="cr-tsw__bar"><i style={{ width: `${(st.pos / STEPS) * 100}%` }} /></span><b className="cr-tsw__pos">{fmtSteps(st.pos)}</b></HoverInfo></td>
                 <td><HoverInfo content={<TrackHistory st={st} only="joker" metro={metro} />}>{st.jokers ? <span className="cr-tsw__jk"><SparkIcon on className="cr-tsw__star" />{fmtSteps(st.jokers)}</span> : <span className="cr-muted">–</span>}</HoverInfo></td>
                 <td>{st.misses ? <>{st.misses}<small className="cr-muted"> · {st.missesLeft} to the next 1</small></> : <span className="cr-muted">0</span>}</td>
-                <td>{st.ones ? <b className="cr-tsw__one">{st.ones}</b> : <span className="cr-muted">–</span>}</td>
+                <td>{st.cardOnes ? <b className="cr-tsw__one">{st.cardOnes}</b> : <span className="cr-muted">–</span>}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="cr-hint">Missing homework counts all year (every {MISS_PER_ONE}th = a grade 1); the counter does not reset at the semester. Students never see this table – each one sees only their own line with their personal code.</p>
+      <p className="cr-hint">Missing homework counts all year (every {MISS_PER_ONE}th = a yellow card); the counter does not reset at the semester. Students never see this table – each one sees only their own line with their personal code.</p>
 
       <div className="cr-form__actions">
         <button className="cr-btn" onClick={() => onPreview(theme)}>Preview the {metro ? 'line' : 'race'}</button>
