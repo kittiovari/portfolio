@@ -174,7 +174,7 @@
 .cr-my__track .cr-my__me { position: absolute; top: 50%; left: max(1.6rem, calc(var(--x) * 100%)); width: 3rem; height: 3rem; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px #FBF6EC, 0 6px 14px rgba(36, 20, 34, 0.25); }
 .cr-my__finish { position: absolute; right: 0; top: 0; bottom: 0; width: 10px; border-radius: 0 12px 12px 0; background: repeating-conic-gradient(#241422 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
 
-.cr-my__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
+.cr-my__stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.7rem; }
 .cr-my__stat { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0.85rem; border-radius: 14px; background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(36, 20, 34, 0.08); }
 .cr-my__stat small { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--muted); }
 .cr-my__stat p { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
@@ -1395,3 +1395,14 @@
 .cr-dflash__scared { position: absolute; inset: 0; }
 .cr-dflash__scared svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .cr .cr-book__group, .cr-book__group { padding: 0; margin: 0; min-height: 0; border: 0; }
+/* diákoldal: a kártyák csoportcímkéje (mint a szabálykönyvben) */
+.cr-my__area { display: inline-block; align-self: flex-start; margin-bottom: 0.25rem; padding: 0.12rem 0.55rem; border-radius: 99px; font-style: normal; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.cr-my__stat.is-work .cr-my__area { background: #E3F1DA; color: #3E6B2A; }
+.cr-my__stat.is-hw .cr-my__area { background: #DDEFE6; color: #24674A; }
+.cr-my__stat.is-bad .cr-my__area { background: #FBE6DF; color: #A2412D; }
+.cr-my__stat.is-goal .cr-my__area { background: #F6EBD6; color: #8A6116; }
+.cr-my__stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cr-my__stat.is-bad { grid-column: span 2; }
+.cr-my__stars, .cr-my__dots { flex-wrap: wrap; }
+@media (max-width: 900px) { .cr-my__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .cr-my__stats { grid-template-columns: 1fr; } .cr-my__stat.is-bad { grid-column: auto; } }

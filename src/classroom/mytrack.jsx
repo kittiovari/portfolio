@@ -84,31 +84,43 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         </div>
       )}
 
+      {/* csoportosítva, mint a szabálykönyvben: mit érint – egy szóval */}
       <div className="cr-my__stats">
-        <div className="cr-my__stat">
+        <div className="cr-my__stat is-work">
+          <em className="cr-my__area">Classwork</em>
           <small>Jokers this {'level'}</small>
           <span className="cr-my__stars">{Array.from({ length: JOKER_CAP }, (_, i) => <SparkIcon key={i} on={i < st.jokers} className={`cr-my__star ${i < st.jokers ? '' : 'is-off'}`} />)}</span>
           <p>{st.jokerRoom > 0 ? `${fmtSteps(st.jokerRoom)} more ${st.jokerRoom > 1 ? 'steps' : 'step'} from extra work` : 'Full – new jokers on your next ' + 'level'}</p>
         </div>
-        <div className={`cr-my__stat ${st.missesLeft <= 1 ? 'is-warn' : ''}`}>
+        <div className="cr-my__stat is-work">
+          <em className="cr-my__area">Classwork</em>
+          <small>Excellence</small>
+          <span className="cr-my__dots">{Array.from({ length: EXCEL_PER_FIVE }, (_, i) => <i key={i} className={i < st.excels % EXCEL_PER_FIVE ? 'is-on is-crown' : ''} />)}</span>
+          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · +1 step each · the 5th one: a grade 5 or a mini test skip – you choose</p>
+        </div>
+        <div className="cr-my__stat is-hw">
+          <em className="cr-my__area">Homework</em>
           <small>Missing homework</small>
           <p><b>{st.misses}</b> missing so far · just counted, no points taken</p>
         </div>
-        <div className="cr-my__stat">
-          <small>Excellence</small>
-          <span className="cr-my__dots">{Array.from({ length: EXCEL_PER_FIVE }, (_, i) => <i key={i} className={i < st.excels % EXCEL_PER_FIVE ? 'is-on is-crown' : ''} />)}</span>
-          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · the 5th one: a grade 5 or a mini test skip – you choose</p>
+        <div className={`cr-my__stat is-hw ${st.freeDue?.length ? 'is-warn' : ''}`}>
+          <em className="cr-my__area">Homework</em>
+          <small>Free homework</small>
+          <p>{st.freeDue?.length ? <><b>{st.freeDue.length} to do</b> · it earns nothing – not done = another yellow card</> : <><b>None</b> · comes with a 2nd or 3rd yellow card in a lesson</>}</p>
         </div>
-        <div className="cr-my__stat">
-          <small>Mini test skips</small>
-          <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps or a 5th excellence for one</p>
-        </div>
-        <div className={`cr-my__stat ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-warn' : ''}`}>
+        <div className={`cr-my__stat is-bad ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-warn' : ''}`}>
+          <em className="cr-my__area">Behaviour</em>
           <small>Yellow cards</small>
           <span className="cr-my__dots">{Array.from({ length: CARD_PER_ONE }, (_, i) => <i key={i} className={i < st.cardCount ? 'is-on is-card' : ''} />)}</span>
           <p><b>{st.cardCount} of {CARD_PER_ONE}</b> · the {CARD_PER_ONE}th one means a grade 1 for classwork · an excellence cancels one{st.cardOnes ? <><br />Grade 1s so far: {st.cardOnes}</> : null}</p>
         </div>
-        <div className="cr-my__stat">
+        <div className="cr-my__stat is-goal">
+          <em className="cr-my__area">Goals</em>
+          <small>Mini test skips</small>
+          <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps or a 5th excellence for one</p>
+        </div>
+        <div className="cr-my__stat is-goal">
+          <em className="cr-my__area">Goals</em>
           <small>Level</small>
           <span className="cr-my__lvl"><LevelBadge id={LEVELS[level - 1]?.id || 'start'} className="cr-art cr-my__lvlart" /><b>{LEVELS[level - 1]?.name || 'Just starting'}</b></span>
           <p>{level < LEVELS.length ? `${LEVELS[level].name} after ${metro ? 'stamp' : 'medal'} no. ${level + 1}${unlocksAt(level + 1).length ? ` · ${unlocksAt(level + 1).join(', ')}` : ''}` : 'Top level reached'}</p>
