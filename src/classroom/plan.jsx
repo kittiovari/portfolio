@@ -18,6 +18,7 @@ import { QuizletSettings, TestsSettings } from './quizletui.jsx'
 import { helpersOn, quizletOn, testsOnLesson, testKindLabel, unitOn, unitEnd, unitsSorted } from './quizlet.js'
 import { UnitBar, useUnitInfo } from './unitbar.jsx'
 import { InlineText, InlineNote, InlineMinutes, TagPicker, AddRes } from './inlinecard.jsx'
+import { SyllabusPlanner } from './syllabus.jsx'
 import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas } from './model.js'
 import { LessonNotes } from './notes.jsx'
 
@@ -806,7 +807,7 @@ function OrgPicker({ item, onChange }) {
 
 // ── Osztálybeállítások: heti órarend (csengetési rend alapján), rövidített napok, tanév rendje ──
 const SETTINGS_TABS = [
-  { id: 'calendar', label: 'Calendar' }, { id: 'units', label: 'Units & tests' }, { id: 'access', label: 'Access & data' },
+  { id: 'calendar', label: 'Calendar' }, { id: 'syllabus', label: 'Syllabus' }, { id: 'units', label: 'Units & tests' }, { id: 'access', label: 'Access & data' },
 ]
 export function ClassSettings({ doc, update, onClose, className = '', cls, onReload, meta, onClassesChanged, initialTab = 'calendar' }) {
   const [tab, setTab] = useState(initialTab)
@@ -825,6 +826,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
       <div className="cr-seg cr-settings__tabs" role="tablist" aria-label="Settings">
         {SETTINGS_TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'is-active' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}
       </div>
+      {tab === 'syllabus' && <SyllabusPlanner doc={doc} update={update} />}
       {tab === 'calendar' && (<>
       <h3 className="cr-settings__h">Weekly timetable <small className="cr-muted">· {count} lesson{count === 1 ? '' : 's'} a week</small></h3>
       <TimetableGrid schedule={sched} onToggle={(day, p) => update((d) => toggleSlot(d, day, p))} others={others} ownLabel={className} />
@@ -1589,6 +1591,7 @@ function LessonUnit({ doc, lessonKey }) {
   const info = useUnitInfo(u?.name || '')
   if (!u) return null
   const end = unitEnd(doc, u)
-  const cur = String(getPlan(doc, lessonKey)?.title || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''
+  const code = (t) => String(t || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''
+  const cur = code(getPlan(doc, lessonKey)?.title) || code(doc.syllabus?.[lessonKey]?.t)
   return <UnitBar unit={{ name: u.name || 'Unit', from: u.from, ...(end < '9999' ? { to: end } : {}) }} info={info} current={cur} />
 }
