@@ -1316,3 +1316,5 @@
 .cr-coll__slot { min-width: 0; min-height: 0; }
 .cr-coll--metro .cr-coll__empty, .cr-coll .cr-stamp { width: min(8.5rem, 100%); height: auto; min-height: 0; aspect-ratio: 1; }
 .cr-coll__empty { padding: 0.3rem; box-sizing: border-box; font-size: clamp(0.7rem, 1.4vw, 0.95rem); }
+/* a fejléc a sor végéig ér → a „How it works” a sor jobb szélén */
+.cr-lanes:not(.is-board) .cr-lanes__title { grid-column: 2 / -1; }
