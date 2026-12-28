@@ -605,7 +605,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'games' && <GamesMenu key="games" onClose={closeModal} onPick={(id) => setModal({ kind: 'tool', id })} />}
         {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key="words" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
-        {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key="speak" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
+        {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key="speak" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'game' && (
           <TeamGameTool key="game" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
             onWin={(ids, note) => markTrack('game', ids, { note })} />

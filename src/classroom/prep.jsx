@@ -47,7 +47,7 @@ export function say(text) {
   } catch { /* nincs beszédszintézis */ }
 }
 const canSay = typeof window !== 'undefined' && 'speechSynthesis' in window
-const dict = (w) => `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(String(w).replace(/\(.*?\)/g, '').trim().toLowerCase().replace(/\s+/g, '-'))}`
+const dict = (w) => `https://www.oxfordlearnersdictionaries.com/search/english/?q=${encodeURIComponent(String(w).replace(/\(.*?\)/g, '').trim().toLowerCase())}`
 
 function SpeakBtn({ text }) {
   if (!canSay) return null
@@ -65,7 +65,21 @@ function WordRow({ w, unit }) {
       <b>{w.w}</b>
       <span className="cr-prep__hu">{w.hu}</span>
       <span className="cr-prep__wc">{w.c}{w.x ? ` · ${w.x === 'real' ? 'Real English' : 'booster'}` : ''}{unit != null ? ` · ${w.l}` : ''}</span>
-      <a className="cr-prep__dict" href={dict(w.w)} target="_blank" rel="noreferrer" title="Open in the Cambridge Dictionary">dictionary ↗</a>
+      <a className="cr-prep__dict" href={dict(w.w)} target="_blank" rel="noreferrer" title="Open in the Oxford Learner’s Dictionaries">dictionary ↗</a>
+    </li>
+  )
+}
+
+const NOTE_KIND = { pron: 'Say it right', text: 'Words in the texts', name: 'Names', culture: 'Culture note' }
+function NoteRow({ x, showLesson }) {
+  return (
+    <li className={`cr-prep__note-row is-${x.t}`}>
+      {x.t !== 'culture' ? <SpeakBtn text={x.w} /> : <span />}
+      <div>
+        <b>{x.w}</b>{x.ipa && <span className="cr-prep__ipa">{x.ipa}</span>}{showLesson && <span className="cr-prep__wc"> · {x.l}</span>}
+        <p>{x.en}</p>
+      </div>
+      <span className="cr-prep__hu">{x.hu}</span>
     </li>
   )
 }
@@ -97,6 +111,9 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
   const core = words.filter((w) => !w.x)
   const extra = words.filter((w) => w.x)
   const pairs = lessons.flatMap((x) => (x.u.grammar || []).filter((g) => g.l === x.code))
+  // a Teacher's Guide jegyzetei: kiejtés, ritka szavak a szövegekből, nevek, kulturális háttér
+  const notes = lessons.flatMap((x) => (x.u.notes || []).filter((n) => n.l === x.code))
+  const isReading = lessons.some((x) => x.t?.skill === 'Reading')
   // a unit korábbi leckéinek szavai – előkerülhetnek
   const before = first ? first.u.words.filter((w) => !w.x && !codes.includes(w.l) && Number(w.l.split('.')[1]) < Number(first.code.split('.')[1])) : []
   // ha a leckének nincs saját nyelvtana: a unit eddigi nyelvtanából (legfeljebb 6) – ezeket használhatják a diákok
@@ -112,24 +129,26 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
       words: units.flatMap((u) => u.words.filter((w) => has(w.w) || has(w.hu)).map((w) => ({ ...w, n: u.n }))).slice(0, 30),
       grammar: units.flatMap((u) => (u.grammar || []).filter((g) => has(g.ok) || has(g.bad) || has(g.pt))).slice(0, 10),
       lessons: units.flatMap((u) => u.toc.filter((t) => has(t.title) || has(t.focus))).slice(0, 8),
+      notes: units.flatMap((u) => (u.notes || []).filter((x) => has(x.w) || has(x.en) || has(x.hu))).slice(0, 12),
       jeopardy: units.flatMap((u) => u.jeopardy.filter((j) => has(j.q) || has(j.a)).map((j) => ({ ...j, n: u.n }))).slice(0, 6),
     }
   }, [q, units])
-  const none = hits && !hits.words.length && !hits.grammar.length && !hits.lessons.length && !hits.jeopardy.length
+  const none = hits && !hits.words.length && !hits.notes.length && !hits.grammar.length && !hits.lessons.length && !hits.jeopardy.length
 
   const title = first ? `Prep for ${codes.join(', ')}` : 'Prep & look-up'
   return (
     <Sheet title={title} color="#2F6F73" onClose={onClose} wide className="cr-prep">
       <div className="cr-prep__search">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Look anything up – an English or Hungarian word, a grammar point…" aria-label="Search the whole book" />
-        {q.trim().length >= 2 && <a className="cr-prep__dict" href={dict(q)} target="_blank" rel="noreferrer">Cambridge Dictionary ↗</a>}
+        {q.trim().length >= 2 && <a className="cr-prep__dict" href={dict(q)} target="_blank" rel="noreferrer">Oxford Learner’s Dictionaries ↗</a>}
       </div>
       {err && <p className="cr-muted">{err}</p>}
       {!units && !err && <p className="cr-muted">Loading…</p>}
 
       {hits && (
         <div className="cr-prep__hits">
-          {none && <p className="cr-muted">Not in the book. Try the dictionary link above.</p>}
+          {none && <p className="cr-muted">Not in the word lists or the Teacher’s Guide notes. Try the dictionary – or say “Let’s check it together” in class.</p>}
+          {hits.notes.length > 0 && <section><h4>Teacher’s Guide notes</h4><ul className="cr-prep__notes">{hits.notes.map((x, i) => <NoteRow key={i} x={x} showLesson />)}</ul></section>}
           {hits.words.length > 0 && <section><h4>Words</h4><ul className="cr-prep__words">{hits.words.map((w, i) => <WordRow key={i} w={w} unit={w.n} />)}</ul></section>}
           {hits.grammar.length > 0 && <section><h4>Grammar sentences</h4><ul className="cr-prep__pairs">{hits.grammar.map((g, i) => <Pair key={i} g={g} />)}</ul></section>}
           {hits.lessons.length > 0 && <section><h4>Lessons</h4><ul className="cr-prep__lessons">{hits.lessons.map((t) => <li key={t.code}><b>{t.code}</b> {t.title}<small>{t.focus}</small></li>)}</ul></section>}
@@ -162,6 +181,18 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
               <div><b>{x.t.title}</b><p>{x.t.focus}</p></div>
             </div>
           ))}
+          {['pron', 'text', 'name', 'culture'].map((t) => {
+            const list = notes.filter((x) => x.t === t)
+            return list.length > 0 && (
+              <section key={t}>
+                <h4>{NOTE_KIND[t]} <small>{t === 'pron' ? 'often mispronounced' : t === 'text' ? 'rare words in the audio / texts' : 'from the Teacher’s Guide'}</small></h4>
+                <ul className="cr-prep__notes">{list.map((x, i) => <NoteRow key={i} x={x} />)}</ul>
+              </section>
+            )
+          })}
+          {isReading && (
+            <p className="cr-prep__reading">The reading text itself isn’t in the app. Send a photo of the two pages to your school chat before the lesson for a prep note – and if a word still surprises you: “Let’s check it together.”</p>
+          )}
           {core.length > 0 && (
             <section>
               <h4>Words in this lesson <small>{core.length}</small></h4>

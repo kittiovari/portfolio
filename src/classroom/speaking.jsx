@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import Avatar from './Avatar.jsx'
 import { FullScreen, play } from './ui.jsx'
-import { isAbsent, shortName, sortStudents } from './model.js'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
-import { GAME_STEP } from './track.js'
 import './speaking.css'
 
 // Beszédidő a kivetítőre, a téma a unit beszédtémáiból (pörgetés vagy választás).
 // Pairs (alap): közös visszaszámláló, A beszél → „Swap! B speaks” → B beszél → új pár, rövidebb idő (60 → 45 → 30).
 //   Opcionálisan „Try to use:” 6 szó a unit szólistájából.
-// Volunteer: egy önként vállaló diák 1 percig beszél, az akadásokat számoljuk; a végén egy gombbal +½ lépés (mint a játékgyőzelem).
+// Volunteer: egy önként vállaló diák 1 percig beszél, az akadásokat számoljuk (pont nem jár – az egyéni munka az óra végén, órai munkaként értékelődik).
 // 4/3/2 és Conversation circles: több kör, új pár.
 const MODES = [
   { id: 'pairs', label: 'Pairs' },
@@ -25,7 +22,7 @@ const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || n
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
 
-export function SpeakingTool({ doc, day, onClose, onWin }) {
+export function SpeakingTool({ doc, day, onClose }) {
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
   const [unit, setUnit] = useState(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
@@ -73,7 +70,7 @@ export function SpeakingTool({ doc, day, onClose, onWin }) {
   }, [running])
   const full = mode.id === 'pairs' ? pairTime : mode.rounds[round]
   const startAt = (s) => { setLeft(s); setTimeout(() => setRunning(true), 0) }
-  const pickMode = (m) => { setMode(m); setRound(0); setWho('A'); setLeft(m.id === 'pairs' ? pairTime : m.rounds[0]); setRunning(false); setHes(0); setFlash(null); setGiven(false) }
+  const pickMode = (m) => { setMode(m); setRound(0); setWho('A'); setLeft(m.id === 'pairs' ? pairTime : m.rounds[0]); setRunning(false); setHes(0); setFlash(null) }
   const last = mode.rounds ? round >= mode.rounds.length - 1 : false
   // a kör vége után
   const next = () => {
@@ -94,27 +91,6 @@ export function SpeakingTool({ doc, day, onClose, onWin }) {
   }
   const resetPairs = (t = pairTime) => { setFlash(null); setRunning(false); setRound(0); setWho('A'); setPairTime(t); setLeft(t) }
 
-  // Volunteer: ki vállalta, és a +½
-  const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
-  const [vol, setVol] = useState(null)
-  const [given, setGiven] = useState(false)
-  const volStudent = present.find((s) => s.id === vol)
-  const give = () => { if (vol && !given) { onWin?.([vol], 'Volunteer speaking · Just a minute'); setGiven(true) } }
-  const half = GAME_STEP === 0.5 ? '½' : GAME_STEP
-  const volPicker = (
-    <div className="cr-sp__vol">
-      <span>Who volunteers?</span>
-      <ul>
-        {present.map((s) => (
-          <li key={s.id}>
-            <button className={vol === s.id ? 'is-on' : ''} onClick={() => { setVol(s.id); setGiven(false) }} title={shortName(s)}>
-              <Avatar a={s.avatar} /><small>{shortName(s)}</small>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
   const [adding, setAdding] = useState('')
 
   return (
@@ -189,7 +165,6 @@ export function SpeakingTool({ doc, day, onClose, onWin }) {
             {mode.id === 'pairs' && !(!running && left === full && round === 0 && who === 'A') && (
               <div className="cr-sp__opts"><button className={tryOn ? 'is-on' : ''} onClick={() => setTryOn((x) => !x)}>Try to use: words</button></div>
             )}
-            {mode.id === 'volunteer' && volPicker}
           </div>
         </div>
       </div>
@@ -214,10 +189,8 @@ export function SpeakingTool({ doc, day, onClose, onWin }) {
           ) : mode.id === 'volunteer' ? (
             <>
               <b>Time!</b>
-              <span>{volStudent ? `${shortName(volStudent)} · ` : ''}{hes} hesitation{hes === 1 ? '' : 's'}</span>
-              {volStudent && <button onClick={give} disabled={given}>{given ? `✓ +${half} given to ${shortName(volStudent)}` : `Give +${half} to ${shortName(volStudent)}`}</button>}
-              {!volStudent && volPicker}
-              <button className="is-ghost" onClick={() => { setFlash(null); setHes(0); setLeft(full); setVol(null); setGiven(false) }}>Next volunteer</button>
+              <span>{hes} hesitation{hes === 1 ? '' : 's'}</span>
+              <button onClick={() => { setFlash(null); setHes(0); setLeft(full) }}>Next volunteer</button>
             </>
           ) : (
             <>

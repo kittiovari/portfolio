@@ -1,5 +1,6 @@
 // Life Vision Pre-Intermediate – a mappás (iskolai) chatből érkezett adatok, szerveroldalon (nem kerül a nyilvános kódba).
 // toc: a leckék (Teacher's Guide / Oxford worksheet alapján) · words: unitonkénti szólista (a magyar jelentést Claude írta – tanári ellenőrzés javasolt)
+// notes: felkészülési jegyzetek leckénként (t: pron / text / name / culture, ipa, en, hu) – a Teacher's Guide alapján
 // grammar: helyes / hibás mondatpárok (Correct me, Sentence auction, mini tesztek) · x: booster / real (Real English)
 // jeopardy: 5 kategória × 100/200/300 · topics: beszédtémák. Az 1–8. unit; a 0. unit az Introduction (0.1–0.4). 9. unit nincs.
 export const BOOK_DATA = {
@@ -239,7 +240,25 @@ export const BOOK_DATA = {
 ],
 "jeopardy": [],
 "topics": [],
-"grammar": []
+"grammar": [],
+"notes": [
+{
+"l": "0.4",
+"t": "pron",
+"w": "queue",
+"en": "a line of people waiting",
+"hu": "sor (várakozók)",
+"ipa": "/kjuː/"
+},
+{
+"l": "0.4",
+"t": "pron",
+"w": "receipt",
+"en": "a piece of paper that shows you have paid",
+"hu": "blokk, nyugta",
+"ipa": "/rɪˈsiːt/"
+}
+]
 },
 "1": {
 "title": "Going places",
@@ -886,6 +905,153 @@ export const BOOK_DATA = {
 "pt": "Past simple questions",
 "ok": "How was your weekend?",
 "bad": "How did your weekend was?"
+}
+],
+"notes": [
+{
+"l": "1.1",
+"t": "pron",
+"w": "spectacular",
+"en": "very impressive to see",
+"hu": "látványos",
+"ipa": "/spekˈtækjələ/"
+},
+{
+"l": "1.1",
+"t": "text",
+"w": "hide",
+"en": "to put or keep something where people can't see it",
+"hu": "elrejt, elbújik",
+"ipa": "/haɪd/"
+},
+{
+"l": "1.1",
+"t": "text",
+"w": "vlog",
+"en": "a video blog",
+"hu": "videóblog",
+"ipa": "/vlɒɡ/"
+},
+{
+"l": "1.1",
+"t": "text",
+"w": "peregrine falcon",
+"en": "a fast bird of prey",
+"hu": "vándorsólyom",
+"ipa": "/ˈperɪɡrɪn ˈfɔːlkən/"
+},
+{
+"l": "1.1",
+"t": "culture",
+"w": "River Wye, Symonds Yat Rock, Goodrich Castle",
+"en": "The Wye Valley is on the border of England and Wales; a protected landscape and a film location (Harry Potter). Symonds Yat Rock is famous for birds of prey; Goodrich Castle is a medieval fortress (11th century).",
+"hu": "Wye-völgy (Anglia–Wales határán), madárles, középkori vár"
+},
+{
+"l": "1.1",
+"t": "culture",
+"w": "Sydney",
+"en": "The largest city in Australia, on the south-east coast. Sydney Harbour Bridge, the Opera House, Bondi Beach.",
+"hu": "Ausztrália legnagyobb városa"
+},
+{
+"l": "1.3",
+"t": "pron",
+"w": "specific",
+"en": "connected with one particular thing only",
+"hu": "konkrét, meghatározott",
+"ipa": "/spəˈsɪfɪk/"
+},
+{
+"l": "1.3",
+"t": "culture",
+"w": "MoMA, Broadway",
+"en": "MoMA = the Museum of Modern Art in New York. Broadway = a street with many theatres.",
+"hu": "New York-i modern művészeti múzeum; színházi utca"
+},
+{
+"l": "1.4",
+"t": "pron",
+"w": "convenient",
+"en": "easy and suitable for you",
+"hu": "kényelmes, alkalmas",
+"ipa": "/kənˈviːniənt/"
+},
+{
+"l": "1.4",
+"t": "culture",
+"w": "Cardiff, Principality Stadium",
+"en": "Cardiff is the capital of Wales; the Principality Stadium is where Wales plays rugby.",
+"hu": "Wales fővárosa; rögbistadion"
+},
+{
+"l": "1.6",
+"t": "name",
+"w": "Phileas Fogg",
+"en": "the hero of Jules Verne's Around the World in 80 Days (1873)",
+"hu": "Phileas Fogg (80 nap alatt a Föld körül)",
+"ipa": "/ˈfɪliəs fɒɡ/"
+},
+{
+"l": "1.6",
+"t": "name",
+"w": "Passepartout",
+"en": "Phileas Fogg's servant in the novel",
+"hu": "Passepartout",
+"ipa": "/pæspɑːˈtuː/"
+},
+{
+"l": "1.6",
+"t": "name",
+"w": "Nellie Bly",
+"en": "an American journalist who travelled around the world in 72 days (1889–90)",
+"hu": "Nellie Bly, amerikai újságírónő",
+"ipa": "/ˈneli blaɪ/"
+},
+{
+"l": "1.6",
+"t": "pron",
+"w": "journalist",
+"en": "a person who writes for newspapers or news websites",
+"hu": "újságíró",
+"ipa": "/ˈdʒɜːnəlɪst/"
+},
+{
+"l": "1.6",
+"t": "culture",
+"w": "Bombay / Calcutta",
+"en": "Indian city names changed since 1873: Bombay is now Mumbai, Calcutta is now Kolkata.",
+"hu": "Bombay = Mumbai, Kalkutta = Kolkata"
+},
+{
+"l": "1.7",
+"t": "pron",
+"w": "sympathy",
+"en": "the feeling of being sorry for somebody",
+"hu": "együttérzés",
+"ipa": "/ˈsɪmpəθi/"
+},
+{
+"l": "1.9",
+"t": "culture",
+"w": "Statue of Liberty, Uluru, London Eye",
+"en": "Statue of Liberty: a gift from France, made of copper, framework by Gustave Eiffel. Uluru: a large sacred rock in central Australia. London Eye: built for the millennium, opened 9 March 2000.",
+"hu": "Szabadság-szobor; Uluru (Ausztrália); London Eye"
+},
+{
+"l": "1.11",
+"t": "pron",
+"w": "island",
+"en": "a piece of land completely surrounded by water",
+"hu": "sziget (az s néma!)",
+"ipa": "/ˈaɪlənd/"
+},
+{
+"l": "1.V360",
+"t": "culture",
+"w": "Lake Titicaca, Uros islands",
+"en": "The largest lake in South America (Bolivia–Peru), 3,812 m above sea level; the Uros people live on floating islands made of totora reeds and speak Quechua or Aymara.",
+"hu": "Titicaca-tó; úszó nádszigetek"
 }
 ]
 },
@@ -1570,6 +1736,112 @@ export const BOOK_DATA = {
 "ok": "We took the bus and went to the market.",
 "bad": "We taked the bus and goed to the market."
 }
+],
+"notes": [
+{
+"l": "2.1",
+"t": "pron",
+"w": "typical",
+"en": "usual",
+"hu": "szokásos, jellemző",
+"ipa": "/ˈtɪpɪkl/"
+},
+{
+"l": "2.1",
+"t": "pron",
+"w": "iron",
+"en": "to make clothes smooth with an iron (the r is silent)",
+"hu": "vasal; vasaló",
+"ipa": "/ˈaɪən/"
+},
+{
+"l": "2.1",
+"t": "text",
+"w": "ironing pile",
+"en": "clothes piled up that need ironing",
+"hu": "vasalnivaló kupac",
+"ipa": "/ˈaɪənɪŋ paɪl/"
+},
+{
+"l": "2.2",
+"t": "text",
+"w": "pyramids",
+"en": "ancient stone buildings in Egypt",
+"hu": "piramisok",
+"ipa": "/ˈpɪrəmɪdz/"
+},
+{
+"l": "2.3",
+"t": "pron",
+"w": "millennium",
+"en": "the time when one period of 1,000 years ends and another begins",
+"hu": "évezred(forduló)",
+"ipa": "/mɪˈleniəm/"
+},
+{
+"l": "2.3",
+"t": "text",
+"w": "pavement",
+"en": "the path at the side of a road for people to walk on",
+"hu": "járda",
+"ipa": "/ˈpeɪvmənt/"
+},
+{
+"l": "2.3",
+"t": "text",
+"w": "pothole",
+"en": "a hole in the road",
+"hu": "kátyú",
+"ipa": "/ˈpɒthəʊl/"
+},
+{
+"l": "2.3",
+"t": "text",
+"w": "tree stump",
+"en": "the part of a tree left in the ground after it is cut down",
+"hu": "fatönk",
+"ipa": "/ˈtriː stʌmp/"
+},
+{
+"l": "2.4",
+"t": "pron",
+"w": "purpose",
+"en": "aim",
+"hu": "cél",
+"ipa": "/ˈpɜːpəs/"
+},
+{
+"l": "2.5",
+"t": "pron",
+"w": "yurt",
+"en": "a round tent used in Mongolia",
+"hu": "jurta",
+"ipa": "/jɜːt/"
+},
+{
+"l": "2.6",
+"t": "pron",
+"w": "was / were (weak forms)",
+"en": "In sentences, was and were are usually unstressed.",
+"hu": "gyenge kiejtés mondatban",
+"ipa": "/wəz/ /wə/"
+},
+{
+"l": "2.11",
+"t": "text",
+"w": "voicemail",
+"en": "a recorded phone message",
+"hu": "hangposta",
+"ipa": "/ˈvɔɪsmeɪl/"
+},
+{
+"l": "2.C",
+"t": "pron",
+"w": "mural",
+"en": "a large painting done on a wall",
+"hu": "falfestmény",
+"ipa": "/ˈmjʊərəl/"
+}
 ]
 },
 "3": {
@@ -2217,6 +2489,72 @@ export const BOOK_DATA = {
 "pt": "Modals of obligation",
 "ok": "We must arrive on time.",
 "bad": "We must to arrive on time."
+}
+],
+"notes": [
+{
+"l": "3.1",
+"t": "pron",
+"w": "diet / variety / portion",
+"en": "key words of the lesson",
+"hu": "étrend / változatosság / adag",
+"ipa": "/ˈdaɪət/ /vəˈraɪəti/ /ˈpɔːʃn/"
+},
+{
+"l": "3.1",
+"t": "pron",
+"w": "spinach / recipe / lifestyle",
+"en": "key words of the lesson (recipe has 3 syllables!)",
+"hu": "spenót / recept / életmód",
+"ipa": "/ˈspɪnɪtʃ/ /ˈresəpi/ /ˈlaɪfstaɪl/"
+},
+{
+"l": "3.1",
+"t": "text",
+"w": "porridge",
+"en": "hot oats cooked with milk or water",
+"hu": "zabkása",
+"ipa": "/ˈpɒrɪdʒ/"
+},
+{
+"l": "3.1",
+"t": "text",
+"w": "yoghurt",
+"en": "a thick milk product",
+"hu": "joghurt",
+"ipa": "/ˈjɒɡət/"
+},
+{
+"l": "3.3",
+"t": "text",
+"w": "avocado",
+"en": "a green fruit with a big stone",
+"hu": "avokádó",
+"ipa": "/ˌævəˈkɑːdəʊ/"
+},
+{
+"l": "3.4",
+"t": "text",
+"w": "crisps",
+"en": "thin fried potato slices in a packet (US: chips)",
+"hu": "chips",
+"ipa": "/krɪsps/"
+},
+{
+"l": "3.6",
+"t": "pron",
+"w": "library / museum",
+"en": "often mispronounced",
+"hu": "könyvtár / múzeum",
+"ipa": "/ˈlaɪbrəri/ /mjuˈziːəm/"
+},
+{
+"l": "3.7",
+"t": "pron",
+"w": "could, look, put, took vs do, fruit, school, smoothie",
+"en": "short and long u sound",
+"hu": "rövid és hosszú u",
+"ipa": "/ʊ/ vs /uː/"
 }
 ]
 },
@@ -2881,6 +3219,40 @@ export const BOOK_DATA = {
 "ok": "We didn't have enough water.",
 "bad": "We didn't have water enough."
 }
+],
+"notes": [
+{
+"l": "4.2",
+"t": "pron",
+"w": "worse",
+"en": "comparative of bad",
+"hu": "rosszabb",
+"ipa": "/wɜːs/"
+},
+{
+"l": "4.5",
+"t": "pron",
+"w": "drought / earthquake / floods",
+"en": "often mispronounced",
+"hu": "aszály / földrengés / árvíz",
+"ipa": "/draʊt/ /ˈɜːθkweɪk/ /flʌdz/"
+},
+{
+"l": "4.7",
+"t": "text",
+"w": "polluted",
+"en": "dirty and dangerous because of chemicals or rubbish",
+"hu": "szennyezett",
+"ipa": "/pəˈluːtɪd/"
+},
+{
+"l": "4.7",
+"t": "text",
+"w": "dome",
+"en": "a round roof",
+"hu": "kupola",
+"ipa": "/dəʊm/"
+}
 ]
 },
 "5": {
@@ -3516,6 +3888,47 @@ export const BOOK_DATA = {
 "pt": "Zero conditional",
 "ok": "If you put water in the freezer, it freezes.",
 "bad": "If you put water in the freezer, it will freezes."
+}
+],
+"notes": [
+{
+"l": "5.4",
+"t": "pron",
+"w": "autonomous",
+"en": "able to do things and make decisions without help",
+"hu": "önálló",
+"ipa": "/ɔːˈtɒnəməs/"
+},
+{
+"l": "5.5",
+"t": "pron",
+"w": "choir",
+"en": "a group of singers",
+"hu": "kórus",
+"ipa": "/ˈkwaɪə/"
+},
+{
+"l": "5.5",
+"t": "pron",
+"w": "folk dancing / photography",
+"en": "often mispronounced",
+"hu": "néptánc / fotózás",
+"ipa": "/ˈfəʊk dɑːnsɪŋ/ /fəˈtɒɡrəfi/"
+},
+{
+"l": "5.7",
+"t": "pron",
+"w": "aural",
+"en": "connected with hearing (sounds like oral)",
+"hu": "hallás alapú",
+"ipa": "/ˈɔːrəl/"
+},
+{
+"l": "5.V360",
+"t": "culture",
+"w": "community garden",
+"en": "An area of land looked after by a group of local people: fresh vegetables, wildlife, an outdoor classroom.",
+"hu": "közösségi kert"
 }
 ]
 },
@@ -4175,6 +4588,40 @@ export const BOOK_DATA = {
 "ok": "We met them two years ago.",
 "bad": "We have met them two years ago."
 }
+],
+"notes": [
+{
+"l": "6.4",
+"t": "pron",
+"w": "reunion",
+"en": "a party for people who have not seen each other for a long time",
+"hu": "(családi) összejövetel, találkozó",
+"ipa": "/riːˈjuːniən/"
+},
+{
+"l": "6.4",
+"t": "text",
+"w": "guidebook",
+"en": "a book for tourists about a place",
+"hu": "útikönyv",
+"ipa": "/ˈɡaɪdbʊk/"
+},
+{
+"l": "6.8",
+"t": "pron",
+"w": "interpret",
+"en": "to explain the meaning of something",
+"hu": "értelmez",
+"ipa": "/ɪnˈtɜːprət/"
+},
+{
+"l": "6.11",
+"t": "text",
+"w": "kayak",
+"en": "a small narrow boat",
+"hu": "kajak",
+"ipa": "/ˈkaɪæk/"
+}
 ]
 },
 "7": {
@@ -4829,6 +5276,64 @@ export const BOOK_DATA = {
 "ok": "Data from lots of sources is looked at by scientists.",
 "bad": "Data from lots of sources is looking at by scientists."
 }
+],
+"notes": [
+{
+"l": "7.1",
+"t": "pron",
+"w": "astronaut / atmosphere",
+"en": "key words of the lesson",
+"hu": "űrhajós / légkör",
+"ipa": "/ˈæstrənɔːt/ /ˈætməsfɪə/"
+},
+{
+"l": "7.1",
+"t": "pron",
+"w": "breathe / surface",
+"en": "breathe (verb) ≠ breath /breθ/ (noun)",
+"hu": "lélegzik / felszín",
+"ipa": "/briːð/ /ˈsɜːfɪs/"
+},
+{
+"l": "7.4",
+"t": "pron",
+"w": "lettuce",
+"en": "a green salad plant",
+"hu": "saláta (fejes)",
+"ipa": "/ˈletɪs/"
+},
+{
+"l": "7.4",
+"t": "text",
+"w": "pinsetter",
+"en": "a person (in the past) who put bowling pins back up",
+"hu": "tekebábu-állító",
+"ipa": "/ˈpɪnsetə/"
+},
+{
+"l": "7.6",
+"t": "pron",
+"w": "auction",
+"en": "a public sale where things go to the person who offers the most money",
+"hu": "árverés",
+"ipa": "/ˈɔːkʃn/"
+},
+{
+"l": "7.11",
+"t": "pron",
+"w": "persuade",
+"en": "to make somebody do something by giving them good reasons",
+"hu": "meggyőz",
+"ipa": "/pəˈsweɪd/"
+},
+{
+"l": "7.V360",
+"t": "pron",
+"w": "satellite",
+"en": "an electronic device sent into space to travel around the Earth",
+"hu": "műhold",
+"ipa": "/ˈsætəlaɪt/"
+}
 ]
 },
 "8": {
@@ -5407,6 +5912,38 @@ export const BOOK_DATA = {
 "pt": "said vs told",
 "ok": "She told us that the test was easy.",
 "bad": "She said us that the test was easy."
+}
+],
+"notes": [
+{
+"l": "8.3",
+"t": "text",
+"w": "lamplighter",
+"en": "a person who lit the street lamps in the past",
+"hu": "lámpagyújtogató",
+"ipa": "/ˈlæmplaɪtə/"
+},
+{
+"l": "8.3",
+"t": "text",
+"w": "tester",
+"en": "a person whose job is to test products",
+"hu": "tesztelő",
+"ipa": "/ˈtestə/"
+},
+{
+"l": "8.5",
+"t": "culture",
+"w": "Frank Lloyd Wright",
+"en": "An American architect (1867–1959); about 1,000 buildings, 8 on the UNESCO World Heritage list.",
+"hu": "amerikai építész"
+},
+{
+"l": "8.7",
+"t": "culture",
+"w": "Bardsey Island, Hamilton Island",
+"en": "Two island caretaker jobs: Bardsey (Wales) – rough climate, cold, strong winds; Hamilton (Australia) – sunny, tourist island with an airport and hotels.",
+"hu": "két szigetgondnoki állás"
 }
 ]
 }

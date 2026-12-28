@@ -153,7 +153,7 @@ export const CURRICULUM = Object.fromEntries(Object.entries(BOOK_DATA).map(([n, 
 
 // a tanári felkészüléshez: minden unit leckéi, szavai, nyelvtani mondatpárjai és Jeopardy-válaszai (kereséshez)
 export function prepData() {
-  return Object.entries(BOOK_DATA).map(([n, b]) => ({ n: Number(n), title: b.title, toc: b.toc, words: b.words, grammar: b.grammar, jeopardy: b.jeopardy }))
+  return Object.entries(BOOK_DATA).map(([n, b]) => ({ n: Number(n), title: b.title, toc: b.toc, words: b.words, grammar: b.grammar, jeopardy: b.jeopardy, notes: b.notes || [] }))
 }
 
 // a mini osztályjátékok adatai egy unithoz: szólista, Jeopardy-kérdések, beszédtémák, nyelvtani mondatpárok
