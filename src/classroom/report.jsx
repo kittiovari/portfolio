@@ -1,3 +1,4 @@
+import { trackIsOn } from './track.js'
 import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { Icon } from './ui.jsx'
@@ -561,7 +562,7 @@ function Overview({ doc, update, publicView }) {
   const max = Math.max(1, ...rows.map((r) => Math.max(r.pos, r.neg)))
   return (
     <>
-      {!publicView && <Alerts doc={doc} update={update} ids={doc.students.map((s) => s.id)} />}
+      {!publicView && !trackIsOn(doc) && <Alerts doc={doc} update={update} ids={doc.students.map((s) => s.id)} />}
       <div className="cr-overview">
         <div className="cr-report__bar">
           <h4>Contribution</h4>
@@ -618,7 +619,7 @@ export function ReportPanel({ doc: rawDoc, update, ids, isClass = false, student
       {view === 'lesson' && <LessonView doc={doc} update={update} ids={ids} multi={multi} />}
       {view === 'all' && <AllYears doc={doc} ids={ids} multi={multi} publicView={publicView} />}
       {['week', 'month', 'semester', 'year'].includes(view) && <PeriodView key={view} doc={doc} ids={ids} view={view} multi={multi} publicView={publicView} />}
-      {studentId && view !== 'lesson' && !publicView && <Alerts doc={doc} update={update} ids={[studentId]} all />}
+      {studentId && view !== 'lesson' && !publicView && !trackIsOn(doc) && <Alerts doc={doc} update={update} ids={[studentId]} all />}
       {!publicView && ['week', 'month', 'semester', 'year'].includes(view) && (() => { const b = periodBounds(doc, view, 0); return <QuizletMasters doc={doc} ids={studentId ? [studentId] : multi ? ids : null} from={b.from} to={b.to} /> })()}
       {!publicView && view === 'all' && <QuizletMasters doc={doc} ids={studentId ? [studentId] : multi ? ids : null} />}
     </div>
