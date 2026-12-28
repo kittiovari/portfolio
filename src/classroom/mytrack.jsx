@@ -92,8 +92,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         </div>
         <div className={`cr-my__stat ${st.missesLeft <= 1 ? 'is-warn' : ''}`}>
           <small>Missing homework</small>
-          <span className="cr-my__dots">{Array.from({ length: MISS_PER_ONE }, (_, i) => <i key={i} className={i < st.misses % MISS_PER_ONE ? 'is-on' : ''} />)}</span>
-          <p><b>{st.misses % MISS_PER_ONE} of {MISS_PER_ONE}</b> · every {MISS_PER_ONE}th one means a yellow card{st.hwCards ? <><br />Yellow cards from homework so far: {st.hwCards}</> : null}</p>
+          <p><b>{st.misses}</b> missing so far · just counted, no points taken</p>
         </div>
         <div className="cr-my__stat">
           <small>Excellence</small>

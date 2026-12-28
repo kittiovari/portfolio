@@ -50,6 +50,7 @@ export default function CardFlash({ students, onDone }) {
       </motion.svg>
       <motion.div className="cr-cflash__txt" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: still ? 0 : 0.7, duration: 0.4 }}>
         <h2>Yellow card</h2>
+        {(() => { const w = [...new Set(students.map((s) => s.why).filter(Boolean))]; return w.length === 1 ? <motion.span className="cr-cflash__why" initial={still ? false : { scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.95, type: 'spring', stiffness: 300 }}>{w[0]}</motion.span> : null })()}
         <div className={`cr-cflash__who ${many ? 'is-many' : ''}`}>
           {students.slice(0, 8).map((s) => (
             <span key={s.id} className={`cr-cflash__st ${s.one ? 'is-one' : ''}`}><span className="cr-cflash__av"><Avatar a={s.avatar} /></span><b>{s.name}</b>

@@ -270,7 +270,7 @@ export default function Classroom({ clsId = null }) {
         const a = trackFor(trackMap, id), b = trackFor(after, id)
         if (b.finishes > a.finishes) finishers.push(who(id, { finishes: b.finishes }))
         if (kind === 'card') {
-          cardInfo[id] = { n: b.cardOnes > a.cardOnes ? CARD_PER_ONE : b.cardCount, one: b.cardOnes > a.cardOnes }
+          cardInfo[id] = { n: b.cardOnes > a.cardOnes ? CARD_PER_ONE : b.cardCount, one: b.cardOnes > a.cardOnes, why: note }
           if (b.cardOnes > a.cardOnes) msgs.push(`${nm(id)}: ${CARD_PER_ONE}th yellow card – grade 1 for classwork added to To-do (e-KRÉTA)`)
           else msgs.push(`${nm(id)}: ${cardInfo[id].n}/${CARD_PER_ONE} yellow cards – an excellence cancels one`)
         }
@@ -285,8 +285,7 @@ export default function Classroom({ clsId = null }) {
           else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${EXCEL_PER_FIVE} excellence`)
         }
         if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
-        if (b.hwCards > a.hwCards) msgs.push(`${nm(id)}: ${MISS_PER_ONE}th missing homework – a yellow card (${b.cardOnes > a.cardOnes ? `${CARD_PER_ONE}th – grade 1 added to To-do (e-KRÉTA)` : `${b.cardCount}/${CARD_PER_ONE}`})`)
-        else if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses % MISS_PER_ONE}/${MISS_PER_ONE} towards a yellow card`)
+        if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses} missing homework so far (just counted)`)
         if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${'level'}`)
       }
       update((d) => ({ ...d, events: [...d.events, ...evs] }))

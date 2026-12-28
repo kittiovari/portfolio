@@ -42,7 +42,7 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
         <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note={<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /> · cancels <CardIcon className="cr-book__mini" /></>} />
         <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
         <Row ic={<CardIcon />} out="no 👍" note={<>×{CARD_PER_ONE} → <One /></>} bad />
-        <Row ic={<HwIcon state="missing" />} out="0" note={<>×{MISS_PER_ONE} → <CardIcon className="cr-book__mini" /></>} bad />
+        <Row ic={<HwIcon state="missing" />} out="0" note="just counted" />
         <Row ic={metro ? <Stamp city={cityOf(1)} small /> : <MedalIcon race={raceOf(1)} className="cr-rules__medal cr-rules__medal--sm" />} out={<>{STEPS} = <Five /></>} note={`${goal} · extra carries on`} />
       </ul>
       <div className="cr-book__pace" aria-label="Pace">
@@ -118,11 +118,11 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
         <ul className="cr-rules__list cr-rules__list--small">
           <li>
             <span className="cr-rules__ic"><CardIcon /></span>
-            <span><b>Yellow card</b><small>If you disturb the lesson, come late or forget your things (book, workbook…), you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards. But every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
+            <span><b>Yellow card</b><small>If you disturb the lesson, don’t work with the class, come late or forget your things (book, workbook…), you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards. But every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><HwIcon state="missing" /></span>
-            <span><b>Missing homework</b><small>You don’t move forward, and every {MISS_PER_ONE}th missing homework is a <b>yellow card</b>. Only you and your teacher can see it.</small></span>
+            <span><b>Missing homework</b><small>You don’t move forward – it is only counted, nothing is taken away. Only you and your teacher can see it.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><i className="cr-rules__away" /></span>

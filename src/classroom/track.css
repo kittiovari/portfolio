@@ -1323,3 +1323,4 @@
 .cr-tmark__why { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 /* nyitott választónál a buborék ne takarja el */
 .cr-lane__popwrap:has(.cr-lane__pop) .cr-ltip { display: none !important; }
+.cr-cflash__why { display: inline-block; margin-top: -0.2rem; padding: 0.35rem 1.1rem; border-radius: 999px; background: rgba(255, 212, 59, 0.16); border: 1.5px solid rgba(255, 212, 59, 0.55); color: #FFE58A; font-weight: 800; font-size: clamp(1.1rem, 2.6vmin, 1.6rem); letter-spacing: 0.02em; }

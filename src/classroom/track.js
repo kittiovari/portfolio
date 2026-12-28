@@ -35,7 +35,7 @@ export const MISS_PER_ONE = 5
 // minden 5. sárga lap egy félévben = naplós 1-es órai munkára
 export const CARD_PER_ONE = 10
 // a sárga lap okai (zavaró viselkedés, késés, felszereléshiány) – mind ugyanabba a 10-es számlálóba
-export const CARD_REASONS = ['Disruptive behaviour', 'Late', 'Missing equipment']
+export const CARD_REASONS = ['Disruptive behaviour', 'Poor attitude', 'Late', 'Missing equipment']
 // a kiválóság értéke (a korábban kapott ½-es kiválóságok ½-ek maradnak)
 export const EXCEL_STEP = 1
 // minden 5. kiválóság egy félévben = naplós 5-ös órai munkára
@@ -229,10 +229,8 @@ export function trackOf(events = [], opts = {}) {
       // a hiányzó házi félévente számít (minden MISS_PER_ONE. = 1-es)
       // folytatólagos számláló (a félévváltás nem nullázza): minden MISS_PER_ONE. = 1-es
       st.misses += 1
-      // minden MISS_PER_ONE. hiányzó házi = egy sárga lap (a sárga lapok számlálójába, minden CARD_PER_ONE. = 1-es)
-      const toCard = st.misses % MISS_PER_ONE === 0
-      if (toCard) { st.hwCards += 1; addCard(st, x) }
-      st.history.push({ ...x, gain: 0, ...(toCard ? { hwCard: true } : {}) })
+      // a hiányzó házit csak számon tartjuk: nem jár érte se sárga lap, se jegy, se levonás
+      st.history.push({ ...x, gain: 0 })
       continue
     }
     if (x.kind === 'card') {

@@ -59,7 +59,7 @@ function Mover({ pos, metro, children }) {
   return <span key={go} className={`cr-lane__mover ${go ? 'is-go' : ''}`}>{children}</span>
 }
 
-const Tip = ({ head, lines = [], children, className = '' }) => (
+const Tip = ({ head, lines = [], children, className = '', off = false }) => (off ? <span className={`cr-lane__tipwrap ${className}`}>{children}</span> :
   <HoverInfo hoverOnly className={`cr-lane__tipwrap ${className}`} content={(
     <span className="cr-ltip"><b>{head}</b>{lines.filter(Boolean).map((l, i) => <small key={i}>{l}</small>)}</span>
   )}>{children}</HoverInfo>
@@ -144,7 +144,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
           ))}
         </div>
         {false && <div className="cr-lanes__cols">
-          <Tip head="Homework" lines={[`Done +½ · every ${MISS_PER_ONE}th missing one = a yellow card`]}><HwIcon /></Tip>
+          <Tip head="Homework" lines={['Done +½ · missing: just counted, no points taken']}><HwIcon /></Tip>
           <Tip head="Classwork 👍 · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)}`} lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
@@ -203,14 +203,14 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
               </TrackCell>
               {!board && <div className="cr-lane__ctl" aria-label={`Marks for ${pickName(s, doc.students)}`}>
                 <Tip head="Homework" lines={[
-                  hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'missing' ? `✗ Missing this lesson · ${st.misses % MISS_PER_ONE || (st.misses ? MISS_PER_ONE : 0)}/${MISS_PER_ONE} towards a yellow card` : 'Not marked yet',
-                  `Every ${MISS_PER_ONE}th missing homework = a yellow card${st.hwCards ? ` (${st.hwCards}× so far)` : ''} · now ${st.misses % MISS_PER_ONE}/${MISS_PER_ONE}`,
+                  hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'missing' ? '✗ Missing this lesson' : 'Not marked yet',
+                  `Missing so far: ${st.misses} – just counted, no points taken`,
                   off ? 'Absent – can’t be marked' : hw === 'done' ? 'Click: missing' : hw === 'missing' ? 'Click: clear' : 'Click: done (+½) · again: missing',
                 ]}>
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__hw is-${hw || 'none'}`} aria-label="Homework"
                     onClick={() => mark(hw === 'done' ? 'nohw' : hw === 'missing' ? 'hwnone' : 'hw')}>
                     <HwIcon state={hw || 'off'} />
-                    {st.misses % MISS_PER_ONE > 0 && <i className={`cr-lane__cc is-miss ${st.misses % MISS_PER_ONE === MISS_PER_ONE - 1 ? 'is-full' : ''}`}>{st.misses % MISS_PER_ONE}/{MISS_PER_ONE}</i>}
+                    {st.misses > 0 && <i className="cr-lane__cc is-miss" title={`${st.misses} missing homework so far`}>{st.misses}</i>}
                   </button>
                 </Tip>
                 <Tip head="Classwork 👍 · +1" lines={[
@@ -221,7 +221,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
                     onClick={() => mark(star ? 'lpnone' : 'point')}><StarMark on={star} /></button>
                 </Tip>
                 <span className="cr-lane__popwrap">
-                  <Tip head="Extra work joker · +½ / +1" lines={[
+                  <Tip off={pop?.sid === s.id && pop.kind === 'extra'} head="Extra work joker · +½ / +1" lines={[
                     ...(extras ? here.filter((x) => x.kind === 'joker').map((x) => `+${fmtSteps(x.v)}${x.why && x.why !== 'Extra work' ? ` – ${x.why}` : ''}`) : ['None this lesson']),
                     `Jokers this run: ${fmtSteps(st.jokers || 0)}/${JOKER_CAP}`,
                     off ? 'Absent – can’t be marked' : 'Click: add one (with a note) – more than one is fine',
@@ -243,12 +243,12 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
                   </Tip>
                 </span>
                 <span className="cr-lane__popwrap">
-                <Tip head={`Yellow card · ${st.cardCount}/${CARD_PER_ONE}`} lines={[
+                <Tip off={pop?.sid === s.id && pop.kind === 'card'} head={`Yellow card · ${st.cardCount}/${CARD_PER_ONE}`} lines={[
                   card ? `Given this lesson${here.find((x) => x.kind === 'card')?.why ? ` · ${here.find((x) => x.kind === 'card').why}` : ''} – no classwork 👍` : 'Not given',
                   `Every ${CARD_PER_ONE}th yellow card = grade 1 for classwork${st.cardOnes ? ` (${st.cardOnes}× so far)` : ''}`,
                   `An excellence cancels one${st.cardsCancelled ? ` · ${st.cardsCancelled} cancelled so far` : ''}`,
                   'Never a step back – just no 👍 for this lesson',
-                  off ? 'Absent – can’t be marked' : card ? 'Click: remove' : 'Click: give – behaviour, late or missing equipment',
+                  off ? 'Absent – can’t be marked' : card ? 'Click: remove' : 'Click: give – behaviour, attitude, late or missing equipment',
                 ]}>
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__card ${card ? 'is-on' : ''}`} aria-label="Yellow card"
                     onClick={() => (card ? mark('lpnone') : setPop((p) => (p?.sid === s.id && p.kind === 'card' ? null : { sid: s.id, kind: 'card' })))}><CardMark on={card} />{st.cardCount > 0 && <i className={`cr-lane__cc ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-full' : ''}`}>{st.cardCount}/{CARD_PER_ONE}</i>}</button>
