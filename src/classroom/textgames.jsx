@@ -1035,7 +1035,200 @@ function SoundCode({ doc, day, onClose, onWin }) {
   )
 }
 
-const TOOLS = { gaptext: GappedText, order: SentenceOrder, dictogloss: Dictogloss, race: SentenceRace, auction: SentenceAuction, tennis: VerbTennis, stress: StressPatterns, chain: ChainStory, story3: ThreeMinuteStory, sound: SoundCode }
+// ───────────── Writing Challenge ─────────────
+// kisorsolt írásfeladat-kártya (műfaj, téma, bekezdésterv, kötelező szavak, kötőszavak, nyelvtan, Gold szinten twist),
+// visszaszámláló, a végén ön- és társértékelés a szempontrendszerrel
+const parseLevel = (t = '') => {
+  const words = t.match(/(\d+)\s*[–-]\s*(\d+)\s*words/)
+  return { words: words ? `${words[1]}–${words[2]}` : '', must: Number(t.match(/(\d+)\s*must-use/)?.[1] || 3), linkers: Number(t.match(/(\d+)\s*linkers/)?.[1] || 2), twist: /twist/i.test(t), mins: Number(t.match(/(\d+)\s*minutes/)?.[1] || 15) }
+}
+const planText = (x) => x.replace(/^\d+\s*[.)]?\s*/, '')
+const pickOne = (list, not = []) => { const pool = list.filter((x) => !not.includes(x)); return (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length ? pool : list).length)] }
+function WritingChallenge({ doc, day, onClose }) {
+  const [unit, setUnit] = useUnit(doc, day)
+  const [data] = useGameData(Math.max(1, unit))
+  const all = useMemo(() => data?.writing || [], [data])
+  const rub = data?.rubric
+  const [level, setLevel] = useKept('level', 'Silver')
+  const [only, setOnly] = useKept('only', false)
+  const [genre, setGenre] = useKept('genre', 'random') // a műfaj egysége (unit), vagy random
+  const [topic, setTopic] = useKept('topic', 'random')
+  const [card, setCard] = useKept('card', null)
+  const [mins, setMins] = useKept('mins', null)
+  const [stage, setStage] = useKept('stage', 'card') // card | check
+  const [burst, fire] = useBurst()
+  const N = Math.max(1, unit)
+  const open = all.filter((g) => (only ? g.unit === N : g.unit <= N))
+  useOnChange(only, () => { setGenre('random'); setTopic('random') })
+  useOnChange(N, () => { setGenre('random'); setTopic('random') })
+  useOnChange(genre, () => setTopic('random'))
+  const lv = (rub?.levels || []).find((x) => x.name === level)
+  const L = parseLevel(lv?.text)
+  const total = (mins || L.mins) * 60
+  const clock = useCountdown(total, () => { play('alarm'); fire('yes', 'Pens down!') })
+  const unitWords = useMemo(() => (data?.words || []).filter((w) => !w.x && w.w.length <= 22 && !/[/…(]/.test(w.w)), [data])
+  const own = all.find((g) => g.unit === N)
+  const linkersOf = (g, n) => {
+    const grp = pickOne(g.linkers)
+    const list = shuffle(grp?.items || [])
+    const rest = shuffle(g.linkers.filter((x) => x !== grp).flatMap((x) => x.items))
+    return { label: grp?.label || 'Linkers', items: [...list, ...rest].slice(0, n) }
+  }
+  const draw = () => {
+    const g = genre === 'random' ? pickOne(open) : open.find((x) => x.unit === genre) || pickOne(open)
+    if (!g) return
+    const t = topic !== 'random' && g.topics.includes(topic) ? topic : pickOne(g.topics)
+    setCard({ g, topic: t, words: shuffle(unitWords).slice(0, L.must), linkers: linkersOf(g, L.linkers), twist: L.twist ? pickOne(rub?.twists || []) : null, level, unit: N, grammar: own?.grammar || g.grammar, also: g.unit !== N ? g.grammar : null })
+    setStage('card'); clock.reset(); play('pick')
+  }
+  const reroll = (what, k) => {
+    play('tick')
+    setCard((c) => {
+      if (what === 'topic') return { ...c, topic: pickOne(c.g.topics, [c.topic]) }
+      if (what === 'twist') return { ...c, twist: pickOne(rub?.twists || [], [c.twist]) }
+      if (what === 'word') { const nw = pickOne(unitWords.filter((w) => !c.words.some((x) => x.w === w.w))); return nw ? { ...c, words: c.words.map((w, i) => (i === k ? nw : w)) } : c }
+      if (what === 'linker') {
+        const grp = c.g.linkers.find((x) => x.label === c.linkers.label) || c.g.linkers[0]
+        const pool = [...grp.items, ...c.g.linkers.flatMap((x) => x.items)].filter((x) => !c.linkers.items.includes(x))
+        return pool.length ? { ...c, linkers: { ...c.linkers, items: c.linkers.items.map((x, i) => (i === k ? pickOne(pool) : x)) } } : c
+      }
+      return c
+    })
+  }
+  const Re = ({ what, k, label }) => <button className="cr-wc__re" onClick={() => reroll(what, k)} aria-label={`New ${label}`} title={`New ${label}`}>↻</button>
+
+  if (!card) {
+    const gsel = genre === 'random' ? null : open.find((x) => x.unit === genre)
+    return (
+      <FullScreen color="#24603A" onClose={onClose} className="cr-cm cr-tx cr-wc">
+        <div className="cr-cm__setup">
+          <Head art="writing" title="Writing Challenge" lead="Draw a writing card, write on paper against the clock – then check your text with the rubric." />
+          <Chips label="Unit" items={unitItems.filter(([u]) => u > 0)} on={N} set={setUnit} />
+          <div className="cr-wc__levels">
+            {(rub?.levels || []).map((x) => (
+              <button key={x.name} className={`is-${x.name.toLowerCase()}${level === x.name ? ' is-on' : ''}`} onClick={() => { setLevel(x.name); setMins(null) }}>
+                <b>{x.name}</b><span>{x.text}</span>
+              </button>
+            ))}
+          </div>
+          <div className="cr-cm__row">
+            <span className="cr-cm__lbl">Genre</span>
+            <select className="cr-tx__select" value={genre} onChange={(e) => setGenre(e.target.value === 'random' ? 'random' : Number(e.target.value))}>
+              <option value="random">🎲 Random ({open.length} unlocked)</option>
+              {open.map((g) => <option key={g.unit} value={g.unit}>Unit {g.unit} · {g.genre}</option>)}
+            </select>
+            <button className={`cr-cm__chip${only ? ' is-on' : ''}`} onClick={() => setOnly((o) => !o)}>Only this unit</button>
+          </div>
+          {gsel && (
+            <div className="cr-cm__row">
+              <span className="cr-cm__lbl">Topic</span>
+              <select className="cr-tx__select" value={topic} onChange={(e) => setTopic(e.target.value)}>
+                <option value="random">🎲 Random topic</option>
+                {gsel.topics.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+          )}
+          <button className="cr-cm__go" disabled={!open.length || !rub} onClick={draw}>{data ? '🎴 Draw challenge' : 'Loading…'}</button>
+        </div>
+      </FullScreen>
+    )
+  }
+
+  const g = card.g
+  const CL = parseLevel((rub?.levels || []).find((x) => x.name === card.level)?.text)
+  if (stage === 'check') {
+    const peer = (rub?.peer?.[0]?.text || '').split(' | ')
+    return (
+      <FullScreen color="#24603A" onClose={onClose} className="cr-cm cr-tx cr-wc">
+        <div className="cr-tx__play is-wide">
+          <p className="cr-tx__top">Check your writing · {g.genre}</p>
+          <div className="cr-wc__check">
+            <section className="cr-wc__panel">
+              <h3>Rubric <small>/ {(rub?.rubric || []).length * 2}</small></h3>
+              <table className="cr-wc__rubric"><tbody>
+                {(rub?.rubric || []).map((r) => (
+                  <tr key={r.name}><th>{r.name}</th>{r.text.split(' | ').map((t, k) => <td key={k}><b>{k}</b>{t.replace(/^\d\s*[–-]\s*/, '')}</td>)}</tr>
+                ))}
+              </tbody></table>
+            </section>
+            <section className="cr-wc__panel">
+              <h3>Challenge</h3>
+              <ul className="cr-wc__ticks">
+                {card.words.map((w) => <li key={w.w}>☐ {w.w}</li>)}
+                {card.linkers.items.map((x) => <li key={x}>☐ {x}</li>)}
+                {card.twist && <li>☐ Twist: {card.twist}</li>}
+              </ul>
+              <h3>{g.genre} – checklist</h3>
+              <ul className="cr-wc__ticks">{g.check.map((x) => <li key={x}>☐ {x}</li>)}</ul>
+            </section>
+            <section className="cr-wc__panel is-peer">
+              <h3>Two stars and a wish</h3>
+              {peer.map((x, k) => <p key={k}><span>{k < 2 ? '⭐' : '🪄'}</span>{x.replace(/^(Star \d|Wish):\s*/, '')}</p>)}
+              <small>Swap papers with your partner. Score with the rubric, then write two stars and a wish.</small>
+            </section>
+          </div>
+          <div className="cr-cm__btns">
+            <button className="cr-tx__soft" onClick={() => setStage('card')}>‹ Back to the card</button>
+            <button className="cr-cm__ghost" onClick={() => { clock.pause(); setCard(null) }}>New challenge</button>
+          </div>
+        </div>
+      </FullScreen>
+    )
+  }
+  return (
+    <FullScreen color="#24603A" onClose={onClose} className="cr-cm cr-tx cr-wc">
+      <div className="cr-wc__card">
+        <header className="cr-wc__head">
+          <div>
+            <span className={`cr-wc__lv is-${card.level.toLowerCase()}`}>{card.level}</span>
+            <span className="cr-wc__genre">{g.genre}</span>
+            <span className={`cr-wc__style is-${g.style}`}>{g.style}</span>
+          </div>
+          <h2>{card.topic}<Re what="topic" label="topic" /></h2>
+          <p className="cr-wc__len">{CL.words} words · {g.plan.length} paragraphs</p>
+        </header>
+        <div className="cr-wc__body">
+          <section>
+            <h3>Paragraph plan</h3>
+            <ol className="cr-wc__plan">{g.plan.map((x, k) => <li key={k}>{planText(x)}</li>)}</ol>
+            <h3>Grammar to use</h3>
+            <p className="cr-wc__gram">{card.grammar}</p>
+            {card.also && <p className="cr-wc__also"><b>Also useful:</b> {card.also}</p>}
+          </section>
+          <section>
+            <h3>Must-use words</h3>
+            <div className="cr-wc__chips">{card.words.map((w, k) => <span key={k} className="cr-wc__w">{w.w}<small>{w.hu}</small><Re what="word" k={k} label="word" /></span>)}</div>
+            <h3>{card.linkers.label}</h3>
+            <div className="cr-wc__chips">{card.linkers.items.map((x, k) => <span key={k} className="cr-wc__l">{x}<Re what="linker" k={k} label="linker" /></span>)}</div>
+            {card.twist && (
+              <motion.div className="cr-wc__twist" initial={{ rotate: -4, scale: 0.8, opacity: 0 }} animate={{ rotate: -1.5, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.3 }}>
+                <b>🌀 Twist</b><span>{card.twist}</span><Re what="twist" label="twist" />
+              </motion.div>
+            )}
+          </section>
+        </div>
+      </div>
+      <div className="cr-wc__timer">
+        <Clock left={clock.left} total={total} />
+        <div>
+          {clock.run ? <button className="cr-tx__soft" onClick={clock.pause}>Pause</button> : <button className="cr-cm__go" onClick={clock.start}>{clock.left === total ? `▶ Start ${total / 60} min` : clock.left === 0 ? '↻ Again' : '▶ Go on'}</button>}
+          {!clock.run && clock.left === total && (
+            <span className="cr-wc__mins">
+              <button onClick={() => setMins(Math.max(5, total / 60 - 1))} aria-label="One minute less">−</button>
+              <button onClick={() => setMins(Math.min(45, total / 60 + 1))} aria-label="One minute more">+</button>
+            </span>
+          )}
+          {clock.left !== total && <button className="cr-cm__ghost" onClick={clock.reset}>Reset</button>}
+        </div>
+        <button className="cr-tx__soft" onClick={() => setStage('check')}>✓ Check</button>
+        <button className="cr-cm__ghost" onClick={() => { clock.pause(); setCard(null) }}>Settings</button>
+      </div>
+      {burst}
+    </FullScreen>
+  )
+}
+
+const TOOLS = { gaptext: GappedText, order: SentenceOrder, dictogloss: Dictogloss, race: SentenceRace, auction: SentenceAuction, tennis: VerbTennis, stress: StressPatterns, chain: ChainStory, story3: ThreeMinuteStory, sound: SoundCode, writing: WritingChallenge }
 export function TextGameTool({ mode, ...props }) {
   const T = TOOLS[mode] || GappedText
   return <T {...props} />

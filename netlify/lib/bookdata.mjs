@@ -11308,6 +11308,426 @@ export const MINIMAL_PAIRS = [
 }
 ]
 
+// Writing Challenge: unitonként egy műfaj (a Student’s Book x.9 Writing leckéje alapján)
+export const WRITING_CHALLENGES = [
+{
+"unit": 1,
+"l": "1.9",
+"page": "SB p. 17",
+"genre": "A description of an attraction",
+"style": "neutral",
+"plan": [
+"1 general description",
+"2 positive points",
+"3 negative points",
+"4 conclusion"
+],
+"linkers": [
+{
+"label": "Positive",
+"items": [
+"amazing",
+"spectacular",
+"ancient",
+"beautiful",
+"exciting",
+"famous"
+]
+},
+{
+"label": "Negative",
+"items": [
+"crowded",
+"boring",
+"expensive",
+"noisy"
+]
+},
+{
+"label": "Linkers",
+"items": [
+"and",
+"but",
+"also",
+"because",
+"so"
+]
+}
+],
+"grammar": "past simple (your visit) + present simple (the place)",
+"topics": [
+"a castle you visited",
+"a museum or exhibition",
+"a national park or lake",
+"a theme park or zoo",
+"an attraction in your town",
+"the best place you visited on a school trip"
+],
+"check": [
+"four paragraphs",
+"a title",
+"positive and negative adjectives (at least two in each paragraph)",
+"correct verb forms"
+]
+},
+{
+"unit": 2,
+"l": "2.9",
+"page": "SB p. 31",
+"genre": "A short forum post about an event",
+"style": "informal",
+"plan": [
+"1 set the scene",
+"2 what happened",
+"3 what happened in the end"
+],
+"linkers": [
+{
+"label": "Sequencing",
+"items": [
+"first of all",
+"then",
+"next",
+"after that",
+"later",
+"finally",
+"in the end"
+]
+},
+{
+"label": "Time",
+"items": [
+"one evening",
+"while",
+"when",
+"suddenly"
+]
+}
+],
+"grammar": "past simple + past continuous",
+"topics": [
+"a surprising visitor in your garden",
+"a noisy party next door",
+"an ambulance or fire engine in your street",
+"a neighbours' clean-up day",
+"a power cut in your block",
+"a lost pet in your neighbourhood"
+],
+"check": [
+"three paragraphs",
+"a title",
+"past simple for actions, past continuous for the scene",
+"a variety of sequencing expressions"
+]
+},
+{
+"unit": 3,
+"l": "3.9",
+"page": "SB p. 43",
+"genre": "An opinion blog",
+"style": "neutral",
+"plan": [
+"1 your opinion",
+"2 argument 1 + explanation/example",
+"3 argument 2 + explanation/example",
+"4 argument 3 + explanation/example",
+"5 personal comment and opinion again"
+],
+"linkers": [
+{
+"label": "Opinion",
+"items": [
+"I believe",
+"In my opinion",
+"It seems to me that",
+"Personally, I think",
+"I'm sure that"
+]
+},
+{
+"label": "Adding",
+"items": [
+"Firstly",
+"Secondly",
+"Also",
+"What's more",
+"For example"
+]
+}
+],
+"grammar": "quantifiers (much, many, a lot of, a few, a little) + modals of obligation (have to, must, don't have to)",
+"topics": [
+"Should teenagers do their own food shopping?",
+"Should PE be every day?",
+"Should schools ban fizzy drinks?",
+"Is it OK to eat fast food once a week?",
+"Should students have a nap at school?",
+"Is walking to school better than taking the bus?"
+],
+"check": [
+"opinion in paragraph 1",
+"one main point in each argument paragraph",
+"each main point explained (why? example? result?)",
+"personal comment and opinion at the end"
+]
+},
+{
+"unit": 4,
+"l": "4.9",
+"page": "SB p. 57",
+"genre": "A reply to an online post",
+"style": "informal",
+"plan": [
+"1 greet and react to the post",
+"2 idea 1: why + what to do there",
+"3 idea 2: why + what to do there",
+"4 friendly ending"
+],
+"linkers": [
+{
+"label": "Advice",
+"items": [
+"You should",
+"Why don't you … ?",
+"I'd recommend",
+"Don't miss …"
+]
+},
+{
+"label": "Opinion / experience",
+"items": [
+"I think",
+"I loved",
+"It's worth visiting"
+]
+},
+{
+"label": "Pronouns",
+"items": [
+"it",
+"they",
+"them",
+"there"
+]
+}
+],
+"grammar": "comparatives and superlatives ; too / enough",
+"topics": [
+"@Evie: I moved here last month. What can I do when it rains?",
+"@Tom: Where can I go to see nature near here?",
+"@Lara: It's too hot this week! Any cool places to go?",
+"@Max: What's the best place for a winter weekend near here?",
+"@Zsófi: My cousin is visiting. What should we see in our town?"
+],
+"check": [
+"reply to the person directly",
+"advice on a few places",
+"your opinion or experience",
+"informal style",
+"pronouns instead of repeating nouns"
+]
+},
+{
+"unit": 5,
+"l": "5.9",
+"page": "SB p. 69",
+"genre": "A 'for and against' blog post",
+"style": "neutral",
+"plan": [
+"1 introduce the topic",
+"2 arguments for",
+"3 arguments against",
+"4 your opinion"
+],
+"linkers": [
+{
+"label": "Contrast",
+"items": [
+"although",
+"but",
+"however",
+"on the one hand",
+"on the other hand"
+]
+},
+{
+"label": "Opinion",
+"items": [
+"In my opinion",
+"I think"
+]
+},
+{
+"label": "Concluding",
+"items": [
+"All in all",
+"To sum up"
+]
+}
+],
+"grammar": "future tenses (will, going to, present continuous) + zero and first conditionals",
+"topics": [
+"abolishing grades",
+"allowing mobiles in lessons",
+"study-from-home days",
+"homeschooling",
+"a four-day school week",
+"no homework at weekends"
+],
+"check": [
+"four clear paragraphs",
+"arguments for and against",
+"future forms and conditionals",
+"linkers of contrast with correct commas"
+]
+},
+{
+"unit": 6,
+"l": "6.9",
+"page": "SB p. 83",
+"genre": "An informal email: giving news",
+"style": "informal",
+"plan": [
+"1 opening + why you're writing",
+"2 the news: what happened, when",
+"3 how you feel and what will happen next",
+"4 closing"
+],
+"linkers": [
+{
+"label": "Opening",
+"items": [
+"How are you?",
+"It was great to hear from you.",
+"Sorry I haven't written for so long, but …"
+]
+},
+{
+"label": "Closing",
+"items": [
+"Well, that's all for now.",
+"Write back soon.",
+"Hope to hear from you soon!",
+"All the best / Take care"
+]
+}
+],
+"grammar": "present perfect (just, already, yet, ever, never) + past simple",
+"topics": [
+"you've got a new pet",
+"your family is hosting an exchange student",
+"you've passed an important exam",
+"you've joined a new club or team",
+"you've moved house",
+"something funny happened at a family celebration"
+],
+"check": [
+"the news and how you feel about it",
+"informal style",
+"correct tenses (present perfect vs past simple)",
+"phrases for starting and finishing an email"
+]
+},
+{
+"unit": 7,
+"l": "7.9",
+"page": "SB p. 95",
+"genre": "A report making a recommendation",
+"style": "formal",
+"plan": [
+"1 Introduction: the aim",
+"2 what it is like",
+"3 why it is useful",
+"4 Conclusion: recommendation (each paragraph with a heading)"
+],
+"linkers": [
+{
+"label": "Introduction",
+"items": [
+"The aim of this report is to …"
+]
+},
+{
+"label": "Description",
+"items": [
+"The show / website I would like to recommend is …"
+]
+},
+{
+"label": "Reasons",
+"items": [
+"One of the best things about it is …",
+"It is useful because …"
+]
+},
+{
+"label": "Conclusion",
+"items": [
+"Overall, I would recommend …",
+"I strongly recommend it to …"
+]
+}
+],
+"grammar": "present simple passive (is made, are used) + second conditional",
+"topics": [
+"a TV show you learned something from",
+"a useful website for students",
+"an app for learning English",
+"a science YouTube channel",
+"a podcast for teenagers",
+"a useful invention for your classroom"
+],
+"check": [
+"four clear paragraphs",
+"a heading for each paragraph",
+"the aim in the introduction",
+"a recommendation in the conclusion",
+"formal style"
+]
+},
+{
+"unit": 8,
+"l": "8.9",
+"page": "SB p. 109",
+"genre": "An application email for a summer job",
+"style": "formal",
+"plan": [
+"1 Dear Sir or Madam + which job, where you saw it",
+"2 your experience",
+"3 your personal qualities and interests",
+"4 when you're available + closing"
+],
+"linkers": [
+{
+"label": "Formal",
+"items": [
+"I am writing to apply for …",
+"I have experience in …",
+"I am confident that I will be able to …",
+"I am available for an interview …",
+"I look forward to hearing from you.",
+"Yours faithfully"
+]
+}
+],
+"grammar": "past perfect / past simple for experience ; formal vocabulary (no contractions)",
+"topics": [
+"activity leader at a summer camp",
+"lifeguard at a swimming pool",
+"shop assistant in a bookshop",
+"café staff at a festival",
+"dog walker for a family",
+"tour guide for young tourists"
+],
+"check": [
+"experience, qualities and interests",
+"formal style, no short forms (I'm → I am)",
+"email layout (greeting, paragraphs, closing)",
+"appropriate vocabulary"
+]
+}
+]
+
 // Writing Challenge: szintek, értékelési szempontok, pipálható listák, társértékelés, twist kártyák
 export const WRITING_RUBRIC = {
 "levels": [
