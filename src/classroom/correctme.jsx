@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
+import { useKept, useOnChange } from './gamesave.jsx'
 import { FullScreen } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
@@ -16,17 +17,17 @@ const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
 export function CorrectMeTool({ doc, day, onClose, onWin }) {
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
-  const [unit, setUnit] = useState(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
+  const [unit, setUnit] = useKept('unit', now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
   const [data] = useGameData(unit)
   const bank = useMemo(() => data?.grammar || [], [data])
   const lessons = [...new Set(bank.map((g) => g.l))]
-  const [off, setOff] = useState([]) // kikapcsolt leckék
-  const [count, setCount] = useState(10)
-  const [deck, setDeck] = useState(null) // [{ g, wrong }]
-  const [i, setI] = useState(0)
+  const [off, setOff] = useKept('off', []) // kikapcsolt leckék
+  const [count, setCount] = useKept('count', 10)
+  const [deck, setDeck] = useKept('deck', null) // [{ g, wrong }]
+  const [i, setI] = useKept('i', 0)
   // 0: szavazás (Right or wrong?) · 1: válasz · 2: javítás (csak hibásnál)
-  const [shown, setShown] = useState(0)
-  useEffect(() => { setOff([]) }, [unit])
+  const [shown, setShown] = useKept('shown', 0)
+  useOnChange(unit, () => setOff([]))
 
   const start = () => {
     const pool = shuffle(bank.filter((g) => !off.includes(g.l))).slice(0, count)

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useKept, useOnChange } from './gamesave.jsx'
 import Avatar from './Avatar.jsx'
 import { FullScreen } from './ui.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
@@ -55,19 +56,19 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
   // a unit: a mai unit, ha van; különben a legutóbb elkezdett
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
-  const [unit, setUnit] = useState(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
+  const [unit, setUnit] = useKept('unit', now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
   const [data, err] = useGameData(unit)
   // csapatok: a mentett csoportok (ha 2–6 van), különben sorsolás
   const saved = (doc.groups || []).filter((g) => (g.ids || []).length)
-  const [source, setSource] = useState(saved.length >= 2 && saved.length <= 6 ? 'saved' : 'draw')
-  const [count, setCount] = useState(Math.min(4, Math.max(2, Math.round(present.length / 5))))
-  const [drawn, setDrawn] = useState(() => makeGroupsByCount(present.map((s) => s.id), count))
-  useEffect(() => { setDrawn(makeGroupsByCount(present.map((s) => s.id), count)) }, [count, present])
+  const [source, setSource] = useKept('source', saved.length >= 2 && saved.length <= 6 ? 'saved' : 'draw')
+  const [count, setCount] = useKept('count', Math.min(4, Math.max(2, Math.round(present.length / 5))))
+  const [drawn, setDrawn] = useKept('drawn', () => makeGroupsByCount(present.map((s) => s.id), count))
+  useOnChange(count, () => setDrawn(makeGroupsByCount(present.map((s) => s.id), count)))
   const teamsNow = (source === 'saved' ? saved.map((g) => g.ids) : drawn).slice(0, 6)
     .map((ids, i) => ({ id: i, name: `Team ${COLORS[i][0]}`, color: COLORS[i][1], ids: ids.filter((id) => byId[id] && !isAbsent(doc, id, day)), score: 0 }))
 
-  const [set, setSet] = useState('mix') // book: a könyvi Jeopardy-sor · mix: minden játékra új tábla
-  const [game, setGame] = useState(null) // { teams, qs, turn, done, q: {cat, pts, ...}, ended }
+  const [set, setSet] = useKept('set', 'mix') // book: a könyvi Jeopardy-sor · mix: minden játékra új tábla
+  const [game, setGame] = useKept('game', null) // { teams, qs, turn, done, q: {cat, pts, ...}, ended }
 
   if (!game) {
     return (
@@ -110,7 +111,7 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
       </FullScreen>
     )
   }
-  return <Board data={data} game={game} setGame={setGame} byId={byId} students={doc.students} onWin={onWin} onClose={onClose} />
+  return <Board data={data || { n: unit, title: '' }} game={game} setGame={setGame} byId={byId} students={doc.students} onWin={onWin} onClose={onClose} />
 }
 
 function Board({ data, game, setGame, byId, students, onWin, onClose }) {

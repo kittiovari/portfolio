@@ -95,7 +95,7 @@ export default async (req, context) => {
         period: pIdx,
         title: String(p.title || ''),
         // a Warmerből (fix lépés vagy warmer-címkés feladat) a diákok csak a címet látják – a részletek nem mennek ki
-        items: (p.items || []).map(normItem).filter(keep).map(resolve)
+        items: (p.items || []).map(normItem).filter(keep).map(resolve).map(({ game, ...it }) => it) // a mentett játékállapot (megoldásokkal) a diákokhoz nem megy ki
           .map((it) => (it.role === 'warmer' || it.tags?.includes('warmer') ? { ...it, activity: '', equipment: '', resources: [] } : it))
           .filter((it) => !(it.role === 'warmer' || it.tags?.includes('warmer')) || (it.aim || '').trim())
           .map((it) => ({

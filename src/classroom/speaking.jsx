@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useKept, useOnChange } from './gamesave.jsx'
 import { motion } from 'framer-motion'
 import { FullScreen, play } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
@@ -29,15 +30,15 @@ const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' 
 export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initialMode }) {
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
   const [brave, setBrave] = useState(() => new Set(braveDone)) // ezen az órán már kapott „Be brave” +½-et
-  const [vol, setVol] = useState(null)
+  const [vol, setVol] = useKept('vol', null)
   const giveBrave = () => { if (!vol || brave.has(vol)) return; onWin?.([vol], 'Be brave · Volunteer speaking'); setBrave((b) => new Set([...b, vol])); play('positive') }
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
-  const [unit, setUnit] = useState(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
+  const [unit, setUnit] = useKept('unit', now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
   const [data] = useGameData(unit)
-  const [own, setOwn] = useState([])
+  const [own, setOwn] = useKept('own', [])
   const topics = [...(data?.topics || []), ...own]
-  const [topic, setTopic] = useState('')
+  const [topic, setTopic] = useKept('topic', '')
   const seen = useRef(new Set())
   const spin = () => {
     const pool = topics.filter((t) => !seen.current.has(t) && t !== topic)
@@ -46,20 +47,22 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
     const t = list[Math.floor(Math.random() * list.length)]
     if (t) { seen.current.add(t); setTopic(t); play('pick') }
   }
-  useEffect(() => { setTopic(''); seen.current.clear() }, [unit])
+  useOnChange(unit, () => { setTopic(''); seen.current.clear() })
   useEffect(() => { if (!topic && data?.topics?.length) { const t = data.topics[Math.floor(Math.random() * data.topics.length)]; seen.current.add(t); setTopic(t) } }, [data, topic])
 
   // „Try to use:” – 6 szó a unit szólistájából
-  const [tryOn, setTryOn] = useState(false)
+  const [tryOn, setTryOn] = useKept('tryOn', false)
   const [trySeed, setTrySeed] = useState(0)
-  const tryWords = useMemo(() => [...(data?.words || []).filter((w) => !w.x)].sort(() => Math.random() - 0.5).slice(0, 6),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, trySeed])
+  const [tryWords, setTryWords] = useKept('tryWords', [])
+  const pickTry = () => [...(data?.words || []).filter((w) => !w.x)].sort(() => Math.random() - 0.5).slice(0, 6)
+  useEffect(() => { if (data && !tryWords.length) setTryWords(pickTry()) }, [data, tryWords.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  useOnChange(trySeed, () => setTryWords(pickTry()))
+  useOnChange(unit, () => setTryWords([]))
 
-  const [mode, setMode] = useState(() => MODES.find((m) => m.id === initialMode) || MODES[0])
-  const [pairTime, setPairTime] = useState(60)
-  const [round, setRound] = useState(0)
-  const [who, setWho] = useState('A') // páros mód: ki beszél
+  const [mode, setMode] = useKept('mode', () => MODES.find((m) => m.id === initialMode) || MODES[0])
+  const [pairTime, setPairTime] = useKept('pairTime', 60)
+  const [round, setRound] = useKept('round', 0)
+  const [who, setWho] = useKept('who', 'A') // páros mód: ki beszél
   const [left, setLeft] = useState(60)
   const [running, setRunning] = useState(false)
   const [flash, setFlash] = useState(null) // 'swap' | 'done' | 'switch'

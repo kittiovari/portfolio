@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useKept, useOnChange, useRestored } from './gamesave.jsx'
 import { Art } from './art.jsx'
 import { useBurst } from './celebrate.jsx'
 import { FullScreen, play } from './ui.jsx'
@@ -47,15 +48,15 @@ function Gapped({ w }) {
 export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 0 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
-  const [unit, setUnit] = useState(now >= 0 && now <= 8 ? now : units[units.length - 1] || 1)
+  const [unit, setUnit] = useKept('unit', now >= 0 && now <= 8 ? now : units[units.length - 1] || 1)
   const [data] = useGameData(unit)
   const [prev] = useGameData(unit > 0 ? unit - 1 : null)
-  const [mode, setMode] = useState(() => MODES.find((m) => m.id === initialMode) || MODES[0])
-  const [booster, setBooster] = useState(false)
-  const [mix, setMix] = useState(false)
+  const [mode, setMode] = useKept('mode', () => MODES.find((m) => m.id === initialMode) || MODES[0])
+  const [booster, setBooster] = useKept('booster', false)
+  const [mix, setMix] = useKept('mix', false)
   const lessons = [...new Set((data?.words || []).map((w) => w.l))]
-  const [off, setOff] = useState([])
-  useEffect(() => { setOff([]) }, [unit])
+  const [off, setOff] = useKept('off', [])
+  useOnChange(unit, () => setOff([]))
   const pool = useMemo(() => {
     const mine = (data?.words || []).filter((w) => !off.includes(w.l) && (booster || !w.x))
     const old = mix ? (prev?.words || []).filter((w) => !w.x) : []
@@ -65,26 +66,36 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   // Kim's game: csak (egyszavas) főnevek – ezeket könnyű megjegyezni; Anagrams: többszavas kifejezések nélkül
   const usable = useMemo(() => (mode.id === 'kim' ? pool.filter((w) => w.c === 'noun' && !clean(w.w).includes(' '))
     : mode.id === 'anagram' ? pool.filter((w) => !clean(w.w).includes(' ')) : pool), [pool, mode])
-  const [words, setWords] = useState([])
-  const [open, setOpen] = useState({}) // felfedett elemek
-  const [hints, setHints] = useState(false) // magyar jelentések a lista alatt
+  const [words, setWords] = useKept('words', [])
+  const [open, setOpen] = useKept('open', {}) // felfedett elemek
+  const [hints, setHints] = useKept('hints', false) // magyar jelentések a lista alatt
   const deal = () => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show') }
   // Kim's game / bingo / mystery állapota
-  const [stage, setStage] = useState('show')
-  const [gone, setGone] = useState([]) // Kim's game: az eltüntetett szavak
-  const [take, setTake] = useState(1) // egyszerre hány szó tűnjön el (1–3)
-  const [round, setRound] = useState(1)
-  const [called, setCalled] = useState([])
-  const [letters, setLetters] = useState(0)
+  const [stage, setStage] = useKept('stage', 'show')
+  const [gone, setGone] = useKept('gone', []) // Kim's game: az eltüntetett szavak
+  const [take, setTake] = useKept('take', 1) // egyszerre hány szó tűnjön el (1–3)
+  const [round, setRound] = useKept('round', 1)
+  const [called, setCalled] = useKept('called', [])
+  const [letters, setLetters] = useKept('letters', 0)
   // bingo iránya: HU→EN (magyarul mondom, angolt húznak ki) · EN→HU · Definition→EN (az angol definíció oszlopból, ha már megvan)
-  const [dir, setDir] = useState('hu')
-  const [hideCalled, setHideCalled] = useState(false)
+  const [dir, setDir] = useKept('dir', 'hu')
+  const [hideCalled, setHideCalled] = useKept('hideCalled', false)
   const [burst, fire] = useBurst()
   const [srcOpen, setSrcOpen] = useState(false) // a szóforrás panelje (unit, leckék, booster)
   const hasDefs = usable.some((w) => w.d)
   const onCard = (w) => (dir === 'en' ? w.hu : clean(w.w)) // ezt írják a füzetbe
   const clue = (w) => (dir === 'en' ? clean(w.w) : dir === 'def' ? w.d || '—' : w.hu) // ezt mondom / vetítem
-  useEffect(() => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show'); setGone([]); setRound(1); setCalled([]); setLetters(0) }, [usable, mode])
+  // visszatöltött állapotnál az adatok megérkezéséig nem osztunk új szavakat
+  const restoring = useRef(useRestored())
+  const dealt = useRef(null) // csak akkor osztunk újra, ha a szókészlet vagy a játék tényleg változott
+  useEffect(() => {
+    const sig = `${mode.id}|${usable.map((w) => w.w).join(',')}`
+    if (dealt.current === sig) return
+    dealt.current = sig
+    if (restoring.current) { if (data && (unit === 0 || prev)) restoring.current = false; return }
+    setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show'); setGone([]); setRound(1); setCalled([]); setLetters(0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [usable, mode.id])
 
   const reveal = (k) => setOpen((o) => ({ ...o, [k]: true }))
   const next = () => { setWords(shuffle(usable.filter((w) => !words.includes(w))).slice(0, mode.n)); setOpen({}); setLetters(0) }

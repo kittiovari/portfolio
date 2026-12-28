@@ -32,6 +32,9 @@ export const GAMES = [
   { id: 'chain', label: 'Chain story', note: 'One sentence each – keep the tense, use the words', art: 'creative', tool: 'text', mode: 'chain', skills: ['speaking', 'grammar'] },
   { id: 'story3', label: '3-minute story', note: 'Three words, three minutes – write in pairs', art: 'writing', tool: 'text', mode: 'story3', skills: ['writing', 'vocabulary'] },
 ]
+// a játék neve (a mentett tervlépéshez)
+export const gameLabel = (tool, mode) => (GAMES.find((g) => g.tool === tool && (g.mode || null) === (mode || null)) || GAMES.find((g) => g.tool === tool))?.label || 'Game'
+export const gameArt = (tool, mode) => (tool === 'quiz' ? 'writing' : (GAMES.find((g) => g.tool === tool && (g.mode || null) === (mode || null)) || GAMES.find((g) => g.tool === tool))?.art || 'trophy')
 // a területek sorrendje és rövid leírása; csak az jelenik meg, amelyikhez van játék
 const SKILLS = [
   { id: 'vocabulary', art: 'vocabulary', sub: 'Words of the unit' },

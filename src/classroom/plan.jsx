@@ -21,6 +21,8 @@ import { InlineText, InlineNote, InlineMinutes, TagPicker, AddRes } from './inli
 import { SyllabusPlanner } from './syllabus.jsx'
 import { PrepSheet } from './prep.jsx'
 import { QuizBuilder } from './quizbuilder.jsx'
+import { gameArt } from './games.jsx'
+import { GameSave } from './gamesave.jsx'
 import { MethodBank, itemFromMethod } from './methodbank.jsx'
 import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas } from './model.js'
 import { LessonNotes } from './notes.jsx'
@@ -1140,7 +1142,7 @@ function QuickAdd({ onAdd, onFiles }) {
   )
 }
 
-export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onOrgChange, onLessonChange = null, onRunBoard = null }) {
+export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeAttendance, onMakeGroups, work = null, onReviewExtra, onRunSteps, onQuizlet, onOpenQuizlet, onOrgChange, onLessonChange = null, onRunBoard = null, onRunGame = null }) {
   const today = dayKey()
   const nowKey = nextLessonKey(doc)
   const planned = plannedKeys(doc)
@@ -1167,7 +1169,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
   const setBoardPlan = (fn) => update((d) => ({ ...d, plans: { ...(d.plans || {}), [key]: withSkeleton(fn(withSkeleton(getPlan(d, key)))) } }))
   const [undo, setUndo] = useState(null) // { key, itemId, title, to | bank } – az imént áttolt / gyűjteménybe tett feladat
   const [bankOpen, setBankOpen] = useState(false)
-  const [quizOpen, setQuizOpen] = useState(false) // Quiz builder: szódolgozat / nyelvtani röpdolgozat
+  const [quizOpen, setQuizOpen] = useState(false) // Quiz builder (true, vagy a tervből: { saved, itemId }): szódolgozat / nyelvtani röpdolgozat
   const [prepOpen, setPrepOpen] = useState(false) // felkészülés: a lecke szavai, tipikus hibák, kereső
   const [mbOpen, setMbOpen] = useState(null) // módszertár: { mode: 'fill', id } a warmer kártyáról, { mode: 'add' } az eszköztárról
   // a kártyák alapból kompaktak; a részletek a kártyán belüli „Show more” gombbal nyílnak
@@ -1302,7 +1304,11 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
         }}><Icon.plus /></button>
       </div>
       {bankOpen && <BankSheet doc={doc} update={update} lessonKey={key} onClose={() => setBankOpen(false)} />}
-      {quizOpen && <QuizBuilder doc={doc} update={update} lessonKey={key} unitNow={Number(String(unitOn(doc, String(key || '').slice(0, 10))?.name || '').match(/\d+/)?.[0]) || null} onClose={() => setQuizOpen(false)} />}
+      {quizOpen && (
+        <GameSave key={`quiz-${quizOpen.itemId || ''}`} doc={doc} update={update} lessonKey={key} itemId={quizOpen.itemId || null} saved={quizOpen.saved || null} tool="quiz" label={(m, st) => st.quiz?.name || `${st.kind || 'Vocabulary'} quiz`}>
+          <QuizBuilder doc={doc} update={update} lessonKey={key} unitNow={Number(String(unitOn(doc, String(key || '').slice(0, 10))?.name || '').match(/\d+/)?.[0]) || null} onClose={() => setQuizOpen(false)} />
+        </GameSave>
+      )}
       {prepOpen && key && <PrepSheet doc={doc} lessonKey={key} onClose={() => setPrepOpen(false)} />}
       {mbOpen && key && (
         <MethodBank doc={doc} lessonKey={key} mode={mbOpen.mode} initialType={mbOpen.mode === 'fill' ? 'warmer' : null} onClose={() => setMbOpen(null)}
@@ -1399,6 +1405,12 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                   {!it.moved && it.board?.text && (
                     <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light cr-lcard__board" onClick={() => onRunBoard?.({ text: it.board.text, secs: it.board.secs || 0, key, itemId: it.id })} title={it.board.text}>
                       <Icon.board />Board{it.board.secs ? ` · ${Math.floor(it.board.secs / 60)}:${String(it.board.secs % 60).padStart(2, '0')}` : ''}
+                    </button>
+                  )}
+                  {/* a játékokból mentett állapot – ugyanúgy nyílik meg újra */}
+                  {!it.moved && it.game && (
+                    <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light cr-lcard__board" onClick={() => (it.game.tool === 'quiz' ? setQuizOpen({ saved: it.game.state, itemId: it.id }) : onRunGame?.({ game: it.game, key, itemId: it.id }))} title={`Open ${it.game.label} as saved`}>
+                      <Art name={gameArt(it.game.tool, it.game.mode)} className="cr-art cr-art--xs" />{it.game.label}
                     </button>
                   )}
                   {!it.moved && it.role !== 'attendance' && it.role !== 'reflection' && it.role !== 'extra' && (

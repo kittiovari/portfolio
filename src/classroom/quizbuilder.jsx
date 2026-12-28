@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useKept } from './gamesave.jsx'
 import { createPortal } from 'react-dom'
 import Avatar from './Avatar.jsx'
 import { Art } from './art.jsx'
@@ -21,12 +22,12 @@ const TIMERS = [0, 5, 10, 15]
 
 export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose }) {
   const [units, , irregular] = usePrep()
-  const [sel, setSel] = useState({ units: unitNow != null ? [unitNow] : [], off: [], offPts: [], booster: false, irr: false })
-  const [kind, setKind] = useState('Vocabulary')
-  const [n, setN] = useState(10)
-  const [ab, setAb] = useState(false)
-  const [mins, setMins] = useState(0)
-  const [quiz, setQuiz] = useState(null) // { id, name, A, B? } – kivetítve
+  const [sel, setSel] = useKept('sel', { units: unitNow != null ? [unitNow] : [], off: [], offPts: [], booster: false, irr: false })
+  const [kind, setKind] = useKept('kind', 'Vocabulary')
+  const [n, setN] = useKept('n', 10)
+  const [ab, setAb] = useKept('ab', false)
+  const [mins, setMins] = useKept('mins', 0)
+  const [quiz, setQuiz] = useKept('quiz', null) // { id, name, A, B? } – kivetítve
   const [printing, setPrinting] = useState(false)
 
   const mine = (units || []).filter((u) => sel.units.includes(u.n))

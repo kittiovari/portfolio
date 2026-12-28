@@ -7,6 +7,7 @@ import { unitOn } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
 import { TeamScore } from './teamscore.jsx'
 import { Finale, useBurst } from './celebrate.jsx'
+import { useKept, useOnChange } from './gamesave.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
 import './textgames.css'
 
@@ -141,7 +142,7 @@ function Clock({ left, total, size = 'md' }) {
 
 function useUnit(doc, day) {
   const now = unitNo(unitOn(doc, day)?.name)
-  return useState(now != null && now >= 0 && now <= 8 ? now : 1)
+  return useKept('unit', now != null && now >= 0 && now <= 8 ? now : 1)
 }
 function Chips({ label, items, on, set, wide }) {
   return (
@@ -169,8 +170,8 @@ function TextPick({ texts, sel, set }) {
 function useTexts(unit) {
   const [data] = useGameData(unit)
   const texts = useMemo(() => data?.texts || [], [data])
-  const [sel, setSel] = useState(0)
-  useEffect(() => { setSel(0) }, [unit])
+  const [sel, setSel] = useKept('sel', 0)
+  useOnChange(unit, () => setSel(0))
   return [data, texts, Math.min(sel, Math.max(0, texts.length - 1)), setSel]
 }
 const Kbd = () => <kbd>Space</kbd>
@@ -191,11 +192,11 @@ function useSpace(fn, on = true) {
 function GappedText({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data, texts, sel, setSel] = useTexts(unit)
-  const [n, setN] = useState(8)
-  const [game, setGame] = useState(null) // { t, parts, answers }
-  const [shown, setShown] = useState(0)
-  const [hints, setHints] = useState(false)
-  const [bank, setBank] = useState([])
+  const [n, setN] = useKept('n', 8)
+  const [game, setGame] = useKept('game', null) // { t, parts, answers }
+  const [shown, setShown] = useKept('shown', 0)
+  const [hints, setHints] = useKept('hints', false)
+  const [bank, setBank] = useKept('bank', [])
   const [burst, fire] = useBurst()
   const start = () => {
     const t = texts[sel]; const g = makeGaps(t.text, data.words, n)
@@ -260,8 +261,8 @@ function GappedText({ doc, day, onClose, onWin }) {
 function SentenceOrder({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data, texts, sel, setSel] = useTexts(unit)
-  const [game, setGame] = useState(null) // { t, sents: [{ k, s, letter }] }
-  const [shown, setShown] = useState(0)
+  const [game, setGame] = useKept('game', null) // { t, sents: [{ k, s, letter }] }
+  const [shown, setShown] = useKept('shown', 0)
   const [burst, fire] = useBurst()
   const start = () => {
     const t = texts[sel]
@@ -331,11 +332,11 @@ function Dictogloss({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data, texts, sel, setSel] = useTexts(unit)
   const voice = useVoice()
-  const [t, setT] = useState(null)
-  const [reads, setReads] = useState(0)
+  const [t, setT] = useKept('t', null)
+  const [reads, setReads] = useKept('reads', 0)
   const [talking, setTalking] = useState(false)
-  const [keys, setKeys] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [keys, setKeys] = useKept('keys', false)
+  const [open, setOpen] = useKept('open', false)
   useEffect(() => () => synth?.cancel(), [])
   const read = () => {
     if (!voice.on) { setReads((r) => r + 1); return }
@@ -406,10 +407,10 @@ function SentenceRace({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data] = useGameData(unit)
   const bank = useMemo(() => data?.grammar || [], [data])
-  const [count, setCount] = useState(10)
-  const [deck, setDeck] = useState(null)
-  const [i, setI] = useState(0)
-  const [shown, setShown] = useState(false)
+  const [count, setCount] = useKept('count', 10)
+  const [deck, setDeck] = useKept('deck', null)
+  const [i, setI] = useKept('i', 0)
+  const [shown, setShown] = useKept('shown', false)
   const [burst, fire] = useBurst()
   const start = () => { setDeck(shuffle(bank).slice(0, count).map((g) => ({ g, ...scramble(g.ok) }))); setI(0); setShown(false) }
   const step = () => {
@@ -460,7 +461,7 @@ const TEAM_COLORS = [['Team A', '#D2483E'], ['Team B', '#3D6FC4'], ['Team C', '#
 function useTeams(doc, day, n) {
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
   const byId = useMemo(() => Object.fromEntries(present.map((s) => [s.id, s])), [present])
-  const [split, setSplit] = useState(() => makeGroupsByCount(present.map((s) => s.id), n))
+  const [split, setSplit] = useKept('split', () => makeGroupsByCount(present.map((s) => s.id), n))
   useEffect(() => { setSplit(makeGroupsByCount(present.map((s) => s.id), n)) }, [n, present])
   return { byId, split, draw: () => setSplit(makeGroupsByCount(present.map((s) => s.id), n)) }
 }
@@ -497,15 +498,15 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data] = useGameData(unit)
   const bank = useMemo(() => data?.grammar || [], [data])
-  const [nTeams, setNTeams] = useState(2)
-  const [count, setCount] = useState(8)
+  const [nTeams, setNTeams] = useKept('nTeams', 2)
+  const [count, setCount] = useKept('count', 8)
   const { byId, split, draw } = useTeams(doc, day, nTeams)
-  const [deck, setDeck] = useState(null) // [{ g, wrong, buyer, price }]
-  const [i, setI] = useState(0)
-  const [team, setTeam] = useState(null)
-  const [bid, setBid] = useState(20)
-  const [stage, setStage] = useState('bid') // bid | reveal | end
-  const [shown, setShown] = useState(0)
+  const [deck, setDeck] = useKept('deck', null) // [{ g, wrong, buyer, price }]
+  const [i, setI] = useKept('i', 0)
+  const [team, setTeam] = useKept('team', null)
+  const [bid, setBid] = useKept('bid', 20)
+  const [stage, setStage] = useKept('stage', 'bid') // bid | reveal | end
+  const [shown, setShown] = useKept('shown', 0)
   const [burst, fire] = useBurst()
   const finale = useFinale(doc, byId, split, 'Sentence auction', onWin, onClose)
   const start = () => {
@@ -603,13 +604,13 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
 function VerbTennis({ doc, day, onClose, onWin }) {
   const [data] = useGameData(1)
   const verbs = useMemo(() => data?.irregular || [], [data])
-  const [secs, setSecs] = useState(5)
+  const [secs, setSecs] = useKept('secs', 5)
   const { byId, split, draw } = useTeams(doc, day, 2)
-  const [deck, setDeck] = useState(null)
-  const [i, setI] = useState(0)
-  const [serve, setServe] = useState(0)
-  const [score, setScore] = useState([0, 0])
-  const [stage, setStage] = useState('ready') // ready | rally | point | end
+  const [deck, setDeck] = useKept('deck', null)
+  const [i, setI] = useKept('i', 0)
+  const [serve, setServe] = useKept('serve', 0)
+  const [score, setScore] = useKept('score', [0, 0])
+  const [stage, setStage] = useKept('stage', 'ready') // ready | rally | point | end
   const [burst, fire] = useBurst()
   const finale = useFinale(doc, byId, split, 'Verb tennis', onWin, onClose)
   const point = (t, why) => {
@@ -672,11 +673,11 @@ function StressPatterns({ doc, day, onClose, onWin }) {
   const [data] = useGameData(unit)
   const words = useMemo(() => (data?.words || []).filter((w) => w.s), [data])
   const voice = useVoice()
-  const [syl, setSyl] = useState([2, 3])
-  const [count, setCount] = useState(12)
-  const [deck, setDeck] = useState(null)
-  const [i, setI] = useState(0)
-  const [shown, setShown] = useState(false)
+  const [syl, setSyl] = useKept('syl', [2, 3])
+  const [count, setCount] = useKept('count', 12)
+  const [deck, setDeck] = useKept('deck', null)
+  const [i, setI] = useKept('i', 0)
+  const [shown, setShown] = useKept('shown', false)
   const [burst, fire] = useBurst()
   const pool = words.filter((w) => syl.includes(w.s.length))
   const start = () => {
@@ -757,13 +758,13 @@ function ChainStory({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data] = useGameData(unit)
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
-  const [tense, setTense] = useState(0)
-  const [secs, setSecs] = useState(30)
-  const [on, setOn] = useState(false)
-  const [words, setWords] = useState([])
-  const [used, setUsed] = useState([])
-  const [spoke, setSpoke] = useState([])
-  const [who, setWho] = useState(null)
+  const [tense, setTense] = useKept('tense', 0)
+  const [secs, setSecs] = useKept('secs', 30)
+  const [on, setOn] = useKept('on', false)
+  const [words, setWords] = useKept('words', [])
+  const [used, setUsed] = useKept('used', [])
+  const [spoke, setSpoke] = useKept('spoke', [])
+  const [who, setWho] = useKept('who', null)
   const [burst, fire] = useBurst()
   const clock = useCountdown(secs, () => { play('alarm'); fire('oops', 'Time’s up!') })
   const nextSpeaker = () => {
@@ -827,9 +828,9 @@ function ThreeMinuteStory({ doc, day, onClose }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data] = useGameData(unit)
   const lessons = useMemo(() => [...new Set((data?.words || []).map((w) => w.l))].sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)), [data])
-  const [lesson, setLesson] = useState('all')
-  useEffect(() => { setLesson('all') }, [unit])
-  const [words, setWords] = useState(null)
+  const [lesson, setLesson] = useKept('lesson', 'all')
+  useOnChange(unit, () => setLesson('all'))
+  const [words, setWords] = useKept('words', null)
   const [burst, fire] = useBurst()
   const clock = useCountdown(180, () => { play('alarm'); fire('yes', 'Pens down!') })
   const draw = () => setWords(pickWords((data?.words || []).filter((w) => lesson === 'all' || w.l === lesson), 3))
@@ -900,13 +901,13 @@ function SoundCode({ doc, day, onClose, onWin }) {
   const pairs = useMemo(() => data?.pairs || [], [data])
   const levels = useMemo(() => [...new Map(all.map((w) => [w.lv, w])).values()].sort((a, b) => a.lv - b.lv), [all])
   const voice = useVoice()
-  const [lv, setLv] = useState(1)
-  const [mode, setMode] = useState('decode')
-  const [count, setCount] = useState(10)
-  const [deck, setDeck] = useState(null)
-  const [i, setI] = useState(0)
-  const [shown, setShown] = useState(false)
-  const [said, setSaid] = useState(null) // Which one did you hear?: 'a' | 'b'
+  const [lv, setLv] = useKept('lv', 1)
+  const [mode, setMode] = useKept('mode', 'decode')
+  const [count, setCount] = useKept('count', 10)
+  const [deck, setDeck] = useKept('deck', null)
+  const [i, setI] = useKept('i', 0)
+  const [shown, setShown] = useKept('shown', false)
+  const [said, setSaid] = useKept('said', null) // Which one did you hear?: 'a' | 'b'
   const [burst, fire] = useBurst()
   const lvl = levels.find((x) => x.lv === lv)
   const hearPool = pairs.filter((x) => x.lv <= lv)
