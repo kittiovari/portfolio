@@ -108,3 +108,14 @@ export function FreeHwIcon({ className = '', label = false }) {
     </svg>
   )
 }
+
+// dicséret: szalagos rozetta (minden 10. kiválóság)
+export function PraiseIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`cr-ico cr-ico--praise ${className}`} aria-hidden="true">
+      <path d="M8.2 13.5 6 21.5l3.3-1.6 2 2.6 1.4-7.4M15.8 13.5l2.2 8-3.3-1.6-2 2.6-1.4-7.4" fill="#E2574C" stroke="#9E2F27" strokeWidth="1.2" strokeLinejoin="round" />
+      <circle cx="12" cy="9.2" r="6.6" fill="#F5C23A" stroke="#B7860C" strokeWidth="1.4" />
+      <path d="m12 5.6 1.1 2.3 2.5.3-1.8 1.7.5 2.5L12 11.2l-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#fff" />
+    </svg>
+  )
+}

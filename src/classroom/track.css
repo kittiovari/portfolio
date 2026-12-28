@@ -1501,3 +1501,10 @@
 .cr-book__ladder--good em { color: #3E5A47; }
 .cr-book__ladder--good li:nth-child(3) small, .cr-book__ladder--good li:nth-child(3) b { color: #fff; }
 .cr-book__ladder:not(.cr-book__ladder--good) li:nth-child(3) em { background: rgba(0, 0, 0, 0.18); }
+.cr-lanes__bar .cr-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+.cr-lanes__bar .cr-btn svg { width: 1.05rem; height: 1.05rem; flex: none; }
+.cr-lanes__bar .cr-btn svg:last-child:not(:first-child) { width: 0.85rem; height: 0.85rem; opacity: 0.55; margin-left: 0.1rem; }
+.cr-kreta__grade.is-praise { background: #FFF4D6; box-shadow: inset 0 0 0 1.5px #F2D98C; }
+.cr-kreta__grade.is-praise svg { width: 1.3rem; height: 1.3rem; }
+.cr-book__rows--good li { background: #F1F7EC; }
+.cr-ico--praise { overflow: visible; }

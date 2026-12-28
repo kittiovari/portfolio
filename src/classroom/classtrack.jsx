@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, fmtSteps, themeOf, trackFor } from './track.js'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, fmtSteps, themeOf, trackFor } from './track.js'
 import { useTrack, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import TrackRules from './trackrules.jsx'
 import { SparkIcon, HwIcon, CardMark, CrownIcon } from './trackicons.jsx'
@@ -62,7 +62,7 @@ export default function ClassTrack({ doc, cls }) {
               {head('progress', `This ${trip}`)}
               <th scope="col" title={`Extra work jokers – at most ${JOKER_CAP} steps per ${trip}`}><span className="cr-ctrack__ic"><SparkIcon on />Jokers</span></th>
               {head('misses', <span className="cr-ctrack__ic"><HwIcon state="missing" />Missing hw</span>, 'Missing homework – just counted, no points taken · private, counts all year')}
-              <th scope="col" title={`Excellence – every ${EXCEL_PER_FIVE}th is a grade 5 for classwork`}><span className="cr-ctrack__ic"><CrownIcon on />Excellence</span></th>
+              <th scope="col" title={`Excellence – every ${PRAISE_AT}th is a ${PRAISE_LABEL.toLowerCase()}`}><span className="cr-ctrack__ic"><CrownIcon on />Excellence</span></th>
               <th scope="col" title={`Yellow cards – no classwork 👍 in that lesson; every ${CARD_PER_ONE}th is a grade 1 for classwork`}><span className="cr-ctrack__ic"><CardMark on />Cards</span></th>
             </tr>
           </thead>
@@ -87,10 +87,10 @@ export default function ClassTrack({ doc, cls }) {
                 <td>
                   <span className={st.misses ? '' : 'cr-muted'}>{st.misses}</span>
                 </td>
-                <td title={st.excels ? `${EXCEL_PER_FIVE - (st.excels % EXCEL_PER_FIVE)} more before the next grade 5` : ''}>
+                <td title={st.excels ? `${PRAISE_AT - (st.excels % PRAISE_AT)} more before the next ${PRAISE_LABEL.toLowerCase()}` : ''}>
                   <span className={st.excels ? '' : 'cr-muted'}>{st.excels}</span>
-                  {st.excelFives > 0 && <span className="cr-ctrack__one is-five">{st.excelFives}× grade 5</span>}
-                  {st.excels > 0 && <small className="cr-muted"> · {(st.excels % EXCEL_PER_FIVE) || EXCEL_PER_FIVE}/{EXCEL_PER_FIVE}</small>}
+                  {st.praises > 0 && <span className="cr-ctrack__one is-five">{st.praises}× {PRAISE_LABEL.toLowerCase()}</span>}
+                  {st.excels > 0 && <small className="cr-muted"> · {(st.excels % PRAISE_AT) || PRAISE_AT}/{PRAISE_AT}</small>}
                 </td>
                 <td title={`${CARD_PER_ONE - st.cardCount} more before the next grade 1${st.cardsCancelled ? ` · ${st.cardsCancelled} cancelled by excellence` : ''}`}>
                   <span className={st.cardCount ? '' : 'cr-muted'}>{st.cardCount}</span>

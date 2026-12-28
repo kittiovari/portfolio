@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { LEVELS } from './levels.js'
 import { LevelBadge, LockMark, RewardMark, REWARDS, unlocksAt } from './progress.jsx'
-import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
 import { STATIONS, cityOf, raceOf, MedalIcon, Stamp } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import TrackEditor from './trackedit.jsx'
@@ -93,10 +93,10 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
           <p>{st.jokerRoom > 0 ? `${fmtSteps(st.jokerRoom)} more ${st.jokerRoom > 1 ? 'steps' : 'step'} from extra work` : 'Full – new jokers on your next ' + 'level'}</p>
         </div>
         <div className="cr-my__stat is-work">
-          <em className="cr-my__area">Classwork</em>
+          <em className="cr-my__area">Behaviour</em>
           <small>Excellence</small>
-          <span className="cr-my__dots">{Array.from({ length: EXCEL_PER_FIVE }, (_, i) => <i key={i} className={i < st.excels % EXCEL_PER_FIVE ? 'is-on is-crown' : ''} />)}</span>
-          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · +1 step each · the {EXCEL_PER_FIVE}th one: a grade 5 or a mini test skip – you choose</p>
+          <span className="cr-my__dots">{Array.from({ length: PRAISE_AT }, (_, i) => <i key={i} className={i < st.excels % PRAISE_AT ? 'is-on is-crown' : ''} />)}</span>
+          <p><b>{st.excels % PRAISE_AT} of {PRAISE_AT}</b> · for attitude, behaviour, helping the group and the work · +1 step each · every {PRAISE_AT}th: {PRAISE_LABEL.toLowerCase()} 🏅 · cancels a yellow card{st.praises ? <><br />{PRAISE_LABEL} so far: {st.praises}</> : null}</p>
         </div>
         <div className="cr-my__stat is-hw">
           <em className="cr-my__area">Homework</em>
@@ -117,7 +117,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         <div className="cr-my__stat is-goal">
           <em className="cr-my__area">Goals</em>
           <small>Mini test skips</small>
-          <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps or a 5th excellence for one</p>
+          <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps for one</p>
         </div>
         <div className="cr-my__stat is-goal">
           <em className="cr-my__area">Goals</em>

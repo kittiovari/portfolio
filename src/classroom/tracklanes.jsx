@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { CARDS_MAX, CARDS_TO_FREEZE, STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor, lineOf, EXCEL_STEP, CARD_REASONS } from './track.js'
+import { Icon } from './ui.jsx'
+import { CARDS_MAX, CARDS_TO_FREEZE, STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, fmtSteps, trackFor, lineOf, EXCEL_STEP, CARD_REASONS } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
@@ -149,15 +150,14 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)}`} lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
           <Tip head="Yellow card" lines={['No classwork 👍 that lesson – never a step back']}><CardMark /></Tip>
-          <Tip head={`Mini test skip · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${'level'} for a skip`, `Every ${EXCEL_PER_FIVE}th excellence can be a skip too`, 'Saved until used']}><TicketIcon /></Tip>
+          <Tip head={`Mini test skip · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${'level'} for a skip`, 'Saved until used']}><TicketIcon /></Tip>
         </div>}
       </header>
 
       {/* gyors gombok egy sávban, az első diák fölött */}
       {!board && <div className="cr-lanes__bar">
-        <button type="button" className="cr-btn cr-btn--sm" onClick={onAttendance}>Attendance</button>
-        <button type="button" className="cr-btn cr-btn--sm" onClick={onClass}>Whole class</button>
-        <small className="cr-muted">Tap a lane to select · hover an avatar for the history</small>
+        <button type="button" className="cr-btn cr-btn--sm" onClick={onAttendance}><Icon.checkbox />Attendance</button>
+        <button type="button" className="cr-btn cr-btn--sm" onClick={onClass}><Icon.people />Whole class<Icon.pencil /></button>
       </div>}
 
       <ul className="cr-lanes__list">
@@ -261,14 +261,15 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
                   {pop?.sid === s.id && pop.kind === 'extra' && <NotePop title="Extra work joker" init={lastOf('extra')} onGive={(x) => { remember('extra', x); mark('extra', x) }} onClose={() => setPop(null)} />}
                 </span>
                 <span className="cr-lane__popwrap">
-                  <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)} · ${(st.excels % EXCEL_PER_FIVE) || (st.excels ? EXCEL_PER_FIVE : 0)}/${EXCEL_PER_FIVE}`} lines={[
+                  <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)} · ${(st.excels % PRAISE_AT) || (st.excels ? PRAISE_AT : 0)}/${PRAISE_AT}`} lines={[
                     excels ? 'Given this lesson' : 'None this lesson',
-                    `Every ${EXCEL_PER_FIVE}th excellence = grade 5 for classwork${st.excelFives ? ` (${st.excelFives}× so far)` : ''}`,
+                    'For attitude, behaviour, helping the group and the work',
+                    `Every ${PRAISE_AT}th excellence = ${PRAISE_LABEL.toLowerCase()}${st.praises ? ` (${st.praises}× so far)` : ''}`,
                     ...(st.cardCount ? [`Also cancels a yellow card (${st.cardCount}/${CARD_PER_ONE} now)`] : []),
                     off ? 'Absent – can’t be marked' : excels ? 'Click: remove' : frozen ? 'Not possible: points frozen (3 yellow cards)' : `Click: give +${fmtSteps(EXCEL_STEP)} (one per lesson)`,
                   ]}>
                   <button type="button" disabled={off || frozen} className={`cr-lane__btn cr-lane__excel ${excels ? 'is-on' : ''}`} aria-label="Excellence"
-                    onClick={() => mark(excels ? 'excelnone' : 'excel', { note: '' })}><CrownIcon on={excels > 0} />{st.excels > 0 && <i className={`cr-lane__cc is-crown ${st.excels % EXCEL_PER_FIVE === 0 ? 'is-full' : ''}`}>{(st.excels % EXCEL_PER_FIVE) || EXCEL_PER_FIVE}/{EXCEL_PER_FIVE}</i>}</button>
+                    onClick={() => mark(excels ? 'excelnone' : 'excel', { note: '' })}><CrownIcon on={excels > 0} />{st.excels > 0 && <i className={`cr-lane__cc is-crown ${st.excels % PRAISE_AT === 0 ? 'is-full' : ''}`}>{(st.excels % PRAISE_AT) || PRAISE_AT}/{PRAISE_AT}</i>}</button>
                   </Tip>
                 </span>
                 <span className="cr-lane__popwrap">
@@ -296,7 +297,6 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
                 <Tip head="Mini test skip" lines={[
                   st.skipsLeft ? `${st.skipsLeft} saved – click to use one or get another` : `None saved yet`,
                   st.pos >= QUIZ_STEPS ? `Can swap ${QUIZ_STEPS} steps now (${fmtSteps(st.pos)} → ${fmtSteps(st.pos - QUIZ_STEPS)})` : `Swap needs ${QUIZ_STEPS} steps on this ${'level'} (now ${fmtSteps(st.pos)})`,
-                  `Every ${EXCEL_PER_FIVE}th excellence can also be a skip`,
                 ]}>
                   <button type="button" disabled={off || !(st.skipsLeft || st.pos >= QUIZ_STEPS || st.skips?.some((k) => k.used && k.usedL === lesson))} className={`cr-lane__btn cr-lane__quiz ${st.skipsLeft ? 'is-on' : st.pos >= QUIZ_STEPS ? 'is-ready' : ''}`} aria-label="Mini test skip"
                     onClick={() => onQuiz?.(s.id)}><TicketIcon on={st.skipsLeft > 0 || st.pos >= QUIZ_STEPS} />{st.skipsLeft > 0 && <i className="cr-lane__cc is-quiz">{st.skipsLeft}</i>}</button>

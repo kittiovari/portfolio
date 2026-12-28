@@ -27,7 +27,7 @@ import ExcelFlash from '../classroom/excelflash.jsx'
 import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
-import { themeOf as trackTheme, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, EXCEL_STEP, CARDS_MAX, CARDS_TO_FREE_HW, CARDS_TO_FREEZE } from '../classroom/track.js'
+import { themeOf as trackTheme, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, EXCEL_STEP, CARDS_MAX, CARDS_TO_FREE_HW, CARDS_TO_FREEZE } from '../classroom/track.js'
 import { InboxSheet, MailIcon, unreadFromStudents } from '../classroom/inbox.jsx'
 import { Art } from '../classroom/art.jsx'
 import { nameOf, dayKey, pickName, getPlan, withSkeleton } from '../classroom/model.js'
@@ -219,7 +219,6 @@ export default function Classroom({ clsId = null }) {
     const finishers = []
     const cardInfo = {}
     const excelInfo = {}
-    const fives = []
     if (evs.length) {
       const after = trackOf([...doc.events, ...evs], trackOpts(doc))
       for (const id of target) {
@@ -233,14 +232,10 @@ export default function Classroom({ clsId = null }) {
           else msgs.push(`${nm(id)}: ${cardInfo[id].n}/${CARD_PER_ONE} yellow cards – an excellence cancels one`)
         }
         if (kind === 'excel') {
-          excelInfo[id] = { n: (b.excels % EXCEL_PER_FIVE) || (b.excels ? EXCEL_PER_FIVE : 0), five: b.excelFives > a.excelFives, cancel: b.cardsCancelled > a.cardsCancelled ? b.cardCount : null }
+          excelInfo[id] = { n: (b.excels % PRAISE_AT) || (b.excels ? PRAISE_AT : 0), praise: b.praises > a.praises, cancel: b.cardsCancelled > a.cardsCancelled ? b.cardCount : null }
           if (b.cardsCancelled > a.cardsCancelled) msgs.push(`${nm(id)}: excellence cancels a yellow card – now ${b.cardCount}/${CARD_PER_ONE}`)
-          if (b.excelFives > a.excelFives) {
-            msgs.push(`👑 ${nm(id)}: ${EXCEL_PER_FIVE}th excellence – grade 5 or a mini test skip, the student chooses`)
-            const g = b.grades.filter((x) => x.type === 'excel5').at(-1)
-            if (g) fives.push({ id, lesson: l, mode: 'five', gkey: g.key })
-          }
-          else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${EXCEL_PER_FIVE} excellence`)
+          if (b.praises > a.praises) msgs.push(`🏅 ${nm(id)}: ${PRAISE_AT}th excellence – ${PRAISE_LABEL.toLowerCase()} added to To-do`)
+          else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${PRAISE_AT} excellence`)
         }
         if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
         if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses} missing homework so far (just counted)`)
@@ -259,7 +254,6 @@ export default function Classroom({ clsId = null }) {
       } else if (kind === 'excel') {
         pushFlash({ type: 'excel', students: target.map((id) => who(id, excelInfo[id])).filter(Boolean) })
       } else if (kind !== 'hwnone' && kind !== 'lpnone' && kind !== 'excelnone' && kind !== 'cardminus') play(kind === 'nohw' ? 'negative' : 'positive')
-      if (fives.length) setChoice((q) => [...q, ...fives])
       if (finishers.length) pushFlash({ type: 'finish', students: finishers.filter(Boolean), metro: trackTheme(doc, cls) !== 'run' })
       const gain = { hwnone: '', lpnone: '', excelnone: '', cardminus: '', hw: '+½', hwperfect: '+1', point: '+1', extra: v === 0.5 ? '+½' : '+1', excel: cancel ? '−▮' : `+${fmtSteps(EXCEL_STEP)}`, nohw: '✗', card: '▮' }[kind]
       const now = Date.now()
@@ -283,18 +277,15 @@ export default function Classroom({ clsId = null }) {
   markTrackRef.current = markTrack
 
 
-  // ── Röpdolgozat-kihagyás és az 5. kiválóság beváltása (a diák döntése a teljes képernyős ablakban) ──
-  const redeem = (id, mode, pick, gkey) => {
+  // ── Röpdolgozat-kihagyás (a diák döntése a teljes képernyős ablakban) ──
+  const redeem = (id, mode, pick) => {
     if (!doc) return
     const st = trackFor(trackMap, id)
     const l = markLesson
     const at = String(l).slice(0, 10) === today ? Date.now() : lessonTime(l)
     const nm = (() => { const x = doc.students.find((y) => y.id === id); return x ? pickName(x, doc.students) : '' })()
     let ev = null, msg = ''
-    if (mode === 'five') {
-      ev = fixEvent({ s: id, slot: 'xc', ref: gkey, val: pick === 'skip' ? 'skip' : 'grade' })
-      msg = pick === 'skip' ? `🎟 ${nm}: ${EXCEL_PER_FIVE}th excellence swapped for a mini test skip` : `👑 ${nm}: ${EXCEL_PER_FIVE}th excellence – grade 5 for classwork added to To-do (e-KRÉTA)`
-    } else if (pick === 'buy') {
+    if (pick === 'buy') {
       if (st.pos < QUIZ_STEPS) return
       ev = fixEvent({ s: id, slot: 'qs', l, val: 'steps', at })
       msg = `🎟 ${nm}: ${QUIZ_STEPS} steps swapped for a mini test skip`
@@ -304,16 +295,11 @@ export default function Classroom({ clsId = null }) {
       ev = fixEvent({ s: id, slot: 'qu', ref: k.key, val: 'used', l })
       msg = `🎟 ${nm} uses a mini test skip today · ${st.skipsLeft - 1} left`
     } else if (pick === 'giveback') {
-      // a legutóbb szerzett, fel nem használt kihagyás visszaadása: 10 lépés vissza a pályára, ill. az 5-ös újra jár
+      // a legutóbb szerzett, fel nem használt kihagyás visszaadása: 10 lépés vissza a pályára
       const k = [...st.skips].reverse().find((x) => !x.used)
       if (!k) return
-      if (k.from === 'steps') {
-        ev = fixEvent({ s: id, slot: 'qs', ref: k.key.slice('steps|'.length), val: 0 })
-        msg = `↩ ${nm} gave back a mini test skip – ${QUIZ_STEPS} steps back on the track`
-      } else {
-        ev = fixEvent({ s: id, slot: 'xc', ref: k.key, val: 'grade' })
-        msg = `↩ ${nm} gave back a mini test skip – grade 5 for classwork added to To-do (e-KRÉTA)`
-      }
+      ev = fixEvent({ s: id, slot: 'qs', ref: k.key.slice('steps|'.length), val: 0 })
+      msg = `↩ ${nm} gave back a mini test skip – ${QUIZ_STEPS} steps back on the track`
     } else if (pick === 'unuse') {
       // a felhasználás visszavonása (pl. mégsem írtak mini tesztet)
       const k = [...st.skips].filter((x) => x.used).sort((a, b) => b.used - a.used)[0]
@@ -572,7 +558,7 @@ export default function Classroom({ clsId = null }) {
               const cur = choice.find((x) => x.id === id) || {}
               if (pick !== 'giveback' && pick !== 'unuse') setChoice((q) => q.filter((x) => !(x.id === id && (x.mode || 'card') === (cur.mode || 'card'))))
               if ((cur.mode || 'card') === 'card') markTrack('excel', [id], { cancel: pick === 'cancel', decided: true })
-              else redeem(id, cur.mode, pick, cur.gkey)
+              else redeem(id, cur.mode, pick)
             }}
             onClose={() => setChoice([])} />
         )}

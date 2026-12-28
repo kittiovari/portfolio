@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { play } from './ui.jsx'
-import { CARD_PER_ONE, EXCEL_STEP, EXCEL_PER_FIVE, fmtSteps } from './track.js'
+import { CARD_PER_ONE, EXCEL_STEP, PRAISE_AT, PRAISE_LABEL, fmtSteps } from './track.js'
 
 /*
   Kiválóság – teljes képernyős jelenet: égbolt, felhők; a diák avatarja angyalszárnnyal, glóriával repked,
@@ -95,7 +95,7 @@ export default function ExcelFlash({ students, onDone }) {
   const done = useRef(onDone)
   done.current = onDone
   useEffect(() => {
-    const t = setTimeout(() => done.current(), (still ? 2200 : SHOW_MS) + (students.some((s) => s.five) ? 1500 : 0))
+    const t = setTimeout(() => done.current(), (still ? 2200 : SHOW_MS) + (students.some((s) => s.praise) ? 1500 : 0))
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done.current() } }
     window.addEventListener('keydown', esc, true)
     return () => { clearTimeout(t); window.removeEventListener('keydown', esc, true) }
@@ -141,12 +141,12 @@ export default function ExcelFlash({ students, onDone }) {
             </motion.span>
             <b>{s.name}</b>
             {s.n > 0 && (
-              <span className={`cr-xflash__count ${s.five ? 'is-five' : ''}`} aria-label={`${s.n} of 5`}>
-                {Array.from({ length: 5 }, (_, k) => (
+              <span className={`cr-xflash__count ${s.praise ? 'is-five' : ''}`} aria-label={`${s.n} of ${PRAISE_AT}`}>
+                {Array.from({ length: PRAISE_AT }, (_, k) => (
                   <motion.i key={k} className={k < s.n ? 'is-on' : ''} initial={k === s.n - 1 && !still ? { scale: 0, y: -30 } : false}
                     animate={{ scale: 1, y: 0 }} transition={{ delay: 1.6 + i * 0.1, type: 'spring', stiffness: 380, damping: 12 }}><Crown /></motion.i>
                 ))}
-                <em>{s.n}/5</em>
+                <em>{s.n}/{PRAISE_AT}</em>
               </span>
             )}
           </span>
@@ -160,9 +160,9 @@ export default function ExcelFlash({ students, onDone }) {
             <i aria-hidden="true" />Yellow card cancelled{!many ? ` · now ${students[0].cancel}/${CARD_PER_ONE}` : `: ${students.filter((s) => s.cancel != null).map((s) => s.name).join(', ')}`}
           </motion.span>
         )}
-        {students.some((s) => s.five) && (
+        {students.some((s) => s.praise) && (
           <motion.p className="cr-xflash__five" initial={still ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.7, type: 'spring', stiffness: 300, damping: 12 }}>
-            {EXCEL_PER_FIVE}th excellence – grade 5 or a mini test skip!{many ? ` ${students.filter((s) => s.five).map((s) => s.name).join(', ')}` : ''}
+            🏅 {PRAISE_AT}th excellence – {PRAISE_LABEL.toLowerCase()}!{many ? ` ${students.filter((s) => s.praise).map((s) => s.name).join(', ')}` : ''}
           </motion.p>
         )}
       </motion.div>

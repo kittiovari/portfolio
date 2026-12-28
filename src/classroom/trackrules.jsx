@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, paceOf, lessonsLeftOf, EXCEL_STEP, fmtSteps } from './track.js'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, paceOf, lessonsLeftOf, EXCEL_STEP, fmtSteps } from './track.js'
 import { CardIcon, Stamp, MedalIcon, cityOf, raceOf, STATIONS } from './trackboard.jsx'
-import { StarMark, SparkIcon, CrownIcon, TicketIcon, HwIcon, FreeHwIcon } from './trackicons.jsx'
+import { StarMark, SparkIcon, CrownIcon, TicketIcon, HwIcon, FreeHwIcon, PraiseIcon } from './trackicons.jsx'
 
 /*
   „How it works” – a pontszerzés szabályai egy ablakban (diákoknak és a tanárnak, kivetítve is).
@@ -54,7 +54,6 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
       <Group label="Classwork" tone="work">
         <Row ic={<StarMark on />} out="+1" note="classwork" chips={['1 / lesson']} />
         <Row ic={<SparkIcon on />} out="+½ / +1" note="extra work" chips={[`max ${JOKER_CAP} / level`]} />
-        <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note="excellence" chips={[<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /></>, <>cancels <CardIcon className="cr-book__mini" /></>]} />
       </Group>
       <section className="cr-book__group is-hw">
         <h4 className="cr-book__label">Homework</h4>
@@ -82,6 +81,9 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
           <ul className="cr-book__rows cr-book__rows--one">
             <Row ic={<CardIcon />} out={<>×{CARD_PER_ONE} → <One /></>} note="all cards add up" chips={['across lessons']} bad />
           </ul>
+          <ul className="cr-book__rows cr-book__rows--one cr-book__rows--good">
+            <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note="excellence" chips={['attitude · helping the group', <>×{PRAISE_AT} → <PraiseIcon className="cr-book__mini" /> {PRAISE_LABEL.toLowerCase()}</>, <>cancels <CardIcon className="cr-book__mini" /></>]} />
+          </ul>
         </div>
       </section>
       <Group label="Goals" tone="goal">
@@ -93,7 +95,7 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
         <div className="cr-book__lanes">
           <div><span><StarMark on /><HwIcon state="done" /></span><Arrow /><b>{p.plain} lessons</b><small>≈ {p.plainWeeks} weeks → <Five /></small></div>
           <div><span><StarMark on /><HwIcon state="done" /><SparkIcon on /></span><Arrow /><b>{p.joker} lessons</b><small>≈ {p.jokerWeeks} weeks → <Five /></small></div>
-          {p.max != null && <div className="is-max"><span><Five /></span><Arrow /><b>max {p.max}</b><small>{left} lessons left · + <Five /> per {EXCEL_PER_FIVE} <CrownIcon on className="cr-book__mini" /></small></div>}
+          {p.max != null && <div className="is-max"><span><Five /></span><Arrow /><b>max {p.max}</b><small>{left} lessons left</small></div>}
         </div>
       </div>
     </div>
@@ -149,11 +151,11 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
           </li>
           <li>
             <span className="cr-rules__ic"><CrownIcon on /></span>
-            <span><b>Excellence · +{fmtSteps(EXCEL_STEP)} {step}</b><small>Now and then your teacher gives an extra step for something that really stands out. Every {EXCEL_PER_FIVE}th excellence <b>you choose</b> – a grade 5 for classwork or a mini test skip.</small></span>
+            <span><b>Excellence · +{fmtSteps(EXCEL_STEP)} {step}</b><small>For your attitude, your behaviour and for helping the group and the work. Excellences add up: every {PRAISE_AT}th is a <b>{PRAISE_LABEL.toLowerCase()}</b> – and an excellence can cancel a yellow card.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><TicketIcon on /></span>
-            <span><b>Mini test skip · −{QUIZ_STEPS} {steps}</b><small>Swap {QUIZ_STEPS} {steps} of your current {trip} for a skip – or pick it for your {EXCEL_PER_FIVE}th excellence. It’s saved until you use it.</small></span>
+            <span><b>Mini test skip · −{QUIZ_STEPS} {steps}</b><small>Swap {QUIZ_STEPS} {steps} of your current {trip} for a skip. It’s saved until you use it.</small></span>
           </li>
         </ul>
 

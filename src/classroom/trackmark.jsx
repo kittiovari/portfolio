@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { lessonLabel, splitKey, dayKey } from './model.js'
-import { CARD_PER_ONE, CARD_REASONS, EXCEL_STEP, fmtSteps } from './track.js'
+import { CARD_PER_ONE, CARD_REASONS, EXCEL_STEP, PRAISE_AT, PRAISE_LABEL, fmtSteps } from './track.js'
 import { HwIcon, StarMark, SparkIcon, CrownIcon, CardMark } from './trackicons.jsx'
 
 /*
@@ -16,7 +16,7 @@ export const MARKS = [
   { id: 'nohw', label: 'Missing homework', gain: '', hint: 'Just counted – no points taken' },
   { id: 'point', label: 'Classwork', gain: '+1', hint: '👍 for the lesson – not with a yellow card', star: true },
   { id: 'extra', label: 'Extra work', gain: '+½ / +1', hint: 'Joker – you can give it several times, with a note', note: true },
-  { id: 'excel', label: 'Excellence', gain: `+${fmtSteps(EXCEL_STEP)}`, hint: 'Teacher’s bonus for standing out – one per lesson, every 5th is a grade 5 for classwork' },
+  { id: 'excel', label: 'Excellence', gain: `+${fmtSteps(EXCEL_STEP)}`, hint: `Attitude, behaviour, helping the group and the work – one per lesson, every ${PRAISE_AT}th is a ${PRAISE_LABEL.toLowerCase()}, cancels a yellow card` },
   { id: 'card', label: 'Yellow card', gain: '', hint: `Behaviour, attitude, late or missing equipment – no lesson point today; every ${CARD_PER_ONE}th is a grade 1`, note: true },
 ]
 

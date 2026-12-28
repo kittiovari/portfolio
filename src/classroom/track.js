@@ -44,8 +44,10 @@ export const CARDS_FROM = '2026-12-28'
 export const CARD_REASONS = ['Disruptive behaviour', 'Poor attitude', 'Late', 'Missing equipment']
 // a kiválóság értéke (a korábban kapott ½-es kiválóságok ½-ek maradnak)
 export const EXCEL_STEP = 1
-// minden 5. kiválóság egy félévben = naplós 5-ös órai munkára
-export const EXCEL_PER_FIVE = 10
+// a kiválóság (hozzáállás, viselkedés, a csoport és a munka segítése) gyűlik: minden 10. = dicséret
+// (szaktanári vagy osztályfőnöki – a végleges formát a PRAISE_LABEL adja)
+export const PRAISE_AT = 10
+export const PRAISE_LABEL = 'Praise'
 export const HW_STEP = 0.5
 // röpdolgozat-kihagyás: 10 lépésért beváltható (vagy az 5. kiválóság helyett választható)
 export const QUIZ_STEPS = 15
@@ -132,7 +134,7 @@ export const lessonTime = (l) => {
   const d = String(l || '').slice(0, 10)
   return /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00`).getTime() : Date.now()
 }
-// xc: az 5. kiválóság beváltása (ref = a jegy kulcsa) – val 'grade' | 'skip'
+// xc: (régi) az 5. kiválóság beváltása – már nem használt, a régi bejegyzések miatt marad a listában
 // qs: 10 lépés beváltása egy röpdolgozat-kihagyásra – val 'steps' | 0 (visszavonva)
 // qu: egy kihagyás felhasználása (ref = a kihagyás kulcsa) – val 'used' | 0
 // fh: a 2. / 3. sárga lappal járó „free homework” ellenőrzése (ref = fh|óra|n) – val 'done' | 'missing' | 0
@@ -214,7 +216,7 @@ export function trackOf(events = [], opts = {}) {
     }
     return m
   }
-  const xc = latest('xc'), qu = latest('qu'), fh = latest('fh')
+  const qu = latest('qu'), fh = latest('fh')
   // 3. sárga lap egy órán: az óra pontjai befagynak (házi, 👍, kiválóság)
   const frozen = new Set(list.filter((x) => x.kind === 'card' && x.n >= CARDS_TO_FREEZE).map((x) => `${x.s}|${x.l}`))
   const by = new Map()
@@ -257,13 +259,11 @@ export function trackOf(events = [], opts = {}) {
     }
     if (x.kind === 'bonus' && (x.v > 0 || x.cancel)) {
       st.excels += 1
-      if (st.excels % EXCEL_PER_FIVE === 0) {
-        const n = st.excels / EXCEL_PER_FIVE
-        // 10 kiválóság = egy 5-ös (a kulcs a régi, 5-ös szabálytól független)
-        const key = `excel10|${n}`
-        // a diák választ: naplós 5-ös VAGY egy röpdolgozat-kihagyás (döntés nélkül: 5-ös)
-        if (xc.get(`${x.s}|${key}`)?.val === 'skip') st.skips.push({ key, from: 'excel', n, t: x.t, l: x.l })
-        else st.grades.push({ type: 'excel5', grade: 5, n, t: x.t, l: x.l, key, choosable: true })
+      if (st.excels % PRAISE_AT === 0) {
+        const n = st.excels / PRAISE_AT
+        // minden 10. kiválóság = dicséret (a To-do listára kerül, beírásra)
+        const key = `praise|${n}`
+        st.grades.push({ type: 'praise', grade: '★', n, t: x.t, l: x.l, key })
       }
       // a diák döntése: a kiválósággal kiüt egy (még 1-esbe nem számított) sárga lapot – ilyenkor nincs +½
       if (x.cancel && st.cardCount > 0) { st.cardCount -= 1; st.cardsCancelled += 1; x = { ...x, cancels: true } }
@@ -305,13 +305,13 @@ export function trackOf(events = [], opts = {}) {
     st.ones = 0 // a hiányzó házi már nem 1-es, hanem sárga lap
     st.missesLeft = MISS_PER_ONE - (st.misses % MISS_PER_ONE)
     st.cards = st.cardOnes * CARD_PER_ONE + st.cardCount // a kiütött lapok nélkül
-    st.excelFives = Math.floor(st.excels / EXCEL_PER_FIVE)
+    st.praises = Math.floor(st.excels / PRAISE_AT)
     st.freeDue = st.freeHw.filter((k) => !k.status)
   }
   return by
 }
 
-export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, hwCards: 0, freeHw: [], freeDue: [], missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, excelFives: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, hwCards: 0, freeHw: [], freeDue: [], missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, praises: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
 export const trackOpts = (doc) => ({ skills: doc?.skills, from: Number.isFinite(doc?.trackFrom) ? doc.trackFrom : undefined, calendar: doc?.calendar })
 
