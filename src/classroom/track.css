@@ -1306,3 +1306,5 @@
 .cr-lanes--metro .cr-lane__lvl { display: inline-flex; align-items: center; gap: 0.3rem; }
 .cr-lanes--metro .cr-lane__lvl::before { content: ''; width: 0.95em; height: 0.36em; border-radius: 99px; background: var(--line); }
 .cr-lanes--metro .cr-lane .cr-lane__car { --c-stripe: var(--line); }
+/* a bezáró gomb mindig a táblaíró fölött legyen (különben a szövegfelület elnyeli a kattintást) */
+.cr-full > .cr-full__close { z-index: 50; }
