@@ -256,9 +256,6 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
     setOpen(it.id)
   }
   const removeItem = (it) => {
-    const named = it.role === 'attendance' || it.role === 'reflection' ? '' : (it.aim || '').trim()
-    const filled = Boolean(named || (it.activity || '').trim() || it.resources?.length || it.xt?.items?.length)
-    if (filled && !window.confirm(`Delete “${it.aim || roleLabel(it) || 'this step'}”?${it.resources?.length ? ' (Its files stay in Class settings → Files.)' : ''}`)) return
     if (open === it.id) setOpen(null)
     setPlan((p) => ({
       ...p,
@@ -1296,8 +1293,14 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
       {kreta && key && <KretaSheet doc={doc} cls={cls} lessonKey={key} onClose={() => setKreta(false)} />}
       {undo && (
         <div className="cr-undo" role="status">
-          <span>{undo.bank ? 'Moved to the task bank' : `Moved to ${lessonLabel(undo.to, undefined, doc)}`}: <b>{undo.title}</b></span>
-          <button className="cr-btn cr-btn--sm cr-btn--primary" onClick={() => { update((d) => (undo.bank ? unparkLast(d, undo.itemId, undo.key) : undoMove(d, undo.key, undo.itemId))); setUndo(null) }}>Undo</button>
+          <span>{undo.deleted ? 'Deleted' : undo.bank ? 'Moved to the task bank' : `Moved to ${lessonLabel(undo.to, undefined, doc)}`}: <b>{undo.title}</b></span>
+          <button className="cr-btn cr-btn--sm cr-btn--primary" onClick={() => {
+            update((d) => {
+              if (undo.deleted) { const plans = { ...(d.plans || {}) }; if (undo.prev) plans[undo.key] = undo.prev; else delete plans[undo.key]; return { ...d, plans } }
+              return undo.bank ? unparkLast(d, undo.itemId, undo.key) : undoMove(d, undo.key, undo.itemId)
+            })
+            setUndo(null)
+          }}>Undo</button>
         </div>
       )}
       {isPlanned && key && (
@@ -1415,6 +1418,15 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     {!it.moved && (!it.role || it.role === 'warmer') && <>
                       {nextKeyAfter(doc, key) && <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="Move to the next lesson" title="No time left? Move it to the next lesson" onClick={() => { if (sel) onSelect(null); update((d) => moveToNext(d, key, it.id)); showUndo({ key, itemId: it.id, title, to: nextKeyAfter(doc, key) }) }}><Icon.next /></button>}
                       <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="Park in the task bank" title="Not now – park it in the task bank" onClick={() => { if (sel) onSelect(null); update((d) => parkItem(d, key, it.id)); showUndo({ key, itemId: it.id, title, bank: true }) }}><BankIcon className="cr-bankicon" /></button>
+                      <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-lcard__del" aria-label="Delete this card" title="Delete – you can undo it for a few seconds" onClick={() => {
+                        if (sel) onSelect(null)
+                        const prev = doc.plans?.[key]
+                        update((d) => {
+                          const cur = withSkeleton(getPlan(d, key))
+                          return { ...d, plans: { ...(d.plans || {}), [key]: { ...cur, items: cur.items.filter((x) => x.id !== it.id), ...(it.role ? { drop: [...new Set([...(cur.drop || []), it.role])] } : {}) } } }
+                        })
+                        showUndo({ key, itemId: it.id, title, deleted: true, prev })
+                      }}><Icon.trash /></button>
                     </>}
                     <span className="cr-spacer" />
                     <button type="button" className="cr-btn cr-btn--sm" onClick={() => { onSelect(null); setStepEdit(it.id) }} title="Edit this step"><Icon.pencil />Edit</button>

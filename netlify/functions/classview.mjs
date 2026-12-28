@@ -6,8 +6,7 @@
 // érhető el (/api/studentview/:cls).
 import { hasSession, json } from '../lib/security.mjs'
 import { isClass, loadClass, withSchool, loadAvatars, mergeAvatars, loadRegistry } from '../lib/classroomStore.mjs'
-import { taskMeta, publicExtra, isPersonal, allWorkEvents, loadAllWorkFast } from '../lib/studentWork.mjs'
-import { publicTrack } from '../../src/classroom/track.js'
+import { taskMeta, publicExtra, isPersonal } from '../lib/studentWork.mjs'
 import { privilegesOf } from '../lib/privileges.mjs'
 import { quizletOn, unitOn, helpersOn, newestSet, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
 
@@ -52,7 +51,6 @@ export default async (req, context) => {
     if (!doc) return json(200, { students: [], events: [], groups: [], deskmates: [], lessons: [], plan: { title: '', items: [] }, directions: [] }, { Vary: 'Cookie' })
 
     const students = (doc.students || []).map((s) => ({ id: s.id, first: s.first, last: s.last, ...(s.nick?.trim() ? { nick: s.nick.trim() } : {}), avatar: s.avatar }))
-    const ids = new Set(students.map((s) => s.id))
     // a közös jelszóval semmilyen pontadat nem megy ki (osztályösszesítő sem):
     // mindenki csak a saját eredményét látja, a személyes kódjával (/api/studentview)
     const events = []
@@ -60,13 +58,6 @@ export default async (req, context) => {
     // csoportok csak arra a napra érvényesek, amikor készültek
     const groups = []
     const deskmates = []
-    // a pálya: mindenki látja, ki hol tart a vonalon –
-    // de csak a pozíciót, a célba érések számát és a futambeli jokereket (hiányzó házi, sárga lap NEM)
-    let track = null
-    try {
-      const work = await loadAllWorkFast(cls, [...ids], { budgetMs: 2500 }).catch(() => ({}))
-      track = publicTrack(doc, [...(doc.events || []).filter((e) => e.src !== 'x' && ids.has(e.s)), ...allWorkEvents(doc, work)])
-    } catch (err) { console.error('track failed', cls, err?.message) }
     const skills = [...(doc.skills?.positive || []), ...(doc.skills?.negative || [])].map((k) => ({ id: k.id, key: k.key, name: k.name, icon: k.icon, value: k.value }))
 
     // Minden betervezett óra (a tanév idővonala), a házi-ellenőrzés az előző óra házijából
@@ -127,7 +118,7 @@ export default async (req, context) => {
       students, events, groups, deskmates, skills, lessons,
       calendar: doc.calendar || {}, units: doc.units || [], shortDays,
       // az új pontrendszer: témája és kezdete (pontadatot nem tartalmaz)
-      trackTheme: doc.trackTheme || null, trackFrom: Number.isFinite(doc.trackFrom) ? doc.trackFrom : null, track,
+      trackTheme: doc.trackTheme || null, trackFrom: Number.isFinite(doc.trackFrom) ? doc.trackFrom : null,
       // kompatibilitás: a legutóbbi megtartott (vagy éppen zajló) óra
       plan: next ? { title: next.title, items: next.items } : { title: '', items: [] },
       planKey: next?.key || null, planDate: next?.date || null, planTime: next?.time || null, isToday: next?.date === today,

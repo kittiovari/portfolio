@@ -1,23 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Avatar, { ClassAvatar, AvatarThemeContext } from './Avatar.jsx'
+import { useEffect, useMemo, useState } from 'react'
+import Avatar, { AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { AvatarEditor } from './StudentModal.jsx'
-import { sortStudents, fullName, lessonLabel, nameOf, tagOf } from './model.js'
-import { PlanTimeline, Resource, useTrackNav, TrackArrows } from './plan.jsx'
+import { sortStudents, lessonLabel, nameOf, tagOf } from './model.js'
+import { PlanTimeline, Resource } from './plan.jsx'
 import { RichText } from './richtext.jsx'
-import { StudentQuizletCard, StudentTestsCard } from './quizletui.jsx'
+import { StudentTestsCard, StudentQuizletCard } from './quizletui.jsx'
+import { testKindLabel } from './quizlet.js'
 import { Art } from './art.jsx'
 import SeasonScene from './SeasonScene.jsx'
 import { ExtraTaskSheet, taskIdOf, CurrentTag } from './extratask.jsx'
-import { ArchiveIcon } from './bank.jsx'
 import { Footprint } from './passport.jsx'
 import { PrivilegeShop } from './privmenu.jsx'
-import { StudentMessages, unreadFromTeacher } from './inbox.jsx'
 import { levelIndex, positiveTotal } from './levels.js'
 import { ErrorState } from './ErrorState.jsx'
 import { MyJourney, MyCollection } from './mytrack.jsx'
-import { themeOf as trackTheme } from './track.js'
-import TrackBoard, { TrackStrip } from './trackboard.jsx'
+import { themeOf as trackTheme, emptyTrack } from './track.js'
+import TrackRules from './trackrules.jsx'
+import { UpNext, NearRace, LessonLog, TestResults, FreeHwIcon } from './studenthome.jsx'
 import './Classroom.css'
 
 /*
@@ -42,18 +42,16 @@ async function fetchMe(cls, code, id) {
 export default function ClassBoard({ cls }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
-  const [open, setOpen] = useState(null) // { ids, title, student?, isClass? }
   const [lessonKey, setLessonKey] = useState(null)
   const [me, setMe] = useState(null)
+  const [restoring, setRestoring] = useState(() => Boolean(ssGet(codeKey(cls))))
   const [editing, setEditing] = useState(null) // a saját avatar szerkesztés alatt
   const [saveMsg, setSaveMsg] = useState('')
   const [asking, setAsking] = useState(null) // annak a diáknak az adatai, akinek a kódját kérjük
   const [task, setTask] = useState(null) // a megnyitott szorgalmi feladat { item, taskId }
-  const [who, setWho] = useState(null) // „Ki vagy?” – a beadás előtt a saját avatar kiválasztása
-  const [meTab, setMeTab] = useState('report') // a saját lap fülei: report | passport | privileges
-  const [archiveOpen, setArchiveOpen] = useState(false) // „Extra work archive” ablak
-  const [trackOpen, setTrackOpen] = useState(false) // a teljes pálya (metró / futás)
-  const closeTrack = useCallback(() => setTrackOpen(false), [])
+  const [sheet, setSheet] = useState(null) // az „Up next” sáv egy elemének részletei: hw | lesson | tests | quizlet | extras | free
+  const [meTab, setMeTab] = useState(null) // alul: passport | tasks | privileges | messages
+  const [rules, setRules] = useState(false)
 
   const [tick, setTick] = useState(0) // „Try again” → újratöltés
   useEffect(() => {
@@ -79,15 +77,15 @@ export default function ClassBoard({ cls }) {
     return () => { alive = false; clearInterval(id); document.removeEventListener('visibilitychange', load) }
   }, [cls, tick])
 
-  // a böngészőfülön megjegyzett kóddal (csak erre a munkamenetre) újra betölti a saját riportot
+  // a böngészőfülön megjegyzett kóddal (csak erre a munkamenetre) újra betölti a saját oldalt
   useEffect(() => {
     setMe(null)
     const code = ssGet(codeKey(cls))
-    if (code) fetchMe(cls, code).then(setMe).catch(() => ssSet(codeKey(cls), null))
+    if (!code) { setRestoring(false); return }
+    setRestoring(true)
+    fetchMe(cls, code).then(setMe).catch(() => ssSet(codeKey(cls), null)).finally(() => setRestoring(false))
   }, [cls])
 
-
-  // a riportok „doc”-ja: nyilvános (csak pozitív) és saját (minden adatom)
   const publicDoc = useMemo(() => data && ({
     students: [], events: data.events,
     skills: { positive: (data.skills || []).filter((k) => k.value > 0), negative: (data.skills || []).filter((k) => k.value < 0) },
@@ -98,27 +96,25 @@ export default function ClassBoard({ cls }) {
     ...publicDoc, students: data.students.filter((s) => s.id === me.id), events: me.events, resets: { [me.id]: me.resets || {} },
   }), [publicDoc, me, data])
 
-  if (!data) return error ? <ErrorState kind={error === 'locked' ? 'locked' : 'error'} onRetry={() => { setError(false); setTick((n) => n + 1) }} loginHref={`/nyelvoktatas/${cls}`} /> : <div className="cr-skeleton" />
+  if (!data || restoring) return error ? <ErrorState kind={error === 'locked' ? 'locked' : 'error'} onRetry={() => { setError(false); setTick((n) => n + 1) }} loginHref={`/nyelvoktatas/${cls}`} /> : <div className="cr-skeleton" />
 
   const students = sortStudents(data.students)
-  // diák avatarja: a saját kódjával nyílik a saját riportja
-  const openStudent = (s) => (me?.id === s.id ? setOpen({ ids: [s.id], title: fullName(s), student: s }) : setAsking(s))
   const meStudent = me && data.students.find((s) => s.id === me.id)
   const lessons = data.lessons || []
   // csak a már elkezdődött órák választhatók; a jövőbeliek (upcoming) csak a házi határidejéhez kellenek
   const heldLessons = lessons.filter((l) => !l.upcoming)
-  const key = lessonKey || data.planKey || heldLessons[heldLessons.length - 1]?.key
+  const latestKey = data.planKey || heldLessons[heldLessons.length - 1]?.key
+  const key = lessonKey || latestKey
   const lesson = lessons.find((l) => l.key === key)
-  // a legutóbbi (ma vagy korábban kiadott) házi és a határideje (a következő óra)
+  const latest = lessons.find((l) => l.key === latestKey)
   const isHw = (it) => it.role === 'homework' || (!it.role && it.tags?.includes('homework'))
-  // a kiválasztott órán kiadott házi (határidő: a következő óra); a dátumválasztóval együtt vált
+  const hwOf = (l) => (l ? l.items.filter((it) => isHw(it) && (it.aim || it.activity || it.resources?.length)) : [])
+  // a legutóbbi órán kiadott házi (határidő: a következő óra)
   const homework = (() => {
-    const given = lesson && lesson.items.some((it) => isHw(it) && (it.aim || it.activity || it.resources?.length)) ? lesson : null
-    if (!given) return null
-    const due = lessons.find((l) => l.key > given.key)?.key || null
-    return { items: given.items.filter((it) => isHw(it) && (it.aim || it.activity || it.resources?.length)), due }
+    const items = hwOf(latest)
+    if (!items.length) return null
+    return { items, due: lessons.find((l) => l.key > latest.key)?.key || null }
   })()
-  // a saját avatar mentése a személyes kóddal (a szerver ellenőrzi)
   const saveAvatar = async () => {
     setSaveMsg('')
     try {
@@ -130,13 +126,11 @@ export default function ClassBoard({ cls }) {
       if (!res.ok) throw new Error(res.status)
       const { avatar } = await res.json()
       setData((d) => ({ ...d, students: d.students.map((x) => (x.id === me.id ? { ...x, avatar } : x)) }))
+      setMe((m) => ({ ...m, avatar }))
       setEditing(null)
     } catch { setSaveMsg('Could not save – please try again (or type your code again).') }
   }
-  // az összes nyitott szorgalmi (órától függetlenül): az óratervek szorgalmijai + az önállóak;
-  // a lejártakat a szerver már ki sem küldi. Legújabb elöl.
-  // Nincs határidő: a tanár aktualitás-jelölése dönt. Az aktuálisak a főoldalon, a többi az „Extra work archive”-ban
-  // van, ahol bármikor megnyithatók és kitölthetők.
+  // szorgalmik: az óratervekéi + az önállóak (közös) és a csak neki kiírtak; az aktuálisak elöl
   const allExtras = [
     ...lessons.flatMap((l) => l.items.filter((it) => it.role === 'extra' && it.task)
       .map((it) => ({ item: it, taskId: taskIdOf(l.key, it.id), setOn: l.date }))),
@@ -144,37 +138,103 @@ export default function ClassBoard({ cls }) {
       .map((e) => ({ item: e, taskId: taskIdOf('x', e.id), setOn: new Date(e.at || 0).toISOString().slice(0, 10) })),
   ].sort((a, b) => (a.setOn < b.setOn ? 1 : -1))
   const openExtras = allExtras.filter((x) => x.item.task.current !== false)
-  const archivedExtras = allExtras.filter((x) => x.item.task.current === false)
-  // szorgalmi beadás: ha még nincs megnyitva a saját riport, előbb a saját avatar + kód
-  const openTask = (t) => {
-    if (me) setTask(t)
-    else setWho(t)
-  }
-  const signOut = () => { ssSet(codeKey(cls), null); setMe(null) }
-  // a legújabb, még be nem adott szorgalmi – az útlevél „Now exploring” kártyájához
-  // csak neki kiosztott szorgalmik – a saját (kódos) lapján, az „Extra tasks” fülön
+  const signOut = () => { ssSet(codeKey(cls), null); setMe(null); setSheet(null); setMeTab(null) }
   const myExtras = (me?.extraTasks || []).filter((e) => e.task)
     .map((e) => ({ item: e, taskId: taskIdOf('x', e.id), setOn: new Date(e.at || 0).toISOString().slice(0, 10) }))
     .sort((a, b) => (a.setOn < b.setOn ? 1 : -1))
   const notDone = (t) => !me?.subs?.[t.taskId] || me.subs[t.taskId].draft
-  const myOpen = myExtras.filter(notDone).length
-  const openMine = (tab) => { if (!meStudent) return; setMeTab(tab); setOpen({ ids: [meStudent.id], title: fullName(meStudent), student: meStudent }) }
+  const metro = trackTheme(publicDoc, cls) !== 'run'
+  const long = { weekday: 'long', day: 'numeric', month: 'long' }
+  const short = { weekday: 'short', day: 'numeric', month: 'short' }
+
+  // ── Belépés: avatar → személyes kód ──
+  if (!me) {
+    return (
+      <AvatarThemeContext.Provider value={data.avatarTheme || 'monsters'}>
+      <div className="cr cr-board cr-sh">
+        <section className="cr-sh__signin">
+          <h2>Who are you?</h2>
+          <p className="cr-muted">Tap your avatar, then type your personal code.</p>
+          {!students.length ? <p className="cr-hint cr-hint--center">Your class will appear here soon.</p> : (
+            <div className="cr-grid cr-grid--pick">
+              {students.map((s) => (
+                <button key={s.id} className="cr-tile" onClick={() => setAsking(s)} aria-label={`${nameOf(s)} – open with personal code`}>
+                  <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
+                  <span className="cr-tile__last">{s.last || ' '}</span>
+                  <span className="cr-tile__first">{nameOf(s)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+        <SeasonScene />
+        {asking && <CodeSheet key={`code-${asking.id}`} cls={cls} student={asking} onClose={() => setAsking(null)} onOk={(d, code) => { ssSet(codeKey(cls), code); setMe(d); setAsking(null) }} />}
+      </div>
+      </AvatarThemeContext.Provider>
+    )
+  }
+
+  // ── A saját kezdőlap ──
+  const st = me.track || emptyTrack()
+  const myAvatar = meStudent?.avatar || me.avatar
+  const today = new Date().toISOString().slice(0, 10)
+  const tests = (data.tests || []).filter((t) => t.date >= today)
+  const nextTest = tests[0]
+  const daysTo = (d) => Math.round((new Date(`${d}T12:00`) - new Date(`${today}T12:00`)) / 86400000)
+  const extrasOpen = [...myExtras, ...openExtras].filter(notDone)
+  const items = [
+    ...(st.freeDue?.length ? [{ id: 'free', tone: 'urgent', icon: <FreeHwIcon />, label: `Free homework${st.freeDue.length > 1 ? ` ×${st.freeDue.length}` : ''}`, sub: 'not done = another yellow card', onClick: () => setSheet('free') }] : []),
+    ...(homework ? [{ id: 'hw', tone: homework.due && daysTo(homework.due.slice(0, 10)) <= 1 ? 'soon' : '', icon: <Art name="homework" className="cr-art" />, label: 'Homework', sub: homework.due ? `due ${fmtDate(homework.due.slice(0, 10))}` : homework.items[0]?.aim || '', onClick: () => setSheet('hw') }] : []),
+    ...(nextTest ? [{ id: 'test', tone: daysTo(nextTest.date) <= 7 ? 'soon' : '', icon: <Art name="perfect_task" className="cr-art" />, label: testKindLabel(nextTest.kind) + (nextTest.title ? ` – ${nextTest.title}` : ''), sub: daysTo(nextTest.date) === 0 ? 'today' : daysTo(nextTest.date) === 1 ? 'tomorrow' : fmtDate(nextTest.date), onClick: () => setSheet('tests') }] : []),
+    ...(extrasOpen.length ? [{ id: 'extra', icon: <Art name="extra_hw" className="cr-art" />, label: `Extra work${extrasOpen.length > 1 ? ` · ${extrasOpen.length}` : ''}`, sub: myExtras.some(notDone) ? 'one just for you' : extrasOpen[0].item.aim || 'open', onClick: () => setSheet('extras') }] : []),
+    ...(latest ? [{ id: 'lesson', icon: <Icon.list />, label: 'Last lesson', sub: `${fmtDate(latest.key.slice(0, 10))}${latest.title ? ` · ${latest.title}` : ''}`, onClick: () => { setLessonKey(null); setSheet('lesson') } }] : []),
+    ...(data.quizlet ? [{ id: 'quizlet', icon: <Art name="quizlet" className="cr-art" />, label: 'Quizlet', sub: data.quizlet.lastSetTitle || 'word sets', onClick: () => setSheet('quizlet') }] : []),
+  ]
 
   return (
     <AvatarThemeContext.Provider value={data.avatarTheme || 'monsters'}>
-    <div className="cr cr-board">
-      {heldLessons.length > 0 && (
-      <label className="cr-board__pick">
-        <span className="sr-only">Lesson</span>
-        <select value={key} onChange={(e) => setLessonKey(e.target.value)}>
-          {heldLessons.map((l) => <option key={l.key} value={l.key}>{lessonLabel(l.key, { weekday: 'short', day: 'numeric', month: 'short' }, publicDoc)}{l.key === data.planKey ? (data.isToday ? ' · today' : ' · latest') : ''}</option>)}
-        </select>
-      </label>
+    <div className="cr cr-board cr-sh">
+      <header className="cr-sh__head">
+        <span className="cr-sh__me">
+          <Avatar a={myAvatar} />
+          <button type="button" className="cr-avatar-edit" onClick={() => setEditing(myAvatar || {})} aria-label="Edit my avatar" title="Edit my avatar"><Icon.pencil /></button>
+        </span>
+        <h2>Hi, {nameOf(meStudent || {})}!</h2>
+        <span className="cr-spacer" />
+        <button className="cr-link" onClick={signOut}>Not you? Sign out</button>
+      </header>
+
+      <UpNext items={items} />
+      <NearRace st={st} avatar={myAvatar} near={me.near || []} metro={metro} onRules={() => setRules(true)} />
+
+      <div className="cr-sh__details">
+        <MyJourney doc={myDoc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} noLine />
+        <LessonLog st={st} />
+        <TestResults results={me.results || []} />
+        <nav className="cr-seg cr-seg--mine" aria-label="More">
+          {[['passport', metro ? 'Passport' : 'Medals'], ...(myExtras.length ? [['tasks', 'My extra tasks']] : []), ['privileges', 'Privileges']].map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab((t) => (t === id ? null : id))}>{label}
+            </button>
+          ))}
+        </nav>
+        {meTab === 'passport' && <MyCollection doc={myDoc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />}
+        {meTab === 'tasks' && <ul className="cr-xgrid">{myExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={setTask} />)}</ul>}
+        {meTab === 'privileges' && <PrivilegeShop cls={cls} code={ssGet(codeKey(cls))} me={me} privileges={data.privileges || []} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />}
+      </div>
+
+      <SeasonScene />
+
+      {sheet === 'free' && (
+        <Sheet title="Free homework" onClose={() => setSheet(null)}>
+          <p className="cr-muted">You got it with a 2nd or 3rd yellow card. It earns nothing – but if it is not done, that is another yellow card.</p>
+          <ul className="cr-sh__freelist">{st.freeDue.map((f) => <li key={f.key}><FreeHwIcon /><span>From {lessonLabel(f.from, long, publicDoc)}{f.n > 1 ? ` · ${f.n === 2 ? '2nd' : '3rd'} yellow card` : ''}</span></li>)}</ul>
+          <p className="cr-muted">Ask your teacher what to do if you are not sure.</p>
+        </Sheet>
       )}
-      {homework && (
-        <div className="cr-board__info cr-board__info--hw">
+      {sheet === 'hw' && homework && (
+        <Sheet title="Homework" onClose={() => setSheet(null)} wide>
           <div className="cr-board__card cr-hwcard">
-            <h3><Art name="homework" className="cr-art cr-art--lg" />Next homework{homework.due ? <small>due {lessonLabel(homework.due, { weekday: 'long', day: 'numeric', month: 'long' }, publicDoc)}</small> : null}</h3>
+            <h3><Art name="homework" className="cr-art cr-art--lg" />Next homework{homework.due ? <small>due {lessonLabel(homework.due, long, publicDoc)}</small> : null}</h3>
             {homework.items.map((h, k) => (
               <div key={h.id} className="cr-hwcard__item">
                 {(h.aim || homework.items.length > 1) && <b>{homework.items.length > 1 && <span className="cr-hwcard__no">{k + 1}.</span>}{h.aim}</b>}
@@ -183,175 +243,70 @@ export default function ClassBoard({ cls }) {
               </div>
             ))}
           </div>
-        </div>
-      )}
-      {/* szorgalmik közvetlenül a házi alatt: az aktuálisak elöl, a régebbiek az archívumban;
-          széles képernyőn egy sorban a dolgozatokkal és a Quizlettel */}
-      <div className="cr-hwrow">
-      {allExtras.length > 0 && (
-        <div className="cr-timeline cr-extras">
-          {/* nincs blokkcím; az archívum gombja csak akkor jelenik meg, ha van archivált szorgalmi */}
-          {archivedExtras.length > 0 && (
-            <div className="cr-timeline__head cr-extras__head">
-              <span className="cr-spacer" />
-              <button type="button" className="cr-btn cr-btn--sm" onClick={() => setArchiveOpen(true)} title="Older extra tasks – you can still open and hand them in"><ArchiveIcon className="cr-bankicon cr-bankicon--sm" />Extra work archive ({archivedExtras.length})</button>
-            </div>
-          )}
-          {openExtras.length > 0
-            ? <ExtraCards extras={openExtras} me={me} cls={cls} openTask={openTask} />
-            : <p className="cr-muted">No current extra task right now – older ones are in the archive.</p>}
-        </div>
-      )}
-      {/* fontos dátumok (dolgozatok) és a Quizlet – a felelős neve, a legújabb szókészlet */}
-      {(data.quizlet || data.tests?.length > 0 || data.vocabQuiz) && (
-        <div className="cr-board__info cr-board__info--hw cr-board__info--qt">
-          <StudentTestsCard data={data} />
-          <StudentQuizletCard data={data} />
-        </div>
-      )}
-      </div>
-      {archiveOpen && (
-        <Sheet title="Extra work archive" onClose={() => setArchiveOpen(false)} wide className="cr-xarchive">
-          <p className="cr-hint">Older extra tasks. You can open and hand them in any time during the year.</p>
-          <ul className="cr-xgrid">
-            {archivedExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={(t) => { setArchiveOpen(false); openTask(t) }} />)}
-          </ul>
         </Sheet>
       )}
-      {lesson && (
-        <div className="cr-board__lesson">
-          <PlanTimeline
-            plan={lesson}
-            cls={cls}
-            heading={`${lessonLabel(lesson.key, { weekday: 'long', day: 'numeric', month: 'long' }, publicDoc)}`}
-            startTime={lesson.time}
-          />
-        </div>
+      {sheet === 'tests' && (
+        <Sheet title="Tests & quizzes" onClose={() => setSheet(null)}>
+          <StudentTestsCard data={data} />
+        </Sheet>
       )}
-
-      {meStudent && (
-        <div className="cr-subbar">
-          <span className="cr-mebar"><span className="cr-muted">Signed in as <b>{nameOf(meStudent)}</b></span>
-            {myExtras.length > 0 && <button className="cr-btn cr-btn--sm cr-mebar__tasks" onClick={() => openMine('tasks')}><Art name="extra_hw" className="cr-art cr-art--xs" />{myOpen ? `${myOpen} extra task${myOpen === 1 ? '' : 's'} for you` : 'My extra tasks'}</button>}
-            <button className="cr-link" onClick={signOut}>Sign out</button></span>
-        </div>
+      {sheet === 'quizlet' && (
+        <Sheet title="Quizlet" onClose={() => setSheet(null)}>
+          <StudentQuizletCard data={data} />
+        </Sheet>
       )}
-
-      <div className="cr-main">
-        {data.track && <TrackStrip doc={{ ...publicDoc, students: data.students }} cls={cls} pub={data.track} onOpen={() => setTrackOpen(true)} />}
-        {!students.length ? (
-          <p className="cr-hint cr-hint--center">Your class will appear here soon.</p>
-        ) : (
-          <div className="cr-grid">
-            {students.map((s) => (
-              <button key={s.id} className={`cr-tile ${me?.id === s.id ? 'is-me' : ''}`} onClick={() => openStudent(s)} aria-label={`${nameOf(s)} – open with personal code`}>
-                <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
-                <span className="cr-tile__last">{s.last || ' '}</span>
-                <span className="cr-tile__first">{nameOf(s)}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {trackOpen && data.track && <TrackBoard doc={{ ...publicDoc, students: data.students }} cls={cls} pub={data.track} label={data.label || ''} onClose={closeTrack} />}
-
-      {/* évszakos tájkép a lap alján – ugyanaz, mint a tanári oldalon */}
-      <SeasonScene />
-
-      {/* a diákoldalon a lapok azonnal záródnak (kilépő animáció nélkül) */}
-      <>
-        {open && me && open.student?.id === me.id && (() => {
-          const mine = true
-          const doc = mine ? myDoc : publicDoc
-          const myAvatar = data.students.find((x) => x.id === me.id)?.avatar
-          return (
-            <Sheet key="rep" onClose={() => { setOpen(null); setEditing(null) }} wide className="cr-target cr-readonly">
-              <header className="cr-target__head">
-                <span className="cr-target__avatar">
-                  {open.student ? <Avatar a={(mine && data.students.find((x) => x.id === me.id)?.avatar) || open.student.avatar} /> : <ClassAvatar />}
-                  {mine && !editing && (
-                    <button type="button" className="cr-avatar-edit" onClick={() => setEditing(data.students.find((x) => x.id === me.id)?.avatar || {})} aria-label="Edit my avatar" title="Edit my avatar"><Icon.pencil /></button>
-                  )}
-                </span>
-                <h2>{open.title}</h2>
-              </header>
-              <div className="cr-target__content">
-                {mine && editing ? (
-                  <div className="cr-form">
-                    <AvatarEditor value={editing} onChange={setEditing} level={levelIndex(positiveTotal(me.events))} current={data.students.find((x) => x.id === me.id)?.avatar || null} />
-                    <p className="cr-muted">Gold star: a reward you have unlocked. Lock: unlocks at a higher level.</p>
-                    {saveMsg && <p className="cr-codeform__err" role="alert">{saveMsg}</p>}
-                    <div className="cr-form__actions">
-                      <button className="cr-btn" onClick={() => { setEditing(null); setSaveMsg('') }}>Cancel</button>
-                      <span className="cr-spacer" />
-                      <button className="cr-btn cr-btn--primary" onClick={saveAvatar}>Save my avatar</button>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div className="cr-seg cr-seg--mine" role="tablist" aria-label="My page">
-                      {[['report', 'My journey'], ['passport', trackTheme(publicDoc, cls) === 'run' ? 'Medals' : 'Passport'], ...(myExtras.length ? [['tasks', 'Extra tasks']] : []), ['privileges', 'Privileges'], ['messages', 'Messages']].map(([id, label]) => (
-                        <button key={id} role="tab" aria-selected={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab(id)}>{label}
-                          {id === 'messages' && unreadFromTeacher(me.msgs) > 0 && meTab !== 'messages' ? <i className="cr-tabdot" aria-label="New reply" /> : null}
-                          {id === 'tasks' && myOpen > 0 && meTab !== 'tasks' ? <i className="cr-tabdot" aria-label="Not handed in yet" /> : null}
-                        </button>
-                      ))}
-                    </div>
-                    {meTab === 'report' && <MyJourney doc={doc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />}
-                    {meTab === 'tasks' && myExtras.length > 0
-                      ? (
-                        <div className="cr-mytasks">
-                          <p className="cr-hint">Extra tasks your teacher set just for you. Only you can see them – open one and hand it in here.</p>
-                          <ul className="cr-xgrid">
-                            {myExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={openTask} />)}
-                          </ul>
-                        </div>
-                      )
-                      : meTab === 'messages'
-                      ? <StudentMessages cls={cls} code={ssGet(codeKey(cls))} me={me} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />
-                      : meTab === 'privileges'
-                      ? <PrivilegeShop cls={cls} code={ssGet(codeKey(cls))} me={me} privileges={data.privileges || []} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />
-                      : meTab === 'passport'
-                      ? <MyCollection doc={doc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />
-                      : null}
-                  </>
-                )}
-              </div>
-            </Sheet>
-          )
-        })()}
-        {asking && <CodeSheet key={`code-${asking.id}`} cls={cls} student={asking} onClose={() => { setAsking(null); setWho(null) }} onOk={(d, code) => {
-          ssSet(codeKey(cls), code); setMe(d); const s = asking; setAsking(null)
-          // ha a szorgalmi beadás miatt kértük a kódot, a feladat nyílik meg
-          if (who) { setTask(who); setWho(null) } else setOpen({ ids: [s.id], title: fullName(s), student: s })
-        }} />}
-        {who && !asking && (
-          <Sheet key="who" title="Who are you?" onClose={() => setWho(null)}>
-            <p className="cr-muted">Tap your own avatar, then type your personal code.</p>
-            <div className="cr-grid cr-grid--pick">
-              {students.map((s) => (
-                <button key={s.id} className="cr-tile" onClick={() => setAsking(s)}>
-                  <span className="cr-tile__art"><Avatar a={s.avatar} /></span>
-                  <span className="cr-tile__first">{nameOf(s)}</span>
-                </button>
-              ))}
+      {sheet === 'extras' && (
+        <Sheet title="Extra work" onClose={() => setSheet(null)} wide>
+          {myExtras.length > 0 && <><h3 className="cr-sh__h">Just for you</h3><ul className="cr-xgrid">{myExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={(t) => { setSheet(null); setTask(t) }} />)}</ul></>}
+          {openExtras.length > 0 && <><h3 className="cr-sh__h">For the class</h3><ul className="cr-xgrid">{openExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={(t) => { setSheet(null); setTask(t) }} />)}</ul></>}
+        </Sheet>
+      )}
+      {sheet === 'lesson' && lesson && (
+        <Sheet title="Lessons" onClose={() => setSheet(null)} wide>
+          {heldLessons.length > 1 && (
+            <label className="cr-board__pick">
+              <span className="sr-only">Lesson</span>
+              <select value={key} onChange={(e) => setLessonKey(e.target.value)}>
+                {[...heldLessons].reverse().map((l) => <option key={l.key} value={l.key}>{lessonLabel(l.key, short, publicDoc)}{l.key === latestKey ? ' · latest' : ''}</option>)}
+              </select>
+            </label>
+          )}
+          <PlanTimeline plan={lesson} cls={cls} heading={lessonLabel(lesson.key, long, publicDoc)} startTime={lesson.time} />
+          {hwOf(lesson).length > 0 && lesson.key !== latestKey && (
+            <div className="cr-board__card cr-hwcard"><h3><Art name="homework" className="cr-art cr-art--lg" />Homework from this lesson</h3>
+              {hwOf(lesson).map((h) => <div key={h.id} className="cr-hwcard__item">{h.aim && <b>{h.aim}</b>}{h.activity && <RichText text={h.activity} />}</div>)}</div>
+          )}
+        </Sheet>
+      )}
+      {editing && (
+        <Sheet title="My avatar" onClose={() => { setEditing(null); setSaveMsg('') }} wide>
+          <div className="cr-form">
+            <AvatarEditor value={editing} onChange={setEditing} level={levelIndex(positiveTotal(me.events))} current={myAvatar || null} />
+            <p className="cr-muted">Gold star: a reward you have unlocked. Lock: unlocks at a higher level.</p>
+            {saveMsg && <p className="cr-codeform__err" role="alert">{saveMsg}</p>}
+            <div className="cr-form__actions">
+              <button className="cr-btn" onClick={() => { setEditing(null); setSaveMsg('') }}>Cancel</button>
+              <span className="cr-spacer" />
+              <button className="cr-btn cr-btn--primary" onClick={saveAvatar}>Save my avatar</button>
             </div>
-          </Sheet>
-        )}
-        {task && me && (
-          <ExtraTaskSheet key={`task-${task.taskId}`} cls={cls} code={ssGet(codeKey(cls))} me={me} item={task.item} taskId={task.taskId} sub={me.subs?.[task.taskId]}
-            onClose={() => setTask(null)}
-            onSaved={(sub, events) => setMe((m) => ({
-              ...m, subs: { ...(m.subs || {}), [task.taskId]: sub },
-              ...(events ? { events: [...m.events.filter((e) => e.src !== 'x' || e.redeem), ...events.filter((e) => !e.redeem)] } : {}),
-            }))} />
-        )}
-      </>
+          </div>
+        </Sheet>
+      )}
+      {rules && <TrackRules theme={metro ? 'metro' : 'run'} onClose={() => setRules(false)} />}
+      {task && (
+        <ExtraTaskSheet key={`task-${task.taskId}`} cls={cls} code={ssGet(codeKey(cls))} me={me} item={task.item} taskId={task.taskId} sub={me.subs?.[task.taskId]}
+          onClose={() => setTask(null)}
+          onSaved={(sub, events) => setMe((m) => ({
+            ...m, subs: { ...(m.subs || {}), [task.taskId]: sub },
+            ...(events ? { events: [...m.events.filter((e) => e.src !== 'x' || e.redeem), ...events.filter((e) => !e.redeem)] } : {}),
+          }))} />
+      )}
     </div>
     </AvatarThemeContext.Provider>
   )
 }
+
+const fmtDate = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 
 function CodeSheet({ cls, student, onClose, onOk }) {
   const [code, setCode] = useState('')
@@ -396,7 +351,7 @@ function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
         <span className="cr-feet" role="img" aria-label={`${steps} step${steps === 1 ? '' : 's'} on your passport journey`} title={`Worth ${steps} step${steps === 1 ? '' : 's'} in your passport`}>
           {Array.from({ length: steps }, (_, k) => <Footprint key={k} on right={k % 2 === 1} />)}
         </span>
-        {h.task?.current === false ? ' · archive' : ''}{mine ? ' · handed in ✓' : ''}
+        {mine ? ' · handed in ✓' : ''}
       </span>
       {(skills.length > 0 || h.task?.topic || h.task?.current !== false) && (
         <span className="cr-tcard__skills">
@@ -422,17 +377,4 @@ function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
   )
 }
 
-// Szorgalmi feladatok: külön-külön kártyán, egy sorban, jobbra-balra léptethetően (min. 3 fér el egymás mellett)
-function ExtraCards({ extras, me, cls, openTask }) {
-  const ref = useRef(null)
-  const nav = useTrackNav(ref)
-  return (
-    <div className="cr-trackwrap">
-      <TrackArrows nav={nav} />
-      <ol className="cr-timeline__track" ref={ref}>
-        {extras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={openTask} />)}
-      </ol>
-    </div>
-  )
-}
 

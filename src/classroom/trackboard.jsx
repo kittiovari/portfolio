@@ -1,12 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import Avatar from './Avatar.jsx'
 import { pickName } from './model.js'
 import { SparkIcon, StarMark, HwIcon } from './trackicons.jsx'
 import TrackLanes from './tracklanes.jsx'
-import { STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, lessonsLeftOf, trackFromPublic } from './track.js'
+import { STEPS, trackOf, trackFor, trackOpts, themeOf, lessonsLeftOf, trackFromPublic } from './track.js'
 import TrackRules, { RulesButton } from './trackrules.jsx'
-import { HoverInfo, TrackHistory } from './trackinfo.jsx'
 import './track.css'
 
 /*
@@ -185,51 +183,3 @@ export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
 
 
 
-// ── Kompakt pálya a közös diáknézetben (a tile-rács fölött); kattintásra a teljes nézet nyílik ──
-// pub: a közös diáknézet adatai · teacher: a tanári oldal (a teljes doc-ból számol, buborékkal)
-export function TrackStrip({ doc, cls, pub = null, onOpen, teacher = false }) {
-  const [rules, setRules] = useState(false)
-  const theme = themeOf(doc, cls)
-  const metro = theme === 'metro'
-  const map = useMemo(() => (pub ? trackFromPublic(pub) : trackOf(doc.events, trackOpts(doc))), [pub, doc])
-  const left = pub ? pub.left : lessonsLeftOf(doc)
-  const cols = useMemo(() => {
-    const by = new Map()
-    for (const s of doc.students) {
-      const st = trackFor(map, s.id)
-      const p = Math.min(STEPS, Math.round(st.pos * 2) / 2)
-      by.set(p, [...(by.get(p) || []), { s, st }])
-    }
-    return [...by.entries()].sort((a, b) => a[0] - b[0])
-  }, [doc.students, map])
-  const tall = Math.max(1, ...cols.map(([, l]) => l.length))
-  return (
-    <section className={`cr-strip cr-strip--${theme}`} aria-label={metro ? 'Our line' : 'Our race'} style={{ '--tall': Math.min(tall, 6) }}>
-      <header className="cr-strip__head">
-        <h3>{metro ? <>Central line <span>· our line</span></> : <>{STEPS}K track <span>· our race</span></>}</h3>
-        {left != null && <span className="cr-strip__meta"><b>{left}</b> lessons left</span>}
-        <RulesButton onClick={() => setRules(true)} />
-        <button type="button" className="cr-btn cr-btn--sm cr-strip__open" onClick={onOpen}>{metro ? 'Open the whole line' : 'Open the whole race'}</button>
-      </header>
-      <button type="button" className="cr-strip__body" onClick={onOpen} aria-label={metro ? 'Open the whole line' : 'Open the whole race'}>
-        <span className="cr-strip__riders">
-          {cols.map(([p, list]) => (
-            <span key={p} className="cr-strip__col" style={{ '--x': p / STEPS }}>
-              {list.slice(0, 6).map(({ s, st }) => (
-                teacher
-                  ? <HoverInfo key={s.id} className="cr-strip__face" content={<><b className="cr-thist__who">{pickName(s, doc.students)}</b><TrackHistory st={st} metro={metro} max={10} /></>}><Avatar a={s.avatar} />{st.jokers > 0 && <SparkIcon on className="cr-strip__star" />}</HoverInfo>
-                  : <span key={s.id} className="cr-strip__face" title={`${pickName(s, doc.students)} · ${fmtSteps(st.pos)}`}><Avatar a={s.avatar} />{st.jokers > 0 && <SparkIcon on className="cr-strip__star" />}</span>
-              ))}
-              {list.length > 6 && <small>+{list.length - 6}</small>}
-            </span>
-          ))}
-        </span>
-        <span className="cr-strip__rail">
-          {Array.from({ length: STEPS + 1 }, (_, i) => <i key={i} className={i === STEPS ? 'is-end' : ''} style={{ '--x': i / STEPS }}>{i === STEPS ? '5' : null}</i>)}
-        </span>
-        <span className="cr-strip__ends"><small>{metro ? STATIONS[0] : 'Start'}</small><small>{metro ? STATIONS[STEPS] : 'Finish'}</small></span>
-      </button>
-      {rules && <TrackRules theme={theme} doc={doc} left={pub?.left} onClose={() => setRules(false)} />}
-    </section>
-  )
-}

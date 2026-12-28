@@ -34,7 +34,7 @@ const LINE = {
   joker: { label: 'Extra work' },
 }
 
-export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, update = null }) {
+export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, update = null, noLine = false }) {
   const [rules, setRules] = useState(false)
   const [editing, setEditing] = useState(false)
   const st = useMyTrack(doc, sid, own)
@@ -48,7 +48,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
 
   return (
     <section className={`cr-my cr-my--${metro ? 'metro' : 'run'}`} aria-label="My journey">
-      <header className="cr-my__head">
+      {!noLine && <><header className="cr-my__head">
         <div>
           <small className="cr-my__kicker">{metro ? `Trip ${st.run} · Central line` : `Race ${st.run} · ${raceOf(st.run).name}`}</small>
           <h3 className="cr-my__title">
@@ -82,7 +82,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
             <span className="cr-my__finish" aria-hidden="true" />
           </div>
         </div>
-      )}
+      )}</>}
 
       {/* csoportosítva, mint a szabálykönyvben: mit érint – egy szóval */}
       <div className="cr-my__stats">
@@ -127,7 +127,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
         </div>
       </div>
 
-      {editing && teacher && update ? <TrackEditor doc={doc} sid={sid} metro={metro} update={update} onDone={() => setEditing(false)} /> : recent.length > 0 && (
+      {editing && teacher && update ? <TrackEditor doc={doc} sid={sid} metro={metro} update={update} onDone={() => setEditing(false)} /> : recent.length > 0 && !noLine && (
         <div className="cr-my__log">
           <h4>Latest</h4>
           <ul>

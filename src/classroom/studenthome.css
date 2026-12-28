@@ -1,0 +1,100 @@
+/* A diák saját kezdőlapja */
+.cr-sh { display: flex; flex-direction: column; gap: 1rem; max-width: 1080px; margin: 0 auto; padding: 0.5rem 0.75rem 2rem; }
+.cr-board .cr-sh__signin { text-align: center; }
+.cr-sh__signin h2 { margin: 0.5rem 0 0.2rem; }
+.cr-sh__head { display: flex; align-items: center; gap: 0.8rem; }
+.cr-sh__head h2 { margin: 0; font-size: 1.4rem; }
+.cr-sh__me { position: relative; width: 56px; height: 56px; flex: none; }
+.cr-sh__me > svg, .cr-sh__me > span:first-child { width: 100%; height: 100%; }
+.cr-sh__details { display: flex; flex-direction: column; gap: 1rem; }
+.cr-board .cr-sh__block { padding: 0.9rem 1rem; border-radius: 16px; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); }
+.cr-sh__h { margin: 0 0 0.6rem; font-size: 1rem; }
+.cr-sh__freelist { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.4rem; }
+.cr-sh__freelist li { display: flex; align-items: center; gap: 0.5rem; }
+.cr-sh__freelist svg { width: 26px; height: 26px; }
+
+/* Up next: kompakt, vízszintesen görgethető sáv */
+.cr-next { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+.cr-next__item { flex: 0 0 auto; display: flex; align-items: center; gap: 0.5rem; min-width: 150px; max-width: 240px; padding: 0.5rem 0.75rem; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; text-align: left; font: inherit; cursor: pointer; scroll-snap-align: start; box-shadow: 0 2px 6px -4px rgba(36, 20, 34, 0.3); transition: transform 0.12s; }
+.cr-next__item:hover, .cr-next__item:focus-visible { transform: translateY(-1px); }
+.cr-next__ic { width: 30px; height: 30px; flex: none; display: grid; place-items: center; }
+.cr-next__ic svg, .cr-next__ic .cr-art { width: 28px; height: 28px; }
+.cr-next__txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.cr-next__txt b { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-next__txt small { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-next__item.is-urgent { background: #FCE9E3; border-color: rgba(180, 68, 59, 0.45); }
+.cr-next__item.is-urgent small { color: var(--neg); }
+.cr-next__item.is-soon { background: #FFF5DD; border-color: rgba(224, 179, 58, 0.6); }
+
+/* A pálya: saját sor + a legközelebbiek elmosva */
+.cr-board .cr-near { padding: 0.8rem 1rem; border-radius: 16px; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); }
+.cr-near__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.3rem 0.7rem; margin-bottom: 0.5rem; }
+.cr-near__head h3 { margin: 0; font-size: 1rem; }
+.cr-near__head small { color: var(--muted); }
+.cr-near__rules { margin-left: auto; }
+.cr-near__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.cr-near__row { display: grid; grid-template-columns: 2.2rem 1fr 3.2rem; align-items: center; gap: 0.4rem; height: 44px; }
+.cr-near__lvl { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-align: right; }
+.cr-near__track { position: relative; height: 10px; border-radius: 6px; background: rgba(36, 20, 34, 0.08); margin: 0 18px; }
+.cr-near--metro .cr-near__track { height: 6px; background: repeating-linear-gradient(90deg, rgba(36, 20, 34, 0.15) 0 2px, transparent 2px calc(100% / 30)); }
+.cr-near__done { position: absolute; inset: 0 auto 0 0; width: calc(var(--x) * 100%); border-radius: inherit; background: #D7322B; }
+.cr-near--run .cr-near__done { background: #E07A3A; }
+.cr-near__av { position: absolute; left: calc(var(--x) * 100%); top: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); }
+.cr-near__av > * { width: 100%; height: 100%; }
+.cr-near__pos { font-weight: 700; text-align: right; }
+.cr-near__pos small { font-weight: 400; color: var(--muted); }
+.cr-near__row.is-me { height: 54px; }
+.cr-near__row.is-me .cr-near__av { width: 50px; height: 50px; filter: drop-shadow(0 3px 4px rgba(36, 20, 34, 0.3)); }
+.cr-near__row.is-other { opacity: 0.55; }
+.cr-near__row.is-other .cr-near__av { filter: blur(2.5px) grayscale(0.4); }
+.cr-near__row.is-other .cr-near__done { opacity: 0.5; }
+.cr-near__row.is-other .cr-near__pos { color: var(--muted); font-size: 0.75rem; }
+
+/* Órai munka órákra bontva */
+.cr-log__sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.5rem; margin-bottom: 0.8rem; }
+.cr-log__sum > span { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; column-gap: 0.4rem; align-items: center; padding: 0.5rem 0.6rem; border-radius: 12px; background: #F6F2EC; }
+.cr-log__sum svg { width: 26px; height: 26px; grid-row: span 2; }
+.cr-log__sum b { font-size: 1.1rem; }
+.cr-log__sum small { font-size: 0.72rem; color: var(--muted); }
+.cr-log__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.3rem 1rem; }
+.cr-log__list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px dashed var(--line); }
+.cr-log__d { width: 6.5rem; flex: none; font-size: 0.8rem; color: var(--muted); }
+.cr-log__marks { display: flex; align-items: center; gap: 0.35rem; }
+.cr-log__marks > span { display: inline-flex; align-items: center; }
+.cr-log__marks svg { width: 22px; height: 22px; }
+.cr-log__marks .is-off { opacity: 0.3; }
+.cr-log__marks i { font-style: normal; font-size: 0.7rem; font-weight: 700; }
+.cr-log__marks em { font-style: normal; font-size: 0.72rem; color: #3D7AA8; }
+.cr-log__list li.is-frozen { background: #EEF5FA; }
+
+/* Tesztek és visszajelzés */
+.cr-tres__focus { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.1rem 0.6rem; padding: 0.7rem 0.9rem; margin-bottom: 0.8rem; border-radius: 12px; background: color-mix(in srgb, var(--sk) 12%, #fff); border-left: 5px solid var(--sk); }
+.cr-tres__focus small { grid-column: 1 / -1; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+.cr-tres__focus > b { font-size: 1.15rem; color: var(--sk); }
+.cr-tres__focus span { font-size: 0.82rem; color: var(--muted); }
+.cr-tres__tests { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.7rem; }
+.cr-tres__test { padding: 0.7rem 0.8rem; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.cr-tres__test header { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.cr-tres__test header small { color: var(--muted); font-size: 0.75rem; }
+.cr-tres__tot { margin-left: auto; font-weight: 700; }
+.cr-tres__tot small { font-weight: 400; color: var(--muted); }
+.cr-tres__parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.cr-tres__parts li { display: grid; grid-template-columns: 6.5rem 1fr 3.2rem; align-items: center; gap: 0.5rem; font-size: 0.82rem; }
+.cr-tres__parts li > b { text-align: right; }
+.cr-tres__parts li > b small { font-weight: 400; color: var(--muted); }
+.cr-tres__bar { height: 8px; border-radius: 5px; background: rgba(36, 20, 34, 0.08); overflow: hidden; }
+.cr-tres__bar i { display: block; height: 100%; width: calc(var(--w) * 100%); background: var(--sk); border-radius: inherit; }
+.cr-tres__parts li.is-weak { font-weight: 700; }
+.cr-tres__parts li.is-weak .cr-tres__lbl::after { content: " · focus"; color: var(--neg); font-weight: 600; font-size: 0.72rem; }
+.cr-tres__note { margin: 0.5rem 0 0; padding: 0.4rem 0.6rem; border-radius: 8px; background: #F6F2EC; font-size: 0.82rem; }
+
+@media (max-width: 560px) {
+  .cr-sh__head h2 { font-size: 1.15rem; }
+  .cr-near__row { grid-template-columns: 1.6rem 1fr 2.6rem; }
+  .cr-tres__tests { grid-template-columns: 1fr; }
+}
+.cr-board .cr-sh .cr-my { padding: 1rem 1.1rem; margin-bottom: 0; }
+/* a vízszintesen görgethető sáv ne tolja szét a lapot mobilon */
+.cr-sh { min-width: 0; width: 100%; box-sizing: border-box; }
+.cr-sh > *, .cr-sh__details > * { min-width: 0; max-width: 100%; }
+.cr-next { width: 100%; }
