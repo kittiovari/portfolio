@@ -71,6 +71,12 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
   const [gone, setGone] = useState(null)
   const [called, setCalled] = useState([])
   const [letters, setLetters] = useState(0)
+  // bingo iránya: HU→EN (magyarul mondom, angolt húznak ki) · EN→HU · Definition→EN (az angol definíció oszlopból, ha már megvan)
+  const [dir, setDir] = useState('hu')
+  const [hideCalled, setHideCalled] = useState(false)
+  const hasDefs = usable.some((w) => w.d)
+  const onCard = (w) => (dir === 'en' ? w.hu : clean(w.w)) // ezt írják a füzetbe
+  const clue = (w) => (dir === 'en' ? clean(w.w) : dir === 'def' ? w.d || '—' : w.hu) // ezt mondom / vetítem
   useEffect(() => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show'); setGone(null); setCalled([]); setLetters(0) }, [usable, mode])
 
   const reveal = (k) => setOpen((o) => ({ ...o, [k]: true }))
@@ -168,10 +174,19 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
 
         {data && pool.length > 0 && mode.id === 'bingo' && (
           <>
+            <div className="cr-ws__opts">
+              {[['hu', 'HU → EN'], ['en', 'EN → HU'], ['def', 'Definition → EN']].map(([id, label]) => (
+                <button key={id} className={`cr-ws__chip${dir === id ? ' is-on' : ''}`} disabled={id === 'def' && !hasDefs}
+                  title={id === 'def' && !hasDefs ? 'Coming with the English definition column of the word list' : undefined}
+                  onClick={() => { setDir(id); setCalled([]); setStage('show') }}>{label}</button>
+              ))}
+              <button className={`cr-ws__chip${hideCalled ? ' is-on' : ''}`} onClick={() => setHideCalled((h) => !h)}>Hide options</button>
+            </div>
             {stage === 'show' ? (
               <>
-                <p className="cr-ws__lead">Draw a 3 × 3 grid in your notebook and write in 9 of these words.</p>
-                <ul className="cr-ws__kim is-bingo">{words.map((w, k) => <li key={w.w + k}>{clean(w.w)}</li>)}</ul>
+                <p className="cr-ws__lead">Draw a 3 × 3 grid in your notebook and write in 9 of these {dir === 'en' ? 'Hungarian meanings' : 'words'}.</p>
+                {!hideCalled ? <ul className="cr-ws__kim is-bingo">{words.map((w, k) => <li key={w.w + k}>{onCard(w)}</li>)}</ul>
+                  : <p className="cr-ws__msg">The word list is hidden.</p>}
                 <div className="cr-ws__btns">
                   <button className="cr-ws__go" onClick={() => { setCalled([]); setStage('call') }}>Ready – start calling</button>
                   <button className="cr-ws__ghost" onClick={deal}>↻ Other words</button>
@@ -179,20 +194,23 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
               </>
             ) : (
               <>
-                <p className="cr-ws__lead">I say it in Hungarian – cross out the English word!</p>
-                {called.length > 0 && <p className="cr-ws__big is-hu">„{words[called[called.length - 1]].hu}”</p>}
-                <ul className="cr-ws__called">
-                  {called.map((k, n) => (
-                    <li key={k} className={n === called.length - 1 ? 'is-last' : ''}>
-                      <button onClick={() => reveal(`e${k}`)} title="Show the English">{words[k].hu}{open[`e${k}`] ? <b> = {clean(words[k].w)}</b> : <i> = ?</i>}</button>
-                    </li>
-                  ))}
-                </ul>
+                <p className="cr-ws__lead">{dir === 'en' ? 'I say it in English – cross out the Hungarian meaning!' : dir === 'def' ? 'Listen to the definition – cross out the word!' : 'I say it in Hungarian – cross out the English word!'}</p>
+                {called.length > 0 && <p className={`cr-ws__big is-hu${dir === 'def' ? ' is-def' : ''}`}>„{clue(words[called[called.length - 1]])}”</p>}
+                {called.length > 0 && open[`e${called[called.length - 1]}`] && <p className="cr-ws__answer">{onCard(words[called[called.length - 1]])}</p>}
+                {!hideCalled && (
+                  <ul className="cr-ws__called">
+                    {called.slice(0, -1).map((k) => (
+                      <li key={k}>
+                        <button onClick={() => reveal(`e${k}`)} title="Show the answer">{dir === 'def' ? clean(words[k].w)[0] + '…' : clue(words[k])}{open[`e${k}`] ? <b> = {onCard(words[k])}</b> : <i> = ?</i>}</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <div className="cr-ws__btns">
                   {called.length < words.length
                     ? <button className="cr-ws__go" onClick={() => { const left = words.map((_, k) => k).filter((k) => !called.includes(k)); setCalled([...called, left[Math.floor(Math.random() * left.length)]]); play('pick') }}>{called.length ? 'Next word' : 'First word'} ({called.length}/{words.length})</button>
                     : <span className="cr-ws__msg">All words called.</span>}
-                  {called.length > 0 && <button className="cr-ws__ghost" onClick={() => reveal(`e${called[called.length - 1]}`)}>Show the English</button>}
+                  {called.length > 0 && <button className="cr-ws__ghost" onClick={() => reveal(`e${called[called.length - 1]}`)}>{dir === 'en' ? 'Show the Hungarian' : 'Show the English'}</button>}
                   <button className="cr-ws__ghost" onClick={() => setStage('show')}>Back to the list</button>
                 </div>
               </>

@@ -20,6 +20,7 @@ import { UnitBar, useUnitInfo } from './unitbar.jsx'
 import { InlineText, InlineNote, InlineMinutes, TagPicker, AddRes } from './inlinecard.jsx'
 import { SyllabusPlanner } from './syllabus.jsx'
 import { PrepSheet } from './prep.jsx'
+import { QuizBuilder } from './quizbuilder.jsx'
 import { MethodBank, itemFromMethod } from './methodbank.jsx'
 import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas } from './model.js'
 import { LessonNotes } from './notes.jsx'
@@ -1166,6 +1167,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
   const setBoardPlan = (fn) => update((d) => ({ ...d, plans: { ...(d.plans || {}), [key]: withSkeleton(fn(withSkeleton(getPlan(d, key)))) } }))
   const [undo, setUndo] = useState(null) // { key, itemId, title, to | bank } – az imént áttolt / gyűjteménybe tett feladat
   const [bankOpen, setBankOpen] = useState(false)
+  const [quizOpen, setQuizOpen] = useState(false) // Quiz builder: szódolgozat / nyelvtani röpdolgozat
   const [prepOpen, setPrepOpen] = useState(false) // felkészülés: a lecke szavai, tipikus hibák, kereső
   const [mbOpen, setMbOpen] = useState(null) // módszertár: { mode: 'fill', id } a warmer kártyáról, { mode: 'add' } az eszköztárról
   // a kártyák alapból kompaktak; a részletek a kártyán belüli „Show more” gombbal nyílnak
@@ -1283,6 +1285,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
         <span className="cr-lboard__tools" role="group" aria-label="Lesson plan actions">
           {key && <button type="button" className="cr-iconbtn" onClick={() => setPasteOpen(true)} aria-label="Import a lesson plan" title="Import – paste a lesson plan, a warmer or a homework text (e.g. from Claude)"><PasteIcon className="cr-planpaste__icon" /></button>}
           {key && <button type="button" className="cr-iconbtn" onClick={() => setPrepOpen(true)} aria-label="Prep" title="Prep – the lesson’s words with meaning and pronunciation, typical mistakes, and a search in the whole book"><Art name="vocabulary" className="cr-art cr-art--xs" /></button>}
+          {key && <button type="button" className="cr-iconbtn" onClick={() => setQuizOpen(true)} aria-label="Quiz builder" title="Quiz builder – a vocabulary or grammar quiz in versions A and B, with answer key and scores"><Art name="writing" className="cr-art cr-art--xs" /></button>}
           {key && <button type="button" className="cr-iconbtn" onClick={() => setMbOpen({ mode: 'add' })} aria-label="Method bank" title="Method bank – warmers, fillers, review games and coolers for this lesson"><Art name="star" className="cr-art cr-art--xs" /></button>}
           {isPlanned && <button type="button" className="cr-iconbtn" onClick={() => setCopyOpen(true)} aria-label="Copy plan" title="Copy this plan to another lesson or class"><Art name="copy" className="cr-art cr-art--xs" /></button>}
           {isPlanned && <button type="button" className="cr-iconbtn" onClick={() => setKreta(true)} aria-label="E-Kréta" title="E-Kréta – copy the lesson text, download files"><Icon.download /></button>}
@@ -1299,6 +1302,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
         }}><Icon.plus /></button>
       </div>
       {bankOpen && <BankSheet doc={doc} update={update} lessonKey={key} onClose={() => setBankOpen(false)} />}
+      {quizOpen && <QuizBuilder doc={doc} update={update} unitNow={Number(String(unitOn(doc, String(key || '').slice(0, 10))?.name || '').match(/\d+/)?.[0]) || null} onClose={() => setQuizOpen(false)} />}
       {prepOpen && key && <PrepSheet doc={doc} lessonKey={key} onClose={() => setPrepOpen(false)} />}
       {mbOpen && key && (
         <MethodBank doc={doc} lessonKey={key} mode={mbOpen.mode} initialType={mbOpen.mode === 'fill' ? 'warmer' : null} onClose={() => setMbOpen(null)}

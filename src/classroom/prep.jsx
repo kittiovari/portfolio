@@ -8,19 +8,19 @@ import './prep.css'
 // a unit korábbi szavai és egy kereső az egész könyvben – hogy az órán ne érjen meglepetés.
 // Az adatok a szerverről jönnek (/api/curriculum?prep=1), csak tanári belépéssel.
 let cache = null
-function usePrep() {
-  const [data, setData] = useState(cache)
+export function usePrep() {
+  const [data, setData] = useState(cache?.units || null)
   const [err, setErr] = useState('')
   useEffect(() => {
     if (cache) return
     let off = false
     fetch('/api/curriculum?prep=1', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j) => { if (!off) { cache = j.units; setData(j.units) } })
+      .then((j) => { cache = j; if (!off) setData(j.units) })
       .catch(() => { if (!off) setErr('Could not load the book data.') })
     return () => { off = true }
   }, [])
-  return [data, err]
+  return [data, err, cache?.irregular || []]
 }
 
 // az óra leckekódjai: a terv címéből és a tanmenet sorából
@@ -70,7 +70,7 @@ function WordRow({ w, unit }) {
   )
 }
 
-const NOTE_KIND = { pron: 'Say it right', text: 'Words in the texts', name: 'Names', culture: 'Culture note' }
+const NOTE_KIND = { pron: 'Say it right', text: 'Words in the texts', idiom: 'Idioms', name: 'Names', culture: 'Culture note' }
 function NoteRow({ x, showLesson }) {
   return (
     <li className={`cr-prep__note-row is-${x.t}`}>
@@ -181,17 +181,17 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
               <div><b>{x.t.title}</b><p>{x.t.focus}</p></div>
             </div>
           ))}
-          {['pron', 'text', 'name', 'culture'].map((t) => {
+          {['pron', 'text', 'idiom', 'name', 'culture'].map((t) => {
             const list = notes.filter((x) => x.t === t)
             return list.length > 0 && (
               <section key={t}>
-                <h4>{NOTE_KIND[t]} <small>{t === 'pron' ? 'often mispronounced' : t === 'text' ? 'rare words in the audio / texts' : 'from the Teacher’s Guide'}</small></h4>
+                <h4>{NOTE_KIND[t]} <small>{t === 'pron' ? 'often mispronounced' : t === 'text' ? 'rare words in the reading and audio texts' : t === 'idiom' ? 'in the texts' : 'from the Teacher’s Guide'}</small></h4>
                 <ul className="cr-prep__notes">{list.map((x, i) => <NoteRow key={i} x={x} />)}</ul>
               </section>
             )
           })}
           {isReading && (
-            <p className="cr-prep__reading">The reading text itself isn’t in the app. Send a photo of the two pages to your school chat before the lesson for a prep note – and if a word still surprises you: “Let’s check it together.”</p>
+            <p className="cr-prep__reading">Rare words and names from the reading text are listed above. If a word still surprises you: “Let’s check it together.”</p>
           )}
           {core.length > 0 && (
             <section>

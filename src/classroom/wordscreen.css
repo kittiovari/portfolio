@@ -51,3 +51,6 @@
 .cr-ws__called i { opacity: 0.55; font-style: normal; }
 .cr-ws__called li { padding-bottom: 0.3rem; }
 .cr-ws__wrap { padding-bottom: 4.5rem; }
+.cr-ws__answer { margin: 0; background: #fff; color: #173A5C; border-radius: 999px; padding: 0.35rem 1.4rem; font-size: 1.8rem; font-weight: 800; }
+.cr-ws__big.is-def { font-size: clamp(1.6rem, 3.4vw, 2.6rem); max-width: 1000px; text-align: center; line-height: 1.25; }
+.cr-ws .cr-ws__chip:disabled { opacity: 0.4; cursor: not-allowed; }

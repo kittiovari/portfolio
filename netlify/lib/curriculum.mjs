@@ -1,7 +1,7 @@
 // A tankönyv (Life Vision Pre-Intermediate) unitjainak tartalma a tanmenet alapján – szerveroldalon,
 // hogy ne kerüljön a nyilvános kódba. A csoport Units beállításában megadott név („Unit 4 …”) számához tartozik.
 // materials: kapcsolódó anyagok; a teacher: true jelűek csak a tanári oldalon látszanak.
-import { BOOK_DATA } from './bookdata.mjs'
+import { BOOK_DATA, IRREGULAR } from './bookdata.mjs'
 
 const S = (code, skill, title) => ({ code, skill, title })
 
@@ -152,6 +152,7 @@ export const CURRICULUM = Object.fromEntries(Object.entries(BOOK_DATA).map(([n, 
 }))
 
 // a tanári felkészüléshez: minden unit leckéi, szavai, nyelvtani mondatpárjai és Jeopardy-válaszai (kereséshez)
+export const irregularVerbs = () => IRREGULAR
 export function prepData() {
   return Object.entries(BOOK_DATA).map(([n, b]) => ({ n: Number(n), title: b.title, toc: b.toc, words: b.words, grammar: b.grammar, jeopardy: b.jeopardy, notes: b.notes || [] }))
 }

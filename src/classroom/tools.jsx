@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { Sheet, FullScreen, Icon, play } from './ui.jsx'
-import { dayKey, isAbsent, makeGroups, makeGroupsByCount, shortName, sortStudents, uid, nameOf } from './model.js'
+import { dayKey, isAbsent, makeGroups, makeGroupsByCount, projName, shortName, sortStudents, uid, nameOf } from './model.js'
 
 export const TOOLS = [
   { id: 'session', label: 'Timer & music', color: '#6A4BC4', icon: Icon.timer },
@@ -91,7 +91,7 @@ export function RandomTool({ doc, onClose, onGive }) {
         {shown && (
           <>
             <Avatar a={shown.avatar} />
-            <b>{shortName(shown)}</b>
+            <b>{projName(shown)}</b>
           </>
         )}
       </div>
@@ -165,7 +165,7 @@ export function GroupMakerTool({ doc, update, onClose: close, onBack, initialSiz
                   onDragStart={(e) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move' }}
                   onClick={(e) => { e.stopPropagation(); setPicked(picked === id ? null : id) }}
                   title="Drag to another group">
-                  <Avatar a={byId[id].avatar} /><span>{shortName(byId[id])}</span>
+                  <Avatar a={byId[id].avatar} /><span>{projName(byId[id])}</span>
                 </div>
               ))}
             </motion.div>

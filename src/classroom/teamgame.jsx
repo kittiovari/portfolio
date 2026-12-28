@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { FullScreen } from './ui.jsx'
-import { isAbsent, makeGroupsByCount, shortName, sortStudents } from './model.js'
+import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { GAME_STEP } from './track.js'
 import './teamgame.css'
@@ -100,7 +100,7 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
             {teamsNow.map((t) => (
               <div key={t.id} className="cr-tg__team" style={{ '--tc': t.color }}>
                 <b>{t.name}</b>
-                <ul>{t.ids.map((id) => <li key={id}><Avatar a={byId[id].avatar} /><span>{shortName(byId[id])}</span></li>)}</ul>
+                <ul>{t.ids.map((id) => <li key={id}><Avatar a={byId[id].avatar} /><span>{projName(byId[id])}</span></li>)}</ul>
               </div>
             ))}
           </div>

@@ -3,6 +3,7 @@ import { FullScreen, play } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
 import { TeamScore } from './teamscore.jsx'
+import { diff } from './textdiff.js'
 import './correctme.css'
 
 // Correct me: a nyelvtani mondatbankból egy mondat a kivetítőn – vagy helyes, vagy hibás.
@@ -11,20 +12,6 @@ const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || n
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
 
 // szószintű eltérés (LCS): a javított mondat szavai – maradt / új (add) / törölt (del)
-function diff(a, b) {
-  const x = a.split(/\s+/)
-  const y = b.split(/\s+/)
-  const L = Array.from({ length: x.length + 1 }, () => Array(y.length + 1).fill(0))
-  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
-  const out = []
-  let i = 0
-  let j = 0
-  while (i < x.length || j < y.length) {
-    if (i < x.length && j < y.length && x[i] === y[j]) { out.push({ w: y[j], t: '' }); i++; j++ } else if (i < x.length && (j >= y.length || L[i + 1][j] >= L[i][j + 1])) { out.push({ w: x[i], t: 'del' }); i++ } else { out.push({ w: y[j], t: 'add' }); j++ }
-  }
-  return out
-}
-
 export function CorrectMeTool({ doc, day, onClose, onWin }) {
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)

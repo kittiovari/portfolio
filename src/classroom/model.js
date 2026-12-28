@@ -93,6 +93,8 @@ export function pickName(s, students = []) {
 }
 
 export const fullName = (s) => [s.last, s.first].filter(Boolean).join(' ')
+// kivetítőn: csak becenév – ha nincs, a keresztnév kezdőbetűje (valódi név nem jelenik meg)
+export const projName = (s) => (s?.nick || '').trim() || `${String(s?.first || '?')[0]}.`
 export const shortName = (s) => `${s.first}${s.last ? ` ${s.last[0]}.` : ''}`
 
 

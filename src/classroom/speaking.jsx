@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { FullScreen, play } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
+import Avatar from './Avatar.jsx'
+import { isAbsent, projName, sortStudents } from './model.js'
 import { useGameData } from './teamgame.jsx'
 import { TeamScore } from './teamscore.jsx'
 import './speaking.css'
@@ -9,7 +11,8 @@ import './speaking.css'
 // Beszédidő a kivetítőre, a téma a unit beszédtémáiból (pörgetés vagy választás).
 // Pairs (alap): közös visszaszámláló, A beszél → „Swap! B speaks” → B beszél → új pár, rövidebb idő (60 → 45 → 30).
 //   Opcionálisan „Try to use:” 6 szó a unit szólistájából.
-// Volunteer: egy önként vállaló diák 1 percig beszél, az akadásokat számoljuk (pont nem jár – az egyéni munka az óra végén, órai munkaként értékelődik).
+// Volunteer: egy önként vállaló diák 1 percig beszél, az akadásokat számoljuk. A végén +½ „Be brave” – diákonként óránként legfeljebb egyszer.
+//   A kivetítőn csak becenév látszik.
 // 4/3/2 és Conversation circles: több kör, új pár.
 const MODES = [
   { id: 'pairs', label: 'Pairs' },
@@ -23,7 +26,11 @@ const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || n
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
 
-export function SpeakingTool({ doc, day, onClose, onWin }) {
+export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [] }) {
+  const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
+  const [brave, setBrave] = useState(() => new Set(braveDone)) // ezen az órán már kapott „Be brave” +½-et
+  const [vol, setVol] = useState(null)
+  const giveBrave = () => { if (!vol || brave.has(vol)) return; onWin?.([vol], 'Be brave · Volunteer speaking'); setBrave((b) => new Set([...b, vol])); play('positive') }
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
   const [unit, setUnit] = useState(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
@@ -192,7 +199,20 @@ export function SpeakingTool({ doc, day, onClose, onWin }) {
             <>
               <b>Time!</b>
               <span>{hes} hesitation{hes === 1 ? '' : 's'}</span>
-              <button onClick={() => { setFlash(null); setHes(0); setLeft(full) }}>Next volunteer</button>
+              <div className="cr-sp__vol">
+                <span>Who was brave?</span>
+                <ul>
+                  {present.map((s) => (
+                    <li key={s.id}>
+                      <button className={vol === s.id ? 'is-on' : ''} disabled={brave.has(s.id)} onClick={() => setVol(s.id)} title={brave.has(s.id) ? 'Already got +½ for being brave this lesson' : undefined}>
+                        <Avatar a={s.avatar} /><small>{brave.has(s.id) ? '✓ ' : ''}{projName(s)}</small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {vol && !brave.has(vol) && <button onClick={giveBrave}>+½ Be brave · {projName(present.find((s) => s.id === vol))}</button>}
+              <button className="is-ghost" onClick={() => { setFlash(null); setHes(0); setLeft(full); setVol(null) }}>Next volunteer</button>
             </>
           ) : (
             <>
