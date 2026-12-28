@@ -1,14 +1,26 @@
-/* Játékválasztó: világos kártyák, mint az oldal többi választója; illusztráció a játék színének halvány árnyalatán */
-.cr-games__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
-.cr-games__list li { display: flex; }
-.cr-games__list button { width: 100%; display: flex; gap: 1rem; align-items: flex-start; text-align: left; border: 0; border-radius: 18px; padding: 1rem; background: #F7F3F6; cursor: pointer; font: inherit; color: #241422; transition: background 0.15s, transform 0.15s, box-shadow 0.15s; }
-.cr-games__list button:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(36, 20, 34, 0.35); }
-.cr-games__art { flex: none; width: 64px; height: 64px; border-radius: 18px; background: color-mix(in srgb, var(--gc) 12%, #fff); display: grid; place-items: center; }
-.cr-games__art svg.cr-art { width: 46px; height: 46px; vertical-align: top; }
-.cr-games__txt { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-.cr-games__list b { font-size: 1.1rem; }
-.cr-games__list small { color: #6B5A69; line-height: 1.35; }
-.cr-games__tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
-.cr-games__tags i { font-style: normal; font-size: 0.76rem; font-weight: 700; border-radius: 999px; padding: 0.1rem 0.55rem; background: color-mix(in srgb, var(--tg) 14%, #fff); color: color-mix(in srgb, var(--tg) 85%, #000); }
-.cr-games__tags i.is-also { background: #EDE6EB; color: #6B5A69; }
-@media (max-width: 640px) { .cr-games__list { grid-template-columns: 1fr; } }
+/* 1. lépés: területválasztó lista (az eredeti stílus) */
+.cr-games__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.cr-games__list button { width: 100%; display: flex; gap: 1rem; align-items: center; text-align: left; border: 0; border-radius: 16px; padding: 0.8rem 1rem; background: #F7F3F6; cursor: pointer; font: inherit; color: #241422; transition: background 0.15s; }
+.cr-games__list button:hover { background: #EFE7ED; }
+.cr-games__ic { flex: none; width: 52px; height: 52px; border-radius: 14px; background: color-mix(in srgb, var(--gc) 16%, #fff); display: grid; place-items: center; }
+.cr-games__ic svg.cr-art { width: 38px; height: 38px; vertical-align: top; }
+.cr-games__list b { display: block; font-size: 1.1rem; }
+.cr-games__list small { color: #6B5A69; }
+.cr-games__n { margin-left: auto; font-size: 1.6rem; color: #B9A9B6; }
+/* 2. lépés: a terület játékai teljes képernyőn */
+.cr-skg__wrap { width: min(1100px, 100%); display: flex; flex-direction: column; gap: 1.4rem; padding: 0 1rem; }
+.cr-full .cr-skg__back { align-self: flex-start; border: 0; border-radius: 999px; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 700; cursor: pointer; }
+.cr-skg__head { display: flex; align-items: center; gap: 1.2rem; }
+.cr-skg__art { width: 88px; height: 88px; border-radius: 26px; background: #fff; display: grid; place-items: center; flex: none; }
+.cr-skg__art svg.cr-art { width: 64px; height: 64px; vertical-align: top; }
+.cr-skg__head h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height: 1.05; }
+.cr-skg__head p { margin: 0.2rem 0 0; font-size: 1.3rem; opacity: 0.8; }
+.cr-skg__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.cr-skg__grid li { display: flex; }
+.cr-full .cr-skg__grid button { width: 100%; border: 0; border-radius: 24px; background: #fff; color: #241422; padding: 1.2rem 1.2rem 1.3rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; text-align: left; cursor: pointer; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.14); transition: transform 0.15s; }
+.cr-full .cr-skg__grid button:hover { transform: translateY(-4px); }
+.cr-skg__gart { width: 60px; height: 60px; border-radius: 18px; background: #F4EEF2; display: grid; place-items: center; margin-bottom: 0.3rem; }
+.cr-skg__gart svg.cr-art { width: 44px; height: 44px; vertical-align: top; }
+.cr-skg__grid b { font-family: var(--font-heading); font-size: 1.45rem; }
+.cr-skg__grid small { color: #6B5A69; font-size: 1rem; line-height: 1.35; }
+.cr-skg__head > div { text-align: left; }

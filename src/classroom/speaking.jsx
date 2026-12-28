@@ -26,7 +26,7 @@ const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || n
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
 
-export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [] }) {
+export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initialMode }) {
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
   const [brave, setBrave] = useState(() => new Set(braveDone)) // ezen az órán már kapott „Be brave” +½-et
   const [vol, setVol] = useState(null)
@@ -56,7 +56,7 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [data, trySeed])
 
-  const [mode, setMode] = useState(MODES[0])
+  const [mode, setMode] = useState(() => MODES.find((m) => m.id === initialMode) || MODES[0])
   const [pairTime, setPairTime] = useState(60)
   const [round, setRound] = useState(0)
   const [who, setWho] = useState('A') // páros mód: ki beszél

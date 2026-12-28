@@ -44,13 +44,13 @@ function Gapped({ w }) {
   )
 }
 
-export function WordScreenTool({ doc, day, onClose, onWin }) {
+export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 0 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
   const [unit, setUnit] = useState(now >= 0 && now <= 8 ? now : units[units.length - 1] || 1)
   const [data] = useGameData(unit)
   const [prev] = useGameData(unit > 0 ? unit - 1 : null)
-  const [mode, setMode] = useState(MODES[0])
+  const [mode, setMode] = useState(() => MODES.find((m) => m.id === initialMode) || MODES[0])
   const [booster, setBooster] = useState(false)
   const [mix, setMix] = useState(false)
   const lessons = [...new Set((data?.words || []).map((w) => w.l))]

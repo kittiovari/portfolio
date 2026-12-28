@@ -10,7 +10,7 @@ import { RandomTool, GroupMakerTool } from '../classroom/tools.jsx'
 import { TeamGameTool } from '../classroom/teamgame.jsx'
 import { SpeakingTool } from '../classroom/speaking.jsx'
 import { CorrectMeTool } from '../classroom/correctme.jsx'
-import { GamesMenu } from '../classroom/games.jsx'
+import { GamesMenu, SkillGames } from '../classroom/games.jsx'
 import { WordScreenTool } from '../classroom/wordscreen.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
@@ -325,6 +325,8 @@ export default function Classroom({ clsId = null }) {
   const groupsToday = doc?.groups || []
 
   const closeModal = () => setModal(null)
+  // a területválasztóból indított játék bezárásakor vissza a terület játékaihoz
+  const closeGame = () => setModal((m) => (m?.skill ? { kind: 'skill', skill: m.skill } : null))
   const pairsSaved = groupsToday.length > 0 && groupsToday.every((g) => /^pair\b/i.test(g.name || '') || (g.ids || []).length <= 2)
 
   const header = (
@@ -602,12 +604,13 @@ export default function Classroom({ clsId = null }) {
           <RandomTool key="random" doc={doc} onClose={closeModal}
             onGive={(id) => { closeModal(); setView('students'); setSelected(new Set([id])) }} />
         )}
-        {modal?.kind === 'games' && <GamesMenu key="games" onClose={closeModal} onPick={(id) => setModal({ kind: 'tool', id })} />}
-        {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key="words" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-        {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-        {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key="speak" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} braveDone={(doc.students || []).filter((x) => trackFor(trackMap, x.id).history.some((h) => h.kind === 'game' && h.l === markLesson && String(h.why || '').startsWith('Be brave'))).map((x) => x.id)} onWin={(ids, note) => markTrack('game', ids, { note })} />}
+        {modal?.kind === 'games' && <GamesMenu key="games" onClose={closeModal} onPick={(skill) => setModal({ kind: 'skill', skill })} />}
+        {modal?.kind === 'skill' && <SkillGames key={`skill-${modal.skill}`} skill={modal.skill} onClose={closeModal} onBack={() => setModal({ kind: 'games' })} onPlay={(g) => setModal({ kind: 'tool', id: g.tool, mode: g.mode, skill: modal.skill })} />}
+        {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}
+        {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}
+        {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key={`speak-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} braveDone={(doc.students || []).filter((x) => trackFor(trackMap, x.id).history.some((h) => h.kind === 'game' && h.l === markLesson && String(h.why || '').startsWith('Be brave'))).map((x) => x.id)} onWin={(ids, note) => markTrack('game', ids, { note })} />}
         {modal?.kind === 'tool' && modal.id === 'game' && (
-          <TeamGameTool key="game" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
+          <TeamGameTool key="game" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame}
             onWin={(ids, note) => markTrack('game', ids, { note })} />
         )}
         {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}
