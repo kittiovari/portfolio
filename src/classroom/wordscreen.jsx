@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Art } from './art.jsx'
 import { FullScreen, play } from './ui.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
@@ -74,6 +75,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
   // bingo iránya: HU→EN (magyarul mondom, angolt húznak ki) · EN→HU · Definition→EN (az angol definíció oszlopból, ha már megvan)
   const [dir, setDir] = useState('hu')
   const [hideCalled, setHideCalled] = useState(false)
+  const [srcOpen, setSrcOpen] = useState(false) // a szóforrás panelje (unit, leckék, booster)
   const hasDefs = usable.some((w) => w.d)
   const onCard = (w) => (dir === 'en' ? w.hu : clean(w.w)) // ezt írják a füzetbe
   const clue = (w) => (dir === 'en' ? clean(w.w) : dir === 'def' ? w.d || '—' : w.hu) // ezt mondom / vetítem
@@ -89,14 +91,27 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
         <div className="cr-ws__modes" role="tablist">
           {MODES.map((m) => <button key={m.id} role="tab" aria-selected={mode.id === m.id} className={mode.id === m.id ? 'is-on' : ''} onClick={() => setMode(m)}>{m.label}</button>)}
         </div>
-        <div className="cr-ws__opts">
-          <select value={unit} onChange={(e) => setUnit(Number(e.target.value))} aria-label="Unit">
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n ? `Unit ${n}` : 'Intro'}</option>)}
-          </select>
-          {lessons.map((l) => <button key={l} className={`cr-ws__chip${off.includes(l) ? '' : ' is-on'}`} onClick={() => setOff((o) => (o.includes(l) ? o.filter((x) => x !== l) : [...o, l]))}>{l}</button>)}
-          <button className={`cr-ws__chip${booster ? ' is-on' : ''}`} onClick={() => setBooster((b) => !b)}>+ booster</button>
-          {unit > 1 && <button className={`cr-ws__chip${mix ? ' is-on' : ''}`} onClick={() => setMix((b) => !b)}>Mix in Unit {unit - 1}</button>}
-          <span className="cr-ws__count">{usable.length} {mode.id === 'kim' ? 'nouns' : 'words'}</span>
+        <div className="cr-ws__src">
+          <button className={`cr-ws__srcbtn${srcOpen ? ' is-open' : ''}`} onClick={() => setSrcOpen((o) => !o)} aria-expanded={srcOpen}>
+            <b>{unit ? `Unit ${unit}` : 'Intro'}</b>{data?.title && <span>{data.title}</span>}<i>{usable.length} {mode.id === 'kim' ? 'nouns' : 'words'}</i><em aria-hidden>▾</em>
+          </button>
+          {srcOpen && (
+            <div className="cr-ws__panel">
+              <div className="cr-ws__units">
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} className={unit === n ? 'is-on' : ''} onClick={() => setUnit(n)}>{n || 'Intro'}</button>)}
+              </div>
+              <div className="cr-ws__panelrow">
+                <span>Lessons</span>
+                {lessons.map((l) => <button key={l} className={`cr-ws__chip${off.includes(l) ? '' : ' is-on'}`} onClick={() => setOff((o) => (o.includes(l) ? o.filter((x) => x !== l) : [...o, l]))}>{l}</button>)}
+              </div>
+              <div className="cr-ws__panelrow">
+                <span>Extra</span>
+                <button className={`cr-ws__chip${booster ? ' is-on' : ''}`} onClick={() => setBooster((b) => !b)}>+ booster words</button>
+                {unit > 1 && <button className={`cr-ws__chip${mix ? ' is-on' : ''}`} onClick={() => setMix((b) => !b)}>Mix in Unit {unit - 1}</button>}
+              </div>
+              <button className="cr-ws__paneldone" onClick={() => setSrcOpen(false)}>Done</button>
+            </div>
+          )}
         </div>
 
         {!data && <p className="cr-ws__msg">Loading words…</p>}
@@ -145,10 +160,14 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
           <div className="cr-ws__one">
             <p className="cr-ws__lead">Guess the word! <small>{clean(word.w).replace(/[^ ]/g, '').length ? `${clean(word.w).split(' ').length} words · ` : ''}{word.c}</small></p>
             <p className="cr-ws__mystery">
-              {clean(word.w).split('').map((c, k) => {
-                const idx = clean(word.w).slice(0, k).replace(/ /g, '').length
-                return c === ' ' ? <span key={k} className="is-space" /> : <span key={k}>{open.all || idx < letters ? c : ''}</span>
-              })}
+              {(() => {
+                let idx = 0
+                return clean(word.w).split(' ').map((part, p) => (
+                  <span key={p} className="cr-ws__mword">
+                    {part.split('').map((c, k) => { const i = idx++; return <span key={k}>{open.all || i < letters ? c : ''}</span> })}
+                  </span>
+                ))
+              })()}
             </p>
             {open.hu && <p className="cr-ws__hu">„{word.hu}”</p>}
             <div className="cr-ws__btns">
@@ -174,13 +193,15 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
 
         {data && pool.length > 0 && mode.id === 'bingo' && (
           <>
-            <div className="cr-ws__opts">
-              {[['hu', 'HU → EN'], ['en', 'EN → HU'], ['def', 'Definition → EN']].map(([id, label]) => (
-                <button key={id} className={`cr-ws__chip${dir === id ? ' is-on' : ''}`} disabled={id === 'def' && !hasDefs}
-                  title={id === 'def' && !hasDefs ? 'Coming with the English definition column of the word list' : undefined}
-                  onClick={() => { setDir(id); setCalled([]); setStage('show') }}>{label}</button>
-              ))}
-              <button className={`cr-ws__chip${hideCalled ? ' is-on' : ''}`} onClick={() => setHideCalled((h) => !h)}>Hide options</button>
+            <div className="cr-ws__bar">
+              <span className="cr-ws__seg" role="group" aria-label="Direction">
+                {[['hu', 'HU → EN'], ['en', 'EN → HU'], ['def', 'Definition → EN']].map(([id, label]) => (
+                  <button key={id} className={dir === id ? 'is-on' : ''} disabled={id === 'def' && !hasDefs}
+                    title={id === 'def' && !hasDefs ? 'Needs the English definition column of the word list' : undefined}
+                    onClick={() => { setDir(id); setCalled([]); setStage('show') }}>{label}</button>
+                ))}
+              </span>
+              <button className={`cr-ws__switch${hideCalled ? ' is-on' : ''}`} role="switch" aria-checked={hideCalled} onClick={() => setHideCalled((h) => !h)}><i />Hide options</button>
             </div>
             {stage === 'show' ? (
               <>
@@ -194,14 +215,19 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
               </>
             ) : (
               <>
-                <p className="cr-ws__lead">{dir === 'en' ? 'I say it in English – cross out the Hungarian meaning!' : dir === 'def' ? 'Listen to the definition – cross out the word!' : 'I say it in Hungarian – cross out the English word!'}</p>
-                {called.length > 0 && <p className={`cr-ws__big is-hu${dir === 'def' ? ' is-def' : ''}`}>„{clue(words[called[called.length - 1]])}”</p>}
-                {called.length > 0 && open[`e${called[called.length - 1]}`] && <p className="cr-ws__answer">{onCard(words[called[called.length - 1]])}</p>}
+                <div className="cr-ws__card">
+                  <Art name="vocabulary" className="cr-art cr-ws__cardart" />
+                  <p className="cr-ws__cardhead">{dir === 'en' ? 'Cross out the Hungarian meaning' : dir === 'def' ? 'Listen to the definition – cross out the word' : 'Cross out the English word'}{called.length > 0 && <span>Word {called.length} of {words.length}</span>}</p>
+                  {called.length > 0
+                    ? <p className={`cr-ws__clue${dir === 'def' ? ' is-def' : ''}`}>{clue(words[called[called.length - 1]])}</p>
+                    : <p className="cr-ws__clue is-wait">Ready?</p>}
+                  {called.length > 0 && open[`e${called[called.length - 1]}`] && <p className="cr-ws__answer">{onCard(words[called[called.length - 1]])}</p>}
+                </div>
                 {!hideCalled && (
                   <ul className="cr-ws__called">
                     {called.slice(0, -1).map((k) => (
                       <li key={k}>
-                        <button onClick={() => reveal(`e${k}`)} title="Show the answer">{dir === 'def' ? clean(words[k].w)[0] + '…' : clue(words[k])}{open[`e${k}`] ? <b> = {onCard(words[k])}</b> : <i> = ?</i>}</button>
+                        <button onClick={() => reveal(`e${k}`)} title="Show the answer">{dir === 'def' ? `#${called.indexOf(k) + 1}` : clue(words[k])}{open[`e${k}`] ? <b> = {onCard(words[k])}</b> : <i> = ?</i>}</button>
                       </li>
                     ))}
                   </ul>

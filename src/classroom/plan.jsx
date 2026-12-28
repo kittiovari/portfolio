@@ -1302,7 +1302,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
         }}><Icon.plus /></button>
       </div>
       {bankOpen && <BankSheet doc={doc} update={update} lessonKey={key} onClose={() => setBankOpen(false)} />}
-      {quizOpen && <QuizBuilder doc={doc} update={update} unitNow={Number(String(unitOn(doc, String(key || '').slice(0, 10))?.name || '').match(/\d+/)?.[0]) || null} onClose={() => setQuizOpen(false)} />}
+      {quizOpen && <QuizBuilder doc={doc} update={update} lessonKey={key} unitNow={Number(String(unitOn(doc, String(key || '').slice(0, 10))?.name || '').match(/\d+/)?.[0]) || null} onClose={() => setQuizOpen(false)} />}
       {prepOpen && key && <PrepSheet doc={doc} lessonKey={key} onClose={() => setPrepOpen(false)} />}
       {mbOpen && key && (
         <MethodBank doc={doc} lessonKey={key} mode={mbOpen.mode} initialType={mbOpen.mode === 'fill' ? 'warmer' : null} onClose={() => setMbOpen(null)}

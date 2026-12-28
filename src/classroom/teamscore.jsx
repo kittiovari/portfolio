@@ -39,7 +39,7 @@ export function TeamScore({ doc, day, game, onWin }) {
           {TEAMS.map(([name, color], t) => (
             <div key={name} style={{ '--tc': color }}>
               <b>{name} <small>{split[t].length}</small></b>
-              <ul>{split[t].filter((id) => byId[id]).map((id) => <li key={id}><button onClick={() => move(id)}><Avatar a={byId[id].avatar} /><span>{projName(byId[id])}</span></button></li>)}</ul>
+              <ul>{split[t].filter((id) => byId[id]).map((id) => <li key={id}><button onClick={() => move(id)}><Avatar a={byId[id].avatar} /><span>{projName(byId[id], doc.students)}</span></button></li>)}</ul>
             </div>
           ))}
         </div>
@@ -71,7 +71,7 @@ export function TeamScore({ doc, day, game, onWin }) {
       {TEAMS.map(([name, color], t) => (
         <span key={name} className="cr-ts__team" style={{ '--tc': color }}>
           <button onClick={() => add(t, -1)} aria-label={`${name} minus one`}>−</button>
-          <b title={split[t].map((id) => byId[id] && projName(byId[id])).filter(Boolean).join(', ')}>{name.replace('Team ', '')} <em>{score[t]}</em></b>
+          <b title={split[t].map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')}>{name.replace('Team ', '')} <em>{score[t]}</em></b>
           <button onClick={() => add(t, 1)} aria-label={`${name} plus one`}>+</button>
         </span>
       ))}

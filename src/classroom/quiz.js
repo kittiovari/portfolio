@@ -1,17 +1,13 @@
 import { diff } from './textdiff.js'
 
 /*
-  Quiz builder – szódolgozat / nyelvtani röpdolgozat A és B változatban.
-  Feladattípusok (mindegyik tétel 1 pont, a rendhagyó igéknél ½ pont alakonként):
-    hu2en  – magyar → angol           en2hu  – angol → magyar
-    def2w  – angol definíció → szó (az „English definition” oszlopból: w.d)
-    gap    – mondatkiegészítés szódobozzal (a mondatbank helyes mondataiból, amelyekben a szó szerepel)
-    fix    – hibajavítás (a mondatbank hibás mondata)
-    choose – a helyes alak kiválasztása (a hibás és a helyes változat eltérő része)
-    irr    – rendhagyó igék: alapalak + jelentés → past simple, past participle
-  Mentve: doc.results.tests[] = { id, name, date, kind: 'quiz', weight: 50, parts: [{ id: 'v'|'g', skill, max }], quiz: { types, A, B } }
-  Pontok: doc.results.scores[sid][testId] = { v, g, var: 'A'|'B', wing: 1? }
+  Quiz builder – szódolgozat / nyelvtani röpdolgozat a kivetítőre (a diákok papírra írnak), opcionálisan A/B két oszlopban.
+  A rendszer keveri a feladattípusokat; egy típus csak akkor kerül bele, ha legalább 3 tétel elérhető belőle.
+    hu2en, en2hu, def2w (angol definíció → szó), gap (mondatkiegészítés szódobozzal)  – Vocabulary quiz
+    fix (hibajavítás), choose (a helyes alak), irr (rendhagyó igék, a Student's Book listája) – Grammar quick test
+  Pontot nem vezet az oldal; a szárny-beváltás track-eseményként kerül be (slot 'wu').
 */
+export const MIN_ITEMS = 3
 export const TYPES = [
   { id: 'hu2en', label: 'Hungarian → English', part: 'v', group: 'Vocabulary', title: 'Translate into English.' },
   { id: 'en2hu', label: 'English → Hungarian', part: 'v', group: 'Vocabulary', title: 'Translate into Hungarian.' },
@@ -22,13 +18,6 @@ export const TYPES = [
   { id: 'irr', label: 'Irregular verbs', part: 'g', group: 'Grammar', title: 'Write the past simple and the past participle.' },
 ]
 export const typeOf = (id) => TYPES.find((t) => t.id === id)
-
-// ponthatárok (2-es, 3-as, 4-es, 5-ös alsó határa %-ban)
-export const SCALES = [
-  { id: 'house', label: 'House rules', cut: [40, 55, 70, 85] },
-  { id: 'syllabus', label: 'Syllabus (unit tests)', cut: [41, 55, 75, 90] },
-]
-export const gradeOf = (pct, cut) => (pct >= cut[3] ? 5 : pct >= cut[2] ? 4 : pct >= cut[1] ? 3 : pct >= cut[0] ? 2 : 1)
 
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
 export const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
@@ -69,7 +58,7 @@ export function poolOf(units, sel, irregular = []) {
   const on = (u) => sel.units.includes(u.n)
   const lessonOn = (l) => !sel.off.includes(l)
   const words = units.filter(on).flatMap((u) => u.words.filter((w) => lessonOn(w.l) && (sel.booster || !w.x)))
-  const grammar = units.filter(on).flatMap((u) => u.grammar.filter((g) => lessonOn(g.l)))
+  const grammar = units.filter(on).flatMap((u) => u.grammar.filter((g) => lessonOn(g.l) && !(sel.offPts || []).includes(g.pt)))
   const allGrammar = units.flatMap((u) => u.grammar)
   return {
     hu2en: words.map((w) => ({ q: w.hu, a: clean(w.w), k: w.w })),
@@ -78,26 +67,37 @@ export function poolOf(units, sel, irregular = []) {
     gap: gapsFor(words, allGrammar).map((x) => ({ q: x.s, a: x.a, box: x.w, k: x.w + x.s })),
     fix: grammar.map((g) => ({ q: g.bad, a: g.ok, k: g.ok })),
     choose: grammar.map((g) => ({ ...choiceOf(g), k: g.ok })).filter((x) => x.a),
-    irr: irregular.map((v) => ({ q: v.v, hu: v.hu, a: `${v.ps} – ${v.pp}`, k: v.v })),
+    irr: (sel.irr ? irregular : []).map((v) => ({ q: v.v, hu: v.hu, a: `${v.ps} – ${v.pp}`, k: v.v })),
   }
 }
 
-// két változat: ugyanannyi tétel típusonként, lehetőleg eltérő tételekkel
-export function buildVersions(pool, counts, withB = true) {
+// a tételszám elosztása a használható típusok között (körbe), majd A és (kérésre) B változat, lehetőleg eltérő tételekkel
+export function mixQuiz(pool, group, n, withB) {
+  const types = TYPES.filter((t) => t.group === group && (pool[t.id] || []).length >= MIN_ITEMS)
+  if (!types.length) return null
+  const want = Object.fromEntries(types.map((t) => [t.id, 0]))
+  let left = n
+  for (let guard = 0; left > 0 && guard < 200; guard++) {
+    for (const t of types) {
+      if (left > 0 && want[t.id] < pool[t.id].length) { want[t.id] += 1; left -= 1 }
+    }
+    if (types.every((t) => want[t.id] >= pool[t.id].length)) break
+  }
+  // egy változaton belül ugyanaz a mondat / szó ne szerepeljen két feladattípusban
   const A = {}, B = {}
-  for (const t of TYPES) {
-    const n = counts[t.id] || 0
-    if (!n) continue
-    const all = shuffle(pool[t.id] || [])
-    A[t.id] = all.slice(0, n)
-    const rest = all.slice(n)
-    if (withB) B[t.id] = rest.length >= n ? rest.slice(0, n) : [...rest, ...shuffle(A[t.id]).slice(0, n - rest.length)]
+  const inA = new Set(), inB = new Set()
+  for (const t of types) {
+    const k = want[t.id]
+    if (!k) continue
+    const all = shuffle(pool[t.id].filter((x) => !inA.has(x.k)))
+    A[t.id] = all.slice(0, k)
+    A[t.id].forEach((x) => inA.add(x.k))
+    if (withB) {
+      const rest = shuffle(pool[t.id].filter((x) => !inA.has(x.k) && !inB.has(x.k)))
+      const fill = shuffle(pool[t.id].filter((x) => !inB.has(x.k) && !rest.includes(x)))
+      B[t.id] = [...rest, ...fill].slice(0, k)
+      B[t.id].forEach((x) => inB.add(x.k))
+    }
   }
   return withB ? { A, B } : { A }
-}
-
-export const maxOf = (version) => {
-  const m = { v: 0, g: 0 }
-  for (const [id, items] of Object.entries(version || {})) m[typeOf(id).part] += items.length
-  return m
 }

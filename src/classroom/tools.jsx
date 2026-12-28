@@ -91,7 +91,7 @@ export function RandomTool({ doc, onClose, onGive }) {
         {shown && (
           <>
             <Avatar a={shown.avatar} />
-            <b>{projName(shown)}</b>
+            <b>{projName(shown, doc.students)}</b>
           </>
         )}
       </div>
@@ -165,7 +165,7 @@ export function GroupMakerTool({ doc, update, onClose: close, onBack, initialSiz
                   onDragStart={(e) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move' }}
                   onClick={(e) => { e.stopPropagation(); setPicked(picked === id ? null : id) }}
                   title="Drag to another group">
-                  <Avatar a={byId[id].avatar} /><span>{projName(byId[id])}</span>
+                  <Avatar a={byId[id].avatar} /><span>{projName(byId[id], doc.students)}</span>
                 </div>
               ))}
             </motion.div>

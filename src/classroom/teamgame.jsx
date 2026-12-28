@@ -100,7 +100,7 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
             {teamsNow.map((t) => (
               <div key={t.id} className="cr-tg__team" style={{ '--tc': t.color }}>
                 <b>{t.name}</b>
-                <ul>{t.ids.map((id) => <li key={id}><Avatar a={byId[id].avatar} /><span>{projName(byId[id])}</span></li>)}</ul>
+                <ul>{t.ids.map((id) => <li key={id}><Avatar a={byId[id].avatar} /><span>{projName(byId[id], doc.students)}</span></li>)}</ul>
               </div>
             ))}
           </div>

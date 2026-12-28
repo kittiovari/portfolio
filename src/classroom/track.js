@@ -141,8 +141,9 @@ export const lessonTime = (l) => {
 // qs: 10 lépés beváltása egy röpdolgozat-kihagyásra – val 'steps' | 0 (visszavonva)
 // qu: egy kihagyás felhasználása (ref = a kihagyás kulcsa) – val 'used' | 0
 // gw: osztályjáték győztes csapata – val 0.5 | 0 (törölve)
+// wu: egy kiválóság-szárny beváltása egy röpdolgozatra (+1 pont, amit a tanár a lapra ír) – ref = a dolgozat azonosítója, val 'used' | 0
 // fh: a 2. / 3. sárga lappal járó „free homework” ellenőrzése (ref = fh|óra|n) – val 'done' | 'missing' | 0
-const REF_SLOTS = new Set(['jk', 'bx', 'gw', 'xc', 'qs', 'qu', 'fh'])
+const REF_SLOTS = new Set(['jk', 'bx', 'gw', 'xc', 'qs', 'qu', 'fh', 'wu'])
 const fixKey = (f) => `${f.s}|${f.slot}|${REF_SLOTS.has(f.slot) ? f.ref : f.l}`
 
 // a tanári javítások: egy (diák, hely) párra a legutolsó számít
@@ -222,7 +223,7 @@ export function trackOf(events = [], opts = {}) {
     }
     return m
   }
-  const qu = latest('qu'), fh = latest('fh')
+  const qu = latest('qu'), fh = latest('fh'), wu = latest('wu')
   // 3. sárga lap egy órán: az óra pontjai befagynak (házi, 👍, kiválóság)
   const frozen = new Set(list.filter((x) => x.kind === 'card' && x.n >= CARDS_TO_FREEZE).map((x) => `${x.s}|${x.l}`))
   const by = new Map()
@@ -312,12 +313,15 @@ export function trackOf(events = [], opts = {}) {
     st.missesLeft = MISS_PER_ONE - (st.misses % MISS_PER_ONE)
     st.cards = st.cardOnes * CARD_PER_ONE + st.cardCount // a kiütött lapok nélkül
     st.praises = Math.floor(st.excels / PRAISE_AT)
+    // szárnyak: a megszerzett kiválóságokból a röpdolgozatokra beváltottak levonva (a dicséret-számlálót nem érinti)
+    st.wingsUsed = [...wu.values()].filter((e) => e.s === s && e.val === 'used').length
+    st.wings = Math.max(0, st.excels - st.wingsUsed)
     st.freeDue = st.freeHw.filter((k) => !k.status)
   }
   return by
 }
 
-export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, hwCards: 0, freeHw: [], freeDue: [], missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, praises: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
+export const emptyTrack = () => ({ total: 0, pos: 0, run: 1, finishes: 0, finishTimes: [], jokers: 0, jokerRoom: JOKER_CAP, misses: 0, ones: 0, hwCards: 0, freeHw: [], freeDue: [], missesLeft: MISS_PER_ONE, missesAll: 0, cards: 0, cardsAll: 0, cardCount: 0, cardOnes: 0, cardsCancelled: 0, excels: 0, praises: 0, wings: 0, wingsUsed: 0, grades: [], skips: [], checks: [], skipsLeft: 0, history: [], runFrom: 0, carry: 0, base: 0 })
 export const trackFor = (map, sid) => map.get(sid) || emptyTrack()
 export const trackOpts = (doc) => ({ skills: doc?.skills, from: Number.isFinite(doc?.trackFrom) ? doc.trackFrom : undefined, calendar: doc?.calendar })
 

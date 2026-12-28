@@ -26,8 +26,7 @@ export function resultsFor(doc, sid) {
   return r.tests
     .filter((t) => mine[t.id] && Object.keys(mine[t.id]).length)
     .map((t) => {
-      // szárny beváltása (Quiz builder): +1 bónuszpont – külön sorként, max 0 (a készségösszesítőbe nem számít)
-      const partsOf = (sc) => [...(t.parts || []).map((p) => ({ id: p.id, skill: p.skill, label: p.label || skillOf(p.skill).label, max: Number(p.max) || 0, score: sc?.[p.id] ?? null })), ...(sc?.wing ? [{ id: 'wing', skill: 'bonus', label: 'Wing bonus', max: 0, score: 1 }] : [])]
+      const partsOf = (sc) => (t.parts || []).map((p) => ({ id: p.id, skill: p.skill, label: p.label || skillOf(p.skill).label, max: Number(p.max) || 0, score: sc?.[p.id] ?? null }))
       const first = partsOf(mine[t.id])
       const re = mine[`${t.id}~retake`] && Object.keys(mine[`${t.id}~retake`]).length ? partsOf(mine[`${t.id}~retake`]) : null
       // az újraírás lehet másik változat más pontszámmal – ezért százalékot hasonlítunk

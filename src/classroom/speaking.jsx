@@ -205,13 +205,13 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [] }) {
                   {present.map((s) => (
                     <li key={s.id}>
                       <button className={vol === s.id ? 'is-on' : ''} disabled={brave.has(s.id)} onClick={() => setVol(s.id)} title={brave.has(s.id) ? 'Already got +½ for being brave this lesson' : undefined}>
-                        <Avatar a={s.avatar} /><small>{brave.has(s.id) ? '✓ ' : ''}{projName(s)}</small>
+                        <Avatar a={s.avatar} /><small>{brave.has(s.id) ? '✓ ' : ''}{projName(s, doc.students)}</small>
                       </button>
                     </li>
                   ))}
                 </ul>
               </div>
-              {vol && !brave.has(vol) && <button onClick={giveBrave}>+½ Be brave · {projName(present.find((s) => s.id === vol))}</button>}
+              {vol && !brave.has(vol) && <button onClick={giveBrave}>+½ Be brave · {projName(present.find((s) => s.id === vol), doc.students)}</button>}
               <button className="is-ghost" onClick={() => { setFlash(null); setHes(0); setLeft(full); setVol(null) }}>Next volunteer</button>
             </>
           ) : (
