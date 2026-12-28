@@ -27,6 +27,7 @@ import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackLanes from '../classroom/tracklanes.jsx'
 import CardFlash from '../classroom/cardflash.jsx'
 import DevilFlash from '../classroom/devilflash.jsx'
+import PointFlash from '../classroom/pointflash.jsx'
 import ExcelFlash from '../classroom/excelflash.jsx'
 import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
@@ -320,6 +321,9 @@ export default function Classroom({ clsId = null }) {
         const first = cs.filter((x) => (x.here || 1) < 2), worse = cs.filter((x) => x.here >= 2)
         if (first.length) pushFlash({ type: 'card', students: first })
         if (worse.length) pushFlash({ type: 'devil', students: worse })
+      } else if (kind === 'point' && target.length) {
+        // 👍: konfetti + tánckör mindenkivel, aki most kapta
+        pushFlash({ type: 'point', students: target.map((id) => who(id)).filter(Boolean) })
       } else if (kind === 'excel') {
         pushFlash({ type: 'excel', students: target.map((id) => who(id, excelInfo[id])).filter(Boolean) })
       } else if (kind !== 'hwnone' && kind !== 'lpnone' && kind !== 'excelnone' && kind !== 'cardminus') play(kind === 'nohw' ? 'negative' : 'positive')
@@ -816,6 +820,7 @@ export default function Classroom({ clsId = null }) {
         {flashes[0] && (() => {
           const f = flashes[0]
           const next = () => setFlashes((q) => q.slice(1))
+          if (f.type === 'point') return <PointFlash key={f.key} students={f.students} onDone={next} />
           if (f.type === 'excel') return <ExcelFlash key={f.key} students={f.students} onDone={next} />
           if (f.type === 'finish') return <FinishFlash key={f.key} students={f.students} metro={f.metro} onDone={next} />
           return f.type === 'devil' ? <DevilFlash key={f.key} students={f.students} onDone={next} /> : <CardFlash key={f.key} students={f.students} onDone={next} />
