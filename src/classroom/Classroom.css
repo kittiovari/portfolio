@@ -2984,3 +2984,7 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-mytasks { display: flex; flex-direction: column; gap: 0.6rem; }
 .cr-mytasks .cr-hint { margin: 0; }
 .cr-mebar__tasks { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+/* szorgalmi: joker-jelvény és Teams-beadandó a diák kártyáján */
+.cr-xcard__gain { background: #FFD25A; color: #2A2350; border-radius: 999px; padding: 0.05rem 0.5rem; font-size: 0.85rem; font-weight: 900; }
+.cr-xcard__hand { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; font-weight: 600; color: #6B5A6E; }

@@ -23,6 +23,7 @@ import { PrepSheet } from './prep.jsx'
 import { QuizBuilder } from './quizbuilder.jsx'
 import { gameArt } from './games.jsx'
 import { GameSave } from './gamesave.jsx'
+import { useGameData } from './teamgame.jsx'
 import { MethodBank, itemFromMethod } from './methodbank.jsx'
 import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas } from './model.js'
 import { LessonNotes } from './notes.jsx'
@@ -1507,10 +1508,15 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
 // (Extra points). A régi, unit nélküli feladatok az első unitnál / „No unit” alatt maradnak.
 export const XT_AREAS = ['grammar', 'vocabulary', 'reading', 'listening', 'writing', 'speaking', 'pronunciation']
 const xtArea = (it) => (it.xt?.skills || []).find((k) => XT_AREAS.includes(k)) || 'other'
+const fmtGain = (g) => (g === 0.5 ? '+½' : g === 1 ? '+1' : '')
 export function ExtraTasksPanel({ doc, cls, update }) {
   const units = unitsSorted(doc)
   const nowUnit = unitOn(doc, dayKey())
   const [unitId, setUnitId] = useState(nowUnit?.id || units[units.length - 1]?.id || '')
+  const [bankOpen, setBankOpen] = useState(null) // melyik készség feladatbankja van nyitva
+  const unitN = Number(String(units.find((u) => u.id === unitId)?.name || '').match(/(\d{1,2})/)?.[1]) || null
+  const [bookData] = useGameData(unitN >= 1 && unitN <= 8 ? unitN : null)
+  const bank = bookData?.extraBank || []
   const [fresh, setFresh] = useState(null) // az épp létrehozott kártya: a címe rögtön szerkeszthető
   const [undo, setUndo] = useState(null)
   const [upErr, setUpErr] = useState('')
@@ -1538,6 +1544,12 @@ export function ExtraTasksPanel({ doc, cls, update }) {
     update((d) => ({ ...d, extras: [...(d.extras || []), it] }))
     setFresh(it.id)
   }
+  // a feladatbankból: cím, leírás, beadandó (Teamsen) és a javasolt joker kerül át – utána szerkeszthető
+  const addFromBank = (b) => {
+    const it = { id: uid(), aim: b.title, activity: b.task, resources: [], unit: unitId || undefined, xt: { skills: [b.skill], current: true, gain: b.gain, hand: b.hand, bank: `${b.unit}|${b.title}` }, at: Date.now() }
+    update((d) => ({ ...d, extras: [...(d.extras || []), it] }))
+  }
+  const fromBank = new Set(all.map((t) => t.it.xt?.bank).filter(Boolean))
   const remove = (t) => {
     const prev = { extras: doc.extras, plan: t.key === 'x' ? null : doc.plans?.[t.key] }
     update((d) => {
@@ -1570,6 +1582,12 @@ export function ExtraTasksPanel({ doc, cls, update }) {
           <span key={r.id} className="cr-resdel"><Resource r={r} cls={cls} /><button type="button" aria-label={`Remove ${r.name || 'attachment'}`} title="Remove" onClick={() => patch(t, (x) => ({ resources: (x.resources || []).filter((y) => y.id !== r.id) }))}>×</button></span>
         ))}</div>
       )}
+      <div className="cr-xtnote__meta">
+        <button type="button" className={`cr-xtgain${t.it.xt?.gain ? '' : ' is-none'}`} title="Suggested joker for this task – click to change"
+          onClick={() => patch(t, (x) => ({ xt: { ...(x.xt || {}), gain: x.xt?.gain === 0.5 ? 1 : x.xt?.gain === 1 ? null : 0.5 } }))}>{fmtGain(t.it.xt?.gain) || '+ joker'}</button>
+        <InlineText className="cr-xthand" value={t.it.xt?.hand || ''} placeholder="Hand in on Teams: what?" label="What to hand in on Teams"
+          onSave={(v) => patch(t, (x) => ({ xt: { ...(x.xt || {}), hand: v.slice(0, 80) } }))} />
+      </div>
       <div className="cr-xtnote__tools">
         <AddRes onFile={(f) => attach(t, f)} onLink={(r) => patch(t, (x) => ({ resources: [...(x.resources || []), r] }))} />
         <span className="cr-spacer" />
@@ -1613,7 +1631,38 @@ export function ExtraTasksPanel({ doc, cls, update }) {
                 {list.length > 0 && <small>{list.length}</small>}
               </div>
               {list.length > 0 && <ul className="cr-xtshelf__notes">{list.map(card)}</ul>}
-              {a !== 'other' && <button type="button" className="cr-xtshelf__add" onClick={() => addNew(a)} aria-label={`New ${label} task`}><Icon.plus />{list.length ? 'Another one' : 'Add a task'}</button>}
+              {a !== 'other' && (
+                <div className="cr-xtshelf__adds">
+                  <button type="button" className="cr-xtshelf__add" onClick={() => addNew(a)} aria-label={`New ${label} task`}><Icon.plus />{list.length ? 'Another one' : 'Add a task'}</button>
+                  {bank.some((b) => b.skill === a) && (
+                    <button type="button" className={`cr-xtshelf__bankbtn${bankOpen === a ? ' is-on' : ''}`} onClick={() => setBankOpen(bankOpen === a ? null : a)} aria-expanded={bankOpen === a}>
+                      <BankIcon className="cr-xtshelf__bankic" />From the bank <small>{bank.filter((b) => b.skill === a && !fromBank.has(`${b.unit}|${b.title}`)).length}</small>
+                    </button>
+                  )}
+                </div>
+              )}
+              {bankOpen === a && (
+                <ul className="cr-xtpick">
+                  {bank.filter((b) => b.skill === a).map((b) => {
+                    const used = fromBank.has(`${b.unit}|${b.title}`)
+                    return (
+                      <li key={b.title} className={used ? 'is-used' : ''}>
+                        <div>
+                          <b>{b.title}</b>
+                          <p>{b.task}</p>
+                          <span className="cr-xtpick__chips">
+                            <span className={`cr-xtpick__type is-${b.type}`}>{b.type === 'fun' ? 'Fun' : 'Practical'}</span>
+                            <span title="Size">{b.size === 'S' ? 'Short' : b.size === 'M' ? 'Medium' : 'Long'}</span>
+                            <span title="Hand in on Teams">📎 {b.hand}</span>
+                          </span>
+                        </div>
+                        <span className="cr-xtgain is-static">{fmtGain(b.gain)}</span>
+                        {used ? <span className="cr-xtpick__done">✓ Added</span> : <button type="button" className="cr-btn cr-btn--sm cr-btn--primary" onClick={() => addFromBank(b)}>Add</button>}
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
             </div>
           )
         })}

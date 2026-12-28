@@ -355,6 +355,7 @@ function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
       <span className="cr-tcard__badge"><Art name="extra_hw" className="cr-art" /></span>
       <span className="cr-tcard__kind cr-xcard__kind">
         Extra {n + 1}
+        {h.task?.gain && <span className="cr-xcard__gain" title="Joker for this task when your teacher accepts it">{h.task.gain === 0.5 ? '+½' : '+1'}</span>}
       </span>
       {(skills.length > 0 || h.task?.topic) && (
         <span className="cr-tcard__skills">
@@ -365,6 +366,7 @@ function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
       <b className="cr-tcard__title">{h.aim || 'Extra task'}</b>
       {h.activity && <RichText text={h.activity} className="cr-tcard__note cr-xcard__note" />}
       {/* a csatolmányok a feladat ablakában nyílnak meg – a kártyán csak egy kis jelzés (alacsony kártya) */}
+      {h.task?.hand && <span className="cr-xcard__hand"><Art name="clip" className="cr-art cr-art--xs" />Hand in on Teams: {h.task.hand}</span>}
       <div className="cr-xcard__action">
         {h.resources?.length > 0 && (
           <button type="button" className="cr-xcard__files" onClick={() => openTask({ item: h, taskId })} title="Open the task to see the attachments">

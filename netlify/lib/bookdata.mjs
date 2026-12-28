@@ -11728,6 +11728,1450 @@ export const WRITING_CHALLENGES = [
 }
 ]
 
+// Szorgalmi-bank: unitonként és készségenként kész otthoni feladatok (a tanár választ belőlük)
+export const EXTRA_BANK = [
+{
+"unit": 1,
+"skill": "vocabulary",
+"title": "Travel word map",
+"task": "Make a mind map with at least 25 travel and transport words from Unit 1 (Student's Book and Workbook wordlist). Add a small drawing or emoji to 10 of them.",
+"hand": "photo of the mind map",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 1,
+"skill": "vocabulary",
+"title": "My Quizlet set",
+"task": "Create a Quizlet set with 20 words from Unit 1 that you find difficult: English word, Hungarian meaning and one example sentence each.",
+"hand": "Quizlet link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 1,
+"skill": "vocabulary",
+"title": "Transport riddles",
+"task": "Write 8 riddles about types of transport or places to visit (e.g. \"It has wheels but no engine, and you need your legs.\"). Put the answers on the back.",
+"hand": "photo or typed text",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 1,
+"skill": "grammar",
+"title": "My worst journey",
+"task": "Write 10 sentences in the past simple about a real or imaginary journey that went wrong. Use at least 5 irregular verbs and underline them.",
+"hand": "notebook photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 1,
+"skill": "grammar",
+"title": "Interview a grandparent",
+"task": "Write 8 past simple questions for a grandparent or older relative about a holiday they had when they were young. Ask them and write down the answers in English.",
+"hand": "questions + answers",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 1,
+"skill": "grammar",
+"title": "Who did it? quiz",
+"task": "Make a 10-question quiz about famous travellers or explorers with subject and object questions (Who discovered…? What did … find?). Add the answers.",
+"hand": "typed quiz",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 1,
+"skill": "reading",
+"title": "A city guide page",
+"task": "Find a short English travel article or guide page about a city you would like to visit. Write 5 facts you learned and 3 new words with their meanings.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 1,
+"skill": "reading",
+"title": "Graded reader start",
+"task": "Choose an easy English graded reader about a journey or adventure (school library or online). Read the first chapter and write a 50-word summary.",
+"hand": "summary",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 1,
+"skill": "reading",
+"title": "Travel brochure detective",
+"task": "Find a tourist brochure or website in English about a Hungarian sight. Write down 5 adjectives they use to make it attractive.",
+"hand": "list + link",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 1,
+"skill": "listening",
+"title": "Travel vlog",
+"task": "Watch a 3–5 minute English travel vlog about any city. Write down where the vlogger went, three things they did and one thing they didn't like.",
+"hand": "notes + video link",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 1,
+"skill": "listening",
+"title": "Station announcements",
+"task": "Find a video of English train or airport announcements. Write down three announcements with the times and platforms or gates.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 1,
+"skill": "listening",
+"title": "Song detective",
+"task": "Choose an English song about travelling or going away. Write down five past simple verbs you hear in it.",
+"hand": "song title + verbs",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 1,
+"skill": "speaking",
+"title": "My best day out",
+"task": "Record a 1-minute voice message about your best day out. Say where you went, how you travelled and what you did.",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 1,
+"skill": "speaking",
+"title": "Tour guide",
+"task": "Record a 1–2 minute \"tour\" of your town or street as if you were a tour guide (voice only is fine).",
+"hand": "audio or video",
+"type": "fun",
+"size": "L",
+"gain": 1
+},
+{
+"unit": 1,
+"skill": "speaking",
+"title": "Weekend news",
+"task": "Record yourself answering: What did you do last weekend? What was the best part? Speak for at least 45 seconds without reading.",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 1,
+"skill": "writing",
+"title": "Attraction review",
+"task": "Write an 80–100-word online review of an attraction you visited. Use at least four positive or negative adjectives.",
+"hand": "notebook photo or typed",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 1,
+"skill": "writing",
+"title": "Postcard from 1925",
+"task": "Imagine you are travelling in 1925. Write a 60–80-word postcard home about your journey. Use the past simple.",
+"hand": "photo or typed",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 1,
+"skill": "writing",
+"title": "Travel diary",
+"task": "Keep a short English diary for three days of a real trip or a normal school week: 3–4 sentences a day in the past simple.",
+"hand": "diary photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 2,
+"skill": "vocabulary",
+"title": "Chore chart",
+"task": "Make a weekly chore chart for your family in English with at least 10 housework phrases (do the washing, take out the rubbish…).",
+"hand": "photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "vocabulary",
+"title": "Phrasal verb comic",
+"task": "Draw a 4–6 picture comic about neighbours. Use at least four phrasal verbs from Unit 2 (get on with, set up, give away…).",
+"hand": "photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 2,
+"skill": "vocabulary",
+"title": "Feelings word cloud",
+"task": "Make a word cloud of feelings and adjectives from Unit 2 (annoyed, fed up, embarrassed…) and write one example sentence for five of them.",
+"hand": "photo or link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "grammar",
+"title": "What were they doing?",
+"task": "Take or find a photo of a busy place (no faces needed). Write 8 sentences in the past continuous about what people were doing when you took it.",
+"hand": "photo + sentences",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "grammar",
+"title": "Interrupted story",
+"task": "Write a short story (60–80 words) where something interrupts an action: I was …ing when … happened. Use the past simple and past continuous at least three times each.",
+"hand": "notebook photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 2,
+"skill": "grammar",
+"title": "Alibi",
+"task": "Imagine the police ask you: What were you doing last Saturday at 3, 5 and 8 pm? Write a detailed alibi with at least 8 past continuous sentences.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "reading",
+"title": "Homes around the world",
+"task": "Find a short English article about an unusual home (treehouse, houseboat, tiny house…). Write 5 facts and your opinion in two sentences.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 2,
+"skill": "reading",
+"title": "Real estate ad",
+"task": "Find three English property adverts online. Choose your favourite and explain in 40 words why you would like to live there.",
+"hand": "links + text",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "reading",
+"title": "News about a community",
+"task": "Find a short English news story about neighbours helping each other. Write who, what, where and when.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "listening",
+"title": "House tour video",
+"task": "Watch an English house tour video. Write down 8 rooms or objects and one thing you would change.",
+"hand": "notes + link",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "listening",
+"title": "Podcast about neighbours",
+"task": "Listen to a short English podcast or radio piece about neighbours or communities. Write three main points.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 2,
+"skill": "listening",
+"title": "Sitcom scene",
+"task": "Watch a short scene from an English sitcom set at home. Write down three polite requests or complaints you hear.",
+"hand": "notes + scene title",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "speaking",
+"title": "My room tour",
+"task": "Record a 1-minute voice tour of your room: what's in it and what you do there. You can add what you were doing yesterday evening.",
+"hand": "audio file",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "speaking",
+"title": "Polite requests role play",
+"task": "Record yourself playing both people in a short conversation: you ask a neighbour three polite favours (Could you…? Would you mind…?).",
+"hand": "audio file",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 2,
+"skill": "speaking",
+"title": "Housework debate",
+"task": "Record 1 minute: Should teenagers do housework every day? Give two reasons.",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "writing",
+"title": "Forum post",
+"task": "Write a 80–100-word forum post about something strange that happened in your street or building. Use sequencing words (first of all, then, finally).",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 2,
+"skill": "writing",
+"title": "Note to a noisy neighbour",
+"task": "Write a polite 50–70-word note to an imaginary noisy neighbour asking them to change something.",
+"hand": "photo or typed",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 2,
+"skill": "writing",
+"title": "Dream home description",
+"task": "Describe your dream home in 80–100 words. Where is it? What rooms does it have? Who does the housework?",
+"hand": "photo or typed",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 3,
+"skill": "vocabulary",
+"title": "Healthy menu",
+"task": "Design a one-day healthy menu in English for a teenager (breakfast, lunch, snacks, dinner) with at least 15 food words.",
+"hand": "photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "vocabulary",
+"title": "Sports alphabet",
+"task": "Write a sports and fitness word for as many letters of the alphabet as you can (at least 18). Add a definition for five of them.",
+"hand": "photo or typed",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "vocabulary",
+"title": "Quizlet: healthy life",
+"task": "Make a Quizlet set of 20 words from Unit 3 with pictures.",
+"hand": "Quizlet link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "grammar",
+"title": "Fridge check",
+"task": "Look in your fridge or kitchen. Write 10 sentences with quantifiers (There's a lot of…, There aren't many…, There's a little…).",
+"hand": "notebook photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "grammar",
+"title": "Rules of my sport",
+"task": "Write the rules of a sport or game in 8–10 sentences with have to, don't have to, must and mustn't.",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "grammar",
+"title": "Strange school rules",
+"task": "Invent 8 funny rules for a school of the future with must, mustn't, have to and don't have to.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "reading",
+"title": "Food label detective",
+"task": "Read the English label of three food products at home (or online). Compare the sugar and fat and write which is healthiest and why.",
+"hand": "photos + notes",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 3,
+"skill": "reading",
+"title": "Healthy habits article",
+"task": "Read a short English article about healthy habits for teenagers. Write 5 tips from it and say which one you will try.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 3,
+"skill": "reading",
+"title": "Recipe in English",
+"task": "Find an English recipe for a healthy dish and cook it at home (with help if needed). Write which steps were easy or difficult.",
+"hand": "photo of the dish + notes",
+"type": "fun",
+"size": "L",
+"gain": 1
+},
+{
+"unit": 3,
+"skill": "listening",
+"title": "Workout video",
+"task": "Do a 10-minute English workout video. Write down 8 instructions the trainer gave (e.g. \"Bend your knees\").",
+"hand": "notes + link",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "listening",
+"title": "Sports commentary",
+"task": "Watch 3–5 minutes of an English sports commentary. Write down 6 sports words you hear.",
+"hand": "notes + link",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "listening",
+"title": "TED-Ed health video",
+"task": "Watch a TED-Ed video about the body or health. Write the main idea in two sentences and three facts.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 3,
+"skill": "speaking",
+"title": "Advice voice message",
+"task": "A friend wants to get fit but hates sport. Record a 1-minute message with advice (You should…, Why don't you…?).",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "speaking",
+"title": "My healthy week",
+"task": "Record 1 minute about what you eat and how much exercise you do in a normal week.",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 3,
+"skill": "speaking",
+"title": "Cooking show",
+"task": "Record a 1–2 minute cooking show in English while you make a simple snack (voice only or hands only is fine).",
+"hand": "audio or video",
+"type": "fun",
+"size": "L",
+"gain": 1
+},
+{
+"unit": 3,
+"skill": "writing",
+"title": "Opinion blog",
+"task": "Write an 80–100-word opinion blog: Should schools sell fast food? Give your opinion and two arguments with examples.",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 3,
+"skill": "writing",
+"title": "Habit tracker",
+"task": "Keep an English habit tracker for 7 days (sleep, water, sport, screen time) and write a 50-word conclusion.",
+"hand": "photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 3,
+"skill": "writing",
+"title": "Problem page",
+"task": "Write a letter to a problem page about a health problem (invented) and the reply with advice, 50–60 words each.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 4,
+"skill": "vocabulary",
+"title": "Weather report map",
+"task": "Draw a weather map of Hungary for tomorrow and label it with at least 10 weather words.",
+"hand": "photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "vocabulary",
+"title": "Disaster word bank",
+"task": "Make a word bank with 15 words about natural disasters and protection, each with a Hungarian meaning and a sentence.",
+"hand": "photo or typed",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "vocabulary",
+"title": "Nature photo captions",
+"task": "Take 5 photos of nature or the weather (no people needed) and write a caption for each with a Unit 4 word.",
+"hand": "photos + captions",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "grammar",
+"title": "Compare two cities",
+"task": "Compare your town with a big city in 10 sentences with comparatives, superlatives and as…as.",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "grammar",
+"title": "Record breakers",
+"task": "Find 8 world records about nature (the highest, the longest…) and write them as superlative sentences.",
+"hand": "typed + sources",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 4,
+"skill": "grammar",
+"title": "Too or enough?",
+"task": "Write 8 sentences about your town or school with too and enough (The bus is too slow. The park isn't big enough.).",
+"hand": "notebook photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "reading",
+"title": "Weather news",
+"task": "Read an English news article about extreme weather somewhere in the world. Write where, what happened and how people reacted.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 4,
+"skill": "reading",
+"title": "Survival tips",
+"task": "Find an English page with tips for an earthquake, flood or storm. Choose the five most useful tips and explain why.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "reading",
+"title": "Strange nature facts",
+"task": "Read an English article about a strange natural phenomenon (e.g. fog catching, glaciers). Make a 5-question quiz about it for your classmates.",
+"hand": "link + quiz",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 4,
+"skill": "listening",
+"title": "English weather forecast",
+"task": "Watch an English weather forecast video. Write the weather for three places and one surprising word you heard.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "listening",
+"title": "Nature documentary clip",
+"task": "Watch a 5-minute English nature documentary clip. Write down 5 animals or places and 3 comparatives you hear.",
+"hand": "notes + link",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 4,
+"skill": "listening",
+"title": "Good news, bad news",
+"task": "Find an English news video with one good and one bad piece of news. Write both in your own words.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "speaking",
+"title": "Be a weather presenter",
+"task": "Record a 1-minute weather forecast for your region in English.",
+"hand": "audio or video",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 4,
+"skill": "speaking",
+"title": "My town: problems and solutions",
+"task": "Record 1 minute: What is one environmental problem in your town? How can people solve it?",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "speaking",
+"title": "Reacting to news",
+"task": "Record yourself reading 3 news headlines (invented) and reacting to each one (What a shame! That's great news!).",
+"hand": "audio file",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 4,
+"skill": "writing",
+"title": "Reply to a post",
+"task": "Someone wrote online: \"I'm visiting Hungary in winter. What can I do when it's cold?\" Write an 80–100-word reply with advice.",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 4,
+"skill": "writing",
+"title": "Emergency poster",
+"task": "Design a poster in English: What to do in a storm. Use imperatives and at least 6 tips.",
+"hand": "photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 4,
+"skill": "writing",
+"title": "Climate diary 2050",
+"task": "Write a diary entry from the year 2050 about the weather and nature (60–80 words).",
+"hand": "typed or photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 5,
+"skill": "vocabulary",
+"title": "Dream timetable",
+"task": "Design your dream school timetable in English with at least 10 subjects and after-school activities.",
+"hand": "photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 5,
+"skill": "vocabulary",
+"title": "Learning word ladder",
+"task": "Make a list of 15 words about learning and school from Unit 5 with a Hungarian meaning and your own example sentence.",
+"hand": "photo or typed",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 5,
+"skill": "vocabulary",
+"title": "School objects quiz",
+"task": "Make a 10-question picture quiz about school words for your classmates (on paper or in a quiz app).",
+"hand": "photo or link",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 5,
+"skill": "grammar",
+"title": "My future plans",
+"task": "Write 10 sentences about your plans for next weekend and next summer with going to, will and the present continuous.",
+"hand": "notebook photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 5,
+"skill": "grammar",
+"title": "If… chain",
+"task": "Write a funny chain of 8 first conditional sentences: If I wake up late, I'll miss the bus. If I miss the bus, …",
+"hand": "typed or photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 5,
+"skill": "grammar",
+"title": "Predictions for 2040",
+"task": "Write 8 predictions about schools in 2040 with will / won't and might.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 5,
+"skill": "reading",
+"title": "Schools around the world",
+"task": "Read an English article about a school in another country. Compare it with your school in 5 sentences.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 5,
+"skill": "reading",
+"title": "Study tips",
+"task": "Find an English article with study tips. Choose three tips, try them for a week and write which one worked.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 5,
+"skill": "reading",
+"title": "Famous dropouts",
+"task": "Read about a famous person who left school early. Write 5 facts and your opinion.",
+"hand": "link + notes",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 5,
+"skill": "listening",
+"title": "A day at school vlog",
+"task": "Watch an English \"day in my life at school\" vlog from another country. Write 5 differences from your school.",
+"hand": "notes + link",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 5,
+"skill": "listening",
+"title": "How to learn languages",
+"task": "Watch a short English video about learning languages. Write three tips you want to try.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 5,
+"skill": "listening",
+"title": "Song about school",
+"task": "Find an English song about school or growing up. Write down three future or conditional sentences from it.",
+"hand": "song title + lines",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 5,
+"skill": "speaking",
+"title": "My learning style",
+"task": "Record 1 minute: How do you learn best? What helps you remember new words?",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 5,
+"skill": "speaking",
+"title": "Club advert",
+"task": "Record a 30–60-second radio advert for a new after-school club.",
+"hand": "audio file",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 5,
+"skill": "speaking",
+"title": "For and against",
+"task": "Record 1 minute: Should students have homework at weekends? Give one argument for, one against and your opinion.",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 5,
+"skill": "writing",
+"title": "For and against blog",
+"task": "Write an 80–100-word blog post: mobile phones in lessons – for and against. Use although, however, on the other hand.",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 5,
+"skill": "writing",
+"title": "Letter to my future self",
+"task": "Write a 60–80-word letter to yourself in 12th grade with predictions and wishes.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 5,
+"skill": "writing",
+"title": "School of the future",
+"task": "Describe your ideal school of the future in 80–100 words: building, subjects, rules.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 6,
+"skill": "vocabulary",
+"title": "Life events timeline",
+"task": "Make a timeline of life events (be born, start school, pass your driving test…) with at least 12 Unit 6 phrases.",
+"hand": "photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 6,
+"skill": "vocabulary",
+"title": "Family tree in English",
+"task": "Draw your family tree (or an invented one) and label relationships in English (cousin, aunt, great-grandmother…).",
+"hand": "photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 6,
+"skill": "vocabulary",
+"title": "Quizlet: life experiences",
+"task": "Make a Quizlet set of 20 words and phrases from Unit 6 with example sentences.",
+"hand": "Quizlet link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 6,
+"skill": "grammar",
+"title": "Bucket list",
+"task": "Write your bucket list of 10 things. Say which ones you have already done and which you haven't done yet.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 6,
+"skill": "grammar",
+"title": "Have you ever? survey",
+"task": "Write 8 Have you ever…? questions, ask three family members and write the results with present perfect and past simple.",
+"hand": "survey + results",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 6,
+"skill": "grammar",
+"title": "My year so far",
+"task": "Write 10 sentences about this school year with the present perfect (already, yet, just, never) and the past simple.",
+"hand": "notebook photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 6,
+"skill": "reading",
+"title": "Customs around the world",
+"task": "Read about a custom from another country (greetings, weddings, birthdays). Write 5 facts and compare it with Hungary.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 6,
+"skill": "reading",
+"title": "Teen achievements",
+"task": "Read an English article about a teenager who has achieved something special. Write a 50-word summary.",
+"hand": "link + summary",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 6,
+"skill": "reading",
+"title": "Old photos, old stories",
+"task": "Ask a relative about an old family photo and read any English information about that time or place online. Write 5 notes.",
+"hand": "photo + notes",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 6,
+"skill": "listening",
+"title": "Grandparents and teens",
+"task": "Watch an English video where young and old people talk together. Write three things they have in common.",
+"hand": "notes + link",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 6,
+"skill": "listening",
+"title": "Podcast: growing up",
+"task": "Listen to a short English podcast about growing up or becoming an adult. Write the main idea and one opinion you agree with.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 6,
+"skill": "listening",
+"title": "Wedding speech",
+"task": "Watch a short funny wedding or birthday speech in English. Write down three present perfect sentences.",
+"hand": "notes + link",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 6,
+"skill": "speaking",
+"title": "Describe a family photo",
+"task": "Record 1 minute describing an old family photo: who, where, when, what they are wearing.",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 6,
+"skill": "speaking",
+"title": "Interview a relative",
+"task": "Interview an older relative in English (or translate their answers) about a big life event. Record 1–2 minutes.",
+"hand": "audio file",
+"type": "fun",
+"size": "L",
+"gain": 1
+},
+{
+"unit": 6,
+"skill": "speaking",
+"title": "Things I've never done",
+"task": "Record 45 seconds about three things you have never done and would like to try.",
+"hand": "audio file",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 6,
+"skill": "writing",
+"title": "News email",
+"task": "Write an 80–100-word informal email to a friend giving some news. Use the present perfect and phrases for opening and closing emails.",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 6,
+"skill": "writing",
+"title": "Guide for a visitor",
+"task": "Write a 60–80-word guide for a foreign student: customs and manners in Hungary.",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 6,
+"skill": "writing",
+"title": "Time capsule letter",
+"task": "Write a 60–80-word letter for a time capsule: what you have done this year and what you want to do.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 7,
+"skill": "vocabulary",
+"title": "Space glossary",
+"task": "Make an illustrated glossary of 15 space and science words from Unit 7.",
+"hand": "photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 7,
+"skill": "vocabulary",
+"title": "Invention cards",
+"task": "Make 8 cards: name of an invention + 3 adjectives that describe it (portable, reliable, convenient…).",
+"hand": "photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 7,
+"skill": "vocabulary",
+"title": "Teamwork words poster",
+"task": "Make a poster with 10 words and phrases about teamwork and a tip for each.",
+"hand": "photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 7,
+"skill": "grammar",
+"title": "If I lived on Mars",
+"task": "Write 10 second conditional sentences: What would you do if you lived on Mars?",
+"hand": "typed or photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 7,
+"skill": "grammar",
+"title": "Made in…",
+"task": "Look at 10 objects at home. Write passive sentences about where and when they were made (This phone was made in China.).",
+"hand": "notebook photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 7,
+"skill": "grammar",
+"title": "Famous inventions quiz",
+"task": "Make an 8-question quiz in the passive: Who was the telephone invented by? When was the first email sent? Add answers.",
+"hand": "typed quiz",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 7,
+"skill": "reading",
+"title": "Space news",
+"task": "Read an English news article about space (a mission, a discovery). Write 5 facts and one question you still have.",
+"hand": "link + notes",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 7,
+"skill": "reading",
+"title": "Inventor biography",
+"task": "Read a short biography of an inventor. Write a profile card: name, dates, invention, 3 facts.",
+"hand": "link + card",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 7,
+"skill": "reading",
+"title": "Science fiction start",
+"task": "Read the first chapter of an easy English science fiction story or graded reader. Write what you think happens next.",
+"hand": "title + notes",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 7,
+"skill": "listening",
+"title": "Astronaut life video",
+"task": "Watch an English video about daily life on the space station. Write 6 things astronauts do differently.",
+"hand": "notes + link",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 7,
+"skill": "listening",
+"title": "How it works video",
+"task": "Watch a short English \"how it works\" video about a gadget. Write the steps in order.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 7,
+"skill": "listening",
+"title": "Space podcast",
+"task": "Listen to a short English podcast episode about space. Write three passive sentences you hear or make from it.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 7,
+"skill": "speaking",
+"title": "Invention pitch",
+"task": "Record a 1-minute pitch for your own invention: what it is, how it works, why people need it.",
+"hand": "audio or video",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 7,
+"skill": "speaking",
+"title": "How to use it",
+"task": "Record 1 minute explaining how to use a device at home (first, then, finally).",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 7,
+"skill": "speaking",
+"title": "What would you do?",
+"task": "Record 1 minute answering: What would you do if you won a ticket to space?",
+"hand": "audio file",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 7,
+"skill": "writing",
+"title": "Report: an app",
+"task": "Write an 80–100-word report recommending an app or website for learning. Use headings.",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 7,
+"skill": "writing",
+"title": "Message from space",
+"task": "Write a 60–80-word message from an astronaut to Earth about their first week.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 7,
+"skill": "writing",
+"title": "Instructions leaflet",
+"task": "Write instructions (8 steps) for using an invented machine, with a drawing.",
+"hand": "photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 8,
+"skill": "vocabulary",
+"title": "Jobs A–Z",
+"task": "Write a job for as many letters of the alphabet as possible (at least 18) and one quality each job needs.",
+"hand": "photo or typed",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "vocabulary",
+"title": "My strengths poster",
+"task": "Make a poster about your personal strengths with 10 adjectives from Unit 8 and an example for each.",
+"hand": "photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "vocabulary",
+"title": "Money phrasal verbs",
+"task": "Write a short story (60–80 words) using at least five phrasal verbs from Unit 8 (put off, run out of, get on with…).",
+"hand": "typed or photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 8,
+"skill": "grammar",
+"title": "Before and after",
+"task": "Write 10 past perfect sentences about a day when everything went wrong (When I arrived, the bus had already left.).",
+"hand": "notebook photo",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "grammar",
+"title": "Reported interview",
+"task": "Ask a family member 6 questions about their first job. Write their answers in reported speech (She said that…).",
+"hand": "typed or photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 8,
+"skill": "grammar",
+"title": "Gossip chain",
+"task": "Write a funny dialogue of 6 lines, then report it in reported speech.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "reading",
+"title": "Real job adverts",
+"task": "Read three English summer job adverts online. Choose the best one for you and explain why in 40 words.",
+"hand": "links + text",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "reading",
+"title": "Teen entrepreneurs",
+"task": "Read about a teenager who started a business. Write a 50-word summary and one thing you learned.",
+"hand": "link + summary",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 8,
+"skill": "reading",
+"title": "Strange jobs",
+"task": "Read about three unusual jobs. Rank them from best to worst and give reasons.",
+"hand": "links + notes",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "listening",
+"title": "Job interview video",
+"task": "Watch an English video about job interview tips. Write 5 do's and don'ts.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "listening",
+"title": "Day in the life",
+"task": "Watch an English \"day in the life of a…\" job video. Write 6 tasks the person does.",
+"hand": "notes + link",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "listening",
+"title": "Money podcast",
+"task": "Listen to a short English podcast about teenagers and money. Write the main tip and your opinion.",
+"hand": "notes + link",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 8,
+"skill": "speaking",
+"title": "Mock interview",
+"task": "Record your answers to 4 job interview questions (Why do you want this job? What are your strengths?…).",
+"hand": "audio file",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 8,
+"skill": "speaking",
+"title": "Compare two jobs",
+"task": "Find two photos of people working. Record 1 minute comparing them and saying which job you'd prefer.",
+"hand": "photos + audio",
+"type": "pragmatic",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "speaking",
+"title": "Dream job vlog",
+"task": "Record a 1-minute vlog about your dream job and how you will get it.",
+"hand": "audio or video",
+"type": "fun",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 8,
+"skill": "writing",
+"title": "Application email",
+"task": "Write an 80–100-word application email for a summer job you choose. Use formal language.",
+"hand": "typed or photo",
+"type": "pragmatic",
+"size": "M",
+"gain": 1
+},
+{
+"unit": 8,
+"skill": "writing",
+"title": "Job advert",
+"task": "Write a funny or real job advert for a summer job (50–70 words): duties, qualities, pay.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "S",
+"gain": 0.5
+},
+{
+"unit": 8,
+"skill": "writing",
+"title": "Story: the lost wallet",
+"task": "Write an 80–100-word story using the past perfect: someone found a wallet that had been lost for years.",
+"hand": "typed or photo",
+"type": "fun",
+"size": "M",
+"gain": 1
+}
+]
+
 // Writing Challenge: szintek, értékelési szempontok, pipálható listák, társértékelés, twist kártyák
 export const WRITING_RUBRIC = {
 "levels": [

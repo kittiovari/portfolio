@@ -1,7 +1,7 @@
 // A tankönyv (Life Vision Pre-Intermediate) unitjainak tartalma a tanmenet alapján – szerveroldalon,
 // hogy ne kerüljön a nyilvános kódba. A csoport Units beállításában megadott név („Unit 4 …”) számához tartozik.
 // materials: kapcsolódó anyagok; a teacher: true jelűek csak a tanári oldalon látszanak.
-import { BOOK_DATA, IRREGULAR, PHONEMIC, MINIMAL_PAIRS, WRITING_CHALLENGES, WRITING_RUBRIC } from './bookdata.mjs'
+import { BOOK_DATA, IRREGULAR, PHONEMIC, MINIMAL_PAIRS, WRITING_CHALLENGES, WRITING_RUBRIC, EXTRA_BANK } from './bookdata.mjs'
 import { LINKER_HU } from './linkershu.mjs'
 
 const S = (code, skill, title) => ({ code, skill, title })
@@ -161,7 +161,7 @@ export function prepData() {
 // a mini osztályjátékok adatai egy unithoz: szólista, Jeopardy-kérdések, beszédtémák, nyelvtani mondatpárok
 export function gameData(n) {
   const b = BOOK_DATA[n]
-  return b ? { n: Number(n), title: b.title, words: b.words, jeopardy: b.jeopardy, topics: b.topics, grammar: b.grammar, texts: b.texts || [], toc: b.toc, irregular: IRREGULAR, phonemic: PHONEMIC, pairs: MINIMAL_PAIRS, writing: WRITING_CHALLENGES, rubric: WRITING_RUBRIC, linkerHu: LINKER_HU } : null
+  return b ? { n: Number(n), title: b.title, words: b.words, jeopardy: b.jeopardy, topics: b.topics, grammar: b.grammar, texts: b.texts || [], toc: b.toc, irregular: IRREGULAR, phonemic: PHONEMIC, pairs: MINIMAL_PAIRS, writing: WRITING_CHALLENGES, rubric: WRITING_RUBRIC, linkerHu: LINKER_HU, extraBank: EXTRA_BANK.filter((x) => x.unit === Number(n)) } : null
 }
 
 // a unit neve alapján („Unit 4 – …”, „U4”, „4”) a tartalma; teacher: a tanári anyagok is

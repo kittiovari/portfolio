@@ -57,7 +57,7 @@ const cleanRes = (r) => (r.type === 'file'
 // a diákoknak kimenő feladatleírás – a megoldókulcs és a megoldás SOSEM megy ki
 export const taskMeta = (xt) => {
   const x = cleanXt(xt)
-  return { kinds: x.items.map((i) => (i.open ? 'o' : 'c')), px: x.px, py: x.py, steps: x.steps, skills: x.skills, topic: x.topic, current: x.current }
+  return { kinds: x.items.map((i) => (i.open ? 'o' : 'c')), px: x.px, py: x.py, steps: x.steps, skills: x.skills, topic: x.topic, current: x.current, gain: x.gain, hand: x.hand }
 }
 export const publicExtra = (e, personal = false) => ({
   id: e.id, role: 'extra', aim: e.aim || '', activity: e.activity || '', at: e.at || 0, unit: typeof e.unit === 'string' ? e.unit.slice(0, 40) : null,
@@ -81,7 +81,10 @@ export function cleanXt(xt) {
   // addig aktuális, amíg a régi határideje le nem jár.
   const legacyDue = /^\d{4}-\d{2}-\d{2}$/.test(xt?.due || '') ? xt.due : ''
   const current = typeof xt?.current === 'boolean' ? xt.current : !legacyDue || legacyDue >= huToday()
-  return { items, px: n(xt?.px, 1), py: n(xt?.py, 1), steps, skills, topic, solution, sres, current }
+  // gain: a javasolt szorgalmi joker (½ vagy 1), hand: mit kell beadni Teamsen (pl. „photo of the mind map”)
+  const gain = Number(xt?.gain) === 0.5 ? 0.5 : Number(xt?.gain) === 1 ? 1 : null
+  const hand = String(xt?.hand || '').replace(/\s+/g, ' ').trim().slice(0, 80)
+  return { items, px: n(xt?.px, 1), py: n(xt?.py, 1), steps, skills, topic, solution, sres, current, gain, hand }
 }
 
 // kis- és nagybetű, szóköz és írásjel nem számít; '/' = elfogadható változatok

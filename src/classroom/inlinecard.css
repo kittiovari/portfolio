@@ -74,3 +74,29 @@ textarea.cr-inl--note { min-height: 4.5em; }
 .cr-xtshelf__add:hover { background: #fff; translate: 0 -1px; }
 .cr-xtshelf__add svg { width: 15px; height: 15px; }
 .cr-xtpast { margin-top: 1rem; } .cr-xtpast summary { cursor: pointer; font-weight: 700; color: var(--muted); margin-bottom: 0.6rem; }
+
+/* szorgalmi-bank: választó a skill-dobozban, joker-jelvény, Teams-beadandó */
+.cr-xtshelf__adds { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cr-xtshelf__adds .cr-xtshelf__add { flex: 1 1 auto; }
+.cr-xtshelf__bankbtn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 0.8rem; border-radius: 14px; border: 0; background: color-mix(in srgb, var(--tg) 14%, #fff); font: inherit; font-size: 0.85rem; font-weight: 700; color: color-mix(in srgb, var(--tg) 75%, #241422); cursor: pointer; transition: background 0.15s, translate 0.15s; }
+.cr-xtshelf__bankbtn:hover, .cr-xtshelf__bankbtn.is-on { background: color-mix(in srgb, var(--tg) 24%, #fff); translate: 0 -1px; }
+.cr-xtshelf__bankbtn small { background: #fff; border-radius: 999px; padding: 0 0.4rem; font-size: 0.75rem; }
+.cr-xtshelf__bankic { width: 16px; height: 16px; }
+.cr-xtpick { list-style: none; margin: 0.5rem 0 0; padding: 0.4rem; display: flex; flex-direction: column; gap: 0.4rem; background: #fff; border-radius: 18px; box-shadow: 0 6px 18px rgba(40, 20, 50, 0.1); max-height: 420px; overflow: auto; }
+.cr-xtpick li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0.5rem; padding: 0.55rem 0.6rem; border-radius: 14px; background: color-mix(in srgb, var(--tg) 6%, #fff); }
+.cr-xtpick li.is-used { opacity: 0.55; }
+.cr-xtpick b { font-family: var(--font-heading); font-size: 0.98rem; }
+.cr-xtpick p { margin: 0.15rem 0 0.3rem; font-size: 0.85rem; line-height: 1.35; color: #4A3D4C; }
+.cr-xtpick__chips { display: flex; flex-wrap: wrap; gap: 0.3rem; font-size: 0.72rem; font-weight: 700; color: #6B5A6E; }
+.cr-xtpick__chips > span { background: #fff; border-radius: 999px; padding: 0.1rem 0.5rem; }
+.cr-xtpick__type.is-fun { background: #FFF1C9 !important; color: #8A5A00; }
+.cr-xtpick__type.is-pragmatic { background: #E6F2EA !important; color: #1E5A35; }
+.cr-xtpick__done { font-size: 0.8rem; font-weight: 800; color: #2C6A3E; }
+.cr-xtgain { border: 0; border-radius: 999px; padding: 0.15rem 0.55rem; background: #FFD25A; color: #2A2350; font: inherit; font-weight: 900; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+.cr-xtgain.is-none { background: rgba(0, 0, 0, 0.06); color: #7A6B7C; font-weight: 700; }
+.cr-xtgain.is-static { cursor: default; }
+.cr-xtnote__meta { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.3rem; font-size: 0.82rem; }
+.cr-xthand { color: #6B5A6E; font-size: 0.82rem; }
+.cr-xtpick li { display: flex; flex-wrap: wrap; align-items: center; }
+.cr-xtpick li > div { flex: 1 1 100%; }
+.cr-xtpick li > .cr-btn, .cr-xtpick li > .cr-xtpick__done { margin-left: auto; }
