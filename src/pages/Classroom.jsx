@@ -7,6 +7,7 @@ import { ErrorState } from '../classroom/ErrorState.jsx'
 import { classSlugOf } from '../lib/unlock.js'
 import { TargetModal, GroupEditor, AttendanceWizard } from '../classroom/StudentModal.jsx'
 import { RandomTool, GroupMakerTool } from '../classroom/tools.jsx'
+import { TeamGameTool } from '../classroom/teamgame.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
 import { StepsRun, hasSteps } from '../classroom/steps.jsx'
@@ -549,6 +550,7 @@ export default function Classroom({ clsId = null }) {
         {(
           <>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'game' })} disabled={doc.students.length < 2} title="Jeopardy for teams, with the unit’s questions – the winning team gets +½"><Icon.trophy />Team game</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'board' })} title="Put any text on the board, big – with an optional timer"><Icon.board />Board</button>
           </>
@@ -595,6 +597,10 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} onClose={closeModal}
             onGive={(id) => { closeModal(); setView('students'); setSelected(new Set([id])) }} />
+        )}
+        {modal?.kind === 'tool' && modal.id === 'game' && (
+          <TeamGameTool key="game" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
+            onWin={(ids, note) => markTrack('game', ids, { note })} />
         )}
         {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}
           onClose={closeModal} />}
