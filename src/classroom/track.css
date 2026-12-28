@@ -1309,3 +1309,5 @@
 /* a bezáró gomb mindig a táblaíró fölött legyen (különben a szövegfelület elnyeli a kattintást) */
 .cr-full > .cr-full__close { z-index: 50; }
 .cr-ted__headbtns { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-start; }
+.cr .cr-lane__btn i.cr-lane__cc.is-miss { background: #F6DCD6; color: #9B3B2E; }
+.cr .cr-lane__btn i.cr-lane__cc.is-miss.is-full { background: #C0392B; color: #fff; }

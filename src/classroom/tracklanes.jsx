@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor, lineOf } from './track.js'
+import { STEPS, MISS_PER_ONE, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor, lineOf } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
@@ -203,12 +203,14 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
               </TrackCell>
               {!board && <div className="cr-lane__ctl" aria-label={`Marks for ${pickName(s, doc.students)}`}>
                 <Tip head="Homework" lines={[
-                  hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'missing' ? `✗ Missing this lesson · ${st.misses % 5 || (st.misses ? 5 : 0)}/5 towards a grade 1` : 'Not marked yet',
+                  hw === 'done' ? '✓ Done this lesson (+½)' : hw === 'missing' ? `✗ Missing this lesson · ${st.misses % MISS_PER_ONE || (st.misses ? MISS_PER_ONE : 0)}/${MISS_PER_ONE} towards a grade 1` : 'Not marked yet',
+                  `Every ${MISS_PER_ONE}th missing homework = grade 1${st.ones ? ` (${st.ones}× so far)` : ''} · now ${st.misses % MISS_PER_ONE}/${MISS_PER_ONE}`,
                   off ? 'Absent – can’t be marked' : hw === 'done' ? 'Click: missing' : hw === 'missing' ? 'Click: clear' : 'Click: done (+½) · again: missing',
                 ]}>
                   <button type="button" disabled={off} className={`cr-lane__btn cr-lane__hw is-${hw || 'none'}`} aria-label="Homework"
                     onClick={() => mark(hw === 'done' ? 'nohw' : hw === 'missing' ? 'hwnone' : 'hw')}>
                     <HwIcon state={hw || 'off'} />
+                    {st.misses % MISS_PER_ONE > 0 && <i className={`cr-lane__cc is-miss ${st.misses % MISS_PER_ONE === MISS_PER_ONE - 1 ? 'is-full' : ''}`}>{st.misses % MISS_PER_ONE}/{MISS_PER_ONE}</i>}
                   </button>
                 </Tip>
                 <Tip head="Classwork 👍 · +1" lines={[
