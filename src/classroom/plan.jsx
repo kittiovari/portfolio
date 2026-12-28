@@ -22,7 +22,6 @@ import {
   ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, nameOf, sortStudents,
 } from './model.js'
 import Avatar from './Avatar.jsx'
-import { Footprint } from './passport.jsx'
 import { LessonNotes } from './notes.jsx'
 
 
@@ -1453,46 +1452,8 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
   )
 }
 
-// Órán bemutatta / papíron hozta: a tanár itt rendeli hozzá a diákokat → lépés az útlevélbe (mint a fotós elfogadás).
-// Ugyanaz a „paper” beadás, mint a javító nézet „On paper ✓” gombja; újra kattintva visszavonható.
-function ExtraAssign({ doc, t, work, post }) {
-  const only = Array.isArray(t.it.to) && t.it.to.length ? t.it.to : null // egyénileg kiosztott: csak a címzettek
-  const [busy, setBusy] = useState(null)
-  const [err, setErr] = useState('')
-  const subOf = (sid) => work?.[sid]?.subs?.[t.id]
-  // digitálisan beadta (fotó / válaszok) → azt a javító nézetben kezeled, itt csak jelezzük
-  const digital = (sub) => sub && !sub.draft && !sub.paper
-  const given = (sub) => sub && sub.paper && sub.subOk !== false
-  const flip = async (s) => {
-    const sub = subOf(s.id)
-    if (digital(sub)) return
-    setBusy(s.id); setErr('')
-    try { await post({ action: given(sub) ? 'reject' : 'paper', sid: s.id, task: t.id }) } catch { setErr('Could not save – try again.') } finally { setBusy(null) }
-  }
-  return (
-    <div className="cr-xtassign">
-      <p className="cr-xtassign__q">Who did it? They get the steps.</p>
-      {err && <p className="cr-codeform__err" role="alert">{err}</p>}
-      <div className="cr-xtassign__grid" role="group" aria-label="Students who did this extra task">
-        {sortStudents(doc.students).filter((s) => !only || only.includes(s.id)).map((s) => {
-          const sub = subOf(s.id)
-          const on = given(sub), dig = digital(sub)
-          return (
-            <button key={s.id} type="button" className={`cr-qpick ${on || (dig && sub.subOk !== false) ? 'is-on' : ''} ${dig ? 'is-digital' : ''}`} aria-pressed={on} disabled={busy === s.id || dig}
-              title={dig ? (sub.checked ? 'Handed in online – see the inbox' : 'Handed in online – check it in the inbox') : on ? 'Ticked – click to undo' : 'Did it – gives the steps'}
-              onClick={() => flip(s)}>
-              <Avatar a={s.avatar} /><span>{nameOf(s)}</span>{dig ? <small>online</small> : on ? <small>✓</small> : null}
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, onExtraPoints }) {
+export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
   const [showOld, setShowOld] = useState(false)
-  const [assigning, setAssigning] = useState(null) // melyik szorgalminál nyitott a „kik csinálták meg” sor
   const [picking, setPicking] = useState(null) // melyiknél nyitott a „kinek szól” választó
   const [fresh, setFresh] = useState(null) // az épp létrehozott kártya: a címe rögtön szerkeszthető
   const [undo, setUndo] = useState(null)
@@ -1518,7 +1479,7 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
   })
   const setXt = (t, part) => patch(t, (it) => ({ xt: { ...(it.xt || {}), ...part } }))
   const addNew = () => {
-    const it = { id: uid(), aim: '', activity: '', resources: [], xt: { steps: 1, skills: [], current: true }, at: Date.now() }
+    const it = { id: uid(), aim: '', activity: '', resources: [], xt: { skills: [], current: true }, at: Date.now() }
     update((d) => ({ ...d, extras: [...(d.extras || []), it] }))
     setFresh(it.id); setShowOld(false)
   }
@@ -1546,9 +1507,7 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
   }
   const card = (t) => {
     const xt = t.it.xt || {}
-    const steps = Math.max(1, Number(xt.steps) || 1)
     const to = Array.isArray(t.it.to) ? t.it.to : []
-    const done = sortStudents(doc.students).filter((s) => { const sb = work?.[s.id]?.subs?.[t.id]; return sb && sb.subOk !== false && !sb.draft })
     return (
       <li key={t.id} className={`cr-tcard cr-lcard cr-xtcard ${closed(t) ? 'is-closed' : ''}`} style={{ '--tg': '#8A6BBE' }}>
         <div className="cr-xtcard__top">
@@ -1565,19 +1524,6 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
             ))}</div>
           )}
         </div>
-        {/* kinek szól + mennyit ér */}
-        <div className="cr-xtcard__meta">
-          <span className="cr-feet cr-xtcard__steps" role="group" aria-label="Steps on the passport journey">
-            {[1, 2, 3].map((n) => (
-              <button key={n} type="button" aria-pressed={steps >= n} title={`Worth ${n} step${n === 1 ? '' : 's'}`} onClick={() => setXt(t, { steps: n })}><Footprint on={steps >= n} right={n % 2 === 0} /></button>
-            ))}
-          </span>
-          {t.key === 'x' ? (
-            <button type="button" className={`cr-xtcard__who ${to.length ? 'is-some' : ''}`} aria-expanded={picking === t.id} onClick={() => setPicking(picking === t.id ? null : t.id)}>
-              {to.length ? `Just for ${to.length}` : 'Whole class'} ▾
-            </button>
-          ) : <small className="cr-muted">{lessonLabel(t.key, { weekday: 'short', day: 'numeric', month: 'short' }, doc)}</small>}
-        </div>
         {picking === t.id && (
           <div className="cr-xtassign__grid" role="group" aria-label="Who is it for">
             <button type="button" className={`cr-qpick ${!to.length ? 'is-on' : ''}`} onClick={() => patch(t, () => ({ to: [] }))}><span>Whole class</span></button>
@@ -1591,9 +1537,6 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
             })}
           </div>
         )}
-        {assigning === t.id && post && work ? <ExtraAssign doc={doc} t={t} work={work} post={post} /> : done.length > 0 && (
-          <p className="cr-xtdone"><span>Done:</span>{done.map((s) => <span key={s.id} className="cr-qpick is-on"><Avatar a={s.avatar} /><span>{nameOf(s)}</span></span>)}</p>
-        )}
         <div className="cr-lcard__tools">
           <AddRes onFile={(f) => attach(t, f)} onLink={(r) => patch(t, (x) => ({ resources: [...(x.resources || []), r] }))} />
           <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => setXt(t, { current: closed(t) })}
@@ -1602,12 +1545,11 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
           </button>
           <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-lcard__del" aria-label="Delete this extra task" title="Delete – you can undo it for a few seconds" onClick={() => remove(t)}><Icon.trash /></button>
           <span className="cr-spacer" />
-          {post && work && (
-            <button type="button" className={`cr-btn cr-btn--sm ${assigning === t.id ? 'is-on' : ''}`} aria-expanded={assigning === t.id} onClick={() => setAssigning(assigning === t.id ? null : t.id)}
-              title="Who did it? Tick the students – they get the steps">
-              <Icon.check />{assigning === t.id ? 'Done' : `Who did it${done.length ? ` · ${done.length}` : ''}`}
+          {t.key === 'x' ? (
+            <button type="button" className={`cr-xtcard__who ${to.length ? 'is-some' : ''}`} aria-expanded={picking === t.id} onClick={() => setPicking(picking === t.id ? null : t.id)}>
+              {to.length ? `Just for ${to.length}` : 'Whole class'} ▾
             </button>
-          )}
+          ) : <small className="cr-muted">{lessonLabel(t.key, { weekday: 'short', day: 'numeric', month: 'short' }, doc)}</small>}
         </div>
       </li>
     )
@@ -1618,7 +1560,7 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
         <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra tasks</h3>
         <span className="cr-spacer" />
         {uploading > 0 && <small className="cr-muted">Uploading…</small>}
-        {onExtraPoints && <button className="cr-btn cr-xtpanel__new" onClick={onExtraPoints} title="Points for extra work – not tied to a lesson or a task"><Art name="extra_hw" className="cr-art cr-art--xs" />Extra points</button>}
+        {onExtraPoints && <button className="cr-btn cr-xtpanel__new" onClick={onExtraPoints} title="Give points for extra work – separately from the tasks"><Art name="extra_hw" className="cr-art cr-art--xs" />Extra points</button>}
       </div>
       {upErr && <p className="cr-codeform__err" role="alert">{upErr}</p>}
       {undo && <div className="cr-undo" role="status"><span>Extra task deleted.</span><button className="cr-link" onClick={restore}>Undo</button></div>}

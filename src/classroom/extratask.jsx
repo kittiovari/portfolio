@@ -19,14 +19,10 @@ export const XT_DEFAULT = { items: [], px: 0, py: 0, steps: 1, skills: [], topic
 // Mit ér és miről szól a szorgalmi: lépések az útlevél-utazásban, fejlesztett készségek, témakör –
 // ebből dönti el a diák, melyiket válassza (a diák- és a tanári nézetben is ez a jelölés)
 export function XtChips({ task, className = '' }) {
-  const steps = Math.max(1, Number(task?.steps) || 1)
   const skills = (task?.skills || []).map(tagOf).filter(Boolean)
+  if (!skills.length && !task?.topic) return null
   return (
     <span className={`cr-xtchips ${className}`}>
-      <span className="cr-chip cr-chip--steps" title={`${steps} step${steps === 1 ? '' : 's'} on your passport journey`}>
-        <span className="cr-feet" aria-hidden="true">{Array.from({ length: steps }, (_, k) => <Footprint key={k} on right={k % 2 === 1} />)}</span>
-        <span className="sr-only">{steps} step{steps === 1 ? '' : 's'}</span>
-      </span>
       {skills.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }} title="Skill you practise">{t.label.replace(/ practice$/, '')}</span>)}
       {task?.topic && <span className="cr-tag cr-tag--topic" title="Topic">{task.topic}</span>}
     </span>
@@ -178,14 +174,14 @@ export function ExtraTaskSetup({ item, onChange, cls = '' }) {
 }
 
 // A diák nézete egy szorgalmiról: mit kell csinálni, csatolmányok. A beadás Teamsen történik;
-// a lépéseket a tanár adja meg („Who did it”).
-export function ExtraTaskView({ cls, item, done, onClose }) {
+// a pontokat a tanár ettől függetlenül adja (Extra points).
+export function ExtraTaskView({ cls, item, onClose }) {
   return (
     <Sheet title={item.aim || 'Extra task'} onClose={onClose} className="cr-xtview">
       <XtChips task={item.task} />
       {item.activity && <RichText text={item.activity} className="cr-tcard__note" />}
       {item.resources?.length > 0 && <div className="cr-tcard__res">{item.resources.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
-      <p className="cr-muted cr-xtview__how">{done ? '✓ Done – your steps are on your journey.' : 'Hand it in on Teams. When your teacher ticks it, you get the steps on your journey.'}</p>
+      <p className="cr-muted cr-xtview__how">Hand it in on Teams.</p>
     </Sheet>
   )
 }

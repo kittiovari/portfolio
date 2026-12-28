@@ -10,7 +10,6 @@ import { testKindLabel } from './quizlet.js'
 import { Art } from './art.jsx'
 import SeasonScene from './SeasonScene.jsx'
 import { ExtraTaskView, taskIdOf, CurrentTag } from './extratask.jsx'
-import { Footprint } from './passport.jsx'
 import { PrivilegeShop } from './privmenu.jsx'
 import { levelIndex, positiveTotal } from './levels.js'
 import { ErrorState } from './ErrorState.jsx'
@@ -296,7 +295,7 @@ export default function ClassBoard({ cls }) {
       )}
       {rules && <TrackRules theme={metro ? 'metro' : 'run'} onClose={() => setRules(false)} />}
       {task && (
-        <ExtraTaskView key={`task-${task.taskId}`} cls={cls} item={task.item} done={Boolean(me.subs?.[task.taskId] && !me.subs[task.taskId].draft)} onClose={() => setTask(null)} />
+        <ExtraTaskView key={`task-${task.taskId}`} cls={cls} item={task.item} onClose={() => setTask(null)} />
       )}
     </div>
     </AvatarThemeContext.Provider>
@@ -336,18 +335,12 @@ function CodeSheet({ cls, student, onClose, onOk }) {
 // Egy szorgalmi kártya – ugyanaz a kártya-felépítés, mint az óra idővonalán (főoldali sáv és archívum is ezt használja)
 const EXTRA_COLOR = '#8A6BBE'
 function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
-  const mine = me?.subs?.[taskId] && !me.subs[taskId].draft ? me.subs[taskId] : null // a még le nem adott fotós piszkozat nem számít beadásnak
-  const steps = Math.max(1, Number(h.task?.steps) || 1)
   const skills = (h.task?.skills || []).map(tagOf).filter(Boolean)
   return (
-    <li className={`cr-tcard cr-xcard ${mine ? 'is-done' : ''}`} style={{ '--tg': EXTRA_COLOR }}>
+    <li className="cr-tcard cr-xcard" style={{ '--tg': EXTRA_COLOR }}>
       <span className="cr-tcard__badge"><Art name="extra_hw" className="cr-art" /></span>
       <span className="cr-tcard__kind cr-xcard__kind">
         Extra {n + 1}
-        <span className="cr-feet" role="img" aria-label={`${steps} step${steps === 1 ? '' : 's'} on your passport journey`} title={`Worth ${steps} step${steps === 1 ? '' : 's'} in your passport`}>
-          {Array.from({ length: steps }, (_, k) => <Footprint key={k} on right={k % 2 === 1} />)}
-        </span>
-        {mine ? ' · done ✓' : ''}
       </span>
       {(skills.length > 0 || h.task?.topic || h.task?.current !== false) && (
         <span className="cr-tcard__skills">

@@ -514,7 +514,7 @@ export default function Classroom({ clsId = null }) {
 
       {/* Szorgalmi feladatok: dedikált hely a diákok (avatarok) alatt */}
       <div className="cr-main">
-        <ExtraTasksPanel doc={doc} cls={cls} work={studentWork.work} post={studentWork.post} update={update}
+        <ExtraTasksPanel doc={doc} cls={cls} update={update}
           onExtraPoints={() => setView('students')} />
       </div>
 
