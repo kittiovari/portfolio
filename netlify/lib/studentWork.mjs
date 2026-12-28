@@ -60,7 +60,7 @@ export const taskMeta = (xt) => {
   return { kinds: x.items.map((i) => (i.open ? 'o' : 'c')), px: x.px, py: x.py, steps: x.steps, skills: x.skills, topic: x.topic, current: x.current }
 }
 export const publicExtra = (e, personal = false) => ({
-  id: e.id, role: 'extra', aim: e.aim || '', activity: e.activity || '', at: e.at || 0,
+  id: e.id, role: 'extra', aim: e.aim || '', activity: e.activity || '', at: e.at || 0, unit: typeof e.unit === 'string' ? e.unit.slice(0, 40) : null,
   resources: (e.resources || []).map(cleanRes), task: taskMeta(e.xt), ...(personal ? { personal: true } : {}),
 })
 const XT_SKILLS = ['reading', 'listening', 'speaking', 'writing', 'grammar', 'pronunciation', 'vocabulary']

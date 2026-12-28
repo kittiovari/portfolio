@@ -32,15 +32,6 @@ export function XtChips({ task, className = '' }) {
 export const assignedTo = (it) => (Array.isArray(it?.to) ? it.to : [])
 export const isPersonal = (it) => assignedTo(it).length > 0
 export const xtOf = (it) => ({ ...XT_DEFAULT, ...(it?.xt || {}), items: it?.xt?.items || [] })
-const todayIso = () => { const d = new Date(); const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` }
-export const isPastDue = (due) => Boolean(due) && todayIso() > due
-// Aktualitás: szinkronban van-e a feladat az aktuális tananyaggal (nincs határidő). A nem aktuális feladatok az
-// „Extra work archive”-ba kerülnek. Régi, határidős feladatnál a határidő lejártáig aktuális.
-export const isCurrent = (xt) => (typeof xt?.current === 'boolean' ? xt.current : !xt?.due || !isPastDue(xt.due))
-// a feladat „aktuális / archív” jelölése
-export function CurrentTag({ current, className = '' }) {
-  return <span className={`cr-curtag ${current ? 'is-current' : 'is-archive'} ${className}`} title={current ? 'Actual – in sync with what we are learning now' : 'Extra work archive – still open any time'}>{current ? 'Actual' : 'Archive'}</span>
-}
 
 // ── Tanár: a megoldás, a pontok és az aktualitás a lépés szerkesztőjében ──
 export function ExtraTaskSetup({ item, onChange, cls = '' }) {

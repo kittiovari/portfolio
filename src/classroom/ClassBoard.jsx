@@ -3,13 +3,13 @@ import Avatar, { AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { AvatarEditor } from './StudentModal.jsx'
 import { sortStudents, lessonLabel, nameOf, tagOf } from './model.js'
-import { PlanTimeline, Resource } from './plan.jsx'
+import { PlanTimeline, Resource, XT_AREAS } from './plan.jsx'
 import { RichText } from './richtext.jsx'
 import { StudentTestsCard, StudentQuizletCard } from './quizletui.jsx'
-import { testKindLabel } from './quizlet.js'
+import { testKindLabel, unitOn } from './quizlet.js'
 import { Art } from './art.jsx'
 import SeasonScene from './SeasonScene.jsx'
-import { ExtraTaskView, taskIdOf, CurrentTag } from './extratask.jsx'
+import { ExtraTaskView, taskIdOf } from './extratask.jsx'
 import { PrivilegeShop } from './privmenu.jsx'
 import { levelIndex, positiveTotal } from './levels.js'
 import { ErrorState } from './ErrorState.jsx'
@@ -137,7 +137,12 @@ export default function ClassBoard({ cls }) {
     ...(data.extraTasks || []).filter((e) => e.task)
       .map((e) => ({ item: e, taskId: taskIdOf('x', e.id), setOn: new Date(e.at || 0).toISOString().slice(0, 10) })),
   ].sort((a, b) => (a.setOn < b.setOn ? 1 : -1))
-  const openExtras = allExtras.filter((x) => x.item.task.current !== false)
+  // szorgalmi-bank: a mostani unit feladatai készségterületenként; a korábbi unitoké külön
+  const todayKey = new Date().toISOString().slice(0, 10)
+  const curUnit = publicDoc ? unitOn(publicDoc, todayKey) : null
+  const unitOfX = (x) => (x.item.unit && (publicDoc?.units || []).some((u) => u.id === x.item.unit) ? x.item.unit : (publicDoc ? unitOn(publicDoc, x.setOn)?.id : '') || '')
+  const openExtras = curUnit ? allExtras.filter((x) => unitOfX(x) === curUnit.id) : allExtras.filter((x) => x.item.task.current !== false)
+  const pastExtras = allExtras.filter((x) => !openExtras.includes(x))
   const signOut = () => { ssSet(codeKey(cls), null); setMe(null); setSheet(null); setMeTab(null) }
   const myExtras = (me?.extraTasks || []).filter((e) => e.task)
     .map((e) => ({ item: e, taskId: taskIdOf('x', e.id), setOn: new Date(e.at || 0).toISOString().slice(0, 10) }))
@@ -259,7 +264,16 @@ export default function ClassBoard({ cls }) {
       {sheet === 'extras' && (
         <Sheet title="Extra work" onClose={() => setSheet(null)} wide>
           {myExtras.length > 0 && <><h3 className="cr-sh__h">Just for you</h3><ul className="cr-xgrid">{myExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={(t) => { setSheet(null); setTask(t) }} />)}</ul></>}
-          {openExtras.length > 0 && <><h3 className="cr-sh__h">For the class</h3><ul className="cr-xgrid">{openExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={(t) => { setSheet(null); setTask(t) }} />)}</ul></>}
+          {curUnit && <p className="cr-muted">{curUnit.name || 'This unit'} – pick one in the area you want to practise. Hand it in on Teams.</p>}
+          {XT_AREAS.concat('other').map((area) => {
+            const list = openExtras.filter((x) => ((x.item.task?.skills || []).find((k) => XT_AREAS.includes(k)) || 'other') === area)
+            if (!list.length) return null
+            const tg = tagOf(area)
+            return <div key={area}><h3 className="cr-sh__h"><span className="cr-tag" style={{ '--tg': tg?.color || '#8A6BBE' }}>{tg ? tg.label.replace(/ practice$/, '') : 'More'}</span></h3><ul className="cr-xgrid">{list.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={(t) => { setSheet(null); setTask(t) }} />)}</ul></div>
+          })}
+          {pastExtras.length > 0 && (
+            <details className="cr-xtpast"><summary>Earlier units ({pastExtras.length})</summary><ul className="cr-xgrid">{pastExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={(t) => { setSheet(null); setTask(t) }} />)}</ul></details>
+          )}
         </Sheet>
       )}
       {sheet === 'lesson' && lesson && (
@@ -342,9 +356,8 @@ function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
       <span className="cr-tcard__kind cr-xcard__kind">
         Extra {n + 1}
       </span>
-      {(skills.length > 0 || h.task?.topic || h.task?.current !== false) && (
+      {(skills.length > 0 || h.task?.topic) && (
         <span className="cr-tcard__skills">
-          {h.task?.current !== false && <CurrentTag current />}
           {skills.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label.replace(/ practice$/, '')}</span>)}
           {h.task?.topic && <span className="cr-tag cr-tag--topic" title="Topic">{h.task.topic}</span>}
         </span>

@@ -7,15 +7,15 @@ import { lockBody, unlockBody } from '../lib/bodylock.js'
 import { Art, fileArt, stepArt } from './art.jsx'
 import { KretaSheet } from './kreta.jsx'
 import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.jsx'
-import { ExtraTaskSetup, taskIdOf, isCurrent } from './extratask.jsx'
+import { ExtraTaskSetup, taskIdOf } from './extratask.jsx'
 import { PlanCopy } from './plancopy.jsx'
 import { PlanPaste, PasteIcon } from './planpasteui.jsx'
-import { BankPicker, BankSheet, BankIcon, ArchiveIcon, SleepIcon } from './bank.jsx'
+import { BankPicker, BankSheet, BankIcon } from './bank.jsx'
 import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './timetable.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
 import { StepsEditor, hasSteps } from './steps.jsx'
 import { QuizletSettings, TestsSettings } from './quizletui.jsx'
-import { helpersOn, quizletOn, testsOnLesson, testKindLabel, unitOn, unitEnd } from './quizlet.js'
+import { helpersOn, quizletOn, testsOnLesson, testKindLabel, unitOn, unitEnd, unitsSorted } from './quizlet.js'
 import { UnitBar, useUnitInfo } from './unitbar.jsx'
 import { InlineText, InlineNote, InlineMinutes, TagPicker, AddRes } from './inlinecard.jsx'
 import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas } from './model.js'
@@ -1157,6 +1157,9 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
     wasPlanned.current = { key, on: now }
   }, [planned.join('|'), key]) // eslint-disable-line react-hooks/exhaustive-deps
   const [kreta, setKreta] = useState(false)
+  const [pasteOpen, setPasteOpen] = useState(false) // óraterv importálása (Claude-ból bemásolt szöveg)
+  const [copyOpen, setCopyOpen] = useState(false) // az óraterv másolása másik órára / csoportba
+  const setBoardPlan = (fn) => update((d) => ({ ...d, plans: { ...(d.plans || {}), [key]: withSkeleton(fn(withSkeleton(getPlan(d, key)))) } }))
   const [undo, setUndo] = useState(null) // { key, itemId, title, to | bank } – az imént áttolt / gyűjteménybe tett feladat
   const [bankOpen, setBankOpen] = useState(false)
   // a kártyák alapból kompaktak; a részletek a kártyán belüli „Show more” gombbal nyílnak
@@ -1272,6 +1275,8 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
         </div>
         {/* műveletek: ikonos gombok (a név a súgóban / képernyőolvasónak) */}
         <span className="cr-lboard__tools" role="group" aria-label="Lesson plan actions">
+          {key && <button type="button" className="cr-iconbtn" onClick={() => setPasteOpen(true)} aria-label="Import a lesson plan" title="Import – paste a lesson plan, a warmer or a homework text (e.g. from Claude)"><PasteIcon className="cr-planpaste__icon" /></button>}
+          {isPlanned && <button type="button" className="cr-iconbtn" onClick={() => setCopyOpen(true)} aria-label="Copy plan" title="Copy this plan to another lesson or class"><Art name="copy" className="cr-art cr-art--xs" /></button>}
           {isPlanned && <button type="button" className="cr-iconbtn" onClick={() => setKreta(true)} aria-label="E-Kréta" title="E-Kréta – copy the lesson text, download files"><Icon.download /></button>}
           <button type="button" className="cr-iconbtn cr-inboxbtn" onClick={() => setBankOpen(true)} aria-label="Task bank" title="Task bank – tasks that did not fit into a lesson">
             <BankIcon className="cr-bankicon" />
@@ -1286,6 +1291,16 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
         }}><Icon.plus /></button>
       </div>
       {bankOpen && <BankSheet doc={doc} update={update} lessonKey={key} onClose={() => setBankOpen(false)} />}
+      {pasteOpen && key && (
+        <Sheet title={`Import a lesson plan · ${lessonLabel(key, undefined, doc)}`} onClose={() => setPasteOpen(false)} wide>
+          <PlanPaste key={key} plan={withSkeleton(getPlan(doc, key))} length={lessonLength(doc, key)} onApply={(fn) => { setBoardPlan(fn); setPasteOpen(false) }} onClose={() => setPasteOpen(false)} />
+        </Sheet>
+      )}
+      {copyOpen && key && (
+        <Sheet title={`Copy plan · ${lessonLabel(key, undefined, doc)}`} onClose={() => setCopyOpen(false)} wide>
+          <PlanCopy key={key} cls={cls} plan={withSkeleton(getPlan(doc, key))} fromKey={key} doc={doc} update={update} onClose={() => setCopyOpen(false)} />
+        </Sheet>
+      )}
       {kreta && key && <KretaSheet doc={doc} cls={cls} lessonKey={key} onClose={() => setKreta(false)} />}
       {undo && (
         <div className="cr-undo" role="status">
@@ -1449,35 +1464,40 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
   )
 }
 
+// Szorgalmi-bank: unitonként, készségterületenként kiírt feladatok (a unit elején). A pontozás független
+// (Extra points). A régi, unit nélküli feladatok az első unitnál / „No unit” alatt maradnak.
+export const XT_AREAS = ['grammar', 'vocabulary', 'reading', 'listening', 'writing', 'speaking', 'pronunciation']
+const xtArea = (it) => (it.xt?.skills || []).find((k) => XT_AREAS.includes(k)) || 'other'
 export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
-  const [showOld, setShowOld] = useState(false)
+  const units = unitsSorted(doc)
+  const nowUnit = unitOn(doc, dayKey())
+  const [unitId, setUnitId] = useState(nowUnit?.id || units[units.length - 1]?.id || '')
   const [fresh, setFresh] = useState(null) // az épp létrehozott kártya: a címe rögtön szerkeszthető
   const [undo, setUndo] = useState(null)
   const [upErr, setUpErr] = useState('')
   const [uploading, setUploading] = useState(0)
-  const has = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length)
-  // az óratervek szorgalmijai + az önálló szorgalmik; a legújabb elöl
+  const has = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length) || it.id === fresh
+  // melyik unité egy feladat: a saját jelölése, különben a kiírás napja szerinti unit
+  const unitOfTask = (it, day) => (it.unit && units.some((u) => u.id === it.unit) ? it.unit : unitOn(doc, day)?.id || '')
   const fromPlans = plannedKeys(doc).flatMap((key) => {
     const it = withSkeleton(getPlan(doc, key)).items.find((x) => x.role === 'extra' && has(x) && !x.moved)
-    return it ? [{ key, it, id: taskIdOf(key, it.id), sort: key }] : []
+    return it ? [{ key, it, id: taskIdOf(key, it.id), unit: unitOfTask(it, key.slice(0, 10)) }] : []
   })
-  const standalone = (doc.extras || []).map((e) => ({ key: 'x', it: e, id: taskIdOf('x', e.id), sort: dayKey(new Date(e.at || 0)) }))
-  const tasks = [...fromPlans, ...standalone].sort((a, b) => (a.it.id === fresh ? -1 : b.it.id === fresh ? 1 : a.sort < b.sort ? 1 : -1))
-  const closed = (t) => !isCurrent(t.it.xt) // nem aktuális → Extra work archive
-  const active = tasks.filter((t) => !closed(t))
-  const old = tasks.filter(closed)
-  // egy szorgalmi módosítása (önálló vagy óratervbeli) – azonnal mentődik
+  const standalone = (doc.extras || []).filter(has).map((e) => ({ key: 'x', it: e, id: taskIdOf('x', e.id), unit: unitOfTask(e, dayKey(new Date(e.at || 0))) }))
+  const all = [...fromPlans, ...standalone]
+  const shown = all.filter((t) => t.unit === unitId)
+  const count = (id) => all.filter((t) => t.unit === id).length
+  const hasNoUnit = all.some((t) => !t.unit)
   const patch = (t, fn) => update((d) => {
     const ch = (it) => ({ ...it, ...fn(it) })
     if (t.key === 'x') return { ...d, extras: (d.extras || []).map((e) => (e.id === t.it.id ? ch(e) : e)) }
     const p = withSkeleton(getPlan(d, t.key))
     return { ...d, plans: { ...(d.plans || {}), [t.key]: { ...p, items: p.items.map((x) => (x.id === t.it.id ? ch(x) : x)) } } }
   })
-  const setXt = (t, part) => patch(t, (it) => ({ xt: { ...(it.xt || {}), ...part } }))
-  const addNew = () => {
-    const it = { id: uid(), aim: '', activity: '', resources: [], xt: { skills: [], current: true }, at: Date.now() }
+  const addNew = (area) => {
+    const it = { id: uid(), aim: '', activity: '', resources: [], unit: unitId || undefined, xt: { skills: area === 'other' ? [] : [area], current: true }, at: Date.now() }
     update((d) => ({ ...d, extras: [...(d.extras || []), it] }))
-    setFresh(it.id); setShowOld(false)
+    setFresh(it.id)
   }
   const remove = (t) => {
     const prev = { extras: doc.extras, plan: t.key === 'x' ? null : doc.plans?.[t.key] }
@@ -1501,36 +1521,28 @@ export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
       try { const r = await uploadFile(cls, f); patch(t, (x) => ({ resources: [...(x.resources || []), r] })) } catch (e) { setUpErr(e.message || 'Upload failed') } finally { setUploading((n) => n - 1) }
     }
   }
-  const card = (t) => {
-    const xt = t.it.xt || {}
-    return (
-      <li key={t.id} className={`cr-tcard cr-lcard cr-xtcard ${closed(t) ? 'is-closed' : ''}`} style={{ '--tg': '#8A6BBE' }}>
-        <div className="cr-xtcard__top">
-          <span className="cr-tcard__badge"><Art name="extra_hw" className="cr-art" /></span>
-          <TagPicker tags={xt.skills || []} onChange={(sk) => setXt(t, { skills: sk })} />
-        </div>
-        <InlineText className="cr-tcard__title" value={t.it.aim || ''} placeholder="Title of the extra task" label="Title" autoEdit={fresh === t.it.id}
-          onSave={(v) => { patch(t, () => ({ aim: v })); if (fresh === t.it.id) setFresh(null) }} />
-        <div className="cr-lcard__detail">
-          <InlineNote value={t.it.activity || ''} onSave={(v) => patch(t, () => ({ activity: v }))} />
-          {t.it.resources?.length > 0 && (
-            <div className="cr-tcard__res">{t.it.resources.map((r) => (
-              <span key={r.id} className="cr-resdel"><Resource r={r} cls={cls} /><button type="button" aria-label={`Remove ${r.name || 'attachment'}`} title="Remove" onClick={() => patch(t, (x) => ({ resources: (x.resources || []).filter((y) => y.id !== r.id) }))}>×</button></span>
-            ))}</div>
-          )}
-        </div>
-        <div className="cr-lcard__tools">
-          <AddRes onFile={(f) => attach(t, f)} onLink={(r) => patch(t, (x) => ({ resources: [...(x.resources || []), r] }))} />
-          <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => setXt(t, { current: closed(t) })}
-            aria-label={closed(t) ? 'Make current' : 'Move to archive'} title={closed(t) ? 'Make current – back on the students’ main page' : 'Move to the Extra work archive (still open any time)'}>
-            {closed(t) ? <Icon.sun /> : <SleepIcon className="cr-sleepicon" />}
-          </button>
-          <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-lcard__del" aria-label="Delete this extra task" title="Delete – you can undo it for a few seconds" onClick={() => remove(t)}><Icon.trash /></button>
-          <span className="cr-spacer" />
-        </div>
-      </li>
-    )
-  }
+  const card = (t) => (
+    <li key={t.id} className="cr-tcard cr-lcard cr-xtcard" style={{ '--tg': tagOf(xtArea(t.it))?.color || '#8A6BBE' }}>
+      <InlineText className="cr-tcard__title" value={t.it.aim || ''} placeholder="Title of the extra task" label="Title" autoEdit={fresh === t.it.id}
+        onSave={(v) => { patch(t, () => ({ aim: v })); if (fresh === t.it.id) setFresh(null) }} />
+      <div className="cr-lcard__detail">
+        <InlineNote value={t.it.activity || ''} onSave={(v) => patch(t, () => ({ activity: v }))} />
+        {t.it.resources?.length > 0 && (
+          <div className="cr-tcard__res">{t.it.resources.map((r) => (
+            <span key={r.id} className="cr-resdel"><Resource r={r} cls={cls} /><button type="button" aria-label={`Remove ${r.name || 'attachment'}`} title="Remove" onClick={() => patch(t, (x) => ({ resources: (x.resources || []).filter((y) => y.id !== r.id) }))}>×</button></span>
+          ))}</div>
+        )}
+      </div>
+      <div className="cr-lcard__tools">
+        <AddRes onFile={(f) => attach(t, f)} onLink={(r) => patch(t, (x) => ({ resources: [...(x.resources || []), r] }))} />
+        <span className="cr-spacer" />
+        {t.key !== 'x' && <small className="cr-muted">{lessonLabel(t.key, { day: 'numeric', month: 'short' }, doc)}</small>}
+        <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-lcard__del" aria-label="Delete this extra task" title="Delete – you can undo it for a few seconds" onClick={() => remove(t)}><Icon.trash /></button>
+      </div>
+    </li>
+  )
+  const areas = [...XT_AREAS, ...(shown.some((t) => xtArea(t.it) === 'other') ? ['other'] : [])]
+  const unitName = (u) => u.name || 'Unit'
   return (
     <section className="cr-xtpanel" aria-label="Extra tasks">
       <div className="cr-xtpanel__top">
@@ -1539,18 +1551,34 @@ export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
         {uploading > 0 && <small className="cr-muted">Uploading…</small>}
         {onExtraPoints && <button className="cr-btn cr-xtpanel__new" onClick={onExtraPoints} title="Give points for extra work – separately from the tasks"><Art name="extra_hw" className="cr-art cr-art--xs" />Extra points</button>}
       </div>
+      {(units.length > 0 || hasNoUnit) && (
+        <div className="cr-xtunits" role="tablist" aria-label="Unit">
+          {units.map((u) => (
+            <button key={u.id} type="button" role="tab" aria-selected={unitId === u.id} className={unitId === u.id ? 'is-on' : ''} onClick={() => setUnitId(u.id)}>
+              {unitName(u)}{nowUnit?.id === u.id && <i>now</i>}{count(u.id) > 0 && <small>{count(u.id)}</small>}
+            </button>
+          ))}
+          {hasNoUnit && <button type="button" role="tab" aria-selected={unitId === ''} className={unitId === '' ? 'is-on' : ''} onClick={() => setUnitId('')}>No unit<small>{count('')}</small></button>}
+        </div>
+      )}
+      {!units.length && <p className="cr-muted">Add your units in Class settings → Units & tests, then post the extra tasks for each unit here.</p>}
       {upErr && <p className="cr-codeform__err" role="alert">{upErr}</p>}
       {undo && <div className="cr-undo" role="status"><span>Extra task deleted.</span><button className="cr-link" onClick={restore}>Undo</button></div>}
-      <ul className="cr-xtpanel__list cr-xtpanel__cards">
-        {active.map(card)}
-        <li><button type="button" className="cr-quickadd cr-xtpanel__add" onClick={addNew}><Icon.plus />New extra task</button></li>
-      </ul>
-      {old.length > 0 && (
-        <>
-          <button className="cr-link cr-xtpanel__more" onClick={() => setShowOld(!showOld)} aria-expanded={showOld}><ArchiveIcon className="cr-bankicon cr-bankicon--sm" /> Extra work archive ({old.length}) {showOld ? '▴' : '▾'}</button>
-          {showOld && <ul className="cr-xtpanel__list cr-xtpanel__cards">{old.map(card)}</ul>}
-        </>
-      )}
+      <div className="cr-xtbank">
+        {areas.map((a) => {
+          const list = shown.filter((t) => xtArea(t.it) === a)
+          const tg = tagOf(a)
+          return (
+            <div key={a} className={`cr-xtbank__row ${list.length ? '' : 'is-empty'}`} style={{ '--tg': tg?.color || '#8A6BBE' }}>
+              <h4 className="cr-xtbank__h"><span className="cr-tag" style={{ '--tg': tg?.color || '#8A6BBE' }}>{tg ? tg.label.replace(/ practice$/, '') : 'Other'}</span></h4>
+              <ul className="cr-xtbank__cards">
+                {list.map(card)}
+                {a !== 'other' && <li><button type="button" className="cr-xtbank__add" onClick={() => addNew(a)} aria-label={`New ${tg.label.replace(/ practice$/, '')} task`}><Icon.plus />{list.length ? '' : 'Add task'}</button></li>}
+              </ul>
+            </div>
+          )
+        })}
+      </div>
     </section>
   )
 }
