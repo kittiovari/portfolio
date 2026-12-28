@@ -174,7 +174,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
           const pct = (Math.min(st.pos, STEPS) / STEPS) * 100
           const mark = (kind, x = {}) => !off && onMark(kind, [s.id], x)
           return (
-            <li key={s.id} className={`cr-lane ${off ? 'is-absent' : ''} ${sel ? 'is-selected' : ''} ${frozen ? 'is-frozen' : ''}`} style={metro ? { '--line': lineOf(st.run) } : undefined}>
+            <li key={s.id} className={`cr-lane ${off ? 'is-absent' : ''} ${sel ? 'is-selected' : ''} ${frozen ? 'is-frozen' : ''} ${!board && !off && (freeDue.length || freeNew) ? 'has-free' : ''}`} style={metro ? { '--line': lineOf(st.run) } : undefined}>
               {!board && <label className="cr-lane__check">
                 <input type="checkbox" checked={sel} disabled={off} onChange={() => onToggle(s.id)} aria-label={`Select ${pickName(s, doc.students)}`} />
               </label>}
