@@ -159,19 +159,23 @@ function Board({ data, game, setGame, byId, students, onWin, onClose }) {
             )
           }))}
         </div>
-        <Scores teams={teams} turn={turn} />
+        <Scores teams={teams} turn={turn} byId={byId} />
       </div>
       {burst}
     </FullScreen>
   )
 }
 
-function Scores({ teams, turn }) {
+// pontsor: a csapat színével kitöltött kártya, mini avatarokkal; a soron lévő csapat kiemelkedik és „Your turn” jelvényt kap
+function Scores({ teams, turn, byId = {} }) {
   return (
     <div className="cr-tg__scores">
       {teams.map((t, i) => (
         <div key={t.id} className={`cr-tg__score${i === turn ? ' is-turn' : ''}`} style={{ '--tc': t.color }}>
-          <span>{t.name}{i === turn ? ' ▲' : ''}</span><b>{t.score}</b>
+          {i === turn && <span className="cr-tg__yourturn">Your turn!</span>}
+          <span className="cr-tg__faces">{t.ids.slice(0, 4).filter((id) => byId[id]).map((id) => <Avatar key={id} a={byId[id].avatar} />)}{t.ids.length > 4 && <em>+{t.ids.length - 4}</em>}</span>
+          <span className="cr-tg__tname">{t.name.replace('Team ', '')}</span>
+          <b>{t.score}</b>
         </div>
       ))}
     </div>

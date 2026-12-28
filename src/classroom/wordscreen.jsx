@@ -123,6 +123,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
 
         {data && pool.length > 0 && (mode.id === 'anagram' || mode.id === 'gap') && (
           <>
+            <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />{mode.id === 'anagram' ? 'Unscramble the letters!' : 'Fill in the missing letters!'}</p>
             <ol className="cr-ws__grid">
               {words.map((w, k) => (
                 <li key={w.w + k}>
@@ -145,6 +146,7 @@ export function WordScreenTool({ doc, day, onClose, onWin }) {
 
         {data && pool.length > 0 && mode.id === 'kim' && (
           <>
+            <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />{stage === 'show' ? 'Remember the words!' : stage === 'hidden' ? 'Which word is missing?' : 'Did you remember?'}</p>
             <p className="cr-ws__lead">{stage === 'show' ? 'Look at the words for 30 seconds. Then close your eyes!' : stage === 'hidden' ? 'Which word is missing?' : `It was: ${clean(gone.w)}`}</p>
             <ul className="cr-ws__kim">
               {words.map((w, k) => (

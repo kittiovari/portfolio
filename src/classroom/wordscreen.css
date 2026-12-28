@@ -130,3 +130,5 @@
 .cr-ws .cr-ws__gap .cr-ws__l { font-size: clamp(1.5rem, 2.3vw, 2.1rem); width: 0.8em; }
 .cr-ws__gapword { gap: 0.16rem; flex-wrap: wrap; justify-content: center; }
 .cr-ws__grid b { white-space: nowrap; }
+.cr-ws__title { margin: 0.2rem 0 0; display: flex; align-items: center; gap: 0.7rem; font-family: var(--font-heading); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.cr-ws__title svg.cr-art { width: 56px; height: 56px; background: #fff; border-radius: 18px; padding: 6px; transform: rotate(-6deg); }

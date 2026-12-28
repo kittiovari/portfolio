@@ -10,7 +10,7 @@
 .cr-tg .cr-tg__chip.is-ghost { background: none; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.3); }
 .cr-tg__meta { margin: 0; opacity: 0.85; font-size: 1.05rem; }
 .cr-tg__teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.8rem; width: 100%; margin-top: 0.4rem; }
-.cr-tg__team { background: #fff; color: #241422; border-radius: 18px; padding: 0.9rem 1rem; text-align: left; border-top: 8px solid var(--tc); }
+.cr-tg__team { background: #fff; color: #241422; border-radius: 18px; padding: 0.9rem 1rem; text-align: left; }
 .cr-tg__team b { font-family: var(--font-heading); font-size: 1.2rem; color: var(--tc); }
 .cr-tg__team ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
 .cr-tg__team li { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
@@ -33,14 +33,12 @@
 .cr-tg .cr-tg__cell.is-done { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.35); box-shadow: none; cursor: default; font-size: clamp(1rem, 1.6vw, 1.3rem); }
 .cr-tg .cr-tg__cell.is-won { background: color-mix(in srgb, var(--tc) 45%, #2A2350); color: #fff; }
 .cr-tg__scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.7rem; }
-.cr-tg__score { background: #fff; color: #241422; border-radius: 16px; padding: 0.6rem 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 6px solid var(--tc); font-weight: 700; }
+.cr-tg__score { background: #fff; color: #241422; border-radius: 16px; padding: 0.6rem 1rem; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
 .cr-tg__score b { font-family: var(--font-heading); font-size: 1.8rem; color: var(--tc); }
-.cr-tg__score.is-turn { outline: 4px solid #FFD25A; }
 .cr-tg__scores.is-final { width: 100%; }
 .cr-tg__scores.is-final .cr-tg__score { flex-wrap: wrap; }
 .cr-tg__score i { display: flex; flex-wrap: wrap; gap: 2px; width: 100%; margin-top: 0.3rem; }
 .cr-tg__score i .cr-avatar { width: 26px; height: 26px; }
-.cr-tg__score.is-win { outline: 5px solid #FFD25A; transform: scale(1.04); }
 .cr-tg__winner { margin: 0; font-family: var(--font-heading); font-size: clamp(2.4rem, 6vw, 4.4rem); font-weight: 800; }
 
 .cr-tg__q { width: min(1100px, 100%); margin: auto; display: flex; flex-direction: column; gap: 1.3rem; text-align: center; align-items: center; }
@@ -62,3 +60,17 @@
 .cr-tg__ans { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
 .cr-tg .cr-tg__ok, .cr-tg .cr-tg__no { font-size: 1.25rem; }
 .cr-tg__who, .cr-tg__time { font-size: 2rem; }
+/* pontsor és csapatkártyák: színes kitöltés, keret és csík nélkül */
+.cr-tg__team { border-top: 0; background: color-mix(in srgb, var(--tc) 14%, #fff); }
+.cr-tg__team b { color: color-mix(in srgb, var(--tc) 80%, #000); }
+.cr-tg__scores { align-items: end; padding-top: 1.1rem; }
+.cr-tg__score { position: relative; border-bottom: 0; outline: 0; background: color-mix(in srgb, var(--tc) 55%, #2A2350); color: #fff; border-radius: 22px; padding: 0.55rem 1.1rem 0.55rem 0.7rem; display: flex; align-items: center; gap: 0.7rem; justify-content: flex-start; opacity: 0.6; transition: transform 0.2s, opacity 0.2s; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
+.cr-tg__score.is-turn { outline: 0; opacity: 1; background: var(--tc); transform: translateY(-8px); }
+.cr-tg__score b { margin-left: auto; color: #fff; font-size: 2.2rem; }
+.cr-tg__tname { font-family: var(--font-heading); font-weight: 800; font-size: 1.3rem; }
+.cr-tg__faces { display: flex; align-items: center; }
+.cr-tg__faces .cr-avatar { width: 40px; height: 40px; margin-right: -12px; background: rgba(255, 255, 255, 0.9); border-radius: 50%; }
+.cr-tg__faces em { font-style: normal; font-weight: 800; font-size: 0.8rem; background: rgba(0, 0, 0, 0.25); border-radius: 999px; padding: 0.15rem 0.45rem; margin-left: 2px; }
+.cr-tg__faces .cr-avatar:last-of-type { margin-right: 4px; }
+.cr-tg__yourturn { position: absolute; top: -0.95rem; left: 50%; transform: translateX(-50%); background: #FFD25A; color: #2A2350; font-weight: 900; font-size: 0.85rem; border-radius: 999px; padding: 0.2rem 0.8rem; white-space: nowrap; animation: cr-tg-bob 1s ease-in-out infinite; }
+@keyframes cr-tg-bob { 50% { transform: translate(-50%, -4px); } }

@@ -14,7 +14,7 @@
 .cr-cel__inner h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1.05; }
 .cr-cel__inner h2 span { color: color-mix(in srgb, var(--tc) 55%, #fff); }
 .cr-cel__winners { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
-.cr-cel__team { background: color-mix(in srgb, var(--tc) 70%, #000 10%); border-radius: 28px; padding: 1rem 1.4rem; display: flex; align-items: center; gap: 1.2rem; box-shadow: 0 0 0 4px #FFD25A, 0 20px 50px rgba(0, 0, 0, 0.35); }
+.cr-cel__team { background: color-mix(in srgb, var(--tc) 70%, #000 10%); border-radius: 28px; padding: 1rem 1.4rem; display: flex; align-items: center; gap: 1.2rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
 .cr-cel__team > b { font-family: var(--font-heading); font-size: clamp(2.6rem, 5vw, 4rem); }
 .cr-cel__team ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 760px; }
 .cr-cel__team li { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; }
@@ -30,3 +30,5 @@
 .cr-cel__go { border: 0; border-radius: 999px; padding: 0.8rem 1.8rem; background: #FFD25A; color: #173A5C; font-weight: 800; font-size: 1.1rem; cursor: pointer; font-family: inherit; }
 .cr-cel__go:disabled { opacity: 0.6; cursor: default; }
 .cr-cel__ghost { border: 0; border-radius: 999px; padding: 0.7rem 1.2rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 1rem; }
+.cr-cel__team { position: relative; padding-top: 1.6rem; }
+.cr-cel__team::before { content: '★ Winners ★'; position: absolute; top: -0.9rem; left: 50%; transform: translateX(-50%); background: #FFD25A; color: #2A2350; font-weight: 900; border-radius: 999px; padding: 0.25rem 1rem; white-space: nowrap; }
