@@ -14,7 +14,8 @@ import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
 import { StepsEditor, hasSteps } from './steps.jsx'
 import { QuizletSettings, TestsSettings } from './quizletui.jsx'
-import { helpersOn, quizletOn, testsOnLesson, testKindLabel } from './quizlet.js'
+import { helpersOn, quizletOn, testsOnLesson, testKindLabel, unitOn, unitEnd } from './quizlet.js'
+import { UnitBar, useUnitInfo } from './unitbar.jsx'
 import {
   ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, nameOf, sortStudents,
 } from './model.js'
@@ -807,8 +808,7 @@ function OrgPicker({ item, onChange }) {
 
 // ── Osztálybeállítások: heti órarend (csengetési rend alapján), rövidített napok, tanév rendje ──
 const SETTINGS_TABS = [
-  { id: 'calendar', label: 'Calendar' }, { id: 'units', label: 'Units' },
-  { id: 'quizlet', label: 'Quizlet & tests' }, { id: 'access', label: 'Access' }, { id: 'data', label: 'Data' },
+  { id: 'calendar', label: 'Calendar' }, { id: 'units', label: 'Units & tests' }, { id: 'access', label: 'Access & data' },
 ]
 export function ClassSettings({ doc, update, onClose, className = '', cls, onReload, meta, onClassesChanged, initialTab = 'calendar' }) {
   const [tab, setTab] = useState(initialTab)
@@ -884,7 +884,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         {(cal.breaks || []).map((b) => (
           <li key={b.id}>
             <input value={b.name} placeholder="Break, e.g. Winter break" onChange={(e) => setCal((c) => ({ breaks: c.breaks.map((x) => (x.id === b.id ? { ...x, name: e.target.value } : x)) }))} aria-label="Break name" />
-            <input type="date" value={b.from || ''} onChange={(e) => setCal((c) => ({ breaks: c.breaks.map((x) => (x.id === b.id ? { ...x, from: e.target.value, to: x.to && x.to >= e.target.value ? x.to : e.target.value } : x)) }))} aria-label="From" />
+            <input type="date" value={b.from || ''} onChange={(e) => setCal((c) => ({ breaks: c.breaks.map((x) => (x.id === b.id ? { ...x, from: e.target.value, to: x.to && x.to >= e.target.value ? x.to : '' } : x)) }))} aria-label="From" />
             <span className="cr-muted">–</span>
             <input type="date" value={b.to || ''} min={b.from || undefined} onChange={(e) => setCal((c) => ({ breaks: c.breaks.map((x) => (x.id === b.id ? { ...x, to: e.target.value } : x)) }))} aria-label="To" />
             <button className="cr-iconbtn cr-iconbtn--sm" aria-label="Remove break" onClick={() => setCal((c) => ({ breaks: c.breaks.filter((x) => x.id !== b.id) }))}><Icon.close /></button>
@@ -897,14 +897,14 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
 
       </>)}
       {tab === 'units' && (<>
-      <h3 className="cr-settings__h">Units</h3>
+      <h3 className="cr-settings__h">Units <small className="cr-muted">· the end date is optional: a unit runs until the next one starts</small></h3>
       <ul className="cr-breaks">
         {[...(doc.units || [])].sort((a, b) => ((a.from || '9') < (b.from || '9') ? -1 : 1)).map((u) => (
           <li key={u.id}>
             <input value={u.name} placeholder="Unit name, e.g. Unit 3 – Food" onChange={(e) => setUnits((l) => l.map((x) => (x.id === u.id ? { ...x, name: e.target.value } : x)))} aria-label="Unit name" />
-            <input type="date" value={u.from || ''} onChange={(e) => setUnits((l) => l.map((x) => (x.id === u.id ? { ...x, from: e.target.value, to: x.to && x.to >= e.target.value ? x.to : e.target.value } : x)))} aria-label="Start" />
+            <input type="date" value={u.from || ''} onChange={(e) => setUnits((l) => l.map((x) => (x.id === u.id ? { ...x, from: e.target.value, to: x.to && x.to >= e.target.value ? x.to : '' } : x)))} aria-label="Start" />
             <span className="cr-muted">–</span>
-            <input type="date" value={u.to || ''} min={u.from || undefined} onChange={(e) => setUnits((l) => l.map((x) => (x.id === u.id ? { ...x, to: e.target.value } : x)))} aria-label="End" />
+            <input type="date" value={u.to || ''} min={u.from || undefined} onChange={(e) => setUnits((l) => l.map((x) => (x.id === u.id ? { ...x, to: e.target.value } : x)))} aria-label="End (optional)" title="Optional – without an end date the unit runs until the next one starts" />
             <button className="cr-iconbtn cr-iconbtn--sm" aria-label="Remove unit" onClick={() => setUnits((l) => l.filter((x) => x.id !== u.id))}><Icon.close /></button>
           </li>
         ))}
@@ -913,12 +913,11 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         <Icon.plus />Add unit
       </button>
 
+      <QuizletSettings doc={doc} update={update} />
+      <TestsSettings doc={doc} update={update} />
       </>)}
-      {tab === 'quizlet' && (<><QuizletSettings doc={doc} update={update} onOpenUnits={() => setTab('units')} /><TestsSettings doc={doc} update={update} /></>)}
       {tab === 'access' && (<>
       <AccessPanel cls={cls} meta={meta} onChanged={onClassesChanged} />
-      </>)}
-      {tab === 'data' && (<>
       <YearPanel doc={doc} cls={cls} onReload={() => { onClose(); onReload?.() }} />
       <FilesPanel doc={doc} cls={cls} />
       <DeleteClassPanel cls={cls} meta={meta} onDeleted={async () => { onClose(); await onClassesChanged?.() }} />
@@ -1248,6 +1247,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
     <section className={`cr-lboard ${dropOn ? 'is-drop' : ''}`} aria-label="Lesson timeline" {...dropProps}>
       {dropOn && <div className="cr-lboard__drop" aria-hidden="true"><span><Art name="clip" className="cr-art cr-art--sm" />Drop to add as a new task</span></div>}
       {(uploading > 0 || upErr) && <p className={`cr-hint ${upErr ? 'is-neg' : ''} cr-lboard__up`} role="status">{upErr || `Uploading… (${uploading})`}</p>}
+      {key && <LessonUnit doc={doc} lessonKey={key} />}
       <div className="cr-lboard__head">
         <span className="cr-lboard__calwrap">
           <button type="button" className="cr-lboard__calbtn" onClick={() => setCalOpen((o) => !o)} aria-expanded={calOpen} aria-label="Pick a lesson in the calendar" title="Pick a lesson in the calendar">
@@ -1588,4 +1588,14 @@ export function ExtraTasksPanel({ doc, cls, work = null, post = null, update, on
       )}
     </section>
   )
+}
+
+// a kiválasztott óra unitja kiemelve, a tananyaggal (a Units beállításból; a lecke kódja az óra címéből, pl. „4.5”)
+function LessonUnit({ doc, lessonKey }) {
+  const u = unitOn(doc, lessonKey.slice(0, 10))
+  const info = useUnitInfo(u?.name || '')
+  if (!u) return null
+  const end = unitEnd(doc, u)
+  const cur = String(getPlan(doc, lessonKey)?.title || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''
+  return <UnitBar unit={{ name: u.name || 'Unit', from: u.from, ...(end < '9999' ? { to: end } : {}) }} info={info} current={cur} />
 }

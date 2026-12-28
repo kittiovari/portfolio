@@ -8,7 +8,8 @@ import { hasSession, json } from '../lib/security.mjs'
 import { isClass, loadClass, withSchool, loadAvatars, mergeAvatars, loadRegistry } from '../lib/classroomStore.mjs'
 import { taskMeta, publicExtra, isPersonal } from '../lib/studentWork.mjs'
 import { privilegesOf } from '../lib/privileges.mjs'
-import { quizletOn, unitOn, helpersOn, newestSet, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
+import { unitInfo } from '../lib/curriculum.mjs'
+import { quizletOn, unitOn, unitEnd, helpersOn, newestSet, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
 
 const dayKey = (d = new Date()) => {
   const z = (n) => String(n).padStart(2, '0')
@@ -139,10 +140,12 @@ export default async (req, context) => {
         const https = (x) => (/^https:\/\//.test(x || '') ? x : '')
         return { quizlet: {
           url: https(q.url), helpers: helpersOn(doc, today),
-          unit: u ? { name: String(u.name || '').slice(0, 80), from: u.from, to: u.to || u.from } : null,
+          unit: u ? { name: String(u.name || '').slice(0, 80), from: u.from, ...(unitEnd(doc, u) < '9999' ? { to: unitEnd(doc, u) } : {}) } : null,
           lastSet: set?.at || null, lastSetTitle: set ? String(set.unit.name || '').slice(0, 80) : '', lastSetUrl: set ? https(set.url) : '',
         } }
       })() : {}),
+      // az aktuális unit (a Units beállításból) és a tananyaga – a diákoldal kiemelt helyén
+      unitNow: (() => { const u = unitOn(doc, today); if (!u) return null; const end = unitEnd(doc, u); return { name: String(u.name || '').slice(0, 80), from: u.from, ...(end < '9999' ? { to: end } : {}), info: unitInfo(u.name) } })(),
       tests: upcomingTests(doc, today, 12).map((t) => { const l = testLesson(doc, t); return { id: t.id, date: t.date, kind: t.kind || 'test', title: String(t.title || '').slice(0, 80), ...(l ? { period: l.period, time: l.time } : {}) } }),
       vocabQuiz: doc.vocabQuiz?.mode && doc.vocabQuiz.mode !== 'off' ? { mode: doc.vocabQuiz.mode, weekday: Number(doc.vocabQuiz.weekday) || 1 } : null,
     }, { Vary: 'Cookie' })

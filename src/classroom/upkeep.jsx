@@ -265,7 +265,7 @@ export function DeleteClassPanel({ cls, meta, onDeleted }) {
       <h3 className="cr-settings__h cr-delclass__h">Delete this class permanently</h3>
       <div className="cr-upkeep cr-delclass">
         {!meta?.archived ? (
-          <p className="cr-muted">To delete {label}, first hide it on the <b>Access</b> tab (“Hide class”). This protects your active classes from being deleted by mistake.</p>
+          <p className="cr-muted">To delete {label}, first hide it above (“Hide class”). This protects your active classes from being deleted by mistake.</p>
         ) : (
           <>
             <p className="cr-muted">This deletes <b>everything</b> in {label}: students, points, lessons, avatars, extra-task hand-ins and photos, uploaded files and archived school years. <b>It can’t be undone.</b> Download a backup above first if you might need anything.</p>

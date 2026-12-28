@@ -17,6 +17,7 @@ import { ErrorState } from './ErrorState.jsx'
 import { MyJourney, MyCollection } from './mytrack.jsx'
 import { themeOf as trackTheme, emptyTrack } from './track.js'
 import TrackRules from './trackrules.jsx'
+import { UnitBar } from './unitbar.jsx'
 import { UpNext, NearRace, LessonLog, TestResults, FreeHwIcon } from './studenthome.jsx'
 import './Classroom.css'
 
@@ -204,6 +205,7 @@ export default function ClassBoard({ cls }) {
         <button className="cr-link" onClick={signOut}>Not you? Sign out</button>
       </header>
 
+      {data.unitNow && <UnitBar unit={data.unitNow} info={data.unitNow.info} current={String(latest?.title || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''} />}
       <UpNext items={items} />
       <NearRace st={st} avatar={myAvatar} near={me.near || []} metro={metro} onRules={() => setRules(true)} />
 

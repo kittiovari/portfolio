@@ -437,7 +437,7 @@ export default function Classroom({ clsId = null }) {
             onRunSteps={(x) => setModal({ kind: 'steps', ...x })}
             // a diáknézet csak a munkaforma átállításakor vált – különben megmarad
             onOrgChange={(org) => setView(org === 'pairs' || org === 'groups' ? 'groups' : 'students')}
-            onOpenQuizlet={() => setModal({ kind: 'settings', tab: 'quizlet' })}
+            onOpenQuizlet={() => setModal({ kind: 'settings', tab: 'units' })}
             onQuizlet={({ step }) => {
               // a unit szókészlete feltöltve (a diákoldalon ez a legújabb szókészlet dátuma)
               const u = unitOn(doc, String(step?.key || dayKey()).slice(0, 10))
