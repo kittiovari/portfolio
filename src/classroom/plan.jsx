@@ -16,6 +16,7 @@ import { StepsEditor, hasSteps } from './steps.jsx'
 import { QuizletSettings, TestsSettings } from './quizletui.jsx'
 import { helpersOn, quizletOn, testsOnLesson, testKindLabel, unitOn, unitEnd } from './quizlet.js'
 import { UnitBar, useUnitInfo } from './unitbar.jsx'
+import { InlineText, InlineNote, InlineMinutes, TagPicker, AddRes } from './inlinecard.jsx'
 import {
   ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, nameOf, sortStudents,
 } from './model.js'
@@ -1161,7 +1162,6 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
   const [kreta, setKreta] = useState(false)
   const [undo, setUndo] = useState(null) // { key, itemId, title, to | bank } – az imént áttolt / gyűjteménybe tett feladat
   const [bankOpen, setBankOpen] = useState(false)
-  const [stepEdit, setStepEdit] = useState(null) // az éppen szerkesztett lépés azonosítója (modal)
   // a kártyák alapból kompaktak; a részletek a kártyán belüli „Show more” gombbal nyílnak
   const [opened, setOpened] = useState(() => new Set())
   const toggleOpen = (id) => setOpened((s0) => { const n = new Set(s0); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -1183,7 +1183,7 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
     track.current?.querySelector(`[data-step="${active.itemId}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
   }, [active?.itemId])
 
-  const changeLesson = (k) => { setKey(k); onSelect(null); setStepEdit(null) }
+  const changeLesson = (k) => { setKey(k); onSelect(null) }
   const [calOpen, setCalOpen] = useState(false)
   // húzás után: az idővonal új sorrendje, a nem látható lépések (szorgalmi, rejtett review) a helyükön
   const reorderBoard = (ids) => update((d) => {
@@ -1212,6 +1212,14 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
     const p = withSkeleton(getPlan(d, key))
     return { ...d, plans: { ...(d.plans || {}), [key]: { ...p, items: p.items.map((x) => (x.id === id ? { ...x, ...fn(x) } : x)) } } }
   })
+  // fájl(ok) egy meglévő kártyához
+  const attachFiles = async (id, files) => {
+    setUpErr('')
+    for (const f of files) {
+      setUploading((n) => n + 1)
+      try { const r = await uploadFile(cls, f); patchItem(id, (x) => ({ resources: [...(x.resources || []), r] })) } catch (e) { setUpErr(e.message || 'Upload failed') } finally { setUploading((n) => n - 1) }
+    }
+  }
   const fileTasks = async (files, opts = {}) => {
     setUpErr('')
     const one = files.length === 1 || opts.title
@@ -1286,7 +1294,6 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
           changeLesson(free || nowKey || today)
         }}><Icon.plus /></button>
       </div>
-      {stepEdit && <PlanEditorBody key={stepEdit} doc={doc} update={update} cls={cls} initialKey={key} stepId={stepEdit} onClose={() => setStepEdit(null)} />}
       {bankOpen && <BankSheet doc={doc} update={update} lessonKey={key} onClose={() => setBankOpen(false)} />}
       {kreta && key && <KretaSheet doc={doc} cls={cls} lessonKey={key} onClose={() => setKreta(false)} />}
       {undo && (
@@ -1322,6 +1329,8 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
               const tags = (it.role ? [tagOf(it.role === 'reflection' ? 'reflection' : it.role)] : (it.tags || []).map(tagOf)).filter(Boolean)
                 .map((t) => (t.id === 'homework' && boardHwNo[it.id] ? { ...t, label: `${t.label} ${boardHwNo[it.id]}` } : t))
               const sel = active?.key === key && active?.itemId === it.id
+              // a kártyán szerkeszthető (cím, szöveg, percek, címkék, fájlok); a jelenlét és a házi-ellenőrzés kártyája nem
+              const editable = !it.moved && it.role !== 'attendance' && it.role !== 'hwreview'
               return (
                 <BoardCard key={it.id} id={it.id} className={`cr-tcard cr-lcard ${sel ? 'is-selected' : ''} ${it.moved ? 'is-moved' : ''}`} style={{ '--tg': tags[0]?.color || '#C9B8C6' }}>
                   <button className="cr-lcard__btn" onClick={() => { if (!isHomeworkItem(it) && it.role !== 'extra') onSelect(sel ? null : { key, itemId: it.id, title, role: it.role || null }) }} aria-pressed={sel}>
@@ -1329,23 +1338,27 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                     {/* nagy sorszám a kártya bal felső sarkában, félig kilógva */}
                     <span className="cr-lcard__no" aria-hidden="true">{i + 1}</span>
                     <span className="sr-only">Step {i + 1}</span>
-                    {tags.length > 0 && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
-                    <b className="cr-tcard__title">{title}</b>
+                    {tags.length > 0 && (it.role || !editable) && <span className="cr-tcard__skills">{tags.map((t) => <span key={t.id} className="cr-tag" style={{ '--tg': t.color }}>{t.label}</span>)}</span>}
+                    {!editable && <b className="cr-tcard__title">{title}</b>}
                     {it.from && <small className="cr-lcard__from">↪ from {lessonLabel(it.from, undefined, doc)}</small>}
                     {it.role === 'attendance' && <span className="cr-lcard__pts has">{attSummary(doc, splitKey(key).date)}</span>}
                   </button>
-                  {/* részletek: leírás és feltöltött tartalmak. Kompakt nézetben rövidítve, kattintásra nyílik */}
+                  {editable && !it.role && <TagPicker tags={it.tags || []} onChange={(t) => patchItem(it.id, () => ({ tags: t }))} />}
+                  {editable && <InlineText className="cr-tcard__title" value={it.aim || ''} placeholder={title} label="Title" onSave={(t) => patchItem(it.id, () => ({ aim: t }))} />}
+                  {/* részletek: leírás és feltöltött tartalmak – a szöveg rákattintva szerkeszthető */}
                   {(() => {
                     const src = it.role === 'hwreview' && prevHw ? prevHw.items : [it]
                     const text = src.map((x) => x.activity).filter(Boolean).join('\n')
                     const res = src.flatMap((x) => x.resources || [])
                     const eq = src.map((x) => x.equipment).filter(Boolean).join(', ')
-                    if (!text && !res.length && !eq) return null
+                    if (!editable && !text && !res.length && !eq) return null
                     const full = opened.has(it.id)
                     return (
                       <div className={`cr-lcard__detail ${full ? '' : 'is-compact'}`}>
-                        {text && <RichText text={text} className="cr-tcard__note" />}
-                        {res.length > 0 && <div className="cr-tcard__res">{res.map((r) => <Resource key={r.id} r={r} cls={cls} />)}</div>}
+                        {editable ? <InlineNote value={it.activity || ''} onSave={(t) => patchItem(it.id, () => ({ activity: t }))} /> : text && <RichText text={text} className="cr-tcard__note" />}
+                        {res.length > 0 && <div className="cr-tcard__res">{res.map((r) => (editable
+                          ? <span key={r.id} className="cr-resdel"><Resource r={r} cls={cls} /><button type="button" aria-label={`Remove ${r.name || 'attachment'}`} title="Remove" onClick={() => patchItem(it.id, (x) => ({ resources: (x.resources || []).filter((y) => y.id !== r.id) }))}>×</button></span>
+                          : <Resource key={r.id} r={r} cls={cls} />))}</div>}
                         {full && eq && <p className="cr-tcard__meta"><span><Art name="bag" className="cr-art cr-art--xs" /> {eq}</span></p>}
                         {(text.length > 90 || (eq && !full)) && <button type="button" className="cr-link cr-lcard__more" aria-expanded={full} onClick={() => toggleOpen(it.id)}>{full ? 'Show less ▴' : 'Show more ▾'}</button>}
                       </div>
@@ -1360,12 +1373,6 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                   {!it.moved && it.board?.text && (
                     <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light cr-lcard__board" onClick={() => onRunBoard?.({ text: it.board.text, secs: it.board.secs || 0, key, itemId: it.id })} title={it.board.text}>
                       <Icon.board />Board{it.board.secs ? ` · ${Math.floor(it.board.secs / 60)}:${String(it.board.secs % 60).padStart(2, '0')}` : ''}
-                    </button>
-                  )}
-                  {/* lépésenkénti utasítások (Directions / Think–Pair–Share) vetítése */}
-                  {!it.moved && hasSteps(it) && (
-                    <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" onClick={() => onRunSteps?.({ item: it, title, key })}>
-                      <Icon.play />Instructions · {it.steps.filter((x) => (x.text || '').trim()).length} steps
                     </button>
                   )}
                   {!it.moved && it.role !== 'attendance' && it.role !== 'reflection' && it.role !== 'extra' && (
@@ -1426,8 +1433,9 @@ export function LessonBoard({ doc, update, cls, active, onSelect, onEdit, onChec
                         showUndo({ key, itemId: it.id, title, deleted: true, prev })
                       }}><Icon.trash /></button>
                     </>}
+                    {editable && <AddRes onFile={(f) => attachFiles(it.id, f)} onLink={(r) => patchItem(it.id, (x) => ({ resources: [...(x.resources || []), r] }))} />}
                     <span className="cr-spacer" />
-                    <button type="button" className="cr-btn cr-btn--sm" onClick={() => { onSelect(null); setStepEdit(it.id) }} title="Edit this step"><Icon.pencil />Edit</button>
+                    {!it.moved && it.role !== 'attendance' && <InlineMinutes value={it.minutes} onSave={(m) => patchItem(it.id, () => ({ minutes: m }))} />}
                   </div>
                 </BoardCard>
               )
