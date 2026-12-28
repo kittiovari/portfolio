@@ -442,9 +442,13 @@ export default function Avatar({ a = {}, className = 'cr-avatar', title, theme: 
       {/* pír */}
       <circle cx="31" cy={mouthY - 2} r="4" fill="#F08A9B" stroke="none" opacity=".45" />
       <circle cx="69" cy={mouthY - 2} r="4" fill="#F08A9B" stroke="none" opacity=".45" />
-      <Eyes kind={eyes} y={body.eyeY} red={!!mod?.devil} />
-      {mod?.devil && <path d={`M31 ${body.eyeY - 12}L45 ${body.eyeY - 7}M69 ${body.eyeY - 12}L55 ${body.eyeY - 7}`} strokeWidth="3.2" />}
-      <Mouth kind={mod?.devil ? 'grin' : mouth} y={mouthY} />
+      {mod?.scared
+        ? <><Eyes kind={eyes === 'one' || eyes === 'three' ? eyes : 'big'} y={body.eyeY} />
+          <path d={`M31 ${body.eyeY - 9}L44 ${body.eyeY - 15}M69 ${body.eyeY - 9}L56 ${body.eyeY - 15}`} strokeWidth="3" />
+          <path d={`M${body.w[1] - 8} ${body.eyeY - 12}q-4 6 0 8q4 -2 0 -8z`} fill="#BFE7FA" strokeWidth="1.6" /></>
+        : <Eyes kind={eyes} y={body.eyeY} red={!!mod?.devil} />}
+      {mod?.devil && !mod?.scared && <path d={`M31 ${body.eyeY - 12}L45 ${body.eyeY - 7}M69 ${body.eyeY - 12}L55 ${body.eyeY - 7}`} strokeWidth="3.2" />}
+      <Mouth kind={mod?.scared ? 'o' : mod?.devil ? 'grin' : mouth} y={mouthY} />
     </svg>
   )
 }

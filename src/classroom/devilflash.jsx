@@ -67,6 +67,14 @@ function Stage({ s, still, big }) {
             animate={third && !still ? { filter: ['saturate(1) brightness(1)', 'saturate(0.25) brightness(1.15) hue-rotate(160deg)'] } : undefined}
             transition={{ delay: T.ice, duration: 0.7 }}>
             <Avatar a={s.avatar} mod={{ devil: true }} />
+            {/* 3. lap: amikor ráfagy a jég, megszeppen */}
+            {third && (
+              <motion.span className="cr-dflash__scared" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: T.ice + 0.15, duration: 0.2 }}>
+                <motion.span style={{ display: 'block', width: '100%', height: '100%' }} animate={still ? undefined : { x: [0, -3, 3, -2, 2, 0] }} transition={{ delay: T.ice + 0.15, duration: 0.45 }}>
+                  <Avatar a={s.avatar} mod={{ devil: true, scared: true }} />
+                </motion.span>
+              </motion.span>
+            )}
           </motion.span>
         </motion.span>
         <motion.span className="cr-dflash__hand" initial={still || third ? false : { scale: 0, rotate: -40, y: 20 }} animate={{ scale: 1, rotate: -12, y: 0 }}

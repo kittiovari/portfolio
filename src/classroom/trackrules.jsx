@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, paceOf, lessonsLeftOf, EXCEL_STEP, fmtSteps } from './track.js'
 import { StarIcon, CardIcon, Stamp, MedalIcon, cityOf, raceOf, STATIONS } from './trackboard.jsx'
-import { StarMark, SparkIcon, CrownIcon, TicketIcon, HwIcon } from './trackicons.jsx'
+import { StarMark, SparkIcon, CrownIcon, TicketIcon, HwIcon, FreeHwIcon } from './trackicons.jsx'
 
 /*
   „How it works” – a pontszerzés szabályai egy ablakban (diákoknak és a tanárnak, kivetítve is).
@@ -27,6 +27,16 @@ function Row({ ic, out, note, bad = false }) {
     </li>
   )
 }
+function Group({ label, tone, children }) {
+  return (
+    <section className={`cr-book__group is-${tone}`}>
+      <h4 className="cr-book__label">{label}</h4>
+      <ul className="cr-book__rows">{children}</ul>
+    </section>
+  )
+}
+// 1–3 egymásra csúsztatott sárga lap
+const Cards = ({ n }) => <span className="cr-book__cards" aria-label={`${n} yellow card${n > 1 ? 's' : ''}`}>{Array.from({ length: n }, (_, i) => <i key={i} style={{ '--i': i }} />)}</span>
 const Five = () => <span className="cr-book__five">5</span>
 const One = () => <span className="cr-book__five is-one">1</span>
 
@@ -35,17 +45,28 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
   const goal = metro ? STATIONS[STEPS] : 'Finish'
   return (
     <div className="cr-book">
-      <ul className="cr-book__rows">
+      {/* csoportok: mit érint a szabály – egy-egy szóval */}
+      <Group label="Classwork" tone="work">
         <Row ic={<StarMark on />} out="+1" note="1 / lesson" />
-        <Row ic={<HwIcon state="done" />} out="+½" note="homework" />
-        <Row ic={<HwIcon state="perfect" />} out="+1" note="flawless homework" />
-        <Row ic={<SparkIcon on />} out="+½ / +1" note={`max ${JOKER_CAP} / ${'level'}`} />
-        <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note={<>×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /> · cancels <CardIcon className="cr-book__mini" /></>} />
-        <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
-        <Row ic={<CardIcon />} out="no 👍" note={<>×{CARD_PER_ONE} → <One /></>} bad />
+        <Row ic={<SparkIcon on />} out="+½ / +1" note={`extra work · max ${JOKER_CAP} / level`} />
+        <Row ic={<CrownIcon on />} out={`+${fmtSteps(EXCEL_STEP)}`} note={<>excellence · ×{EXCEL_PER_FIVE} → <Five /> or <TicketIcon on className="cr-book__mini" /> · cancels <CardIcon className="cr-book__mini" /></>} />
+      </Group>
+      <Group label="Homework" tone="hw">
+        <Row ic={<HwIcon state="done" />} out="+½" note="done" />
+        <Row ic={<HwIcon state="perfect" />} out="+1" note="flawless" />
         <Row ic={<HwIcon state="missing" />} out="0" note="just counted" />
+        <Row ic={<FreeHwIcon />} out="0" note={<>free homework · not done → <CardIcon className="cr-book__mini" /></>} bad />
+      </Group>
+      <Group label="Behaviour" tone="bad">
+        <Row ic={<Cards n={1} />} out="no 👍" note="1st card in a lesson" bad />
+        <Row ic={<Cards n={2} />} out={<>+ <FreeHwIcon className="cr-book__mini" /></>} note="2nd card · free homework" bad />
+        <Row ic={<Cards n={3} />} out="❄ 0" note="3rd card · lesson frozen + free homework" bad />
+        <Row ic={<CardIcon />} out={<>×{CARD_PER_ONE} → <One /></>} note="all cards add up" bad />
+      </Group>
+      <Group label="Goals" tone="goal">
         <Row ic={metro ? <Stamp city={cityOf(1)} small /> : <MedalIcon race={raceOf(1)} className="cr-rules__medal cr-rules__medal--sm" />} out={<>{STEPS} = <Five /></>} note={`${goal} · extra carries on`} />
-      </ul>
+        <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
+      </Group>
       <div className="cr-book__pace" aria-label="Pace">
         <h4>Pace · {perWeek} lessons a week</h4>
         <div className="cr-book__lanes">
@@ -119,7 +140,15 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
         <ul className="cr-rules__list cr-rules__list--small">
           <li>
             <span className="cr-rules__ic"><CardIcon /></span>
-            <span><b>Yellow card</b><small>If you disturb the lesson, don’t work with the class, come late or forget your things (book, workbook…), you get a yellow card: no classwork 👍 that day. Nothing is taken away – you never move backwards. But every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
+            <span><b>Yellow card</b><small>If you disturb the lesson, don’t work with the class, come late or forget your things (book, workbook…), you get a yellow card: no classwork 👍 that day. You can still earn an excellence. Nothing is taken away – you never move backwards. Every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
+          </li>
+          <li>
+            <span className="cr-rules__ic"><Cards n={2} /></span>
+            <span><b>2nd yellow card in a lesson</b><small>You get a <b>free homework</b> for the next lesson: extra homework that earns nothing. If it isn’t done, that’s another yellow card.</small></span>
+          </li>
+          <li>
+            <span className="cr-rules__ic"><Cards n={3} /></span>
+            <span><b>3rd yellow card in a lesson</b><small>Your points for that lesson <b>freeze</b>: no homework, 👍 or excellence step that day – plus another free homework.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><HwIcon state="missing" /></span>
