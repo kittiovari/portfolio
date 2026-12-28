@@ -1468,7 +1468,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
 // (Extra points). A régi, unit nélküli feladatok az első unitnál / „No unit” alatt maradnak.
 export const XT_AREAS = ['grammar', 'vocabulary', 'reading', 'listening', 'writing', 'speaking', 'pronunciation']
 const xtArea = (it) => (it.xt?.skills || []).find((k) => XT_AREAS.includes(k)) || 'other'
-export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
+export function ExtraTasksPanel({ doc, cls, update }) {
   const units = unitsSorted(doc)
   const nowUnit = unitOn(doc, dayKey())
   const [unitId, setUnitId] = useState(nowUnit?.id || units[units.length - 1]?.id || '')
@@ -1547,7 +1547,6 @@ export function ExtraTasksPanel({ doc, cls, update, onExtraPoints }) {
         <h3><Art name="extra_hw" className="cr-art cr-art--lg" />Extra tasks</h3>
         <span className="cr-spacer" />
         {uploading > 0 && <small className="cr-muted">Uploading…</small>}
-        {onExtraPoints && <button className="cr-btn cr-xtpanel__new" onClick={onExtraPoints} title="Give points for extra work – separately from the tasks"><Art name="extra_hw" className="cr-art cr-art--xs" />Extra points</button>}
       </div>
       {(units.length > 0 || hasNoUnit) && (
         <div className="cr-xtunits" role="tablist" aria-label="Unit">

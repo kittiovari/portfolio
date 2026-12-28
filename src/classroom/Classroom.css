@@ -1875,7 +1875,6 @@ svg.cr-art.cr-art--toast { width: 64px; height: 64px; }
 /* Szorgalmi szekció: új szorgalmi gomb, szerkesztő */
 .cr-xtpanel__top { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }
 .cr-xtpanel__top h3 { margin: 0; }
-.cr-xtpanel__new { background: #8A6BBE !important; border-color: #8A6BBE !important; }
 .cr-xteditor__files { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .cr-xtset .cr-field.is-missing input { border-color: #B4443B; }
 .cr-plan__addhw { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0.2rem 0 0.6rem 0.6rem; font-weight: 600; }
