@@ -1042,6 +1042,29 @@ const parseLevel = (t = '') => {
   const words = t.match(/(\d+)\s*[–-]\s*(\d+)\s*words/)
   return { words: words ? `${words[1]}–${words[2]}` : '', must: Number(t.match(/(\d+)\s*must-use/)?.[1] || 3), linkers: Number(t.match(/(\d+)\s*linkers/)?.[1] || 2), twist: /twist/i.test(t), mins: Number(t.match(/(\d+)\s*minutes/)?.[1] || 15) }
 }
+// „level-up” kötőszavak és fordulatok csoportonként (Silver: keverve a könyviekkel, Gold: ezekből, ha van)
+const STEP_UP = {
+  Positive: ['breathtaking', 'unforgettable', 'stunning', 'well worth a visit', 'one of a kind', 'packed with history'],
+  Negative: ['overcrowded', 'overpriced', 'disappointing', 'a bit of a tourist trap', 'not worth the money'],
+  Linkers: ['as well as', 'which is why', 'not only … but also', 'apart from', 'as a result'],
+  Sequencing: ['to begin with', 'shortly afterwards', 'before long', 'eventually', 'at last', 'by the time'],
+  Time: ['as soon as', 'all of a sudden', 'just as', 'out of the blue', 'meanwhile', 'the moment'],
+  Opinion: ['As far as I’m concerned', 'From my point of view', 'I strongly believe that', 'To be honest', 'I’m convinced that'],
+  Adding: ['Furthermore', 'Moreover', 'On top of that', 'In addition', 'Not only that, but'],
+  Advice: ['If I were you, I’d …', 'It might be a good idea to …', 'Make sure you …', 'You’d better …', 'It’s definitely worth …'],
+  'Opinion / experience': ['What I liked most was …', 'I was really impressed by …', 'It turned out to be …', 'I’d never seen anything like it'],
+  Pronouns: ['which', 'where', 'who', 'this means that'],
+  Contrast: ['whereas', 'even though', 'despite', 'in spite of', 'nevertheless', 'while it’s true that'],
+  Concluding: ['On balance', 'Taking everything into account', 'In conclusion', 'All things considered'],
+  Opening: ['Thanks for your last email – it was lovely to hear from you.', 'Guess what? I’ve got some exciting news!', 'You won’t believe what happened …'],
+  Closing: ['Can’t wait to hear all your news!', 'Give my love to …', 'Let me know what you think.', 'Speak soon!'],
+  Introduction: ['This report aims to …', 'The purpose of this report is to …'],
+  Description: ['It is designed for …', 'What makes it stand out is …', 'It offers a wide range of …'],
+  Reasons: ['A major advantage is that …', 'Another reason is that …', 'Not only is it …, but it is also …'],
+  Conclusion: ['To conclude, …', 'All things considered, I would highly recommend …', 'It is, without doubt, …'],
+  Formal: ['I would like to apply for the position of …', 'I would be grateful if you could …', 'Please find attached …', 'I am particularly interested in …', 'I believe I would be a valuable member of your team.'],
+}
+const isUp = (label, x) => (STEP_UP[label] || []).includes(x)
 const planText = (x) => x.replace(/^\d+\s*[.)]?\s*/, '')
 const pickOne = (list, not = []) => { const pool = list.filter((x) => !not.includes(x)); return (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length ? pool : list).length)] }
 function WritingChallenge({ doc, day, onClose }) {
@@ -1068,17 +1091,22 @@ function WritingChallenge({ doc, day, onClose }) {
   const clock = useCountdown(total, () => { play('alarm'); fire('yes', 'Pens down!') })
   const unitWords = useMemo(() => (data?.words || []).filter((w) => !w.x && w.w.length <= 22 && !/[/…(]/.test(w.w)), [data])
   const own = all.find((g) => g.unit === N)
-  const linkersOf = (g, n) => {
+  // Bronze: a könyv listája · Silver: fele „level-up” · Gold: mind „level-up”, ha a csoportnak van
+  const linkersOf = (g, n, lev) => {
     const grp = pickOne(g.linkers)
-    const list = shuffle(grp?.items || [])
+    const label = grp?.label || 'Linkers'
+    const book = shuffle(grp?.items || [])
+    const up = shuffle(STEP_UP[label] || [])
+    const nUp = lev === 'Gold' ? n : lev === 'Silver' ? Math.ceil(n / 2) : 0
+    const items = [...up.slice(0, nUp), ...book].slice(0, n)
     const rest = shuffle(g.linkers.filter((x) => x !== grp).flatMap((x) => x.items))
-    return { label: grp?.label || 'Linkers', items: [...list, ...rest].slice(0, n) }
+    return { label, items: [...items, ...rest].slice(0, n) }
   }
   const draw = () => {
     const g = genre === 'random' ? pickOne(open) : open.find((x) => x.unit === genre) || pickOne(open)
     if (!g) return
     const t = topic !== 'random' && g.topics.includes(topic) ? topic : pickOne(g.topics)
-    setCard({ g, topic: t, words: shuffle(unitWords).slice(0, L.must), linkers: linkersOf(g, L.linkers), twist: L.twist ? pickOne(rub?.twists || []) : null, level, unit: N, grammar: own?.grammar || g.grammar, also: g.unit !== N ? g.grammar : null })
+    setCard({ g, topic: t, words: shuffle(unitWords).slice(0, L.must), linkers: linkersOf(g, L.linkers, level), twist: L.twist ? pickOne(rub?.twists || []) : null, level, unit: N, grammar: own?.grammar || g.grammar, also: g.unit !== N ? g.grammar : null })
     setStage('card'); clock.reset(); play('pick')
   }
   const reroll = (what, k) => {
@@ -1089,7 +1117,9 @@ function WritingChallenge({ doc, day, onClose }) {
       if (what === 'word') { const nw = pickOne(unitWords.filter((w) => !c.words.some((x) => x.w === w.w))); return nw ? { ...c, words: c.words.map((w, i) => (i === k ? nw : w)) } : c }
       if (what === 'linker') {
         const grp = c.g.linkers.find((x) => x.label === c.linkers.label) || c.g.linkers[0]
-        const pool = [...grp.items, ...c.g.linkers.flatMap((x) => x.items)].filter((x) => !c.linkers.items.includes(x))
+        const up = STEP_UP[c.linkers.label] || []
+        const base = c.level === 'Bronze' || !up.length ? grp.items : isUp(c.linkers.label, c.linkers.items[k]) || c.level === 'Gold' ? up : grp.items
+        const pool = [...base, ...(c.level === 'Bronze' ? c.g.linkers.flatMap((x) => x.items) : [])].filter((x) => !c.linkers.items.includes(x))
         return pool.length ? { ...c, linkers: { ...c.linkers, items: c.linkers.items.map((x, i) => (i === k ? pickOne(pool) : x)) } } : c
       }
       return c
@@ -1199,7 +1229,7 @@ function WritingChallenge({ doc, day, onClose }) {
             <h3>Must-use words</h3>
             <div className="cr-wc__chips">{card.words.map((w, k) => <span key={k} className="cr-wc__w">{w.w}<small>{w.hu}</small><Re what="word" k={k} label="word" /></span>)}</div>
             <h3>{card.linkers.label}</h3>
-            <div className="cr-wc__chips">{card.linkers.items.map((x, k) => <span key={k} className="cr-wc__l">{x}<Re what="linker" k={k} label="linker" /></span>)}</div>
+            <div className="cr-wc__chips">{card.linkers.items.map((x, k) => <span key={k} className={`cr-wc__l${isUp(card.linkers.label, x) ? ' is-up' : ''}`}>{isUp(card.linkers.label, x) && <small>level up</small>}{x}<Re what="linker" k={k} label="linker" /></span>)}</div>
             {card.twist && (
               <motion.div className="cr-wc__twist" initial={{ rotate: -4, scale: 0.8, opacity: 0 }} animate={{ rotate: -1.5, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.3 }}>
                 <b>🌀 Twist</b><span>{card.twist}</span><Re what="twist" label="twist" />
