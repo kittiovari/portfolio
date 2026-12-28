@@ -9,7 +9,7 @@ import { StudentTestsCard, StudentQuizletCard } from './quizletui.jsx'
 import { testKindLabel } from './quizlet.js'
 import { Art } from './art.jsx'
 import SeasonScene from './SeasonScene.jsx'
-import { ExtraTaskSheet, taskIdOf, CurrentTag } from './extratask.jsx'
+import { ExtraTaskView, taskIdOf, CurrentTag } from './extratask.jsx'
 import { Footprint } from './passport.jsx'
 import { PrivilegeShop } from './privmenu.jsx'
 import { levelIndex, positiveTotal } from './levels.js'
@@ -296,12 +296,7 @@ export default function ClassBoard({ cls }) {
       )}
       {rules && <TrackRules theme={metro ? 'metro' : 'run'} onClose={() => setRules(false)} />}
       {task && (
-        <ExtraTaskSheet key={`task-${task.taskId}`} cls={cls} code={ssGet(codeKey(cls))} me={me} item={task.item} taskId={task.taskId} sub={me.subs?.[task.taskId]}
-          onClose={() => setTask(null)}
-          onSaved={(sub, events) => setMe((m) => ({
-            ...m, subs: { ...(m.subs || {}), [task.taskId]: sub },
-            ...(events ? { events: [...m.events.filter((e) => e.src !== 'x' || e.redeem), ...events.filter((e) => !e.redeem)] } : {}),
-          }))} />
+        <ExtraTaskView key={`task-${task.taskId}`} cls={cls} item={task.item} done={Boolean(me.subs?.[task.taskId] && !me.subs[task.taskId].draft)} onClose={() => setTask(null)} />
       )}
     </div>
     </AvatarThemeContext.Provider>
@@ -342,7 +337,6 @@ function CodeSheet({ cls, student, onClose, onOk }) {
 const EXTRA_COLOR = '#8A6BBE'
 function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
   const mine = me?.subs?.[taskId] && !me.subs[taskId].draft ? me.subs[taskId] : null // a még le nem adott fotós piszkozat nem számít beadásnak
-  const photo = h.task?.kinds?.length === 0
   const steps = Math.max(1, Number(h.task?.steps) || 1)
   const skills = (h.task?.skills || []).map(tagOf).filter(Boolean)
   return (
@@ -353,7 +347,7 @@ function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
         <span className="cr-feet" role="img" aria-label={`${steps} step${steps === 1 ? '' : 's'} on your passport journey`} title={`Worth ${steps} step${steps === 1 ? '' : 's'} in your passport`}>
           {Array.from({ length: steps }, (_, k) => <Footprint key={k} on right={k % 2 === 1} />)}
         </span>
-        {mine ? ' · handed in ✓' : ''}
+        {mine ? ' · done ✓' : ''}
       </span>
       {(skills.length > 0 || h.task?.topic || h.task?.current !== false) && (
         <span className="cr-tcard__skills">
@@ -371,9 +365,7 @@ function XCard({ x: { item: h, taskId }, n, me, cls, openTask }) {
             <Art name="clip" className="cr-art cr-art--xs" />{h.resources.length} file{h.resources.length === 1 ? '' : 's'}
           </button>
         )}
-        <button className="cr-btn cr-btn--primary cr-btn--sm" onClick={() => openTask({ item: h, taskId })}>
-          {photo ? (mine ? 'My work' : 'Hand in') : (mine ? 'My answers' : 'Answer')}
-        </button>
+<button className="cr-btn cr-btn--primary cr-btn--sm" onClick={() => openTask({ item: h, taskId })}>Open</button>
       </div>
     </li>
   )

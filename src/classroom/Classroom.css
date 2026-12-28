@@ -960,8 +960,6 @@ span.cr-sk { cursor: default; }
 .cr-lcard { padding: 0; transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s; }
 .cr-lcard__btn { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.45rem; padding: 0.9rem 1rem; border: none; background: transparent; text-align: left; cursor: pointer; color: var(--ink); font: inherit; border-radius: inherit; }
 .cr-lcard:hover { transform: translateY(-2px); }
-.cr-lboard__track:has(.is-selected) .cr-lcard:not(.is-selected) { opacity: 0.6; }
-.cr-lcard.is-selected { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 0 2.5px var(--ink), 0 18px 34px -18px rgba(36, 20, 34, 0.55); }
 .cr-lcard__pts { margin-top: auto; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .cr-lcard__pts.has { color: #3F7D4E; }
 @media (max-width: 720px) { .cr-lboard__track { padding-left: 0.2rem; padding-right: 0.2rem; } }
@@ -1472,8 +1470,6 @@ svg.cr-art.cr-art--toast { width: 64px; height: 64px; }
 .cr-tcard__badge .cr-art { width: 32px; height: 32px; }
 .cr-tcard__kind { color: color-mix(in srgb, var(--tg) 70%, #241422); letter-spacing: 0.04em; }
 .cr-tcard__title { padding-right: 0; margin-right: 3.4rem; }
-.cr-lcard.is-selected { box-shadow: 0 0 0 2.5px var(--ink), 0 18px 34px -18px rgba(36, 20, 34, 0.55); }
-.cr-lcard.is-selected .cr-tcard__badge { transform: rotate(0deg) scale(1.08); }
 
 /* Riport: összesítő csempék, egységes szekciókártyák */
 .cr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.2rem 0 0.4rem; }
@@ -1529,7 +1525,6 @@ svg.cr-art.cr-art--toast { width: 64px; height: 64px; }
 .cr-timeline__track .cr-tcard, .cr-lboard__track .cr-tcard { flex: none; width: auto; min-width: 0; }
 /* minden kártya fölött a saját szaggatott vonaldarabja, rajta a lépéspötty */
 .cr-tcard::before { content: ''; position: absolute; left: -0.6rem; right: -0.6rem; top: -1.05rem; height: 2px; background: repeating-linear-gradient(90deg, rgba(36, 20, 34, 0.28) 0 8px, transparent 8px 14px); }
-.cr-lcard.is-selected { transform: translateY(-3px); }
 /* Jelenlét és pontadás: tömörebb rács, hogy görgetés nélkül elférjen */
 .cr-pickgrid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 0.35rem; }
 .cr-pick { padding: 0.35rem 0.15rem 0.4rem; gap: 0.1rem; }

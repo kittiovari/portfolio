@@ -12,8 +12,8 @@ import './inlinecard.css'
 */
 
 // value: a mentett szöveg; onSave(text); multiline: leírás (Enter = új sor), egyébként cím (Enter = mentés)
-export function InlineText({ value = '', onSave, placeholder, className = '', multiline = false, display = null, label }) {
-  const [edit, setEdit] = useState(false)
+export function InlineText({ value = '', onSave, placeholder, className = '', multiline = false, display = null, label, autoEdit = false }) {
+  const [edit, setEdit] = useState(autoEdit)
   const [text, setText] = useState(value)
   const ref = useRef(null)
   useEffect(() => { if (!edit) setText(value) }, [value, edit])

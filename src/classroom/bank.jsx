@@ -25,14 +25,6 @@ export function SleepIcon({ className = '' }) {
     </svg>
   )
 }
-// beadott munkák (érkezett tálca) ikon
-export function TrayIcon({ className = '' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 13.5l2.4-7.2a2 2 0 0 1 1.9-1.3h8.4a2 2 0 0 1 1.9 1.3l2.4 7.2" /><path d="M3.5 13.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-4.5h-5l-1 2h-5l-1-2z" />
-    </svg>
-  )
-}
 
 // Extra work archive ikon: archiváló doboz
 export function ArchiveIcon({ className = '' }) {
