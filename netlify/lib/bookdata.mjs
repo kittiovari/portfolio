@@ -1,5 +1,6 @@
 // Life Vision Pre-Intermediate – a mappás (iskolai) chatből érkezett adatok, szerveroldalon (nem kerül a nyilvános kódba).
 // toc: a leckék (Teacher's Guide / Oxford worksheet alapján) · words: unitonkénti szólista (a magyar jelentést Claude írta – tanári ellenőrzés javasolt)
+// grammar: helyes / hibás mondatpárok (Correct me, Sentence auction, mini tesztek) · x: booster / real (Real English)
 // jeopardy: 5 kategória × 100/200/300 · topics: beszédtémák. Az 1–8. unit; a 0. unit az Introduction (0.1–0.4). 9. unit nincs.
 export const BOOK_DATA = {
 "0": {
@@ -237,7 +238,8 @@ export const BOOK_DATA = {
 }
 ],
 "jeopardy": [],
-"topics": []
+"topics": [],
+"grammar": []
 },
 "1": {
 "title": "Going places",
@@ -597,6 +599,97 @@ export const BOOK_DATA = {
 "hu": "alagút",
 "l": "1.5",
 "c": "noun"
+},
+{
+"w": "hike",
+"hu": "túra; túrázik",
+"l": "1.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "seaside resort",
+"hu": "tengerparti üdülőhely",
+"l": "1.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "amusement park",
+"hu": "vidámpark",
+"l": "1.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "backpacking",
+"hu": "hátizsákos utazás",
+"l": "1.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "road trip",
+"hu": "autós körutazás",
+"l": "1.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "national park",
+"hu": "nemzeti park",
+"l": "1.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "Oh no!",
+"hu": "Jaj, ne!",
+"l": "1.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "Look out!",
+"hu": "Vigyázz!",
+"l": "1.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "one-way ticket",
+"hu": "egyirányú jegy",
+"l": "1.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "return ticket",
+"hu": "retúrjegy",
+"l": "1.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "non-stop flight",
+"hu": "közvetlen járat",
+"l": "1.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "book a ticket",
+"hu": "jegyet foglal",
+"l": "1.5",
+"c": "collocation",
+"x": "booster"
+},
+{
+"w": "commute",
+"hu": "ingázik",
+"l": "1.5",
+"c": "verb",
+"x": "booster"
 }
 ],
 "jeopardy": [
@@ -702,6 +795,98 @@ export const BOOK_DATA = {
 "A famous place you'd like to see one day",
 "Holidays in the past vs holidays today",
 "The most boring journey you have ever made"
+],
+"grammar": [
+{
+"l": "1.2",
+"pt": "Past simple negative",
+"ok": "Anna's parents weren't at home.",
+"bad": "Anna's parents didn't be at home."
+},
+{
+"l": "1.2",
+"pt": "Past simple negative",
+"ok": "Anna wasn't scared. She was worried.",
+"bad": "Anna didn't was scared. She was worried."
+},
+{
+"l": "1.2",
+"pt": "Past simple negative",
+"ok": "Anna didn't read about the monkey online.",
+"bad": "Anna didn't readed about the monkey online."
+},
+{
+"l": "1.2",
+"pt": "Past simple negative",
+"ok": "Anna didn't phone her parents. She phoned the zoo.",
+"bad": "Anna didn't phoned her parents. She phoned the zoo."
+},
+{
+"l": "1.2",
+"pt": "Past simple negative",
+"ok": "They didn't run out of the house.",
+"bad": "They didn't ran out of the house."
+},
+{
+"l": "1.2",
+"pt": "Past simple irregular",
+"ok": "She brought a cake and gave it to me.",
+"bad": "She bringed a cake and gived it to me."
+},
+{
+"l": "1.2",
+"pt": "Past simple irregular",
+"ok": "We ate lunch and spoke to the guide.",
+"bad": "We eated lunch and speaked to the guide."
+},
+{
+"l": "1.6",
+"pt": "Past simple questions",
+"ok": "Was Geeta ill yesterday?",
+"bad": "Did Geeta be ill yesterday?"
+},
+{
+"l": "1.6",
+"pt": "Past simple questions",
+"ok": "Could you ski when you were ten?",
+"bad": "Did you could ski when you were ten?"
+},
+{
+"l": "1.6",
+"pt": "Past simple questions",
+"ok": "Where did you go last Saturday?",
+"bad": "Where you went last Saturday?"
+},
+{
+"l": "1.6",
+"pt": "Past simple questions",
+"ok": "When did you do your homework?",
+"bad": "When did you did your homework?"
+},
+{
+"l": "1.6",
+"pt": "Subject questions",
+"ok": "Who got a good mark for her history test?",
+"bad": "Who did get a good mark for her history test?"
+},
+{
+"l": "1.6",
+"pt": "Object questions",
+"ok": "Who did you see at the park on Friday?",
+"bad": "Who you saw at the park on Friday?"
+},
+{
+"l": "1.6",
+"pt": "Subject questions",
+"ok": "Who was at football practice last Wednesday?",
+"bad": "Who did be at football practice last Wednesday?"
+},
+{
+"l": "1.6",
+"pt": "Past simple questions",
+"ok": "How was your weekend?",
+"bad": "How did your weekend was?"
+}
 ]
 },
 "2": {
@@ -1062,6 +1247,132 @@ export const BOOK_DATA = {
 "hu": "történik, zajlik",
 "l": "2.7",
 "c": "phrasal verb"
+},
+{
+"w": "vacuum cleaner",
+"hu": "porszívó",
+"l": "2.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "ironing board",
+"hu": "vasalódeszka",
+"l": "2.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "broom",
+"hu": "seprű",
+"l": "2.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "washing line",
+"hu": "ruhaszárító kötél",
+"l": "2.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "tumble dryer",
+"hu": "szárítógép",
+"l": "2.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "mop",
+"hu": "felmosó",
+"l": "2.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "duster",
+"hu": "portörlő",
+"l": "2.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "bucket",
+"hu": "vödör",
+"l": "2.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "terraced house",
+"hu": "sorház",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "detached house",
+"hu": "családi ház (különálló)",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "semi-detached house",
+"hu": "ikerház",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "new build house",
+"hu": "újépítésű ház",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "apartment block",
+"hu": "lakóház, panelház",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "basement flat",
+"hu": "alagsori lakás",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "hall",
+"hu": "előszoba",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "dining room",
+"hu": "ebédlő",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "living room",
+"hu": "nappali",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "balcony",
+"hu": "erkély",
+"l": "2.5",
+"c": "noun",
+"x": "booster"
 }
 ],
 "jeopardy": [
@@ -1167,6 +1478,98 @@ export const BOOK_DATA = {
 "An embarrassing moment (only if you want to share!)",
 "What makes you fed up?",
 "An app that would make your neighbourhood better"
+],
+"grammar": [
+{
+"l": "2.2",
+"pt": "Past continuous",
+"ok": "What were you doing yesterday at around 6 p.m.?",
+"bad": "What did you doing yesterday at around 6 p.m.?"
+},
+{
+"l": "2.2",
+"pt": "Past continuous",
+"ok": "We were watching TV all day.",
+"bad": "We was watching TV all day."
+},
+{
+"l": "2.2",
+"pt": "Past continuous",
+"ok": "I wasn't lying in bed all morning.",
+"bad": "I wasn't lie in bed all morning."
+},
+{
+"l": "2.2",
+"pt": "Past continuous",
+"ok": "Was it snowing when you went for a walk?",
+"bad": "Was it snow when you went for a walk?"
+},
+{
+"l": "2.2",
+"pt": "Past continuous",
+"ok": "What projects were they working on yesterday?",
+"bad": "What projects they were working on yesterday?"
+},
+{
+"l": "2.2",
+"pt": "Past continuous",
+"ok": "Were they playing football in the park?",
+"bad": "Did they playing football in the park?"
+},
+{
+"l": "2.2",
+"pt": "Past continuous",
+"ok": "We weren't walking in the street when it started raining.",
+"bad": "We didn't walking in the street when it started raining."
+},
+{
+"l": "2.6",
+"pt": "Past simple vs past continuous",
+"ok": "It was raining when we were walking home.",
+"bad": "It was raining when we walk home."
+},
+{
+"l": "2.6",
+"pt": "Past simple vs past continuous",
+"ok": "I was studying when my friend got home.",
+"bad": "I was study when my friend got home."
+},
+{
+"l": "2.6",
+"pt": "Past simple vs past continuous",
+"ok": "I was reading when I saw the news.",
+"bad": "I was reading when I seen the news."
+},
+{
+"l": "2.6",
+"pt": "Past simple vs past continuous",
+"ok": "I was cooking when I heard a strange noise.",
+"bad": "I was cook when I heard a strange noise."
+},
+{
+"l": "2.6",
+"pt": "Past simple vs past continuous",
+"ok": "While we were waiting, a man gave us free tickets.",
+"bad": "While we were wait, a man gave us free tickets."
+},
+{
+"l": "2.6",
+"pt": "Past simple vs past continuous",
+"ok": "He wasn't listening, so he lost his way.",
+"bad": "He didn't listening, so he lost his way."
+},
+{
+"l": "2.6",
+"pt": "Past simple vs past continuous",
+"ok": "They were sitting in the café when the band started.",
+"bad": "They were sit in the café when the band started."
+},
+{
+"l": "2.6",
+"pt": "Past simple irregular",
+"ok": "We took the bus and went to the market.",
+"bad": "We taked the bus and goed to the market."
+}
 ]
 },
 "3": {
@@ -1527,6 +1930,97 @@ export const BOOK_DATA = {
 "hu": "véleményem szerint",
 "l": "3.9",
 "c": "phrase"
+},
+{
+"w": "additives",
+"hu": "adalékanyagok",
+"l": "3.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "ingredients",
+"hu": "hozzávalók",
+"l": "3.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "balanced diet",
+"hu": "kiegyensúlyozott étrend",
+"l": "3.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "protein",
+"hu": "fehérje",
+"l": "3.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "carbohydrates",
+"hu": "szénhidrátok",
+"l": "3.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "calories",
+"hu": "kalóriák",
+"l": "3.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "nutritious",
+"hu": "tápláló",
+"l": "3.1",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "vegetarian",
+"hu": "vegetáriánus",
+"l": "3.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "running track",
+"hu": "futópálya",
+"l": "3.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "do athletics",
+"hu": "atletizál",
+"l": "3.5",
+"c": "collocation",
+"x": "booster"
+},
+{
+"w": "train",
+"hu": "edz",
+"l": "3.5",
+"c": "verb",
+"x": "booster"
+},
+{
+"w": "go ice skating",
+"hu": "korcsolyázni megy",
+"l": "3.5",
+"c": "phrase",
+"x": "booster"
+},
+{
+"w": "do yoga",
+"hu": "jógázik",
+"l": "3.5",
+"c": "collocation",
+"x": "booster"
 }
 ],
 "jeopardy": [
@@ -1632,6 +2126,98 @@ export const BOOK_DATA = {
 "What should a school canteen sell?",
 "The best advice for someone who is always tired",
 "Phones in PE lessons: helpful or not?"
+],
+"grammar": [
+{
+"l": "3.2",
+"pt": "Quantifiers",
+"ok": "How much water do you drink every day?",
+"bad": "How many water do you drink every day?"
+},
+{
+"l": "3.2",
+"pt": "Quantifiers",
+"ok": "There aren't many vegetables in the fridge.",
+"bad": "There aren't much vegetables in the fridge."
+},
+{
+"l": "3.2",
+"pt": "Quantifiers",
+"ok": "I eat a lot of fruit.",
+"bad": "I eat a lot fruit."
+},
+{
+"l": "3.2",
+"pt": "Quantifiers",
+"ok": "There's too much sugar in this drink.",
+"bad": "There's too many sugar in this drink."
+},
+{
+"l": "3.2",
+"pt": "Quantifiers",
+"ok": "We need a few eggs and a little milk.",
+"bad": "We need a little eggs and a few milk."
+},
+{
+"l": "3.2",
+"pt": "Quantifiers",
+"ok": "How many portions of vegetables did you eat?",
+"bad": "How much portions of vegetables did you eat?"
+},
+{
+"l": "3.2",
+"pt": "Quantifiers",
+"ok": "There are too many crisps in my bag.",
+"bad": "There are too much crisps in my bag."
+},
+{
+"l": "3.6",
+"pt": "Modals of obligation",
+"ok": "Mason and Will don't have to clear the table after dinner.",
+"bad": "Mason and Will doesn't have to clear the table after dinner."
+},
+{
+"l": "3.6",
+"pt": "Modals of obligation",
+"ok": "Does Mum have to do the shopping at the weekend?",
+"bad": "Does Mum has to do the shopping at the weekend?"
+},
+{
+"l": "3.6",
+"pt": "Modals of obligation",
+"ok": "My brother doesn't have to go to school on Monday.",
+"bad": "My brother don't have to go to school on Monday."
+},
+{
+"l": "3.6",
+"pt": "Modals of obligation",
+"ok": "Does Tom have to do the ironing this week?",
+"bad": "Do Tom have to do the ironing this week?"
+},
+{
+"l": "3.6",
+"pt": "Modals of obligation",
+"ok": "You mustn't use your phone during the test.",
+"bad": "You don't must use your phone during the test."
+},
+{
+"l": "3.6",
+"pt": "Modals of obligation",
+"ok": "You needn't bring a racket. We have some.",
+"bad": "You needn't to bring a racket. We have some."
+},
+{
+"l": "3.6",
+"pt": "Modals of obligation",
+"ok": "She has to wear a helmet when she cycles.",
+"bad": "She have to wear a helmet when she cycles."
+},
+{
+"l": "3.6",
+"pt": "Modals of obligation",
+"ok": "We must arrive on time.",
+"bad": "We must to arrive on time."
+}
 ]
 },
 "4": {
@@ -1986,6 +2572,118 @@ export const BOOK_DATA = {
 "hu": "előre jelez, megjósol",
 "l": "4.5",
 "c": "verb"
+},
+{
+"w": "monsoon",
+"hu": "monszun",
+"l": "4.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "downpour",
+"hu": "felhőszakadás",
+"l": "4.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "typhoon",
+"hu": "tájfun",
+"l": "4.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "gale",
+"hu": "viharos szél",
+"l": "4.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "weather forecast",
+"hu": "időjárás-előrejelzés",
+"l": "4.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "blizzard",
+"hu": "hóvihar",
+"l": "4.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "gentle breeze",
+"hu": "enyhe szellő",
+"l": "4.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "rainbow",
+"hu": "szivárvány",
+"l": "4.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "tremor",
+"hu": "(kisebb) földrengés, rengés",
+"l": "4.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "lava",
+"hu": "láva",
+"l": "4.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "electrical storm",
+"hu": "zivatar villámlással",
+"l": "4.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "emergency",
+"hu": "vészhelyzet",
+"l": "4.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "sandstorm",
+"hu": "homokvihar",
+"l": "4.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "global warming",
+"hu": "globális felmelegedés",
+"l": "4.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "safety measure",
+"hu": "biztonsági intézkedés",
+"l": "4.5",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "landslide",
+"hu": "földcsuszamlás",
+"l": "4.5",
+"c": "noun",
+"x": "booster"
 }
 ],
 "jeopardy": [
@@ -2091,6 +2789,98 @@ export const BOOK_DATA = {
 "A problem you solved recently",
 "Social media: can people get addicted?",
 "How to react when a friend gives bad news"
+],
+"grammar": [
+{
+"l": "4.2",
+"pt": "Comparatives",
+"ok": "The bus isn't as fast as the car.",
+"bad": "The bus isn't as faster as the car."
+},
+{
+"l": "4.2",
+"pt": "Comparatives",
+"ok": "These plane tickets are as expensive as those train tickets.",
+"bad": "These plane tickets are as expensive than those train tickets."
+},
+{
+"l": "4.2",
+"pt": "Comparatives",
+"ok": "Travelling alone isn't as safe as travelling in a group.",
+"bad": "Travelling alone isn't so safe like travelling in a group."
+},
+{
+"l": "4.2",
+"pt": "Comparatives",
+"ok": "Lightning is more exciting than thunder.",
+"bad": "Lightning is more exciting as thunder."
+},
+{
+"l": "4.2",
+"pt": "Comparatives",
+"ok": "A shopping centre is busier than an art gallery.",
+"bad": "A shopping centre is more busy than an art gallery."
+},
+{
+"l": "4.2",
+"pt": "Comparatives",
+"ok": "This test is easier than the last one.",
+"bad": "This test is more easier than the last one."
+},
+{
+"l": "4.2",
+"pt": "Comparatives",
+"ok": "My new phone is better than my old one.",
+"bad": "My new phone is gooder than my old one."
+},
+{
+"l": "4.6",
+"pt": "Superlatives",
+"ok": "Our school rugby team is the best in our city.",
+"bad": "Our school rugby team is the better in our city."
+},
+{
+"l": "4.6",
+"pt": "Superlatives",
+"ok": "My brother Alan is the laziest person in our family.",
+"bad": "My brother Alan is the most lazy person of our family."
+},
+{
+"l": "4.6",
+"pt": "Superlatives",
+"ok": "Who is the most famous football player these days?",
+"bad": "Who is the famousest football player these days?"
+},
+{
+"l": "4.6",
+"pt": "Superlatives",
+"ok": "Sarah is the nicest person I know.",
+"bad": "Sarah is the most nicest person I know."
+},
+{
+"l": "4.6",
+"pt": "Superlatives",
+"ok": "It was the wettest summer in ten years.",
+"bad": "It was the most wet summer in ten years."
+},
+{
+"l": "4.6",
+"pt": "too / enough",
+"ok": "The water is too cold to swim in.",
+"bad": "The water is enough cold to swim in."
+},
+{
+"l": "4.6",
+"pt": "too / enough",
+"ok": "I'm not old enough to drive.",
+"bad": "I'm not enough old to drive."
+},
+{
+"l": "4.6",
+"pt": "too / enough",
+"ok": "We didn't have enough water.",
+"bad": "We didn't have water enough."
+}
 ]
 },
 "5": {
@@ -2445,6 +3235,97 @@ export const BOOK_DATA = {
 "hu": "magányos, egyéni",
 "l": "5.7",
 "c": "adj"
+},
+{
+"w": "academic",
+"hu": "tanulmányi, akadémiai",
+"l": "5.1",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "assessment",
+"hu": "értékelés, felmérés",
+"l": "5.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "compulsory",
+"hu": "kötelező",
+"l": "5.1",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "graduate",
+"hu": "diplomát szerez, végez",
+"l": "5.1",
+"c": "verb",
+"x": "booster"
+},
+{
+"w": "educational",
+"hu": "oktatási, tanulságos",
+"l": "5.1",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "memorise",
+"hu": "megjegyez, bemagol",
+"l": "5.1",
+"c": "verb",
+"x": "booster"
+},
+{
+"w": "optional",
+"hu": "választható",
+"l": "5.1",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "revision",
+"hu": "ismétlés (vizsgára)",
+"l": "5.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "take an interest in",
+"hu": "érdeklődni kezd valami iránt",
+"l": "5.5",
+"c": "phrase",
+"x": "booster"
+},
+{
+"w": "join in",
+"hu": "bekapcsolódik",
+"l": "5.5",
+"c": "phrasal verb",
+"x": "booster"
+},
+{
+"w": "sign up for",
+"hu": "jelentkezik, feliratkozik",
+"l": "5.5",
+"c": "phrasal verb",
+"x": "booster"
+},
+{
+"w": "do chores",
+"hu": "házimunkát végez",
+"l": "5.5",
+"c": "collocation",
+"x": "booster"
+},
+{
+"w": "help out",
+"hu": "besegít",
+"l": "5.5",
+"c": "phrasal verb",
+"x": "booster"
 }
 ],
 "jeopardy": [
@@ -2550,6 +3431,92 @@ export const BOOK_DATA = {
 "What will schools look like in 2050?",
 "Laptops or tablets for school?",
 "The most useful school subject"
+],
+"grammar": [
+{
+"l": "5.2",
+"pt": "be going to",
+"ok": "What are you going to do this weekend?",
+"bad": "What are you going to doing this weekend?"
+},
+{
+"l": "5.2",
+"pt": "be going to",
+"ok": "We aren't going to join the club.",
+"bad": "We don't going to join the club."
+},
+{
+"l": "5.2",
+"pt": "will (prediction)",
+"ok": "I think our team won't win the match.",
+"bad": "I think our team doesn't will win the match."
+},
+{
+"l": "5.2",
+"pt": "will (prediction)",
+"ok": "Don't worry, you won't fail the test.",
+"bad": "Don't worry, you willn't fail the test."
+},
+{
+"l": "5.2",
+"pt": "Present continuous for arrangements",
+"ok": "We're leaving at 7 a.m. tomorrow.",
+"bad": "We are leave at 7 a.m. tomorrow."
+},
+{
+"l": "5.2",
+"pt": "Present continuous for arrangements",
+"ok": "My aunt is coming to visit us on Sunday.",
+"bad": "My aunt will coming to visit us on Sunday."
+},
+{
+"l": "5.2",
+"pt": "Future forms",
+"ok": "Look at those clouds! It's going to rain.",
+"bad": "Look at those clouds! It rains."
+},
+{
+"l": "5.6",
+"pt": "First conditional",
+"ok": "If we recycle paper, plastic and glass, there will be less rubbish.",
+"bad": "If we will recycle paper, plastic and glass, there will be less rubbish."
+},
+{
+"l": "5.6",
+"pt": "First conditional",
+"ok": "I will miss my bus if I stay at school until 4 p.m.",
+"bad": "I miss my bus if I will stay at school until 4 p.m."
+},
+{
+"l": "5.6",
+"pt": "First conditional",
+"ok": "If you work hard, you will be successful.",
+"bad": "If you will work hard, you are successful."
+},
+{
+"l": "5.6",
+"pt": "First conditional",
+"ok": "If the students don't pay attention, they won't know what to study.",
+"bad": "If the students won't pay attention, they don't know what to study."
+},
+{
+"l": "5.6",
+"pt": "First conditional + unless",
+"ok": "We won't get to this cave unless we have a map.",
+"bad": "We won't get to this cave unless we won't have a map."
+},
+{
+"l": "5.6",
+"pt": "Zero conditional",
+"ok": "If you heat ice, it turns into water.",
+"bad": "If you will heat ice, it turns into water."
+},
+{
+"l": "5.6",
+"pt": "Zero conditional",
+"ok": "If you put water in the freezer, it freezes.",
+"bad": "If you put water in the freezer, it will freezes."
+}
 ]
 },
 "6": {
@@ -2898,6 +3865,125 @@ export const BOOK_DATA = {
 "hu": "rokon",
 "l": "6.5",
 "c": "noun"
+},
+{
+"w": "no pain, no gain",
+"hu": "munka nélkül nincs eredmény",
+"l": "6.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "I can hardly wait",
+"hu": "alig várom",
+"l": "6.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "to be honest",
+"hu": "őszintén szólva",
+"l": "6.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "no big deal",
+"hu": "semmi különös",
+"l": "6.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "get started",
+"hu": "belekezd",
+"l": "6.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "drop out",
+"hu": "kimarad (iskolából)",
+"l": "6.1",
+"c": "phrasal verb",
+"x": "booster"
+},
+{
+"w": "develop skills",
+"hu": "készségeket fejleszt",
+"l": "6.1",
+"c": "collocation",
+"x": "booster"
+},
+{
+"w": "keep in touch",
+"hu": "tartja a kapcsolatot",
+"l": "6.1",
+"c": "phrase",
+"x": "booster"
+},
+{
+"w": "do an apprenticeship",
+"hu": "tanoncként tanul ki egy szakmát",
+"l": "6.1",
+"c": "phrase",
+"x": "booster"
+},
+{
+"w": "achieve success",
+"hu": "sikert ér el",
+"l": "6.1",
+"c": "collocation",
+"x": "booster"
+},
+{
+"w": "volunteer",
+"hu": "önkénteskedik",
+"l": "6.1",
+"c": "verb",
+"x": "booster"
+},
+{
+"w": "depend on",
+"hu": "függ valakitől, számít rá",
+"l": "6.5",
+"c": "phrasal verb",
+"x": "booster"
+},
+{
+"w": "retire",
+"hu": "nyugdíjba megy",
+"l": "6.5",
+"c": "verb",
+"x": "booster"
+},
+{
+"w": "look up to",
+"hu": "felnéz valakire",
+"l": "6.5",
+"c": "phrasal verb",
+"x": "booster"
+},
+{
+"w": "get engaged",
+"hu": "eljegyzi egymást",
+"l": "6.5",
+"c": "phrase",
+"x": "booster"
+},
+{
+"w": "be expecting a baby",
+"hu": "babát vár",
+"l": "6.5",
+"c": "phrase",
+"x": "booster"
+},
+{
+"w": "get along with",
+"hu": "kijön valakivel",
+"l": "6.5",
+"c": "phrasal verb",
+"x": "booster"
 }
 ],
 "jeopardy": [
@@ -3003,6 +4089,92 @@ export const BOOK_DATA = {
 "Should teenagers have a part-time job or a bank account?",
 "Have you ever met someone famous?",
 "The best age to be"
+],
+"grammar": [
+{
+"l": "6.2",
+"pt": "Present perfect",
+"ok": "Marissa and Ian have just started their own business.",
+"bad": "Marissa and Ian have just start their own business."
+},
+{
+"l": "6.2",
+"pt": "Present perfect + yet",
+"ok": "Have you been to the post office yet?",
+"bad": "Have you been to the post office already yet?"
+},
+{
+"l": "6.2",
+"pt": "Present perfect + just",
+"ok": "Hannah has just applied to university.",
+"bad": "Hannah has applied just to university."
+},
+{
+"l": "6.2",
+"pt": "Present perfect + already",
+"ok": "I have already done a bungee jump.",
+"bad": "I have already did a bungee jump."
+},
+{
+"l": "6.2",
+"pt": "Present perfect + since",
+"ok": "We haven't seen her since Friday.",
+"bad": "We haven't seen her for Friday."
+},
+{
+"l": "6.2",
+"pt": "Present perfect + for",
+"ok": "Jack hasn't played volleyball for three weeks.",
+"bad": "Jack hasn't played volleyball since three weeks."
+},
+{
+"l": "6.2",
+"pt": "Present perfect + since",
+"ok": "I have wanted to be a teacher since I was a child.",
+"bad": "I want to be a teacher since I was a child."
+},
+{
+"l": "6.2",
+"pt": "Present perfect + ever",
+"ok": "Have you ever done a bungee jump?",
+"bad": "Did you ever done a bungee jump?"
+},
+{
+"l": "6.6",
+"pt": "Present perfect vs past simple",
+"ok": "I've never eaten sushi.",
+"bad": "I've never ate sushi."
+},
+{
+"l": "6.6",
+"pt": "Present perfect vs past simple",
+"ok": "We went to Spain last summer.",
+"bad": "We have gone to Spain last summer."
+},
+{
+"l": "6.6",
+"pt": "Present perfect vs past simple",
+"ok": "Have you ever been to London? – Yes, I went there in 2024.",
+"bad": "Have you ever been to London? – Yes, I have been there in 2024."
+},
+{
+"l": "6.6",
+"pt": "Present perfect vs past simple",
+"ok": "Who did you play with yesterday?",
+"bad": "Who have you played with yesterday?"
+},
+{
+"l": "6.6",
+"pt": "Present perfect vs past simple",
+"ok": "I have always wanted to go to Japan.",
+"bad": "I have always want to go to Japan."
+},
+{
+"l": "6.6",
+"pt": "Present perfect vs past simple",
+"ok": "We met them two years ago.",
+"bad": "We have met them two years ago."
+}
 ]
 },
 "7": {
@@ -3369,6 +4541,97 @@ export const BOOK_DATA = {
 "hu": "felfelé / lefelé görget",
 "l": "7.8",
 "c": "phrase"
+},
+{
+"w": "solar system",
+"hu": "naprendszer",
+"l": "7.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "satellite",
+"hu": "műhold",
+"l": "7.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "asteroid",
+"hu": "kisbolygó, aszteroida",
+"l": "7.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "space station",
+"hu": "űrállomás",
+"l": "7.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "universe",
+"hu": "világegyetem",
+"l": "7.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "launch",
+"hu": "fellő, felbocsát",
+"l": "7.1",
+"c": "verb",
+"x": "booster"
+},
+{
+"w": "orbit",
+"hu": "kering; pálya",
+"l": "7.1",
+"c": "verb",
+"x": "booster"
+},
+{
+"w": "space shuttle",
+"hu": "űrsikló",
+"l": "7.1",
+"c": "noun",
+"x": "booster"
+},
+{
+"w": "wearable",
+"hu": "viselhető",
+"l": "7.5",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "reliable",
+"hu": "megbízható",
+"l": "7.5",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "innovative",
+"hu": "újító, innovatív",
+"l": "7.5",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "portable",
+"hu": "hordozható",
+"l": "7.5",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "effective",
+"hu": "hatékony",
+"l": "7.5",
+"c": "adj",
+"x": "booster"
 }
 ],
 "jeopardy": [
@@ -3474,6 +4737,98 @@ export const BOOK_DATA = {
 "Is space exploration a waste of money?",
 "A TV show or website that teaches you something",
 "An argument in a team: how do you solve it?"
+],
+"grammar": [
+{
+"l": "7.2",
+"pt": "Second conditional",
+"ok": "If I had more time, I would ask him.",
+"bad": "If I would have more time, I would ask him."
+},
+{
+"l": "7.2",
+"pt": "Second conditional",
+"ok": "If we moved to another city, I would miss my friends.",
+"bad": "If we move to another city, I would miss my friends."
+},
+{
+"l": "7.2",
+"pt": "Second conditional",
+"ok": "I could lend you some money if I had some.",
+"bad": "I could lend you some money if I would have some."
+},
+{
+"l": "7.2",
+"pt": "Second conditional",
+"ok": "If he had a licence, he could drive.",
+"bad": "If he has a licence, he could drive."
+},
+{
+"l": "7.2",
+"pt": "Second conditional",
+"ok": "If it weren't rainy and cold, we wouldn't stay at home.",
+"bad": "If it isn't rainy and cold, we wouldn't stay at home."
+},
+{
+"l": "7.2",
+"pt": "Second conditional",
+"ok": "He would get good grades if he worked hard.",
+"bad": "He would get good grades if he would work hard."
+},
+{
+"l": "7.2",
+"pt": "Second conditional",
+"ok": "If I were you, I would apply.",
+"bad": "If I am you, I would apply."
+},
+{
+"l": "7.2",
+"pt": "unless",
+"ok": "Unless you hurry, you'll miss the bus.",
+"bad": "Unless you don't hurry, you'll miss the bus."
+},
+{
+"l": "7.6",
+"pt": "Past simple passive",
+"ok": "Computers were first bought by our school in 2001.",
+"bad": "Computers was first bought by our school in 2001."
+},
+{
+"l": "7.6",
+"pt": "Past simple passive",
+"ok": "The whole pizza was eaten by my brother.",
+"bad": "The whole pizza was ate by my brother."
+},
+{
+"l": "7.6",
+"pt": "Present simple passive",
+"ok": "Wooden furniture is produced by my dad's company.",
+"bad": "Wooden furniture is produce by my dad's company."
+},
+{
+"l": "7.6",
+"pt": "Present simple passive",
+"ok": "Piano lessons are given by Mrs Brown every Monday.",
+"bad": "Piano lessons are gave by Mrs Brown every Monday."
+},
+{
+"l": "7.6",
+"pt": "Past simple passive",
+"ok": "These jeans were designed by a famous actor.",
+"bad": "These jeans designed by a famous actor."
+},
+{
+"l": "7.6",
+"pt": "Past simple passive",
+"ok": "A few new roads were built last year.",
+"bad": "A few new roads were build last year."
+},
+{
+"l": "7.6",
+"pt": "Present simple passive",
+"ok": "Data from lots of sources is looked at by scientists.",
+"bad": "Data from lots of sources is looking at by scientists."
+}
 ]
 },
 "8": {
@@ -3792,6 +5147,76 @@ export const BOOK_DATA = {
 "hu": "elege van valamiből",
 "l": "8.7",
 "c": "phrase"
+},
+{
+"w": "I reckon",
+"hu": "szerintem",
+"l": "8.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "give it a go",
+"hu": "kipróbálja",
+"l": "8.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "at the end of the day",
+"hu": "végső soron",
+"l": "8.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "be such a pain",
+"hu": "nagyon idegesítő",
+"l": "8.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "isn't really my thing",
+"hu": "nem igazán az én világom",
+"l": "8.1",
+"c": "phrase",
+"x": "real"
+},
+{
+"w": "last-minute",
+"hu": "utolsó pillanatos",
+"l": "8.5",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "dull",
+"hu": "unalmas",
+"l": "8.5",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "sensible",
+"hu": "megfontolt, értelmes",
+"l": "8.5",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "honest",
+"hu": "őszinte",
+"l": "8.5",
+"c": "adj",
+"x": "booster"
+},
+{
+"w": "well-organised",
+"hu": "jól szervezett",
+"l": "8.5",
+"c": "adj",
+"x": "booster"
 }
 ],
 "jeopardy": [
@@ -3897,6 +5322,92 @@ export const BOOK_DATA = {
 "Working from home: pros and cons",
 "The best excuse you have ever heard (report it!)",
 "An office you would love to work in"
+],
+"grammar": [
+{
+"l": "8.2",
+"pt": "Past perfect",
+"ok": "When we arrived, the train had left.",
+"bad": "When we arrived, the train has left."
+},
+{
+"l": "8.2",
+"pt": "Past perfect",
+"ok": "He didn't get a good mark because he hadn't studied.",
+"bad": "He didn't get a good mark because he didn't studied."
+},
+{
+"l": "8.2",
+"pt": "Past perfect",
+"ok": "When she called, I had already heard the news.",
+"bad": "When she called, I had already hear the news."
+},
+{
+"l": "8.2",
+"pt": "Past perfect",
+"ok": "She answered after he had already sent three messages.",
+"bad": "She answered after he had already send three messages."
+},
+{
+"l": "8.2",
+"pt": "Past perfect",
+"ok": "I missed the class because I had forgotten my alarm.",
+"bad": "I missed the class because I have forgotten my alarm."
+},
+{
+"l": "8.2",
+"pt": "Past perfect",
+"ok": "There was no milk because we'd drunk it all for breakfast.",
+"bad": "There was no milk because we'd drank it all for breakfast."
+},
+{
+"l": "8.2",
+"pt": "Past perfect",
+"ok": "We were tired because we hadn't slept much.",
+"bad": "We were tired because we hadn't sleep much."
+},
+{
+"l": "8.6",
+"pt": "Reported speech",
+"ok": "He said he was looking for a computer store.",
+"bad": "He said he is looking for a computer store."
+},
+{
+"l": "8.6",
+"pt": "Reported speech",
+"ok": "They said that they had never been abroad.",
+"bad": "They said that they have never been abroad."
+},
+{
+"l": "8.6",
+"pt": "Reported speech",
+"ok": "He told me he had saved £100 in March.",
+"bad": "He said me he had saved £100 in March."
+},
+{
+"l": "8.6",
+"pt": "Reported speech",
+"ok": "He said he hadn't tried a vegan pizza yet.",
+"bad": "He said he didn't tried a vegan pizza yet."
+},
+{
+"l": "8.6",
+"pt": "Reported speech",
+"ok": "He said that he had seen Brittany the day before.",
+"bad": "He said that he had seen Brittany yesterday before."
+},
+{
+"l": "8.6",
+"pt": "Reported speech",
+"ok": "She said they were going to the cinema that week.",
+"bad": "She said they are going to the cinema this week."
+},
+{
+"l": "8.6",
+"pt": "said vs told",
+"ok": "She told us that the test was easy.",
+"bad": "She said us that the test was easy."
+}
 ]
 }
 }

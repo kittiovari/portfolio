@@ -12,6 +12,25 @@ const COLORS = [['Red', '#D2483E'], ['Blue', '#3D6FC4'], ['Green', '#3E9A5B'], [
 const SECONDS = 30
 const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || null
 
+const pick = (arr, n) => [...arr].sort(() => Math.random() - 0.5).slice(0, n)
+// „New mix”: a könyvi kategóriákból 3 véletlen + szókérdések (magyar → angol) + „Correct it!” a nyelvtani mondatbankból – minden játék más
+export function mixBoard(data) {
+  const book = pick([...new Set(data.jeopardy.map((q) => q.cat))], 3)
+  const out = data.jeopardy.filter((q) => book.includes(q.cat))
+  const core = data.words.filter((w) => !w.x)
+  const tiers = [core.filter((w) => !/\s/.test(w.w)), core.filter((w) => /\s/.test(w.w)), data.words.filter((w) => w.x)]
+  const used = new Set()
+  ;[100, 200, 300].forEach((pts, i) => {
+    const pool = (tiers[i].length ? tiers[i] : data.words).filter((w) => !used.has(w.w))
+    const w = pick(pool, 1)[0]
+    if (!w) return
+    used.add(w.w)
+    out.push({ cat: 'Say it in English', pts, q: `What’s the English for „${w.hu}”?`, a: w.w })
+  })
+  pick(data.grammar || [], 3).forEach((g, i) => out.push({ cat: 'Correct it!', pts: (i + 1) * 100, q: `Correct the mistake: “${g.bad}”`, a: g.ok }))
+  return out
+}
+
 const cache = {}
 function useGameData(n) {
   const [data, setData] = useState(() => (n != null ? cache[n] : null) || null)
@@ -47,7 +66,8 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
   const teamsNow = (source === 'saved' ? saved.map((g) => g.ids) : drawn).slice(0, 6)
     .map((ids, i) => ({ id: i, name: `Team ${COLORS[i][0]}`, color: COLORS[i][1], ids: ids.filter((id) => byId[id] && !isAbsent(doc, id, day)), score: 0 }))
 
-  const [game, setGame] = useState(null) // { teams, turn, done: Set, q: {cat, pts, ...}, ended }
+  const [set, setSet] = useState('mix') // book: a könyvi Jeopardy-sor · mix: minden játékra új tábla
+  const [game, setGame] = useState(null) // { teams, qs, turn, done, q: {cat, pts, ...}, ended }
 
   if (!game) {
     return (
@@ -60,7 +80,14 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
               <button key={n} className={`cr-tg__chip${unit === n ? ' is-on' : ''}${units.includes(n) ? '' : ' is-dim'}`} onClick={() => setUnit(n)}>{n}</button>
             ))}
           </div>
-          <p className="cr-tg__meta">{err || (data ? `${data.title} · ${[...new Set(data.jeopardy.map((q) => q.cat))].length} categories · ${data.jeopardy.length} questions` : 'Loading questions…')}</p>
+          <div className="cr-tg__row">
+            <span className="cr-tg__lbl">Questions</span>
+            <button className={`cr-tg__chip${set === 'mix' ? ' is-on' : ''}`} onClick={() => setSet('mix')}>New mix every game</button>
+            <button className={`cr-tg__chip${set === 'book' ? ' is-on' : ''}`} onClick={() => setSet('book')}>Unit questions only</button>
+          </div>
+          <p className="cr-tg__meta">{err || (!data ? 'Loading questions…' : !data.jeopardy.length ? 'No questions for this unit yet.'
+            : set === 'mix' ? `${data.title} · 3 random categories + “Say it in English” (${data.words.length} words) + “Correct it!” (${(data.grammar || []).length} sentences)`
+              : `${data.title} · ${[...new Set(data.jeopardy.map((q) => q.cat))].length} categories · ${data.jeopardy.length} questions`)}</p>
           <div className="cr-tg__row">
             <span className="cr-tg__lbl">Teams</span>
             {saved.length >= 2 && <button className={`cr-tg__chip${source === 'saved' ? ' is-on' : ''}`} onClick={() => setSource('saved')}>Today’s groups ({saved.length})</button>}
@@ -77,8 +104,8 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
               </div>
             ))}
           </div>
-          <button className="cr-tg__go" disabled={!data || teamsNow.length < 2}
-            onClick={() => setGame({ teams: teamsNow, turn: 0, done: {}, q: null, ended: false })}>Start the game</button>
+          <button className="cr-tg__go" disabled={!data?.jeopardy.length || teamsNow.length < 2}
+            onClick={() => setGame({ teams: teamsNow, qs: set === 'mix' ? mixBoard(data) : data.jeopardy, turn: 0, done: {}, q: null, ended: false })}>Start the game</button>
         </div>
       </FullScreen>
     )
@@ -87,11 +114,11 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
 }
 
 function Board({ data, game, setGame, byId, onWin, onClose }) {
-  const cats = [...new Set(data.jeopardy.map((q) => q.cat))]
-  const pts = [...new Set(data.jeopardy.map((q) => q.pts))].sort((a, b) => a - b)
-  const find = (c, p) => data.jeopardy.find((q) => q.cat === c && q.pts === p)
-  const { teams, turn, done, q } = game
-  const left = data.jeopardy.filter((x) => !done[`${x.cat}|${x.pts}`]).length
+  const { teams, turn, done, q, qs } = game
+  const cats = [...new Set(qs.map((x) => x.cat))]
+  const pts = [...new Set(qs.map((x) => x.pts))].sort((a, b) => a - b)
+  const find = (c, p) => qs.find((x) => x.cat === c && x.pts === p)
+  const left = qs.filter((x) => !done[`${x.cat}|${x.pts}`]).length
   const [given, setGiven] = useState(false)
 
   if (game.ended) {

@@ -151,10 +151,10 @@ export const CURRICULUM = Object.fromEntries(Object.entries(BOOK_DATA).map(([n, 
   return [n, { ...own, sections }]
 }))
 
-// a mini osztályjátékok adatai egy unithoz: szólista, Jeopardy-kérdések, beszédtémák
+// a mini osztályjátékok adatai egy unithoz: szólista, Jeopardy-kérdések, beszédtémák, nyelvtani mondatpárok
 export function gameData(n) {
   const b = BOOK_DATA[n]
-  return b ? { n: Number(n), title: b.title, words: b.words, jeopardy: b.jeopardy, topics: b.topics } : null
+  return b ? { n: Number(n), title: b.title, words: b.words, jeopardy: b.jeopardy, topics: b.topics, grammar: b.grammar } : null
 }
 
 // a unit neve alapján („Unit 4 – …”, „U4”, „4”) a tartalma; teacher: a tanári anyagok is
