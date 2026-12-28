@@ -1464,3 +1464,30 @@
 .cr-book__chip .cr-book__five { min-width: 1.15rem; height: 1.15rem; font-size: 0.72rem; border-radius: 5px; }
 .cr-book__rows li.is-bad .cr-book__chip { background: rgba(255, 255, 255, 0.7); }
 .cr-book__lanes small { flex-wrap: nowrap; white-space: nowrap; }
+/* szabálykönyv: a sárga lapok fokozatai egy órán belül – balról jobbra, egyre sötétebb */
+.cr-book__bad { display: grid; gap: 0.45rem; min-width: 0; }
+.cr-book__ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; counter-reset: none; }
+.cr-book__ladder li { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.15rem; padding: 0.55rem 0.4rem 0.6rem; border-radius: 14px; text-align: center;
+  background: color-mix(in srgb, #E9785A calc(var(--lv) * 14%), #FBF0EC); margin-top: calc((3 - var(--lv)) * 0.6rem); }
+.cr-book__ladder li + li::before { content: ''; position: absolute; left: -1.05rem; top: 50%; width: 1rem; height: 0.7rem; transform: translateY(-50%);
+  background: #B59AA7; clip-path: polygon(0 35%, 60% 35%, 60% 0, 100% 50%, 60% 100%, 60% 65%, 0 65%); }
+.cr-book__ladder small { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #8A3A28; }
+.cr-book__ladder b { font-size: 1.15rem; display: inline-flex; align-items: center; gap: 0.25rem; }
+.cr-book__ladder em { font-style: normal; font-size: 0.74rem; font-weight: 600; color: #5E3A33; background: rgba(255, 255, 255, 0.75); border-radius: 99px; padding: 0.05rem 0.5rem; }
+.cr-book__ladder li[style*="3"] small, .cr-book__ladder li[style*="3"] b, .cr-book__ladder li[style*="3"] em { color: #fff; }
+.cr-book__ladder li[style*="3"] em { background: rgba(0, 0, 0, 0.18); }
+.cr-book__rows--one { grid-template-columns: 1fr; }
+/* a tempó „max” sora teljes szélességben – nem lóg ki */
+.cr-book__lanes > div.is-max { grid-column: 1 / -1; }
+.cr-book__lanes > div { min-width: 0; }
+@media (max-width: 760px) { .cr-book__ladder { grid-template-columns: 1fr; gap: 0.9rem; } .cr-book__ladder li { margin-top: 0; } .cr-book__ladder li + li::before { left: 50%; top: -0.85rem; transform: translateX(-50%) rotate(90deg); } }
+/* lépcső: egyre magasabb és sötétebb lapok, alul egy vonalban */
+.cr-book__ladder { align-items: end; }
+.cr-book__ladder li { margin-top: 0; min-height: calc(5.2rem + var(--lv) * 1.3rem); align-content: center; }
+.cr-book__ladder li:nth-child(1) { background: #FBE6DE; }
+.cr-book__ladder li:nth-child(2) { background: #F4BFAA; }
+.cr-book__ladder li:nth-child(3) { background: #C9472C; }
+.cr-book__ladder li:nth-child(3) small, .cr-book__ladder li:nth-child(3) b, .cr-book__ladder li:nth-child(3) em { color: #fff; }
+.cr-book__ladder li + li::before { top: auto; bottom: 2.2rem; transform: none; }
+.cr-book__lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .cr-book__ladder li { min-height: 0; } .cr-book__ladder li + li::before { bottom: auto; } .cr-book__lanes { grid-template-columns: 1fr; } }

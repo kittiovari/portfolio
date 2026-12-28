@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, paceOf, lessonsLeftOf, EXCEL_STEP, fmtSteps } from './track.js'
-import { StarIcon, CardIcon, Stamp, MedalIcon, cityOf, raceOf, STATIONS } from './trackboard.jsx'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, paceOf, lessonsLeftOf, EXCEL_STEP, fmtSteps } from './track.js'
+import { CardIcon, Stamp, MedalIcon, cityOf, raceOf, STATIONS } from './trackboard.jsx'
 import { StarMark, SparkIcon, CrownIcon, TicketIcon, HwIcon, FreeHwIcon } from './trackicons.jsx'
 
 /*
@@ -62,12 +62,20 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
         <Row ic={<HwIcon state="missing" />} out="0" note="just counted" />
         <Row ic={<FreeHwIcon />} out="0" note="free homework" chips={[<>not done → <CardIcon className="cr-book__mini" /></>]} bad />
       </Group>
-      <Group label="Behaviour" tone="bad">
-        <Row ic={<Cards n={1} />} out="no 👍" note="1st card" chips={['in a lesson']} bad />
-        <Row ic={<Cards n={2} />} out={<>+ <FreeHwIcon className="cr-book__mini" /></>} note="2nd card" chips={['free homework']} bad />
-        <Row ic={<Cards n={3} />} out="❄ 0" note="3rd card" chips={['frozen + free homework']} bad />
-        <Row ic={<CardIcon />} out={<>×{CARD_PER_ONE} → <One /></>} note="all cards" chips={['add up']} bad />
-      </Group>
+      <section className="cr-book__group is-bad">
+        <h4 className="cr-book__label">Behaviour</h4>
+        <div className="cr-book__bad">
+          {/* egy órán belül fokozódik: 1. → 2. → 3. lap */}
+          <ol className="cr-book__ladder" aria-label="Yellow cards in one lesson">
+            <li style={{ '--lv': 1 }}><Cards n={1} /><small>1st card</small><b>no 👍</b></li>
+            <li style={{ '--lv': 2 }}><Cards n={2} /><small>2nd card</small><b>+ <FreeHwIcon className="cr-book__mini" /></b><em>free homework</em></li>
+            <li style={{ '--lv': 3 }}><Cards n={3} /><small>3rd card</small><b>❄ 0</b><em>frozen + free homework</em></li>
+          </ol>
+          <ul className="cr-book__rows cr-book__rows--one">
+            <Row ic={<CardIcon />} out={<>×{CARD_PER_ONE} → <One /></>} note="all cards add up" chips={['across lessons']} bad />
+          </ul>
+        </div>
+      </section>
       <Group label="Goals" tone="goal">
         <Row ic={metro ? <Stamp city={cityOf(1)} small /> : <MedalIcon race={raceOf(1)} className="cr-rules__medal cr-rules__medal--sm" />} out={<>{STEPS} = <Five /></>} note={goal} chips={['extra carries on']} />
         <Row ic={<TicketIcon on />} out={`−${QUIZ_STEPS}`} note="no mini test" />
