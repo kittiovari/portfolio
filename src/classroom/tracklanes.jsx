@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
-import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor } from './track.js'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps, trackFor, lineOf } from './track.js'
 import { STATIONS, MedalIcon, Stamp, cityOf, raceOf } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import { HoverInfo, TrackHistory } from './trackinfo.jsx'
@@ -169,13 +169,13 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, doc, m
           const pct = (Math.min(st.pos, STEPS) / STEPS) * 100
           const mark = (kind, x = {}) => !off && onMark(kind, [s.id], x)
           return (
-            <li key={s.id} className={`cr-lane ${off ? 'is-absent' : ''} ${sel ? 'is-selected' : ''}`}>
+            <li key={s.id} className={`cr-lane ${off ? 'is-absent' : ''} ${sel ? 'is-selected' : ''}`} style={metro ? { '--line': lineOf(st.run) } : undefined}>
               {!board && <label className="cr-lane__check">
                 <input type="checkbox" checked={sel} disabled={off} onChange={() => onToggle(s.id)} aria-label={`Select ${pickName(s, doc.students)}`} />
               </label>}
               <button type="button" className="cr-lane__who" onClick={() => onOpen?.(s)} disabled={board} title={board ? undefined : 'Open the student’s page'}>
                 <span className="cr-lane__name"><b>{pickName(s, doc.students)}</b>
-                  <small>{off ? 'absent' : <><span title={`${st.finishes} ${metro ? 'stamps' : 'medals'} so far`}>Level {st.run}</span>{st.jokers > 0 && <span className="cr-lane__jk" title={`Extra work jokers this ${'level'}: ${fmtSteps(st.jokers)} of ${JOKER_CAP}`}>{'\u00a0·\u00a0'}<SparkIcon on />{fmtSteps(st.jokers)}/{JOKER_CAP}</span>}</>}</small>
+                  <small>{off ? 'absent' : <><span className="cr-lane__lvl" title={`${st.finishes} ${metro ? 'stamps' : 'medals'} so far`}>Level {st.run}</span>{st.jokers > 0 && <span className="cr-lane__jk" title={`Extra work jokers this ${'level'}: ${fmtSteps(st.jokers)} of ${JOKER_CAP}`}>{'\u00a0·\u00a0'}<SparkIcon on />{fmtSteps(st.jokers)}/{JOKER_CAP}</span>}</>}</small>
                 </span>
               </button>
               <TrackCell className="cr-lane__track" pct={pct} fin={st.finishes} metro={metro} onClick={() => !off && !board && onToggle(s.id)}>

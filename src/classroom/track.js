@@ -354,3 +354,7 @@ export function trackFromPublic(pub) {
   }
   return map
 }
+
+// szintenként más metróvonal-szín (mint a valódi metróvonalaknál): 1 piros, 2 kék, 3 zöld, 4 sárga, 5 lila, 6 narancs…
+export const LEVEL_LINES = ['#D7322B', '#1F6FC5', '#2E9A4E', '#E0A820', '#8A4FB8', '#EE7A1A', '#1AA3A3', '#C94A8B']
+export const lineOf = (level) => LEVEL_LINES[(Math.max(1, level) - 1) % LEVEL_LINES.length]

@@ -1302,3 +1302,7 @@
 .cr-lcard .cr-tcard__title { overflow-wrap: anywhere; }
 /* a szerkesztőben a videó csak kis előnézet */
 .cr-prow .cr-res:has(.cr-res__yt) { width: min(320px, 100%); }
+/* szintenkénti vonalszín: a „Level N” a vonal színével jelölve */
+.cr-lanes--metro .cr-lane__lvl { display: inline-flex; align-items: center; gap: 0.3rem; }
+.cr-lanes--metro .cr-lane__lvl::before { content: ''; width: 0.95em; height: 0.36em; border-radius: 99px; background: var(--line); }
+.cr-lanes--metro .cr-lane .cr-lane__car { --c-stripe: var(--line); }
