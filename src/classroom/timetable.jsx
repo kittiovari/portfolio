@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Sheet, Icon } from './ui.jsx'
 import { BELLS, WEEKDAYS, uid } from './model.js'
 
 /*
@@ -87,14 +86,3 @@ export function TimetableGrid({ schedule, onToggle, others = [], ownLabel = '' }
   )
 }
 
-// Fejlécből nyíló, kiemelt tanári órarend
-export function TimetableSheet({ doc, update, cls, label, onClose }) {
-  const others = useOtherSchedules(cls)
-  const count = (doc.schedule || []).length + others.reduce((n, o) => n + o.schedule.length, 0)
-  return (
-    <Sheet title="My timetable" color="#E0B33A" icon={<Icon.clock />} onClose={onClose} wide className="cr-sheet--darktext cr-ttsheet">
-      <p className="cr-hint">All your classes in one week · <b>{count}</b> lesson{count === 1 ? '' : 's'} a week. {label ? <>You can edit <b>{label}</b> here; </> : null}the other classes are view only – open them to change their lessons.</p>
-      <TimetableGrid schedule={doc.schedule} onToggle={(d, p) => update((x) => toggleSlot(x, d, p))} others={others} ownLabel={label} />
-    </Sheet>
-  )
-}

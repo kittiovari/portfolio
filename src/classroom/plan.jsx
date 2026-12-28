@@ -807,13 +807,13 @@ function OrgPicker({ item, onChange }) {
 
 // ── Osztálybeállítások: heti órarend (csengetési rend alapján), rövidített napok, tanév rendje ──
 const SETTINGS_TABS = [
-  { id: 'timetable', label: 'Timetable' }, { id: 'calendar', label: 'Calendar' }, { id: 'units', label: 'Units' },
+  { id: 'calendar', label: 'Calendar' }, { id: 'units', label: 'Units' },
   { id: 'quizlet', label: 'Quizlet & tests' }, { id: 'access', label: 'Access' }, { id: 'data', label: 'Data' },
 ]
-export function ClassSettings({ doc, update, onClose, className = '', cls, onReload, meta, onClassesChanged, initialTab = 'timetable' }) {
+export function ClassSettings({ doc, update, onClose, className = '', cls, onReload, meta, onClassesChanged, initialTab = 'calendar' }) {
   const [tab, setTab] = useState(initialTab)
   const sched = doc.schedule || []
-  const others = useOtherSchedules(cls, tab === 'timetable')
+  const others = useOtherSchedules(cls, tab === 'calendar')
   const cal = doc.calendar || {}
   const setUnits = (fn) => update((d) => ({ ...d, units: fn(d.units || []) }))
   const setCal = (patch) => update((d) => ({ ...d, calendar: { ...(d.calendar || {}), ...(typeof patch === 'function' ? patch(d.calendar || {}) : patch) } }))
@@ -827,7 +827,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
       <div className="cr-seg cr-settings__tabs" role="tablist" aria-label="Settings">
         {SETTINGS_TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'is-active' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}
       </div>
-      {tab === 'timetable' && (<>
+      {tab === 'calendar' && (<>
       <h3 className="cr-settings__h">Weekly timetable <small className="cr-muted">· {count} lesson{count === 1 ? '' : 's'} a week</small></h3>
       <TimetableGrid schedule={sched} onToggle={(day, p) => update((d) => toggleSlot(d, day, p))} others={others} ownLabel={className} />
 
@@ -861,8 +861,6 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         <button className="cr-btn cr-btn--sm" type="submit" disabled={!histUntil}><Icon.plus />Add earlier timetable</button>
       </form>
 
-      </>)}
-      {tab === 'calendar' && (<>
       <h3 className="cr-settings__h">Shortened days <small className="cr-muted">· 35-minute lessons · shared by all classes</small></h3>
       <div className="cr-chiplist">
         {shortDays.map((d) => (

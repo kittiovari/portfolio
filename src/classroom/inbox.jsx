@@ -25,8 +25,6 @@ export function MailIcon({ className = '' }) {
 
 // tanári jelvény: a még el nem olvasott diák-üzenetek száma
 export const unreadFromStudents = (work) => Object.values(work || {}).reduce((n, w) => n + (w.msgs || []).filter((m) => m.from === 's' && !m.read).length, 0)
-// diák: a még el nem olvasott tanári válaszok
-export const unreadFromTeacher = (msgs) => (msgs || []).filter((m) => m.from === 't' && !m.read).length
 
 function Bubbles({ msgs, mine, theirName, onDelete }) {
   const end = useRef(null)
@@ -67,43 +65,6 @@ function Composer({ onSend, placeholder, busy, error }) {
   )
 }
 
-// ── Diák: a saját lapján (Messages fül) ──
-async function studentPost(cls, body) {
-  const res = await fetch(`/api/studentwork/${cls}`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-  const b = await res.json().catch(() => ({}))
-  if (!res.ok) throw Object.assign(new Error(b.error || res.status), { status: res.status })
-  return b
-}
-export function StudentMessages({ cls, code, me, onChange }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const msgs = me.msgs || []
-  // a fül megnyitásakor a tanári válaszok olvasottra
-  useEffect(() => {
-    if (!unreadFromTeacher(msgs)) return
-    studentPost(cls, { code, id: me.id, action: 'msgread' }).then((r) => onChange({ msgs: r.msgs })).catch(() => {})
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const send = async (text) => {
-    setBusy(true); setError('')
-    try {
-      const r = await studentPost(cls, { code, id: me.id, action: 'msg', text })
-      onChange({ msgs: r.msgs })
-      return true
-    } catch (e) {
-      setError(e.status === 429 ? 'Too many messages – try again later.' : 'Could not send – try again.')
-      return false
-    } finally { setBusy(false) }
-  }
-  return (
-    <section className="cr-msgs">
-      <p className="cr-msgs__note"><MailIcon className="cr-msgs__icon" /><span>Write to your teacher. <b>Only you and your teacher</b> can see this conversation.</span></p>
-      {msgs.length > 0
-        ? <Bubbles msgs={msgs} mine="s" theirName="Teacher" />
-        : <p className="cr-hint cr-hint--center">No messages yet – ask a question, share something, or say hello.</p>}
-      <Composer onSend={send} busy={busy} error={error} placeholder="Write your message…" />
-    </section>
-  )
-}
 
 // ── Tanár: postafiók ──
 export function InboxSheet({ doc, work, post, initialSid = null, onClose }) {

@@ -9,7 +9,6 @@ import { TargetModal, GroupEditor, AttendanceWizard } from '../classroom/Student
 import { RandomTool, GroupMakerTool } from '../classroom/tools.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
-import { TimetableSheet } from '../classroom/timetable.jsx'
 import { StepsRun, hasSteps } from '../classroom/steps.jsx'
 import { autoConnect } from '../classroom/spotify.js'
 import { useClassroom } from '../classroom/useClassroom.js'
@@ -380,11 +379,6 @@ export default function Classroom({ clsId = null }) {
               <Icon.eye /><span className="cr-more__label">Student view</span>
             </a>
           )}
-        {doc && (
-          <button className="cr-btn cr-btn--sm cr-ttbtn" onClick={() => setModal({ kind: 'timetable' })} title="My timetable – all classes in one week">
-            <Icon.clock /><span>Timetable</span>
-          </button>
-        )}
         <span className={`cr-status is-${status}`} role="status">
           {status === 'error' ? <button className="cr-link" onClick={retry}>{STATUS.error}</button> : STATUS[status]}
         </span>
@@ -392,7 +386,7 @@ export default function Classroom({ clsId = null }) {
           {muted ? <Icon.mute /> : <Icon.sound />}<span className="cr-more__label">{muted ? 'Sound off' : 'Sound on'}</span>
         </button>
         {doc && (
-          <button className="cr-iconbtn" onClick={() => setModal({ kind: 'settings' })} aria-label="Class settings" title="Class settings (timetable)">
+          <button className="cr-iconbtn" onClick={() => setModal({ kind: 'settings' })} aria-label="Class settings" title="Class settings">
             <Icon.gear /><span className="cr-more__label">Class settings</span>
           </button>
         )}
@@ -634,8 +628,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}
           onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} initialOpen={modal.open || null} onClose={closeModal} onOpenSettings={() => setModal({ kind: 'settings' })} />}
-        {modal?.kind === 'timetable' && <TimetableSheet key="timetable" doc={doc} update={update} cls={cls} label={meta?.label} onClose={closeModal} />}
-        {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} initialTab={modal.tab || 'timetable'} />}
+        {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} initialTab={modal.tab || 'calendar'} />}
         {modal?.kind === 'addclass' && <AddClassSheet key="addclass" taken={classList.map((c) => c.id)} onClose={closeModal} onAdded={async (id) => { await refreshClasses(); closeModal(); navigate(`/classroom/${id}`) }} />}
       </AnimatePresence>
 
