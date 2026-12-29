@@ -18,6 +18,7 @@ const API_ROUTES = [
   { re: /^\/api\/curriculum$/, fn: 'curriculum', keys: [] },
   { re: /^\/api\/actit$/, fn: 'actit', keys: [] },
   { re: /^\/api\/packfiles$/, fn: 'packfiles', keys: [] },
+  { re: /^\/api\/idiomlinks$/, fn: 'idiomlinks', keys: [] },
   { re: /^\/api\/schedules$/, fn: 'schedules', keys: [] },
   { re: /^\/api\/spotify$/, fn: 'spotify', keys: [] },
   { re: /^\/api\/classes$/, fn: 'classes', keys: [] },
