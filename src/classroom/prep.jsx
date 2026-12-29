@@ -4,6 +4,7 @@ import { Art } from './art.jsx'
 import { getPlan } from './model.js'
 import { unitOn } from './quizlet.js'
 import { UnitSlidesButton } from './slides.jsx'
+import { DossierButton, DossierSnips } from './dossier.jsx'
 import { LessonMethods } from './methodbank.jsx'
 import './prep.css'
 
@@ -176,6 +177,7 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
             {units.map((u) => <option key={u.n} value={u.n}>{u.n ? `Unit ${u.n}` : 'Intro'} · {u.title}</option>)}
           </select>
           {chipUnit && <UnitSlidesButton unit={chipUnit.n} />}
+          {chipUnit && <DossierButton unit={chipUnit.n} />}
           {chipUnit?.toc.map((t) => (
             <button key={t.code} type="button" className={`cr-prep__chip${codes.includes(t.code) ? ' is-on' : ''}${planned.includes(t.code) ? ' is-plan' : ''}`}
               title={`${t.skill} – ${t.title}${planned.includes(t.code) ? ' (this lesson)' : ''}`}
@@ -196,6 +198,7 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
               <UnitSlidesButton unit={x.u.n} lesson={x.code} label="Slides for this lesson" className="cr-prep__slides" />
             </div>
           ))}
+          {lessons[0]?.u && <DossierSnips unit={lessons[0].u.n} codes={codes} />}
           {update && <LessonMethods doc={doc} update={update} lessonKey={lessonKey} codes={codes} />}
           {['pron', 'text', 'idiom', 'name', 'culture'].map((t) => {
             const list = notes.filter((x) => x.t === t)
