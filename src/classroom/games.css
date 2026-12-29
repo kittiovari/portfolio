@@ -1,12 +1,3 @@
-/* 1. lépés: területválasztó lista (az eredeti stílus) */
-.cr-games__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-.cr-games__list button { width: 100%; display: flex; gap: 1rem; align-items: center; text-align: left; border: 0; border-radius: 16px; padding: 0.8rem 1rem; background: #F7F3F6; cursor: pointer; font: inherit; color: #241422; transition: background 0.15s; }
-.cr-games__list button:hover { background: #EFE7ED; }
-.cr-games__ic { flex: none; width: 52px; height: 52px; border-radius: 14px; background: color-mix(in srgb, var(--gc) 16%, #fff); display: grid; place-items: center; }
-.cr-games__ic svg.cr-art { width: 38px; height: 38px; vertical-align: top; }
-.cr-games__list b { display: block; font-size: 1.1rem; }
-.cr-games__list small { color: #6B5A69; }
-.cr-games__n { margin-left: auto; font-size: 1.6rem; color: #B9A9B6; }
 /* 2. lépés: a terület játékai teljes képernyőn */
 .cr-skg__wrap { width: min(1100px, 100%); display: flex; flex-direction: column; gap: 1.4rem; padding: 0 1rem; }
 .cr-full .cr-skg__back { align-self: flex-start; border: 0; border-radius: 999px; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 700; cursor: pointer; }
@@ -27,3 +18,16 @@
 .cr-full .cr-skg__grid button.is-soon { position: relative; cursor: default; opacity: 0.6; box-shadow: none; }
 .cr-full .cr-skg__grid button.is-soon:hover { transform: none; }
 .cr-skg__soon { position: absolute; top: 0.9rem; right: 0.9rem; background: #F4EEF2; color: #6B5A69; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 999px; padding: 0.25rem 0.7rem; }
+
+/* Class games: a területek kártyái */
+.cr-games__top { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; }
+.cr-games .cr-games__ic { background: color-mix(in srgb, var(--gc) 18%, #fff); }
+.cr-games__count { padding: 0.25rem 0.7rem; border-radius: 999px; background: #F4EEF2; color: #6B5A69; font-weight: 800; font-size: 0.85rem; }
+.cr-games__minis { display: flex; gap: 0.35rem; margin-top: auto; padding-top: 0.6rem; }
+.cr-games__minis svg.cr-art { width: 26px; height: 26px; padding: 3px; border-radius: 9px; background: #F7F3F6; vertical-align: top; }
+@media (max-width: 700px) {
+  .cr-games .cr-skg__head { padding-right: 3.2rem; gap: 0.8rem; }
+  .cr-games .cr-skg__art { width: 64px; height: 64px; border-radius: 20px; }
+  .cr-games .cr-skg__art svg.cr-art { width: 46px; height: 46px; }
+  .cr-games .cr-skg__head p { font-size: 1rem; }
+}

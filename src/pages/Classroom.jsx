@@ -10,7 +10,7 @@ import { RandomTool, GroupMakerTool } from '../classroom/tools.jsx'
 import { TeamGameTool } from '../classroom/teamgame.jsx'
 import { SpeakingTool } from '../classroom/speaking.jsx'
 import { CorrectMeTool } from '../classroom/correctme.jsx'
-import { GamesMenu, SkillGames, gameLabel } from '../classroom/games.jsx'
+import { GamesMenu, SkillGames, gameLabel, gameSkill, skillLabel } from '../classroom/games.jsx'
 import { GameSave } from '../classroom/gamesave.jsx'
 import { GameEnv } from '../classroom/teamscore.jsx'
 import { WordScreenTool } from '../classroom/wordscreen.jsx'
@@ -624,7 +624,8 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'skill' && <SkillGames key={`skill-${modal.skill}`} skill={modal.skill} onClose={closeModal} onBack={() => setModal({ kind: 'games' })} onPlay={(g) => setModal({ kind: 'tool', id: g.tool, mode: g.mode, skill: modal.skill })} />}
         {modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && (
           <GameSave key={`save-${modal.id}-${modal.mode || ''}-${modal.itemId || ''}`} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)}
-            itemId={modal.itemId || null} saved={modal.saved || null} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}>
+            itemId={modal.itemId || null} saved={modal.saved || null} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}
+            onBack={() => setModal({ kind: 'skill', skill: modal.skill || gameSkill(modal.id, modal.mode) })} backLabel={skillLabel(modal.skill || gameSkill(modal.id, modal.mode))}>
           <GameEnv.Provider value={{ doc, update, lesson: markLesson }}>
           {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}
           {modal?.kind === 'tool' && modal.id === 'act' && <ActItOut doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}

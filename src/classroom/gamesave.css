@@ -1,5 +1,5 @@
 /* „Save to plan” – a játékok bal felső sarkában */
-.cr-gsave { position: fixed; top: 14px; left: 16px; z-index: 1120; font-family: var(--font-body, 'Inter', sans-serif); }
+.cr-gsave { position: fixed; top: 14px; left: 16px; z-index: 1120; display: flex; gap: 0.5rem; align-items: flex-start; font-family: var(--font-body, 'Inter', sans-serif); }
 .cr-gsave__btn { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; border-radius: 999px; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
 .cr-gsave__btn:hover, .cr-gsave__btn[aria-expanded="true"] { background: rgba(0, 0, 0, 0.34); }
 .cr-gsave__btn svg { width: 18px; height: 18px; }
@@ -19,3 +19,6 @@
 @media (max-width: 700px) {
   body:has(.cr-gsave) .cr-sheet__hero { padding-top: 3.6rem; }
 }
+.cr-gsave__save { position: relative; }
+.cr-gsave .cr-gsave__btn { color: #fff; font-weight: 700; font-family: var(--font-body, 'Inter', sans-serif); }
+.cr-gsave .cr-gsave__back svg { width: 16px; height: 16px; }

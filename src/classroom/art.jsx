@@ -358,6 +358,19 @@ export const ART = {
       <path d="M30 18.5l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill={C.gold} strokeWidth="0.9" />
     </>
   ),
+  // Quiz builder: dolgozatlap pipákkal, ceruzával és csillaggal
+  quiz: (
+    <>
+      <rect x="5" y="6" width="22" height="29" rx="3" fill={C.paper} />
+      <path d="M9 13l1.8 1.8L14 11.5M9 20l1.8 1.8L14 18.5" stroke={C.green} strokeWidth="2" />
+      <path d="M17 13.4h6M17 20.4h5" strokeWidth="1.3" opacity=".55" />
+      <path d="M9.6 26.4l3 3M12.6 26.4l-3 3" stroke={C.red} strokeWidth="1.8" />
+      <path d="M17 28h4" strokeWidth="1.3" opacity=".55" />
+      <path d="M31.5 13.5l3 3-10.5 10.5-4.2 1.2 1.2-4.2z" fill={C.butter} />
+      <path d="M29.4 15.6l3 3" />
+      <path d="M33 4.2l.9 2 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z" fill={C.gold} strokeWidth="1.2" />
+    </>
+  ),
   // Act it out: két színházi maszk (vidám és szomorú)
   act: (
     <>

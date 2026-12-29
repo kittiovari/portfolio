@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { FullScreen, Sheet } from './ui.jsx'
+import { FullScreen } from './ui.jsx'
 import { Art } from './art.jsx'
 import { tagOf } from './model.js'
 import './games.css'
@@ -48,21 +48,41 @@ const SKILLS = [
   { id: 'pronunciation', art: 'pronunciation', sub: 'Sounds and stress' },
 ].map((s) => ({ ...s, ...tagOf(s.id), games: GAMES.filter((g) => g.skills.includes(s.id)) })).filter((s) => s.games.length)
 
+// a játék területe (a „‹ Games” gombhoz): az első terület, amelyikben szerepel
+export const gameSkill = (tool, mode) => (GAMES.find((g) => g.tool === tool && (g.mode || null) === (mode || null)) || GAMES.find((g) => g.tool === tool))?.skills[0] || SKILLS[0].id
+
+export const skillLabel = (id) => SKILLS.find((x) => x.id === id)?.label || 'Games'
+
+// teljes képernyő: a területek nagy, illusztrált kártyákon (ugyanaz a stílus, mint a terület játékainál)
 export function GamesMenu({ onPick, onClose }) {
   return (
-    <Sheet title="Class games" color="#2A2350" onClose={onClose} className="cr-games">
-      <ul className="cr-games__list">
-        {SKILLS.map((s) => (
-          <li key={s.id}>
-            <button type="button" onClick={() => onPick(s.id)} style={{ '--gc': s.color }}>
-              <span className="cr-games__ic"><Art name={s.art} className="cr-art" /></span>
-              <span><b>{s.label}</b><small>{s.sub} · {s.games.filter((g) => !g.soon).length} game{s.games.filter((g) => !g.soon).length === 1 ? '' : 's'}</small></span>
-              <span className="cr-games__n" aria-hidden>›</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </Sheet>
+    <FullScreen color="#2A2350" onClose={onClose} className="cr-skg cr-games">
+      <div className="cr-skg__wrap">
+        <header className="cr-skg__head">
+          <motion.span className="cr-skg__art" initial={{ scale: 0.6, rotate: -12 }} animate={{ scale: 1, rotate: -6 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}><Art name="trophy" className="cr-art" /></motion.span>
+          <div><h2>Class games</h2><p>Pick a skill – then a game for the board</p></div>
+        </header>
+        <ul className="cr-skg__grid cr-games__list">
+          {SKILLS.map((s, i) => {
+            const n = s.games.filter((g) => !g.soon).length
+            const arts = [...new Set(s.games.filter((g) => !g.soon).map((g) => g.art))].filter((a) => a !== s.art).slice(0, 5)
+            return (
+              <motion.li key={s.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 + i * 0.05 }}>
+                <motion.button type="button" onClick={() => onPick(s.id)} style={{ '--gc': s.color }} whileHover="hover" whileTap={{ scale: 0.97 }}>
+                  <span className="cr-games__top">
+                    <motion.span className="cr-skg__gart cr-games__ic" variants={{ hover: { rotate: [0, -8, 6, 0], scale: 1.1, transition: { duration: 0.45 } } }}><Art name={s.art} className="cr-art" /></motion.span>
+                    <span className="cr-games__count">{n} game{n === 1 ? '' : 's'}</span>
+                  </span>
+                  <b>{s.label}</b>
+                  <small>{s.sub}</small>
+                  {arts.length > 0 && <span className="cr-games__minis" aria-hidden>{arts.map((a) => <Art key={a} name={a} className="cr-art" />)}</span>}
+                </motion.button>
+              </motion.li>
+            )
+          })}
+        </ul>
+      </div>
+    </FullScreen>
   )
 }
 
