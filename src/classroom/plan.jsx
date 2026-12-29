@@ -1,3 +1,4 @@
+import { currentUnit } from './teamscore.jsx'
 import { useEffect, useRef, useState } from 'react'
 import LessonCalendar from './lessoncal.jsx'
 import { createPortal } from 'react-dom'
@@ -1307,7 +1308,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
       {bankOpen && <BankSheet doc={doc} update={update} lessonKey={key} onClose={() => setBankOpen(false)} />}
       {quizOpen && (
         <GameSave key={`quiz-${quizOpen.itemId || ''}`} doc={doc} update={update} lessonKey={key} itemId={quizOpen.itemId || null} saved={quizOpen.saved || null} tool="quiz" label={(m, st) => st.quiz?.name || `${st.kind || 'Vocabulary'} quiz`}>
-          <QuizBuilder doc={doc} update={update} lessonKey={key} unitNow={Number(String(unitOn(doc, String(key || '').slice(0, 10))?.name || '').match(/\d+/)?.[0]) || null} onClose={() => setQuizOpen(false)} />
+          <QuizBuilder doc={doc} update={update} lessonKey={key} unitNow={currentUnit(doc, String(key || '').slice(0, 10), key)} onClose={() => setQuizOpen(false)} />
         </GameSave>
       )}
       {prepOpen && key && <PrepSheet doc={doc} lessonKey={key} onClose={() => setPrepOpen(false)} />}

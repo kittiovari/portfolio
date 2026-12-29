@@ -130,3 +130,36 @@
 .cr-ws__title svg.cr-art { width: 56px; height: 56px; background: #fff; border-radius: 18px; padding: 6px; transform: rotate(-6deg); }
 .cr-ws__round { font-family: var(--font-body, inherit); font-size: 0.9rem; font-weight: 800; background: rgba(0, 0, 0, 0.22); border-radius: 999px; padding: 0.2rem 0.8rem; }
 .cr-ws__take::before { content: 'Take'; align-self: center; padding: 0 0.5rem 0 0.7rem; font-weight: 700; font-size: 0.92rem; opacity: 0.8; }
+/* Kim's game: az eltűnt szó helye ugyanakkora marad */
+.cr-ws__kim li { position: relative; }
+.cr-ws__kim li .is-hid { visibility: hidden; }
+.cr-ws__q { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.3em; color: #FFD25A; }
+
+/* Hangman */
+.cr-hm { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: clamp(1rem, 3vw, 3rem); align-items: center; width: min(1200px, 100%); margin: auto 0; }
+.cr-hm__fig { background: #fff; border-radius: 28px; padding: 1rem; aspect-ratio: 1 / 1.1; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); position: relative; }
+.cr-hm__fig svg { width: 100%; height: 100%; display: block; }
+.cr-hm__fig .gal { stroke: #6B4A2B; stroke-width: 7; stroke-linecap: round; fill: none; }
+.cr-hm__fig .man { stroke: #22202A; stroke-width: 6; stroke-linecap: round; fill: none; }
+.cr-hm__fig .face { fill: #22202A; }
+.cr-hm__left { position: absolute; top: 0.7rem; right: 0.9rem; font-weight: 800; color: #22202A; background: #FFD25A; border-radius: 999px; padding: 0.15rem 0.7rem; font-size: 0.95rem; }
+.cr-hm__main { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
+.cr-hm__word { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem 1.6rem; margin: 0; }
+.cr-hm__word > span { display: flex; gap: 0.4rem; }
+.cr-hm__word i { width: clamp(2.2rem, 4.2vw, 3.6rem); height: clamp(2.8rem, 5.4vw, 4.4rem); border-bottom: 5px solid #fff; display: grid; place-items: end center; font-style: normal; font-family: var(--font-heading); font-weight: 800; font-size: clamp(1.9rem, 4vw, 3.3rem); text-transform: uppercase; line-height: 1; padding-bottom: 0.1rem; }
+.cr-hm__word i.is-sym { border-bottom-color: transparent; width: auto; }
+.cr-hm__word i.is-miss { color: #FFB3A8; }
+.cr-hm__keys { display: grid; grid-template-columns: repeat(13, 1fr); gap: 0.35rem; width: min(760px, 100%); }
+.cr-full .cr-hm__keys button { border: 0; border-radius: 12px; aspect-ratio: 1; background: #fff; color: #22202A; font-family: var(--font-heading); font-weight: 800; font-size: clamp(1rem, 1.8vw, 1.45rem); cursor: pointer; text-transform: uppercase; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18); transition: transform 0.12s; }
+.cr-full .cr-hm__keys button:hover:not(:disabled) { transform: translateY(-2px); }
+.cr-full .cr-hm__keys button.is-hit { background: #7FD49B; color: #fff; box-shadow: none; }
+.cr-full .cr-hm__keys button.is-miss { background: rgba(255, 255, 255, 0.18); color: rgba(255, 255, 255, 0.55); box-shadow: none; text-decoration: line-through; }
+.cr-full .cr-hm__keys button:disabled { cursor: default; }
+.cr-hm__end { margin: 0; font-family: var(--font-heading); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.cr-hm__end.is-win { color: #FFD25A; }
+@media (max-width: 760px) { .cr-hm { grid-template-columns: 1fr; } .cr-hm__fig { width: 200px; margin: 0 auto; } }
+
+/* Hot seat: a következő szó lefordítva, amíg az új játékos leül */
+.cr-ws__flip { position: relative; min-height: clamp(7rem, 16vw, 11rem); display: grid; place-items: center; }
+.cr-ws__back { width: min(520px, 80vw); height: clamp(7rem, 16vw, 11rem); border-radius: 26px; background: repeating-linear-gradient(45deg, rgba(255,255,255,0.16) 0 18px, rgba(255,255,255,0.08) 18px 36px); border: 4px solid rgba(255, 255, 255, 0.55); display: grid; place-items: center; color: #fff; font-family: var(--font-heading); font-weight: 800; font-size: clamp(1.4rem, 2.6vw, 2rem); }
+.cr-ws__turn { margin-bottom: -0.4rem; }

@@ -18,3 +18,70 @@
 .cr-full .cr-ts__cols button { border: 0; background: #fff; border-radius: 999px; padding: 0.15rem 0.6rem 0.15rem 0.2rem; display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #22202A; }
 .cr-ts__cols .cr-avatar { width: 24px; height: 24px; }
 .cr-ts__row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
+.cr-ts__note { margin: 0.6rem 0 0; font-size: 0.8rem; color: #77727F; }
+.cr-ts__team.is-turn b { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--tc); }
+.cr-ts__turn { display: inline-block; align-self: center; margin: 0 auto 0.6rem; padding: 0.35rem 1rem; border-radius: 999px; background: var(--tc); color: #fff; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
+.cr-ts__hint { font-size: 0.85rem; opacity: 0.75; }
+.cr-ts__mini { display: inline-flex; align-items: center; gap: 2px; background: var(--tc); border-radius: 999px; padding: 0.2rem 0.55rem 0.2rem 0.3rem; flex-wrap: wrap; max-width: 26rem; }
+.cr-ts__mini b { color: #fff; font-size: 0.85rem; margin: 0 0.35rem 0 0.25rem; white-space: nowrap; }
+.cr-ts__mini svg.cr-avatar { width: 26px; height: 26px; }
+
+/* ── Osztályjátékok telefonon / keskeny ablakban ── */
+@media (max-width: 700px) {
+  /* a felső „Save to plan” és a bezáró gomb ne takarja a tartalmat; alul helyet hagyunk a pontozónak */
+  body .cr-full.cr-cm, body .cr-full.cr-ws, body .cr-full.cr-sp, body .cr-full.cr-qpj { padding-top: 4.2rem; padding-bottom: 7.5rem; }
+  .cr-gsave { top: 12px; left: 12px; }
+  .cr-gsave__btn { padding: 0.45rem 0.8rem; font-size: 0.85rem; }
+  /* pontozó: kisebb, tördelhető, a képernyőn belül */
+  .cr-ts__open, .cr-ts__bar, .cr-ts__sheet { left: 0.6rem; bottom: 0.6rem; }
+  .cr-ts__bar { right: 0.6rem; flex-wrap: wrap; justify-content: center; gap: 0.3rem; border-radius: 22px; padding: 0.3rem; }
+  .cr-ts__team b { padding: 0.2rem 0.55rem; font-size: 0.9rem; }
+  .cr-full .cr-ts__team button { width: 1.8rem; height: 1.8rem; }
+  .cr-full .cr-ts__go, .cr-full .cr-ts__ghost { padding: 0.4rem 0.75rem; font-size: 0.85rem; }
+  .cr-ts__sheet { right: 0.6rem; width: auto; max-height: calc(100dvh - 5rem); overflow-y: auto; }
+  .cr-ts__cols { grid-template-columns: 1fr; }
+  .cr-ts__mini { max-width: 100%; }
+  /* játékválasztó fülek: egy sorban, vízszintesen görgethetők */
+  .cr-full .cr-ws__modes, .cr-full .cr-sp__modes { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; margin-right: 0; justify-content: flex-start; scrollbar-width: none; flex: none; }
+  .cr-full .cr-ws__modes button, .cr-full .cr-sp__modes button { white-space: nowrap; flex: none; padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+  /* Anagrams / Gapped words: két oszlop, a szó egyben marad */
+  .cr-full .cr-ws__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .cr-full .cr-ws__grid b { font-size: clamp(1rem, 5.4vw, 1.5rem) !important; letter-spacing: 0.04em; }
+  .cr-full .cr-ws__gap { gap: 0.2rem 0.5rem; }
+  .cr-full .cr-ws__gapword { display: inline-flex; flex-wrap: nowrap; }
+  .cr-full.cr-ws .cr-ws__gap .cr-ws__l { font-size: clamp(0.85rem, 3.8vw, 1.2rem); }
+  .cr-full .cr-ws__title { font-size: 1.35rem; }
+  .cr-full .cr-ws__lead { font-size: 1.1rem; }
+  .cr-full .cr-ws__hints { font-size: 1rem; }
+  .cr-full .cr-ws__kim { gap: 0.45rem; }
+  .cr-full .cr-ws__kim li { font-size: 1.25rem; padding: 0.5rem 0.9rem; min-width: 0; }
+  .cr-full .cr-ws__big { font-size: clamp(2rem, 11vw, 3rem); }
+  .cr-full .cr-ws .cr-ws__go, .cr-full.cr-ws .cr-ws__go { font-size: 1.05rem; padding: 0.75rem 1.4rem; }
+  /* Hangman: a rajz kisebb, a billentyűzet 7 oszlopban */
+  .cr-full .cr-hm { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  .cr-full .cr-hm__fig { width: 140px; margin: 0 auto; padding: 0.4rem; border-radius: 20px; }
+  .cr-full .cr-hm__main { min-width: 0; }
+  .cr-full .cr-hm__keys { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.3rem; width: 100%; }
+  .cr-full .cr-hm__keys button { font-size: 1.05rem; border-radius: 10px; }
+  .cr-full .cr-hm__word { gap: 0.4rem 1rem; }
+  .cr-full .cr-hm__word i { width: clamp(1.4rem, 7vw, 2.2rem); height: 2.4rem; font-size: 1.6rem; border-bottom-width: 4px; }
+  /* közös szöveges játékok */
+  .cr-full .cr-cm__setup { width: 100%; }
+  .cr-full .cr-cm__sent, .cr-full .cr-tf__st { font-size: clamp(1.3rem, 6.5vw, 1.9rem); padding: 0.8rem 1rem; }
+  .cr-full .cr-tx__line button, .cr-full .cr-tx__tiles button { font-size: clamp(1.05rem, 5.6vw, 1.6rem); padding: 0.35rem 0.75rem; border-radius: 14px; }
+  .cr-tx__line { min-height: 3.4rem; gap: 0.4rem; padding: 0.5rem; }
+  .cr-full .cr-tx__paper { font-size: 1.05rem; padding: 1rem; }
+  .cr-full .cr-tf__btn { padding: 0.8rem 1.5rem; font-size: 1.3rem; }
+  .cr-full .cr-cm__vote { padding: 0.5rem 1.3rem; font-size: 2.2rem; }
+  .cr-ts__turn { font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .cr-scan__clue > div { padding: 0.7rem 1rem; }
+  .cr-full .cr-tx__cols { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0.4rem; }
+  .cr-full .cr-tx__cols > div { padding: 0.5rem 0.3rem; min-height: 8rem; border-radius: 16px; }
+  .cr-full .cr-tx__cols li { font-size: 0.95rem; }
+  .cr-full .cr-tx__pat { padding: 0.35rem 0.5rem; }
+  .cr-full .cr-tx__dots i { width: 11px; height: 11px; border-width: 2px; }
+  .cr-full .cr-tx__dots i.is-big { width: 20px; height: 20px; }
+  .cr-full .cr-sc__opts > button, .cr-full .cr-sc__pair > button { padding: 0.6rem 1rem; min-width: 0; }
+  .cr-full .cr-sc__opts .cr-ipa { font-size: 1.8rem; }
+  .cr-full .cr-sc__pair b { font-size: 2rem; }
+}
