@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Avatar, { AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
+import { logoutAll } from '../lib/unlock.js'
 import { AvatarEditor } from './StudentModal.jsx'
 import { sortStudents, lessonLabel, nameOf, tagOf } from './model.js'
 import { PlanTimeline, Resource, XT_AREAS } from './plan.jsx'
@@ -159,6 +160,7 @@ export default function ClassBoard({ cls }) {
       <AvatarThemeContext.Provider value={data.avatarTheme || 'monsters'}>
       <div className="cr cr-board cr-sh">
         <section className="cr-sh__signin">
+          <button type="button" className="cr-logout" onClick={logoutAll}><Icon.logout />Log out</button>
           <h2>Who are you?</h2>
           <p className="cr-muted">Tap your avatar, then type your personal code.</p>
           {!students.length ? <p className="cr-hint cr-hint--center">Your class will appear here soon.</p> : (
@@ -211,7 +213,8 @@ export default function ClassBoard({ cls }) {
         </span>
         <h2>Hi, {nameOf(meStudent || {})}!</h2>
         <span className="cr-spacer" />
-        <button className="cr-link" onClick={signOut}>Not you? Sign out</button>
+        <button className="cr-link" onClick={signOut}>Not you? Switch</button>
+        <button type="button" className="cr-logout" onClick={logoutAll}><Icon.logout />Log out</button>
       </header>
 
       {data.unitNow && <UnitBar unit={data.unitNow} info={data.unitNow.info} current={String(latest?.title || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''} />}

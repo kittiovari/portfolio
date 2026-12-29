@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import Avatar, { AvatarThemeContext } from '../classroom/Avatar.jsx'
 import { Icon, play, isMuted, setMuted } from '../classroom/ui.jsx'
 import { ErrorState } from '../classroom/ErrorState.jsx'
-import { classSlugOf } from '../lib/unlock.js'
+import { classSlugOf, logoutAll } from '../lib/unlock.js'
 import { TargetModal, GroupEditor, AttendanceWizard } from '../classroom/StudentModal.jsx'
 import { RandomTool, GroupMakerTool } from '../classroom/tools.jsx'
 import { TeamGameTool } from '../classroom/teamgame.jsx'
@@ -393,6 +393,9 @@ export default function Classroom({ clsId = null }) {
             <Icon.gear /><span className="cr-more__label">Class settings</span>
           </button>
         )}
+        <button className="cr-iconbtn" onClick={logoutAll} aria-label="Log out" title="Log out">
+          <Icon.logout /><span className="cr-more__label">Log out</span>
+        </button>
           </div>
         </div>
       </div>

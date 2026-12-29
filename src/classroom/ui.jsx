@@ -116,6 +116,7 @@ const svg = (d, extra) => (props) => (
 
 export const Icon = {
   close: svg('M6 6l12 12M18 6L6 18'),
+  logout: svg('M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9'),
   back: svg('M15 18l-6-6 6-6'),
   plus: svg('M12 5v14M5 12h14'),
   grid: svg(<><circle cx="6" cy="6" r="1.4" /><circle cx="12" cy="6" r="1.4" /><circle cx="18" cy="6" r="1.4" /><circle cx="6" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="18" cy="12" r="1.4" /><circle cx="6" cy="18" r="1.4" /><circle cx="12" cy="18" r="1.4" /><circle cx="18" cy="18" r="1.4" /></>),

@@ -128,6 +128,22 @@ export async function logoutArea(area) {
   } catch { /* a süti 7 nap után úgyis lejár */ }
 }
 
+// Kijelentkezés MINDEN területről (tanári és diák nézet „Log out” gombja), utána a nyitóoldal
+export async function logoutAll() {
+  known.clear()
+  emit()
+  try { Object.keys(sessionStorage).filter((k) => k.startsWith('kp-code-')).forEach((k) => sessionStorage.removeItem(k)) } catch { /* */ }
+  try {
+    await fetch('/api/session', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ logout: true }),
+    })
+  } catch { /* a süti 7 nap után úgyis lejár */ }
+  window.location.assign('/')
+}
+
 // Védett tartalom lekérése. { status: 200, data } | { status: 401 } | { status: 0 }
 export async function fetchContent(area) {
   try {
