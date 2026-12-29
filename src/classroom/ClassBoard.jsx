@@ -221,7 +221,7 @@ export default function ClassBoard({ cls }) {
       <div className="cr-sh__details">
         <MyJourney doc={myDoc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} noLine />
         <LessonLog st={st} />
-        <TestResults results={me.results || []} extras={[...myExtras, ...openExtras].filter(notDone)} onOpen={(x) => setTask({ item: x.item, taskId: x.taskId })} />
+        {(me.results || []).length > 0 && <TestResults results={me.results || []} extras={[...myExtras, ...openExtras].filter(notDone)} onOpen={(x) => setTask({ item: x.item, taskId: x.taskId })} />}
         <nav className="cr-seg cr-seg--mine" aria-label="More">
           {[['passport', metro ? 'Passport' : 'Medals'], ...(myExtras.length ? [['tasks', 'My extra tasks']] : []), ['privileges', 'Privileges']].map(([id, label]) => (
             <button key={id} type="button" aria-pressed={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab((t) => (t === id ? null : id))}>{label}
