@@ -167,21 +167,21 @@ export function IdiomPrep({ doc, update, lessonKey, unit }) {
 // ── kivetítés: először csak a kép és egy kérdés (tippelés), kattintásra a jobb oldalon a kifejezés, jelentés, példa, magyar ──
 export function IdiomScreen({ x, link, noPic = false, onClose, onShown }) {
   const [step, setStep] = useState(0)
-  const [left, setLeft] = useState(60)
-  useEffect(() => { const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000); return () => clearInterval(t) }, [])
   const next = () => { if (step === 0) { setStep(1); onShown?.() } }
   return (
-    <FullScreen color="#3B5B8C" onClose={onClose} className="cr-idscreen">
+    <FullScreen color="#FFF4DE" onClose={onClose} className="cr-idscreen">
       <div className="cr-idscreen__wrap" onClick={next} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') next() }}>
+        <svg className="cr-idscreen__deco" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="1320" cy="160" r="180" fill="#FDE3EA" /><circle cx="80" cy="820" r="220" fill="#E3EEFB" /><circle cx="1380" cy="860" r="140" fill="#E4F2E2" />
+          <g fill="#FFD25A" stroke="#241422" strokeWidth="2.4" strokeLinejoin="round"><path d="M1180 92l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" /><path d="M640 70l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" /><path d="M60 330l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" /></g>
+          <g fill="none" stroke="#C3B0EA" strokeWidth="5" strokeLinecap="round"><path d="M1240 760q30 -30 60 0t60 0" /><path d="M700 840q24 -24 48 0t48 0" /></g>
+        </svg>
         <header className="cr-idscreen__head">
           <span className="cr-idscreen__icon"><Art name="speaking" className="cr-art" /></span>
           <div className="cr-idscreen__title">
             <h1>Idiom of the day</h1>
             <div className="cr-idscreen__pills"><span>Unit {x.unit}<i> · {x.unitTitle}</i></span><span className="is-lvl">{x.level}</span></div>
           </div>
-          <span className={`cr-idscreen__clock${left ? '' : ' is-done'}`} aria-label={`${left} seconds left`} style={{ '--p': left / 60 }}>
-            <b>{left ? `0:${String(left).padStart(2, '0')}` : '✓'}</b>
-          </span>
         </header>
         <div className={`cr-idscreen__grid${noPic ? ' is-nopic' : ''}`}>
           {!noPic && <motion.div className="cr-idscreen__pic" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><IdiomPic x={x} /></motion.div>}
