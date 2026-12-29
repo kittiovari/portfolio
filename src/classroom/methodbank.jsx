@@ -116,6 +116,7 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
         <ul className="cr-mb__list">
           {ranked.map(({ m, why, ago, score }) => (
             <li key={m.id} className={`cr-mb__card ${ago === 1 ? 'is-recent' : ''} ${score >= 6 ? 'is-best' : ''}`}>
+              <MethodPic m={m} />
               <div className="cr-mb__top">
                 <b>{m.n}</b>
                 {ago === 1 ? <em className="cr-mb__badge is-muted">used last lesson</em> : ago ? <em className="cr-mb__badge is-muted">{ago} lessons ago</em> : why && <em className={`cr-mb__badge ${score >= 6 ? 'is-best' : ''}`}>{why}</em>}
@@ -148,12 +149,20 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
   )
 }
 
+// a módszer illusztrációja (public/methods/<id>.svg); ha még nincs megrajzolva, nem jelenik meg semmi
+export function MethodPic({ m }) {
+  const [ok, setOk] = useState(true)
+  if (!ok) return null
+  return <img className="cr-mb__pic" src={`/methods/${m.id}.svg`} alt="" loading="lazy" draggable="false" onError={() => setOk(false)} />
+}
+
 // ── a módszer egy kártyája (a Prep lapról megnyitva) ──
 export function MethodCard({ m, variant, onClose }) {
   return (
     <Sheet title={m.n} color="#E0915A" icon={<span className="cr-herotile"><Art name="brain" className="cr-art" /></span>} onClose={onClose} className="cr-mb">
       {variant && <p className="cr-mb__sub">In this lesson: <b>{variant}</b></p>}
       <div className="cr-mb__card is-single">
+        <MethodPic m={m} />
         <p className="cr-mb__how">{m.how}</p>
         <p lang="hu" className="cr-mb__hu">{m.hu}</p>
         <div className="cr-mb__meta">

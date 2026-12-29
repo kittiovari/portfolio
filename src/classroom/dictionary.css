@@ -1,7 +1,9 @@
 /* Instant szótár */
-.cr-dictbtn { position: fixed; right: 18px; top: 84px; z-index: 1130; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: #2F6F73; display: grid; place-items: center; cursor: pointer; opacity: 0.85; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.6); }
+.cr-dictbtn { position: fixed; right: 18px; bottom: 18px; z-index: 1300; width: 52px; height: 52px; border: 0; border-radius: 50%; background: #fff; color: #2F6F73; display: grid; place-items: center; cursor: pointer; opacity: 0.92; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.6); }
 .cr-dictbtn:hover, .cr-dictbtn[aria-expanded='true'] { opacity: 1; }
-.cr-dictbtn svg { width: 20px; height: 20px; }
+.cr-dictbtn svg { width: 26px; height: 26px; }
+/* a sarokból nyitva: a gomb fölött, minden más fölött */
+.cr-dictcorner .cr-dict { top: auto; bottom: 82px; z-index: 1310; max-height: calc(100vh - 110px); }
 .cr-dict { position: fixed; right: 18px; top: 84px; z-index: 1140; width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 150px); overflow: auto; padding: 0.9rem 1rem 1.1rem; border-radius: 26px; background: #fff; color: #241422; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.75); display: flex; flex-direction: column; gap: 0.7rem; text-align: left; font-family: var(--font-body, 'Inter', sans-serif); }
 .cr-dict__top { display: flex; align-items: center; gap: 0.6rem; }
 .cr-dict__top b { flex: 1; font-family: var(--font-heading); font-size: 1.25rem; }
@@ -38,4 +40,4 @@
 .cr-dict__none p { margin: 0; }
 .cr-dict__none div { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .cr-dict__go { border-radius: 999px; padding: 0.5rem 1.1rem; background: #FFD25A; color: #241422; font-weight: 800; text-decoration: none; }
-@media (max-width: 600px) { .cr-dictbtn { right: 10px; top: 64px; } .cr-dict { top: 64px; right: 12px; max-height: calc(100vh - 80px); } }
+@media (max-width: 600px) { .cr-dictbtn { right: 12px; bottom: 12px; width: 46px; height: 46px; } .cr-dictcorner .cr-dict { bottom: 68px; } .cr-dict { top: 64px; right: 12px; max-height: calc(100vh - 80px); } }

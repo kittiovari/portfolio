@@ -630,7 +630,7 @@ export default function Classroom({ clsId = null }) {
             onToggle={(id) => update((d) => { const ids = d.potw?.ids || []; const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(-MAX_POTW); return { ...d, potw: { ids: next, at: new Date().toISOString().slice(0, 10) } } })} />
         )}
         {modal?.kind === 'tool' && modal.id !== 'lang' && <PhraseCorner key="potw" ids={doc.potw?.ids || []} />}
-        {modal?.kind === 'tool' && <DictCorner key="dictcorner" />}
+        {modal && <DictCorner key="dictcorner" />}
         {dictOpen && !modal && <Dictionary key="dict" onClose={() => setDictOpen(false)} />}
         {modal?.kind === 'games' && <GamesMenu key="games" onClose={closeModal} onPick={(skill) => setModal({ kind: 'skill', skill })} />}
         {modal?.kind === 'skill' && <SkillGames key={`skill-${modal.skill}`} skill={modal.skill} onClose={closeModal} onBack={() => setModal({ kind: 'games' })} onPlay={(g) => setModal({ kind: 'tool', id: g.tool, mode: g.mode, skill: modal.skill })} />}
