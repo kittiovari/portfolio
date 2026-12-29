@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A sunny park: the mascot walks with its own little grey rain cloud above its head, holding a tissue">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.rays{transform-origin:50% 50%;animation:spin 12s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.drops path{animation:rain 1s linear infinite;opacity:0}
+.drops .d2{animation-delay:.3s}.drops .d3{animation-delay:.55s}.drops .d4{animation-delay:.8s}
+@keyframes rain{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(46px);opacity:0}}
+.sneezer{transform-box:fill-box;transform-origin:50% 100%;animation:sneeze 3.6s ease-in-out infinite}
+@keyframes sneeze{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-4deg) translateY(-3px)}82%{transform:rotate(5deg)}88%{transform:rotate(0)}}
+.achoo{opacity:0;animation:achoo 3.6s ease-out infinite}
+@keyframes achoo{0%,76%{opacity:0;transform:translate(0,0)}80%{opacity:1}96%{opacity:1;transform:translate(6px,-6px)}100%{opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<rect width="400" height="300" rx="28" fill="#E7F0FA"/>
+
+<circle cx="340" cy="56" r="26" fill="#FFD25A" stroke="#241422" stroke-width="2.6"/>
+<g class="a rays" stroke="#E0B33A" stroke-width="3" stroke-linecap="round"><path d="M340 16v-8M340 104v-8M300 56h-8M388 56h-8M312 28l-6-6M368 84l6 6M368 28l6-6M312 84l-6 6"/></g>
+<path d="M0 214C80 196 160 204 240 198C310 194 360 204 400 200V300H0Z" fill="#CFE3C3" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M330 214V150" stroke-width="6"/><path d="M330 214V150" stroke="#C9A27E" stroke-width="2.4"/><circle cx="330" cy="132" r="34" fill="#A9D18E"/><circle cx="306" cy="150" r="18" fill="#A9D18E"/><circle cx="356" cy="148" r="18" fill="#A9D18E"/></g>
+<g fill="#F4AFC4" stroke="#241422" stroke-width="1.6"><circle cx="40" cy="240" r="4"/><circle cx="70" cy="256" r="4"/><circle cx="270" cy="236" r="4"/><circle cx="300" cy="258" r="4"/><circle cx="360" cy="244" r="4"/></g>
+<g transform="translate(-6 30)"><g class="a cloudgrp">
+ <g class="a drops" stroke="#6E9CCB" stroke-width="3" stroke-linecap="round"><path class="d1" d="M118 86v8"/><path class="d2" d="M136 90v8"/><path class="d3" d="M154 86v8"/><path class="d4" d="M172 90v8"/></g>
+ <path d="M106 80C96 80 92 64 104 60C102 46 120 40 128 50C134 36 158 38 160 52C174 48 186 60 178 72C188 76 184 90 172 88H110Q104 86 106 80Z" fill="#B8BEC9" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+</g></g>
+<g class="sneezer"><g class="m " transform="translate(92 110) scale(1.15)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 74C90 70 96 66 98 60"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M34 51l11 -4M66 51l-11 -4" stroke-width="2"/><path d="M42 81Q50 75 58 81" fill="none"/><path d="M92 48l10-4 4 12-10 4z" fill="#fff" stroke-width="2"/><path d="M47 70q3 2 6 0" stroke-width="1.6"/></g></g></g>
+<g class="a achoo" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="18" fill="#241422"><text x="214" y="150">Achoo!</text></g>
+
+</svg>

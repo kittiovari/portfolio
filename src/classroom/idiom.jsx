@@ -38,8 +38,8 @@ export function cardStatus(doc, id) {
 function autoPick(doc, list, unit, key, after = null) {
   const used = new Set(Object.entries(idState(doc).byLesson).filter(([k, v]) => k !== key && v.st !== 'skipped' && v.st !== 'planned').map(([, v]) => v.id))
   const pool = list.filter((x) => !used.has(x.id))
-  const inUnit = pool.filter((x) => x.unit === unit).sort((a, b) => a.week - b.week)
-  const rest = pool.filter((x) => x.unit !== unit).sort((a, b) => a.unit - b.unit || a.week - b.week)
+  const inUnit = pool.filter((x) => x.unit === unit).sort((a, b) => a.order - b.order)
+  const rest = pool.filter((x) => x.unit !== unit).sort((a, b) => a.unit - b.unit || a.order - b.order)
   const order = [...inUnit, ...rest]
   if (!order.length) return null
   if (!after) return order[0]
@@ -56,6 +56,7 @@ const setLesson = (update, key, val) => update((d) => {
 })
 
 export function IdiomPic({ x, className = '' }) {
+  if (!x.img) return <div className={`cr-idpic is-todo ${className}`}><Art name="creative" className="cr-art" /><span>Picture coming soon</span><small>{x.scene}</small></div>
   return <img className={`cr-idpic ${className}`} src={`/idioms/${x.id}.svg`} alt={x.scene || x.expression} draggable="false" />
 }
 const Pill = ({ st }) => <span className={`cr-id__st is-${st}`}>{ST_LABEL[st]}</span>
@@ -65,7 +66,7 @@ function Details({ x }) {
     <div className="cr-id__details">
       <p className="cr-id__meaning">{x.meaning}</p>
       <p className="cr-id__example">“{x.example}”</p>
-      <p className="cr-id__hu"><span>🇭🇺</span>{x.hu}{x.literal && <em className="cr-id__same">Ugyanígy mondjuk magyarul!</em>}</p>
+      <p className="cr-id__hu"><span>🇭🇺</span>{x.hu}{x.literal === 'yes' && <em className="cr-id__same">Ugyanígy mondjuk magyarul!</em>}{x.literal === 'partial' && <em className="cr-id__same is-part">Hasonlóan mondjuk magyarul</em>}</p>
     </div>
   )
 }
@@ -107,10 +108,10 @@ export function IdiomPrep({ doc, update, lessonKey, unit }) {
       )}
       {card && st !== 'skipped' && (
         <div className="cr-id__card">
-          <div className="cr-id__picwrap"><IdiomPic x={card} />{card.sample && <span className="cr-id__sample">Style sample</span>}</div>
+          <div className="cr-id__picwrap"><IdiomPic x={card} /></div>
           <div className="cr-id__body">
             <h3>{card.expression}</h3>
-            <div className="cr-id__meta"><span>{card.level}</span><span>Unit {card.unit} · week {card.week}</span><span>{card.cast}</span></div>
+            <div className="cr-id__meta"><span>{card.level}</span><span>Unit {card.unit} · #{card.order}</span><span>{card.cast.join(', ')}</span></div>
             <Details x={card} />
             {notes.length > 0 && <p className="cr-id__notes">Redraw asked: {notes.map((n) => `„${n.note || '–'}”`).join(', ')}</p>}
             <div className="cr-id__btns">
@@ -167,16 +168,18 @@ export function IdiomBank({ doc, list, onClose }) {
   const [st, setSt] = useState('all')
   const [open, setOpen] = useState(null)
   const units = [...new Set(list.map((x) => x.unit))].sort((a, b) => a - b)
+  const [pics, setPics] = useState('all')
   const levels = [...new Set(list.map((x) => x.level))].sort()
   const rows = list.map((x) => ({ ...x, st: cardStatus(doc, x.id) }))
-    .filter((x) => (unit === 'all' || x.unit === unit) && (lv === 'all' || x.level === lv) && (st === 'all' || x.st === st))
-    .sort((a, b) => a.unit - b.unit || a.week - b.week)
+    .filter((x) => (unit === 'all' || x.unit === unit) && (lv === 'all' || x.level === lv) && (st === 'all' || x.st === st) && (pics === 'all' || (pics === 'done') === !!x.img))
+    .sort((a, b) => a.unit - b.unit || a.order - b.order)
   const chips = (items, on, set) => items.map(([v, t]) => <button key={v} type="button" className={on === v ? 'is-on' : ''} onClick={() => set(v)}>{t}</button>)
   return (
     <Sheet title="Idiom of the day – all cards" color="#3B5B8C" wide onClose={onClose} icon={<span className="cr-herotile"><Art name="speaking" className="cr-art" /></span>}>
       <div className="cr-idbank__filters">
         <div>{chips([['all', 'All units'], ...units.map((u) => [u, `Unit ${u}`])], unit, setUnit)}</div>
         <div>{chips([['all', 'All levels'], ...levels.map((l) => [l, l])], lv, setLv)}</div>
+        <div>{chips([['all', 'All pictures'], ['done', 'Picture ready'], ['todo', 'Picture coming']], pics, setPics)}</div>
         <div>{chips([['all', 'Any status'], ['none', 'Not used yet'], ['planned', 'Planned'], ['approved', 'Approved'], ['shown', 'Shown']], st, setSt)}</div>
       </div>
       {!rows.length && <p className="cr-muted">No cards here.</p>}
@@ -185,7 +188,7 @@ export function IdiomBank({ doc, list, onClose }) {
           <button key={x.id} type="button" className="cr-idbank__card" onClick={() => setOpen(x)}>
             <IdiomPic x={x} />
             <b>{x.expression}</b>
-            <span className="cr-id__meta"><span>{x.level}</span><span>Unit {x.unit} · week {x.week}</span></span>
+            <span className="cr-id__meta"><span>{x.level}</span><span>Unit {x.unit} · #{x.order}</span></span>
             <Pill st={x.st} />
             {(idState(doc).redraw[x.id] || []).length > 0 && <small className="cr-id__notes">Redraw asked</small>}
           </button>
