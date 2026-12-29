@@ -962,13 +962,14 @@ function ThreeMinuteStory({ doc, day, onClose }) {
   const [src, setSrc] = useKept('src', 'both')
   const [data] = useWordData(unit, src)
   const lessons = useMemo(() => [...new Set((data?.words || []).map((w) => w.l))].sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)), [data])
+  const sets = useMemo(() => [...new Set((data?.words || []).map((w) => w.set).filter(Boolean))], [data])
   const [lesson, setLesson] = useKept('lesson', 'all')
   useOnChange(unit, () => setLesson('all'))
   const [words, setWords] = useKept('words', null)
   const [hu, setHu] = useKept('hu', false) // magyar jelentések: alapból kikapcsolva
   const [burst, fire] = useBurst()
   const clock = useCountdown(180, () => { play('alarm'); fire('yes', 'Pens down!') })
-  const draw = () => setWords(pickWords((data?.words || []).filter((w) => lesson === 'all' || w.l === lesson), 3))
+  const draw = () => setWords(pickWords((data?.words || []).filter((w) => (lesson === 'all' || w.l === lesson || w.set === lesson)), 3))
   if (!words) {
     return (
       <FullScreen color="#2C6A3E" onClose={onClose} className="cr-cm cr-tx">
@@ -976,7 +977,7 @@ function ThreeMinuteStory({ doc, day, onClose }) {
           <Head art="writing" title="3-minute story" lead="Three words, three minutes. Write a short story in pairs on paper – use all three words!" />
           <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
           <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
-          {lessons.length > 0 && <Chips label="Lesson" wide items={[['all', 'All'], ...lessons.map((l) => [l, l])]} on={lesson} set={setLesson} />}
+          {lessons.length > 0 && <Chips label="Lesson" wide items={[['all', 'All'], ...lessons.map((l) => [l, l]), ...sets.map((x) => [x, `★ ${x}`])]} on={lesson} set={setLesson} />}
           <button className="cr-cm__go" disabled={!data} onClick={() => { draw(); clock.reset() }}>{data ? 'Give us three words!' : 'Loading…'}</button>
         </div>
       </FullScreen>

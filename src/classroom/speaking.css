@@ -55,3 +55,4 @@
 .cr-sp__vol .cr-avatar { width: 30px; height: 30px; }
 .cr-sp__vol small { font-size: 0.75rem; font-weight: 700; }
 .cr-sp .cr-sp__flash button.is-ghost { background: none; color: #5A2140; text-decoration: underline; text-underline-offset: 3px; }
+.cr-sp .cr-sp__cat { border: 0; border-radius: 999px; padding: 0.35rem 0.8rem; background: #fff; color: #241422; font: inherit; font-weight: 700; }

@@ -16,6 +16,7 @@ import { GameEnv } from '../classroom/teamscore.jsx'
 import { WordScreenTool } from '../classroom/wordscreen.jsx'
 import { TextGameTool } from '../classroom/textgames.jsx'
 import ActItOut from '../act/ActItOut.jsx'
+import { ClassLanguageScreen, PhraseCorner, MAX_POTW } from '../classroom/classlangui.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
 import { StepsRun, hasSteps } from '../classroom/steps.jsx'
@@ -573,6 +574,7 @@ export default function Classroom({ clsId = null }) {
           <>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'games' })} title="Class games – team game, speaking time, word screen, Correct me!"><Icon.trophy />Games</button>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'lang' })} title="Classroom language – show it on the board, choose the phrases of the week"><Icon.bubbles />Phrases</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'board' })} title="Put any text on the board, big – with an optional timer"><Icon.board />Board</button>
           </>
@@ -620,6 +622,11 @@ export default function Classroom({ clsId = null }) {
           <RandomTool key="random" doc={doc} onClose={closeModal}
             onGive={(id) => { closeModal(); setView('students'); setSelected(new Set([id])) }} />
         )}
+        {modal?.kind === 'tool' && modal.id === 'lang' && (
+          <ClassLanguageScreen potw={doc.potw?.ids || []} onClose={closeModal}
+            onToggle={(id) => update((d) => { const ids = d.potw?.ids || []; const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(-MAX_POTW); return { ...d, potw: { ids: next, at: new Date().toISOString().slice(0, 10) } } })} />
+        )}
+        {modal?.kind === 'tool' && modal.id !== 'lang' && <PhraseCorner ids={doc.potw?.ids || []} />}
         {modal?.kind === 'games' && <GamesMenu key="games" onClose={closeModal} onPick={(skill) => setModal({ kind: 'skill', skill })} />}
         {modal?.kind === 'skill' && <SkillGames key={`skill-${modal.skill}`} skill={modal.skill} onClose={closeModal} onBack={() => setModal({ kind: 'games' })} onPlay={(g) => setModal({ kind: 'tool', id: g.tool, mode: g.mode, skill: modal.skill })} />}
         {modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && (

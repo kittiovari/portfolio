@@ -10,6 +10,8 @@ import { useKept } from '../classroom/gamesave.jsx'
 import { Chips, Clock, Head } from '../classroom/textgames.jsx'
 import { actUrl, createAct, qrSvg, useAct, useLeft } from './actapi.js'
 import { Actors } from './actors.jsx'
+import { langPick } from '../classroom/classlangui.jsx'
+import { LANG_CATS } from '../classroom/classlang.js'
 import './act.css'
 
 const UNIT_ITEMS = [1, 2, 3, 4, 5, 6, 7, 8].map((u) => [u, String(u)])
@@ -35,6 +37,7 @@ export default function ActItOut({ doc, day, onClose, onWin }) {
   const [diff, setDiff] = useKept('diff', 'mixed')
   const [actors, setActors] = useKept('actors', [])
   const [secs, setSecs] = useKept('secs', 90)
+  const [tryCat, setTryCat] = useKept('tryCat', 'off') // „Try to use” a találgatóknak: órai nyelv kategória
   const [code, setCode] = useKept('code', null)
   const [busy, setBusy] = useState(false)
   const [fail, setFail] = useState('')
@@ -56,6 +59,7 @@ export default function ActItOut({ doc, day, onClose, onWin }) {
           <Chips label="Level" items={DIFF} on={diff} set={setDiff} />
           <Chips label="Actors" items={[...ACTORS, ['all', 'Any']]} on={actors.length ? actors : ['all']} set={(n) => setActors((l) => (n === 'all' ? [] : toggle(l, n)))} />
           <Chips label="Timer" items={SECS} on={secs} set={setSecs} />
+          <Chips label="Try to use" wide items={[['off', 'Off'], ...LANG_CATS.map((c) => [c, c])]} on={tryCat} set={setTryCat} />
           <TeamsSetup ts={ts} turns={false} />
           {fail && <p className="cr-tx__none">{fail}</p>}
           <button className="cr-cm__go" disabled={busy} onClick={start}>{busy ? 'Shuffling the cards…' : 'Start'}</button>
@@ -64,13 +68,14 @@ export default function ActItOut({ doc, day, onClose, onWin }) {
       </FullScreen>
     )
   }
-  return <ActStage key={code} code={code} doc={doc} day={day} ts={ts} onWin={onWin} onClose={onClose} onSettings={() => setCode(null)} />
+  return <ActStage key={code} code={code} doc={doc} day={day} ts={ts} tryCat={tryCat} onWin={onWin} onClose={onClose} onSettings={() => setCode(null)} />
 }
 
-function ActStage({ code, doc, day, ts, onWin, onClose, onSettings }) {
+function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
   const { st, err, act, offset } = useAct(code, 'screen', 1000)
   const left = useLeft(st, offset)
   const [join, setJoin] = useState(true) // a QR-kód nagyban az elején
+  const [tryList, setTryList] = useState(() => (tryCat && tryCat !== 'off' ? langPick(tryCat, 3) : []))
   const url = actUrl(code)
 
   // a pontszám a munkamenetben él: a telefonon adott pont itt is megjelenik (örömjelenettel), a laptopon állított pont a telefonra is
@@ -159,6 +164,13 @@ function ActStage({ code, doc, day, ts, onWin, onClose, onSettings }) {
               <b>{c.g}</b>
               <small>in a full sentence</small>
             </div>
+            {tryList.length > 0 && (
+              <div className="act-try">
+                <span className="cr-cm__lbl">Try to use</span>
+                {tryList.map((x) => <b key={x.id}>{x.en}</b>)}
+                <button type="button" onClick={() => setTryList(langPick(tryCat, 3))} aria-label="Other phrases" title="Other phrases">↻</button>
+              </div>
+            )}
             <div className="act-clockrow">
               <Clock left={left} total={st.secs} size="lg" />
             </div>

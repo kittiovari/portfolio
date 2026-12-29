@@ -124,6 +124,8 @@ export default async (req, context) => {
       plan: next ? { title: next.title, items: next.items } : { title: '', items: [] },
       planKey: next?.key || null, planDate: next?.date || null, planTime: next?.time || null, isToday: next?.date === today,
       directions: doc.directions || [],
+      // a hét órai kifejezései (Classroom language azonosítók)
+      potw: (doc.potw?.ids || []).slice(0, 3).map((x) => String(x).slice(0, 60)),
       avatarTheme: doc.avatarTheme || 'monsters',
       label: (await loadRegistry()).find((c) => c.id === cls)?.label || cls.toUpperCase(),
       // önálló szorgalmik (a tanári szekcióból) – csak a határidőn belüliek; a kulcs sosem megy ki

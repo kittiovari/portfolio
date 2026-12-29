@@ -1,5 +1,5 @@
 // B1–B2 kiegészítő szókincs (NEM a könyv szavai) unitonként – csak a szerveren, a játékok és a Prep kapják meg.
-// Mezők: mint a könyv szólistájánál (w, hu, l, c, d, e, s) + ipa és lv (szint).
+// Mezők: mint a könyv szólistájánál (w, hu, l, c, d, e, s) + ipa, lv (szint) és set (tematikus csomag, pl. „Glucose Goddess”).
 export const B1B2_WORDS = {
   1: [
     {"w": "breathtaking", "hu": "lélegzetelállító", "l": "1.1", "c": "adj", "d": "extremely beautiful or impressive", "e": "The view from the top of the castle was [breathtaking].", "s": "Ooo", "ipa": "/ˈbreθteɪkɪŋ/", "lv": "B1–B2"},
@@ -61,6 +61,20 @@ export const B1B2_WORDS = {
     {"w": "burn calories", "hu": "kalóriát éget", "l": "3.5", "c": "collocation", "d": "use energy from food by being active", "e": "Cycling to school helps you [burn calories].", "ipa": "/ˌbɜːn ˈkæləriz/", "lv": "B1–B2"},
     {"w": "wellbeing", "hu": "jóllét", "l": "3.7", "c": "noun", "d": "feeling healthy, comfortable and happy", "e": "Walking outside is good for your [wellbeing].", "s": "oOo", "ipa": "/ˌwelˈbiːɪŋ/", "lv": "B1–B2"},
     {"w": "stressed out", "hu": "nagyon stresszes", "l": "3.7", "c": "adj", "d": "very worried and tense", "e": "I was [stressed out] before the exams.", "ipa": "/ˌstrest ˈaʊt/", "lv": "B1–B2"},
+    {"w": "starch", "hu": "keményítő", "l": "3.3", "c": "noun", "d": "a type of carbohydrate in bread, potatoes and rice", "e": "Potatoes contain a lot of [starch].", "ipa": "/stɑːtʃ/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "fibre", "hu": "rost", "l": "3.3", "c": "noun", "d": "the part of plants that your body can't digest but helps digestion", "e": "Vegetables contain a lot of [fibre].", "s": "Oo", "ipa": "/ˈfaɪbə/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "digestion", "hu": "emésztés", "l": "3.3", "c": "noun", "d": "the process of breaking down food in your body", "e": "Fibre slows down [digestion].", "s": "oOo", "ipa": "/daɪˈdʒestʃən/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "absorb", "hu": "felszív", "l": "3.3", "c": "verb", "d": "take in a liquid or substance slowly", "e": "Your body [absorbs] sugar very quickly from juice.", "s": "oO", "ipa": "/əbˈzɔːb/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "glucose spike", "hu": "vércukor-kiugrás", "l": "3.3", "c": "noun", "d": "a fast rise of sugar in the blood after eating", "e": "A sweet breakfast can cause a [glucose spike].", "ipa": "/ˈɡluːkəʊs spaɪk/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "blood sugar", "hu": "vércukor", "l": "3.3", "c": "noun", "d": "the amount of glucose in your blood", "e": "Exercise can lower your [blood sugar].", "ipa": "/ˈblʌd ˌʃʊɡə/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "savoury", "hu": "sós, nem édes (étel)", "l": "3.3", "c": "adj", "d": "salty or spicy, not sweet", "e": "She eats a [savoury] breakfast with eggs and cheese.", "s": "Ooo", "ipa": "/ˈseɪvəri/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "empty stomach", "hu": "üres gyomor", "l": "3.3", "c": "noun", "d": "when you haven't eaten anything for a while", "e": "Don't drink coffee on an [empty stomach].", "ipa": "/ˌempti ˈstʌmək/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "dietitian", "hu": "dietetikus", "l": "3.3", "c": "noun", "d": "an expert who gives advice about food and health", "e": "The [dietitian] told him to eat more vegetables.", "ipa": "/ˌdaɪəˈtɪʃn/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "diabetes", "hu": "cukorbetegség", "l": "3.3", "c": "noun", "d": "an illness in which the body can't control blood sugar", "e": "People with [diabetes] check their blood sugar every day.", "ipa": "/ˌdaɪəˈbiːtiːz/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "supplement", "hu": "étrend-kiegészítő", "l": "3.3", "c": "noun", "d": "pills or powder you take to add something to your diet", "e": "She sells a [supplement] called Anti-Spike.", "s": "Ooo", "ipa": "/ˈsʌplɪmənt/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "critic", "hu": "kritikus, bíráló", "l": "3.3", "c": "noun", "d": "a person who says what is wrong with something", "e": "Her [critics] say there isn't enough research.", "s": "Oo", "ipa": "/ˈkrɪtɪk/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "sensor", "hu": "érzékelő", "l": "3.3", "c": "noun", "d": "a small device that measures something", "e": "The [sensor] on her arm showed her glucose level.", "s": "Oo", "ipa": "/ˈsensə/", "lv": "B1–B2", "set": "Glucose Goddess"},
+    {"w": "a variety of", "hu": "sokféle, változatos", "l": "3.3", "c": "phrase", "d": "many different kinds of something", "e": "Eat [a variety of] fruit and vegetables.", "ipa": "/ə vəˈraɪəti əv/", "lv": "B1–B2", "set": "Glucose Goddess"},
   ],
   4: [
     {"w": "drizzle", "hu": "szitáló eső", "l": "4.1", "c": "noun", "d": "light rain with very small drops", "e": "It wasn't raining much – just a bit of [drizzle].", "s": "Oo", "ipa": "/ˈdrɪzl/", "lv": "B1–B2"},

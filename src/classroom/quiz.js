@@ -59,7 +59,7 @@ export function poolOf(units, sel, irregular = []) {
   const on = (u) => sel.units.includes(u.n)
   const lessonOn = (l) => !sel.off.includes(l)
   // szóforrás: alapból csak a könyv; a B1–B2 kiegészítő szavak csak bekapcsolva kerülnek be
-  const words = units.filter(on).flatMap((u) => srcWords(u.words, u.ext, sel.src || 'book').filter((w) => lessonOn(w.l) && (sel.booster || !w.x)))
+  const words = units.filter(on).flatMap((u) => srcWords(u.words, u.ext, sel.src || 'book').filter((w) => lessonOn(w.l) && (sel.booster || !w.x) && (!sel.set || w.set === sel.set)))
   const grammar = units.filter(on).flatMap((u) => u.grammar.filter((g) => lessonOn(g.l) && !(sel.offPts || []).includes(g.pt)))
   const allGrammar = units.flatMap((u) => u.grammar)
   return {

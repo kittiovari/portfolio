@@ -358,6 +358,17 @@ export const ART = {
       <path d="M30 18.5l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill={C.gold} strokeWidth="0.9" />
     </>
   ),
+  // Lesson pack: csomag szalaggal és címkével
+  pack: (
+    <>
+      <path d="M6 15l14-5 14 5v15l-14 5-14-5z" fill={C.peach} />
+      <path d="M6 15l14 5 14-5M20 20v15" />
+      <path d="M13 12.5l14 5v6" stroke={C.red} strokeWidth="2.2" />
+      <path d="M24 6c-2-3-6-2-4 2 1 1.6 3 2 4 2 1 0 3-.4 4-2 2-4-2-5-4-2z" fill={C.butter} strokeWidth="1.5" />
+      <circle cx="12" cy="26" r="1.2" fill={INK} stroke="none" />
+      <path d="M10 22.5l4 1.4" strokeWidth="1.3" opacity=".55" />
+    </>
+  ),
   // Quiz builder: dolgozatlap pipákkal, ceruzával és csillaggal
   quiz: (
     <>

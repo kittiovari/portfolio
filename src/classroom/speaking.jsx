@@ -6,6 +6,8 @@ import { unitOn, unitsSorted } from './quizlet.js'
 import Avatar from './Avatar.jsx'
 import { isAbsent, projName, sortStudents } from './model.js'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
+import { langPick } from './classlangui.jsx'
+import { LANG_CATS } from './classlang.js'
 import { TeamScore } from './teamscore.jsx'
 import './speaking.css'
 
@@ -36,7 +38,8 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
   const now = unitNo(unitOn(doc, day)?.name)
   const [unit, setUnit] = useKept('unit', now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
   const [wsrc, setWsrc] = useKept('wsrc', 'both') // „Try to use” szavai: Book / B1–B2 / Both
-  const [data] = useWordData(unit, wsrc)
+  const [lcat, setLcat] = useKept('lcat', 'Giving opinions') // „Try to use” órai nyelvből: a kategória
+  const [data] = useWordData(unit, wsrc === 'lang' ? 'book' : wsrc)
   const [own, setOwn] = useKept('own', [])
   const topics = [...(data?.topics || []), ...own]
   const [topic, setTopic] = useKept('topic', '')
@@ -55,13 +58,19 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
   const [tryOn, setTryOn] = useKept('tryOn', false)
   const [trySeed, setTrySeed] = useState(0)
   const [tryWords, setTryWords] = useKept('tryWords', [])
-  const pickTry = () => [...(data?.words || []).filter((w) => !w.x)].sort(() => Math.random() - 0.5).slice(0, 6)
+  const pickTry = () => (wsrc === 'lang' ? langPick(lcat, 4).map((x) => ({ w: x.en, hu: x.hu })) : [...(data?.words || []).filter((w) => !w.x)].sort(() => Math.random() - 0.5).slice(0, 6))
   useEffect(() => { if (data && !tryWords.length) setTryWords(pickTry()) }, [data, tryWords.length]) // eslint-disable-line react-hooks/exhaustive-deps
   useOnChange(trySeed, () => setTryWords(pickTry()))
   useOnChange(unit, () => setTryWords([]))
   useOnChange(wsrc, () => setTryWords(pickTry()))
+  useOnChange(lcat, () => setTryWords(pickTry()))
 
-  const srcBtns = tryOn && WORD_SRC.map(([v, t]) => <button key={v} className={wsrc === v ? 'is-on' : ''} onClick={() => setWsrc(v)}>{t}</button>)
+  const srcBtns = tryOn && (
+    <>
+      {[...WORD_SRC, ['lang', 'Classroom language']].map(([v, t]) => <button key={v} className={wsrc === v ? 'is-on' : ''} onClick={() => setWsrc(v)}>{t}</button>)}
+      {wsrc === 'lang' && <select className="cr-sp__cat" value={lcat} onChange={(e) => setLcat(e.target.value)} aria-label="Classroom language topic">{LANG_CATS.map((c) => <option key={c} value={c}>{c}</option>)}</select>}
+    </>
+  )
   const [mode, setMode] = useKept('mode', () => MODES.find((m) => m.id === initialMode) || MODES[0])
   const [pairTime, setPairTime] = useKept('pairTime', 60)
   const [round, setRound] = useKept('round', 0)

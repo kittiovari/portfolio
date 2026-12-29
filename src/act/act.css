@@ -88,3 +88,7 @@
 .act-score { display: flex; gap: 0.6rem; }
 .act-score b { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 1rem; border-radius: 999px; background: var(--tc); color: #fff; font-size: 1.05rem; }
 .act-score em { font-style: normal; font-size: 1.4rem; }
+.act-try { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.45rem; max-width: min(92vw, 900px); }
+.act-try .cr-cm__lbl { color: #fff; opacity: 0.8; }
+.act-try b { padding: 0.35rem 0.9rem; border-radius: 999px; background: #fff; color: #241422; font-size: 1rem; }
+.act-try button { border: 0; width: 34px; height: 34px; border-radius: 50%; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 800; cursor: pointer; }

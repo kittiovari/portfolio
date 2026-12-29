@@ -119,7 +119,7 @@ function Lightbox({ url, mime, name, onClose }) {
 // ── Forrás megjelenítése (tanár és diák is ezt látja): képek és PDF-ek kis előnézettel, kattintásra nagyítható ──
 export function Resource({ r, cls, onRemove }) {
   const [view, setView] = useState(false)
-  const url = r.type === 'file' ? fileUrl(cls, r.fileId) : r.url
+  const url = r.type === 'file' ? fileUrl(r.cls || cls, r.fileId) : r.url
   const mime = r.mime || ''
   const isImg = r.type === 'file' && mime.startsWith('image/')
   const isPdf = r.type === 'file' && mime === 'application/pdf'
@@ -833,7 +833,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
       <div className="cr-seg cr-settings__tabs" role="tablist" aria-label="Settings">
         {SETTINGS_TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'is-active' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}
       </div>
-      {tab === 'syllabus' && <SyllabusPlanner doc={doc} update={update} />}
+      {tab === 'syllabus' && <SyllabusPlanner doc={doc} update={update} cls={cls} />}
       {tab === 'calendar' && (<>
       <h3 className="cr-settings__h">Weekly timetable <small className="cr-muted">· {count} lesson{count === 1 ? '' : 's'} a week</small></h3>
       <TimetableGrid schedule={sched} onToggle={(day, p) => update((d) => toggleSlot(d, day, p))} others={others} ownLabel={className} />

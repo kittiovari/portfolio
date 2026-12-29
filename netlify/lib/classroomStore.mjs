@@ -124,6 +124,14 @@ export async function loadSchool() {
 export async function saveSchool(doc) {
   await writeRaw('school', seal(Buffer.from(JSON.stringify(doc), 'utf8')))
 }
+// ── Óracsomagok csatolmányai (minden osztálynak közös): { [csomagkód]: [forrás] } ──
+export async function loadPackFiles() {
+  const raw = await readRaw('packfiles')
+  return raw ? JSON.parse(open(raw).toString('utf8')) : {}
+}
+export async function savePackFiles(map) {
+  await writeRaw('packfiles', seal(Buffer.from(JSON.stringify(map), 'utf8')))
+}
 // az osztály dokumentuma a közös naptárral kiegészítve (olvasáshoz)
 export async function withSchool(doc) {
   if (!doc) return doc

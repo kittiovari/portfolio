@@ -4,6 +4,7 @@ import { Art } from './art.jsx'
 import { lessonTimeline, splitKey, periodOfKey, periodLabel, breakOn, isSchoolDay, uid } from './model.js'
 import { unitsSorted, unitOn } from './quizlet.js'
 import { InlineText } from './inlinecard.jsx'
+import { PackSheet } from './lessonpack.jsx'
 import './syllabus.css'
 
 /*
@@ -22,6 +23,7 @@ export const LESSON_KINDS = [
   { id: 'skills', label: 'Skills', art: 'directions', hint: 'Everyone works on a different skill area' },
   { id: 'test', label: 'Test', art: 'perfect_task', hint: 'Unit test or other test' },
   { id: 'fun', label: 'Game', art: 'star', hint: 'Playful lesson, not from the book' },
+  { id: 'pack', label: 'Lesson pack', art: 'pack', hint: 'A ready-made lesson of your own – stations, tasks and your PDFs' },
   { id: 'event', label: 'Event', art: 'calendar', hint: 'School event – the school year decides' },
 ]
 const kindOf = (id) => LESSON_KINDS.find((k) => k.id === id) || LESSON_KINDS[0]
@@ -32,7 +34,8 @@ export const secsOf = (row) => [...new Set([...(row?.secs || []), ...(String(row
 const rowText = (row, book) => {
   const k = kindOf(row?.kind)
   const secs = (row?.secs || []).map((c) => { const sec = book?.units?.flatMap((u) => u.sections).find((x) => x.code === c); return sec ? `${c} ${sec.skill} – ${sec.title}` : c })
-  return [k.id !== 'book' ? k.label : '', ...secs, row?.t || ''].filter(Boolean).join(' · ')
+  const pack = row?.pack && book?.packs?.find((p) => p.code === row.pack)
+  return [k.id !== 'book' ? k.label : '', pack ? pack.title : '', ...secs, row?.t || ''].filter(Boolean).join(' · ')
 }
 const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || null
 const fmt = (date, o) => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', o)
@@ -111,13 +114,14 @@ export function parseTable(text, lessons, years) {
   return out
 }
 
-export function SyllabusPlanner({ doc, update }) {
+export function SyllabusPlanner({ doc, update, cls }) {
   const book = useBook()
   const lessons = useMemo(() => yearLessons(doc), [doc])
   const units = unitsSorted(doc)
   const syl = doc.syllabus || {}
   const [importing, setImporting] = useState(false)
   const [openRow, setOpenRow] = useState(null) // a kinyitott sor (lecke- és típusválasztó)
+  const [packOpen, setPackOpen] = useState(null) // a megnyitott óracsomag kódja
   const [copied, setCopied] = useState('')
   const today = new Date().toISOString().slice(0, 10)
   const color = (u) => UNIT_COLORS[Math.max(0, units.findIndex((x) => x.id === u?.id)) % UNIT_COLORS.length]
@@ -244,6 +248,7 @@ export function SyllabusPlanner({ doc, update }) {
         </ul>
       )}
       {importing && <SyllabusImport doc={doc} update={update} lessons={lessons} onClose={() => setImporting(false)} />}
+      {packOpen && book?.packs?.find((p) => p.code === packOpen) && <PackSheet pack={book.packs.find((p) => p.code === packOpen)} cls={cls} onClose={() => setPackOpen(null)} />}
       <div className="cr-syl__table" role="table" aria-label="Syllabus">
         {blocks.map((b) => {
           if (b.kind === 'month') return <div key={b.m} className="cr-syl__month" role="rowgroup"><b>{fmt(`${b.m}-15`, { month: 'long', year: 'numeric' })}</b><small>{b.n} lessons</small></div>
@@ -272,9 +277,9 @@ export function SyllabusPlanner({ doc, update }) {
                   {r.startsHere && <option value="none">No unit starts here</option>}
                 </select>
               </label>
-              <LessonCell row={syl[r.k]} unitBook={bookUnit(r.u)} open={openRow === r.k} onOpen={(o) => setOpenRow(o ? r.k : null)} onChange={(patch) => setRow(r.k, patch)} />
+              <LessonCell row={syl[r.k]} unitBook={bookUnit(r.u)} packs={book?.packs} onPack={setPackOpen} open={openRow === r.k} onOpen={(o) => setOpenRow(o ? r.k : null)} onChange={(patch) => setRow(r.k, patch)} />
               <InlineText className="cr-syl__note" value={syl[r.k]?.note || ''} placeholder="+ Note" label="Note" onSave={(v) => setRow(r.k, { note: v })} />
-              {openRow === r.k && <LessonPick row={syl[r.k]} unitBook={bookUnit(r.u)} onOpen={(o) => setOpenRow(o ? r.k : null)} onChange={(patch) => setRow(r.k, patch)} />}
+              {openRow === r.k && <LessonPick row={syl[r.k]} unitBook={bookUnit(r.u)} packs={book?.packs || []} onPack={setPackOpen} onOpen={(o) => setOpenRow(o ? r.k : null)} onChange={(patch) => setRow(r.k, patch)} />}
             </div>
           )
         })}
@@ -340,7 +345,7 @@ function SyllabusImport({ doc, update, lessons, onClose }) {
 }
 
 // Egy óra tartalma: típus + tankönyvi leckék (chipek) + szabad szöveg (pl. külső forrás). Kattintásra kinyílik a választó.
-function LessonCell({ row = {}, unitBook, open, onOpen, onChange }) {
+function LessonCell({ row = {}, unitBook, packs, onPack, open, onOpen, onChange }) {
   const kind = kindOf(row.kind)
   const secs = row.secs || []
   const secOf = (c) => unitBook?.sections.find((x) => x.code === c)
@@ -350,6 +355,7 @@ function LessonCell({ row = {}, unitBook, open, onOpen, onChange }) {
         <button type="button" className={`cr-syl__kind is-${kind.id}`} onClick={() => onOpen(!open)} aria-expanded={open} aria-label={`Lesson type: ${kind.label} – choose the type and the book lessons`} title="Choose the lesson type and the book lessons">
           <Art name={kind.art} className="cr-art cr-art--xs" />{kind.id !== 'book' && <span>{kind.label}</span>}
         </button>
+        {row.pack && (() => { const p = packs?.find((x) => x.code === row.pack); return <button type="button" className="cr-syl__pack" onClick={() => onPack(row.pack)} title="Open the lesson pack – plan and PDFs"><Art name="pack" className="cr-art cr-art--xs" /><b>{p ? p.title : row.pack}</b></button> })()}
         {secs.map((c) => { const s = secOf(c); return <span key={c} className="cr-syl__sec" style={{ '--sk': SKILL_COLOR[s?.skill] || '#8A7A86' }} title={s ? `${s.skill} – ${s.title}` : c}><b>{c}</b>{s ? s.title : ''}</span> })}
         <InlineText className="cr-syl__t" value={row.t || ''} placeholder={secs.length ? '+ other sources' : '+ What we do'} label="Lesson content" onSave={(v) => onChange({ t: v })} />
       </div>
@@ -358,7 +364,7 @@ function LessonCell({ row = {}, unitBook, open, onOpen, onChange }) {
 }
 
 // a kinyitott sor választója: az óra típusa és a unit tankönyvi leckéi (a sor teljes szélességében)
-function LessonPick({ row = {}, unitBook, onOpen, onChange }) {
+function LessonPick({ row = {}, unitBook, packs = [], onPack, onOpen, onChange }) {
   const kind = kindOf(row.kind)
   const secs = row.secs || []
   const toggle = (c) => onChange({ secs: secs.includes(c) ? secs.filter((x) => x !== c) : [...secs, c].sort((a, b) => Number(a.split('.')[1]) - Number(b.split('.')[1])) })
@@ -371,6 +377,25 @@ function LessonPick({ row = {}, unitBook, onOpen, onChange }) {
               </button>
             ))}
           </div>
+          {kind.id === 'pack' && (() => {
+            const here = packs.filter((p) => p.unit === unitBook?.n)
+            const rest = packs.filter((p) => p.unit !== unitBook?.n)
+            const Card = ({ p, rec }) => (
+              <button key={p.code} type="button" className={`cr-syl__packcard${row.pack === p.code ? ' is-on' : ''}`} onClick={() => onChange({ pack: row.pack === p.code ? undefined : p.code })}>
+                <span className="cr-syl__packart"><Art name="pack" className="cr-art" /></span>
+                <span><b>{p.title}</b><small>{rec ? `Recommended in Unit ${p.unit} · ` : `Unit ${p.unit} · `}fits after {p.afterText}</small><i>{p.aim}</i></span>
+              </button>
+            )
+            return (
+              <div className="cr-syl__packs">
+                {here.map((p) => <Card key={p.code} p={p} rec />)}
+                {rest.length > 0 && <small className="cr-muted">{here.length ? 'Other units' : `No pack for Unit ${unitBook?.n ?? '–'} yet – other units:`}</small>}
+                {rest.map((p) => <Card key={p.code} p={p} />)}
+                {!packs.length && <p className="cr-muted">No lesson packs yet.</p>}
+                {row.pack && <button type="button" className="cr-btn cr-btn--sm" onClick={() => onPack(row.pack)}>Open the pack · plan and PDFs</button>}
+              </div>
+            )
+          })()}
           {unitBook ? (
             <div className="cr-syl__secs" role="group" aria-label={`Unit ${unitBook.n} lessons`}>
               {unitBook.sections.map((s) => (

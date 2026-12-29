@@ -55,12 +55,15 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   const [mix, setMix] = useKept('mix', false)
   const lessons = [...new Set((data?.words || []).map((w) => w.l))]
   const [off, setOff] = useKept('off', [])
-  useOnChange(unit, () => setOff([]))
+  // tematikus szócsomag (pl. „Glucose Goddess” a 3.3-hoz): csak ezek a szavak
+  const sets = [...new Set((data?.words || []).map((w) => w.set).filter(Boolean))]
+  const [set, setSet] = useKept('set', 'all')
+  useOnChange(unit, () => { setOff([]); setSet('all') })
   const pool = useMemo(() => {
-    const mine = (data?.words || []).filter((w) => !off.includes(w.l) && (booster || !w.x))
+    const mine = (data?.words || []).filter((w) => !off.includes(w.l) && (booster || !w.x) && (set === 'all' || w.set === set))
     const old = mix ? (prev?.words || []).filter((w) => !w.x) : []
     return [...mine, ...shuffle(old).slice(0, Math.ceil(mine.length / 3))]
-  }, [data, prev, off, booster, mix])
+  }, [data, prev, off, booster, mix, set])
 
   // Kim's game: csak (egyszavas) főnevek – ezeket könnyű megjegyezni; Anagrams: többszavas kifejezések nélkül
   const usable = useMemo(() => (mode.id === 'kim' ? pool.filter((w) => w.c === 'noun' && !clean(w.w).includes(' '))
@@ -124,6 +127,12 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
                 <span>Lessons</span>
                 {lessons.map((l) => <button key={l} className={`cr-ws__chip${off.includes(l) ? '' : ' is-on'}`} onClick={() => setOff((o) => (o.includes(l) ? o.filter((x) => x !== l) : [...o, l]))}>{l}</button>)}
               </div>
+              {sets.length > 0 && (
+                <div className="cr-ws__panelrow">
+                  <span>Set</span>
+                  {[['all', 'All words'], ...sets.map((x) => [x, x])].map(([v, t]) => <button key={v} className={`cr-ws__chip${set === v ? ' is-on' : ''}`} onClick={() => setSet(v)}>{t}</button>)}
+                </div>
+              )}
               <div className="cr-ws__panelrow">
                 <span>Extra</span>
                 <button className={`cr-ws__chip${booster ? ' is-on' : ''}`} onClick={() => setBooster((b) => !b)}>+ booster words</button>
