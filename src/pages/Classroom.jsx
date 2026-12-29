@@ -371,7 +371,7 @@ export default function Classroom({ clsId = null }) {
             </button>
           )}
           {doc && (
-            <a className="cr-iconbtn" href={`/nyelvoktatas/${classSlugOf(cls)}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
+            <a className="cr-iconbtn" href={`/ivbela/${classSlugOf(cls)}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
               <Icon.eye /><span className="cr-more__label">Student view</span>
             </a>
           )}

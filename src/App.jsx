@@ -33,7 +33,7 @@ function ScrollToTop() {
 */
 const protectedGroup = (pathname) => {
   if (/^\/(classroom|osztalyterem)(\/|$)/.test(pathname)) return 'teacher'
-  const m = pathname.match(/^\/nyelvoktatas\/([a-z0-9]{1,24})(\/|$)/)
+  const m = pathname.match(/^\/(?:ivbela|nyelvoktatas)\/([a-z0-9]{1,24})(\/|$)/)
   return m ? `language-${classIdOf(m[1])}` : null
 }
 function SessionGuard() {
@@ -91,7 +91,7 @@ function Gated({ area, children }) {
 }
 
 /*
-  /nyelvoktatas – csoportválasztó belépési pont.
+  /ivbela – csoportválasztó belépési pont (régi címe: /nyelvoktatas).
   - ha pontosan egy csoport van feloldva ebben a böngészőben → egyenesen oda;
   - különben a nyitóoldal homályosítva, előtte a profilválasztós jelszómodal;
     azonosítás után a kiválasztott csoport saját aloldalára érkezünk.
@@ -113,6 +113,12 @@ function LanguageHub() {
 }
 
 // Bármely nyelvi csoport oldala (az osztálynyilvántartás alapján) – saját jelszóval
+// Régi csoportcím (/nyelvoktatas/:id) → /ivbela/:id (a #hash is megmarad)
+function OldClassPage() {
+  const { id } = useParams()
+  const { hash } = useLocation()
+  return <Navigate to={`/ivbela/${id}${hash}`} replace />
+}
 // Régi tanári cím (/osztalyterem/:cls) → /classroom/:cls
 function OldClassroom() {
   const { cls } = useParams()
@@ -132,9 +138,9 @@ function ClassRoute() {
   const { id: param = '' } = useParams()
   const { hash } = useLocation()
   const c = useClassParam(param)
-  if (!/^[a-z0-9]{1,24}$/.test(param)) return <Navigate to="/nyelvoktatas" replace />
+  if (!/^[a-z0-9]{1,24}$/.test(param)) return <Navigate to="/ivbela" replace />
   if (!c) return <div className="home" aria-busy="true" />
-  if (c.slug !== param) return <Navigate to={`/nyelvoktatas/${c.slug}${hash}`} replace />
+  if (c.slug !== param) return <Navigate to={`/ivbela/${c.slug}${hash}`} replace />
   return <Gated area={`language-${c.id}`} key={`language-${c.id}`}><ClassPage id={c.id} /></Gated>
 }
 function TeacherClassRoute() {
@@ -154,8 +160,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/ux" element={<Gated area="ux" key="ux"><UX /></Gated>} />
-        <Route path="/nyelvoktatas" element={<LanguageHub />} />
-        <Route path="/nyelvoktatas/:id" element={<ClassRoute />} />
+        <Route path="/ivbela" element={<LanguageHub />} />
+        <Route path="/ivbela/:id" element={<ClassRoute />} />
         <Route path="/muveszetterapia" element={<Gated area="arttherapy" key="arttherapy"><Topic topic="arttherapy" /></Gated>} />
         <Route path="/muveszetterapia/horaskonyv/:month?" element={<Gated area="arttherapy" key="arttherapy">{lazyEl(<BookOfHours />)}</Gated>} />
         {/* Tanári Osztályterem (pontozás, jelenlét, órai eszközök) – külön tanári jelszóval */}
@@ -166,7 +172,10 @@ function App() {
         {/* Rövid / alternatív címek */}
         <Route path="/osztalyterem" element={<Navigate to="/classroom" replace />} />
         <Route path="/osztalyterem/:cls" element={<OldClassroom />} />
-        <Route path="/oktatas" element={<Navigate to="/nyelvoktatas" replace />} />
+        <Route path="/oktatas" element={<Navigate to="/ivbela" replace />} />
+        {/* régi címek: /nyelvoktatas → /ivbela (a diákoknál kint lévő linkek miatt) */}
+        <Route path="/nyelvoktatas" element={<Navigate to="/ivbela" replace />} />
+        <Route path="/nyelvoktatas/:id" element={<OldClassPage />} />
         <Route path="/muveszet" element={<Navigate to="/muveszetterapia" replace />} />
         {/* Ismeretlen cím → nyitóoldal */}
         <Route path="*" element={<Navigate to="/" replace />} />

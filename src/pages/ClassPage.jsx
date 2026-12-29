@@ -9,7 +9,7 @@ import './Landing.css'
 // A pontozó tabló külön csomagban töltődik (a nyilvános oldalt nem lassítja)
 const ClassBoard = lazy(() => import('../classroom/ClassBoard.jsx'))
 
-// Egy nyelvoktatási csoport saját oldala (pl. /nyelvoktatas/9b).
+// Egy nyelvoktatási csoport saját oldala (pl. /ivbela/nyek9b).
 // A cím nyilvános, a bevezető és minden további tartalom a csoport védett
 // tartalmából jön (csak az adott csoport jelszavával érhető el).
 // Alatta a tanári Osztályterem csak olvasható nézete: pozitív pontok,

@@ -4,15 +4,15 @@
 // amit a JavaScript nem is lát. Ez a modul csak kérdez és megjegyzi a választ.
 
 export const AREAS = {
-  'language-9b': { path: '/nyelvoktatas/9b' },
-  'language-9d': { path: '/nyelvoktatas/9d' },
+  'language-9b': { path: '/ivbela/9b' },
+  'language-9d': { path: '/ivbela/9d' },
   arttherapy: { path: '/muveszetterapia' },
   ux: { path: '/ux' },
   teacher: { path: '/classroom' },
 }
 
-// Egy terület oldala (a nyelvi csoportoké dinamikus: /nyelvoktatas/<id>)
-export const areaPath = (area) => (area?.startsWith('language-') ? `/nyelvoktatas/${classSlugOf(area.slice(9))}` : AREAS[area]?.path || '/')
+// Egy terület oldala (a nyelvi csoportoké dinamikus: /ivbela/<id>)
+export const areaPath = (area) => (area?.startsWith('language-') ? `/ivbela/${classSlugOf(area.slice(9))}` : AREAS[area]?.path || '/')
 
 // A Nyelvoktatás csempe mögötti csoportok (profilválasztó a jelszómodalban).
 // Az alap lista a 9b/9d; a többit a szerver osztálynyilvántartása adja (loadClasses).
