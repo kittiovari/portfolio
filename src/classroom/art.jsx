@@ -382,6 +382,16 @@ export const ART = {
       <path d="M33 4.2l.9 2 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z" fill={C.gold} strokeWidth="1.2" />
     </>
   ),
+  // Word search: betűrács nagyítóval
+  search: (
+    <>
+      <rect x="4" y="5" width="24" height="24" rx="3" fill={C.paper} />
+      <path d="M4 13h24M4 21h24M12 5v24M20 5v24" strokeWidth="1" opacity=".35" />
+      <rect x="5.5" y="14.5" width="21" height="5" rx="2.5" fill={C.butter} strokeWidth="1.3" />
+      <circle cx="26" cy="25" r="6.5" fill="#E7F0FA" />
+      <path d="M30.8 29.8l4.4 4.4" strokeWidth="3" />
+    </>
+  ),
   // Act it out: két színházi maszk (vidám és szomorú)
   act: (
     <>

@@ -6,6 +6,7 @@ import { useBurst } from './celebrate.jsx'
 import { FullScreen, play } from './ui.jsx'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
 import { TeamScore, TurnBadge, useCurrentUnit, useTeamScore } from './teamscore.jsx'
+import { WordSearch, WS_LEVELS, letters } from './wordsearch.jsx'
 import './wordscreen.css'
 
 // Szóképernyő a kivetítőre a unit szólistájából: Anagrams, Gapped words, Kim's game, Mystery word, Hot seat, Notebook bingo.
@@ -18,6 +19,7 @@ const MODES = [
   { id: 'mystery', label: 'Hangman', n: 1, color: '#2B3F8C', art: 'question' },
   { id: 'taboo', label: 'Hot seat', n: 1, color: '#A0384E', art: 'seat' },
   { id: 'bingo', label: 'Notebook bingo', n: 16, color: '#1F4E79', art: 'vocabulary' },
+  { id: 'search', label: 'Word search', n: 10, color: '#2E6B5A', art: 'search' },
 ]
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
 const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
@@ -65,15 +67,20 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
     return [...mine, ...shuffle(old).slice(0, Math.ceil(mine.length / 3))]
   }, [data, prev, off, booster, mix, set])
 
+  const [wsLevel, setWsLevel] = useKept('wsLevel', 'medium') // Word search nehézsége
+  const [wsClue, setWsClue] = useKept('wsClue', 'en')
+  const wsLv = WS_LEVELS.find((l) => l.id === wsLevel) || WS_LEVELS[1]
   // Kim's game: csak (egyszavas) főnevek – ezeket könnyű megjegyezni; Anagrams: többszavas kifejezések nélkül
   const usable = useMemo(() => (mode.id === 'kim' ? pool.filter((w) => w.c === 'noun' && !clean(w.w).includes(' '))
-    : mode.id === 'anagram' ? pool.filter((w) => !clean(w.w).includes(' ')) : pool), [pool, mode])
+    : mode.id === 'anagram' ? pool.filter((w) => !clean(w.w).includes(' '))
+      : mode.id === 'search' ? pool.filter((w) => letters(w.w).length >= 3 && letters(w.w).length <= wsLv.size) : pool), [pool, mode, wsLv])
   const [words, setWords] = useKept('words', [])
   const [open, setOpen] = useKept('open', {}) // felfedett elemek
   const [hints, setHints] = useKept('hints', false) // magyar jelentések a lista alatt
   const [guess, setGuess] = useKept('guess', []) // Hangman: a megtippelt betűk
   const [covered, setCovered] = useKept('covered', false) // Hot seat: a következő szó még lefordítva
-  const deal = () => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show') }
+  const count = mode.id === 'search' ? wsLv.n : mode.n
+  const deal = () => { setWords(shuffle(usable).slice(0, count)); setOpen({}); setStage('show') }
   // Kim's game / bingo / mystery állapota
   const [stage, setStage] = useKept('stage', 'show')
   const [gone, setGone] = useKept('gone', []) // Kim's game: az eltüntetett szavak
@@ -92,13 +99,13 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   const restoring = useRef(useRestored())
   const dealt = useRef(null) // csak akkor osztunk újra, ha a szókészlet vagy a játék tényleg változott
   useEffect(() => {
-    const sig = `${mode.id}|${usable.map((w) => w.w).join(',')}`
+    const sig = `${mode.id}|${count}|${usable.map((w) => w.w).join(',')}`
     if (dealt.current === sig) return
     dealt.current = sig
     if (restoring.current) { if (data && (unit === 0 || prev)) restoring.current = false; return }
-    setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show'); setGone([]); setRound(1); setCalled([]); setGuess([]); setCovered(mode.id === 'taboo')
+    setWords(shuffle(usable).slice(0, count)); setOpen({}); setStage('show'); setGone([]); setRound(1); setCalled([]); setGuess([]); setCovered(mode.id === 'taboo')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usable, mode.id])
+  }, [usable, mode.id, count])
 
   const reveal = (k) => setOpen((o) => ({ ...o, [k]: true }))
   const next = () => { setWords(shuffle(usable.filter((w) => !words.includes(w))).slice(0, mode.n)); setOpen({}); setGuess([]) }
@@ -231,6 +238,13 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
                 </>}
             </div>
           </div>
+        )}
+
+        {data && pool.length > 0 && mode.id === 'search' && usable.length > 0 && (
+          <>
+            <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />Find the words!</p>
+            <WordSearch words={words} level={wsLevel} setLevel={setWsLevel} clue={wsClue} setClue={setWsClue} onNew={deal} fire={fire} ts={ts} />
+          </>
         )}
 
         {data && pool.length > 0 && mode.id === 'bingo' && (

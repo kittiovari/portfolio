@@ -15,6 +15,7 @@ export const GAMES = [
   { id: 'mystery', label: 'Hangman', note: 'Guess the letters before the drawing is finished', art: 'question', tool: 'words', mode: 'mystery', skills: ['vocabulary'] },
   { id: 'taboo', label: 'Hot seat', note: 'The class explains, one student guesses', art: 'seat', tool: 'words', mode: 'taboo', skills: ['vocabulary', 'speaking', 'listening'] },
   { id: 'bingo', label: 'Notebook bingo', note: 'Listen and cross out the word', art: 'vocabulary', tool: 'words', mode: 'bingo', skills: ['vocabulary', 'listening'] },
+  { id: 'search', label: 'Word search', note: 'Find the unit’s words in a letter grid', art: 'search', tool: 'words', mode: 'search', skills: ['vocabulary', 'reading'] },
   { id: 'pairs', label: 'Speaking in pairs', note: 'A topic, a shared timer, swap and new partner', art: 'speaking', tool: 'speak', mode: 'pairs', skills: ['speaking'] },
   { id: 'volunteer', label: 'Volunteer speaking', note: 'One minute in front of the class – Be brave +½', art: 'energy', tool: 'speak', mode: 'volunteer', skills: ['speaking'] },
   { id: 'fluency', label: '4 / 3 / 2', note: 'The same story, less and less time', art: 'fastest', tool: 'speak', mode: 'fluency', skills: ['speaking'] },
