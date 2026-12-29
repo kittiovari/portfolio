@@ -11,6 +11,8 @@
 .cr-id__card { display: grid; grid-template-columns: minmax(260px, 1.1fr) 1fr; gap: 1rem; align-items: start; }
 .cr-id__picwrap { position: relative; }
 .cr-idpic { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 22px; background: #fff; }
+/* a kép saját lekerekítése (rx 28 a 400×300-as rajzon) – így a sarkokban nem látszik fehér csík */
+img.cr-idpic { border-radius: 7% / 9.333%; background: transparent; }
 .cr-id__sample { position: absolute; left: 10px; top: 10px; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(255, 255, 255, 0.9); color: #6B5A69; font-size: 0.72rem; font-weight: 800; }
 .cr-id__body { display: flex; flex-direction: column; gap: 0.55rem; }
 .cr-id__body h3 { margin: 0; font-family: var(--font-heading); font-size: 1.6rem; line-height: 1.15; }
@@ -32,7 +34,7 @@
 .cr-idscreen__tag { padding: 0.35rem 1rem; border-radius: 999px; background: #FFD25A; color: #241422; font-weight: 800; }
 .cr-idscreen__clock { position: absolute; left: 1rem; top: 0; padding: 0.35rem 0.9rem; border-radius: 999px; background: rgba(0, 0, 0, 0.22); font-weight: 800; font-variant-numeric: tabular-nums; }
 .cr-idscreen__pic { width: 100%; }
-.cr-idscreen__pic .cr-idpic { border-radius: 30px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7); }
+.cr-idscreen__pic .cr-idpic { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7); }
 .cr-idscreen__wrap h2 { margin: 0 0 0.6rem; font-family: var(--font-heading); font-size: clamp(1.8rem, 3.6vw, 3rem); line-height: 1.05; }
 .cr-idscreen__ask { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.4rem; border-radius: 26px; background: rgba(0, 0, 0, 0.22); }
 .cr-idscreen__ask p { margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 2.8vw, 2.3rem); line-height: 1.15; }
