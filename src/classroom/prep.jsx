@@ -3,7 +3,6 @@ import { Sheet } from './ui.jsx'
 import { Art } from './art.jsx'
 import { getPlan } from './model.js'
 import { unitOn } from './quizlet.js'
-import { IdiomPrep } from './idiom.jsx'
 import { LessonMethods } from './methodbank.jsx'
 import './prep.css'
 
@@ -157,7 +156,6 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
       {err && <p className="cr-muted">{err}</p>}
       {!units && !err && <p className="cr-muted">Loading…</p>}
 
-      {!hits && update && lessonKey && <IdiomPrep doc={doc} update={update} lessonKey={lessonKey} unit={unitN} />}
 
       {hits && (
         <div className="cr-prep__hits">

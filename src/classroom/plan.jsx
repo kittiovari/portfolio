@@ -20,7 +20,8 @@ import { helpersOn, quizletOn, testsOnLesson, testKindLabel, unitOn, unitEnd, un
 import { UnitBar, useUnitInfo } from './unitbar.jsx'
 import { InlineText, InlineNote, InlineMinutes, TagPicker, AddRes } from './inlinecard.jsx'
 import { SyllabusPlanner } from './syllabus.jsx'
-import { PrepSheet } from './prep.jsx'
+import { PrepSheet, lessonCodes } from './prep.jsx'
+import { IdiomPrep } from './idiom.jsx'
 import { QuizBuilder } from './quizbuilder.jsx'
 import { gameArt } from './games.jsx'
 import { GameSave } from './gamesave.jsx'
@@ -457,6 +458,25 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
 }
 
 // Óraválasztó: egyedi gomb + lenyíló lista (a natív select helyett)
+// ── Idiom of the day: külön eszköz a lebegő gombsorból – a következő óra (vagy bármelyik kiválasztott) kártyája ──
+export function IdiomSheet({ doc, update, onClose }) {
+  const timeline = lessonTimeline(doc)
+  const nextKey = nextLessonKey(doc)
+  const [key, setKey] = useState(nextKey || timeline[timeline.length - 1] || null)
+  const codes = key ? lessonCodes(doc, key) : []
+  const unit = codes[0] ? Number(codes[0].split('.')[0]) : Number(String(unitOn(doc, String(key || '').slice(0, 10))?.name || '').match(/(\d{1,2})/)?.[1]) || null
+  return (
+    <Sheet title="Idiom of the day" icon={<span className="cr-herotile"><Art name="speaking" className="cr-art" /></span>} color="#6F9BD8" wide onClose={onClose} className="cr-idsheet">
+      {key && timeline.length > 0 && (
+        <div className="cr-idsheet__pick">
+          <LessonPicker doc={doc} value={key} nextKey={nextKey} options={timeline} planned={(k) => Boolean(doc.plans?.[k])} onChange={setKey} />
+        </div>
+      )}
+      {key ? <IdiomPrep key={key} doc={doc} update={update} lessonKey={key} unit={unit} /> : <p className="cr-muted">Set up the timetable first – the idiom is planned for a lesson.</p>}
+    </Sheet>
+  )
+}
+
 export function LessonPicker({ value, options: given, nextKey, planned, onChange, doc = null }) {
   // időrendben (a kijelölt óra is a helyére kerül, nem a lista elejére), így a hónapok nem keverednek
   const options = [...new Set(given)].sort()

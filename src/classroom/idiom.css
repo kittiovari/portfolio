@@ -82,3 +82,5 @@ img.cr-idpic { border-radius: 7% / 9.333%; background: transparent; }
 .cr-idscreen .cr-full__close { background: #fff; color: #241422; z-index: 2; box-shadow: 0 8px 20px -12px rgba(36, 20, 34, 0.5); }
 .cr-idscreen .cr-full__close:hover { background: #FFD25A; }
 @media (max-width: 600px) { .cr-idscreen__deco g { display: none; } }
+.cr-idsheet__pick { display: flex; justify-content: center; margin-bottom: 0.9rem; }
+.cr-idsheet .cr-id { margin: 0; }

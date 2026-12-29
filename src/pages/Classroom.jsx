@@ -18,7 +18,7 @@ import { TextGameTool } from '../classroom/textgames.jsx'
 import ActItOut from '../act/ActItOut.jsx'
 import { ClassLanguageScreen, PhraseCorner, MAX_POTW } from '../classroom/classlangui.jsx'
 import { Dictionary, DictCorner } from '../classroom/dictionary.jsx'
-import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
+import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel, IdiomSheet } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
 import { StepsRun, hasSteps } from '../classroom/steps.jsx'
 import { autoConnect } from '../classroom/spotify.js'
@@ -576,6 +576,7 @@ export default function Classroom({ clsId = null }) {
           <>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'games' })} title="Class games – team game, speaking time, word screen, Correct me!"><Icon.trophy />Games</button>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'idiom' })} title="Idiom of the day – approve the card and show it on the board"><Icon.bubbles />Idiom</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'lang' })} title="Classroom language – show it on the board, choose the phrases of the week"><Icon.bubbles />Phrases</button>
             <button className="cr-dockbtn" onClick={() => setDictOpen((o) => !o)} title="Instant dictionary – look up a word in English or Hungarian"><Icon.list />Dictionary</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'session' })}><Icon.timer />Timer & music</button>
@@ -632,6 +633,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'tool' && modal.id !== 'lang' && <PhraseCorner key="potw" ids={doc.potw?.ids || []} />}
         {modal && <DictCorner key="dictcorner" />}
         {dictOpen && !modal && <Dictionary key="dict" onClose={() => setDictOpen(false)} />}
+        {modal?.kind === 'idiom' && <IdiomSheet key="idiom" doc={doc} update={update} onClose={closeModal} />}
         {modal?.kind === 'games' && <GamesMenu key="games" onClose={closeModal} onPick={(skill) => setModal({ kind: 'skill', skill })} />}
         {modal?.kind === 'skill' && <SkillGames key={`skill-${modal.skill}`} skill={modal.skill} onClose={closeModal} onBack={() => setModal({ kind: 'games' })} onPlay={(g) => setModal({ kind: 'tool', id: g.tool, mode: g.mode, skill: modal.skill })} />}
         {modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && (
