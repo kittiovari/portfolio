@@ -74,7 +74,7 @@ export function WordSearch({ words, level, setLevel, clue, setClue, onNew, fire,
   const placed = useMemo(() => puzzle?.placed || [], [puzzle])
   const colorOf = useMemo(() => {
     const m = {}
-    placed.forEach((p, i) => { if (found.includes(p.w) || showAll) for (const k of cellsOf(p)) m[k] = found.includes(p.w) ? COLORS[i % COLORS.length] : 'rgba(255,255,255,.5)' })
+    placed.forEach((p, i) => { if (found.includes(p.w) || showAll) for (const k of cellsOf(p)) m[k] = found.includes(p.w) ? COLORS[i % COLORS.length] : 'ans' })
     return m
   }, [placed, found, showAll])
   const sel = start && hover ? lineBetween(start, hover) || [`${start.r}:${start.c}`] : start ? [`${start.r}:${start.c}`] : []
@@ -109,7 +109,7 @@ export function WordSearch({ words, level, setLevel, clue, setClue, onNew, fire,
           {WS_LEVELS.map((l) => <button key={l.id} className={lv.id === l.id ? 'is-on' : ''} title={l.note} onClick={() => setLevel(l.id)}>{l.label}</button>)}
         </span>
         <span className="cr-ws__seg" role="group" aria-label="Word list">
-          {[['en', 'English words'], ['hu', 'Hungarian meanings'], ['def', 'Definitions']].map(([v, t]) => <button key={v} className={clue === v ? 'is-on' : ''} onClick={() => setClue(v)}>{t}</button>)}
+          {[['def', 'Definitions'], ['hu', 'Hungarian meanings'], ['en', 'English words']].map(([v, t]) => <button key={v} className={clue === v ? 'is-on' : ''} onClick={() => setClue(v)}>{t}</button>)}
         </span>
       </div>
       <div className="cr-wsr__main">
@@ -118,7 +118,7 @@ export function WordSearch({ words, level, setLevel, clue, setClue, onNew, fire,
           {puzzle.g.map((row, r) => row.split('').map((ch, c) => {
             const k = `${r}:${c}`
             return (
-              <button key={k} type="button" className={`cr-wsr__cell${sel.includes(k) ? ' is-sel' : ''}${colorOf[k] ? ' is-found' : ''}`} style={colorOf[k] ? { '--fc': colorOf[k] } : undefined}
+              <button key={k} type="button" className={`cr-wsr__cell${sel.includes(k) ? ' is-sel' : ''}${colorOf[k] === 'ans' ? ' is-ans' : colorOf[k] ? ' is-found' : ''}`} style={colorOf[k] && colorOf[k] !== 'ans' ? { '--fc': colorOf[k] } : undefined}
                 onPointerDown={(e) => { e.preventDefault(); e.currentTarget.releasePointerCapture?.(e.pointerId); down(r, c) }}
                 onPointerEnter={() => start && setHover({ r, c })} onPointerUp={() => up(r, c)} aria-label={`Row ${r + 1}, column ${c + 1}: ${ch}`}>{ch}</button>
             )
@@ -132,8 +132,8 @@ export function WordSearch({ words, level, setLevel, clue, setClue, onNew, fire,
               const w = words.find((x) => x.w === p.w); const done = found.includes(p.w)
               const text = clue === 'en' ? clean(p.w) : clue === 'hu' ? w?.hu : w?.d || w?.hu
               return (
-                <li key={p.w} className={done ? 'is-done' : ''} style={done ? { '--fc': COLORS[i % COLORS.length] } : undefined}>
-                  <span>{text}{clue !== 'en' && (done || showAll) && <b> = {clean(p.w)}</b>}</span>
+                <li key={p.w} className={done ? 'is-done' : showAll ? 'is-missed' : ''} style={done ? { '--fc': COLORS[i % COLORS.length] } : undefined}>
+                  <span>{text}{clue !== 'en' && (done || showAll) && <b>{'\u00a0= '}{clean(p.w)}</b>}</span>
                   {clue === 'en' && <LvTag w={w || {}} />}
                 </li>
               )

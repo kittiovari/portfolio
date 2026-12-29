@@ -68,7 +68,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   }, [data, prev, off, booster, mix, set])
 
   const [wsLevel, setWsLevel] = useKept('wsLevel', 'medium') // Word search nehézsége
-  const [wsClue, setWsClue] = useKept('wsClue', 'en')
+  const [wsClue, setWsClue] = useKept('wsClue', 'def')
   const wsLv = WS_LEVELS.find((l) => l.id === wsLevel) || WS_LEVELS[1]
   // Kim's game: csak (egyszavas) főnevek – ezeket könnyű megjegyezni; Anagrams: többszavas kifejezések nélkül
   const usable = useMemo(() => (mode.id === 'kim' ? pool.filter((w) => w.c === 'noun' && !clean(w.w).includes(' '))
