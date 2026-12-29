@@ -179,7 +179,7 @@ export function AddClassSheet({ taken = [], onClose, onAdded }) {
     <Sheet title="New class" onClose={onClose}>
       <form className="cr-form" onSubmit={submit}>
         <label className="cr-field"><span>Name (shown everywhere)</span><input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="NYEK10A" maxLength={24} autoFocus /></label>
-        <label className="cr-field"><span>Address · kittipedia.hu/nyelvoktatas/<b>{theId || '…'}</b></span>
+        <label className="cr-field"><span>Address · kittipedia.hu/ivbela/<b>{theId || '…'}</b></span>
           <input value={theId} onChange={(e) => { setTouched(true); setId(slug(e.target.value)) }} maxLength={12} />
         </label>
         {taken.includes(theId) && <p className="cr-codeform__err">This short name is taken.</p>}
@@ -212,14 +212,14 @@ export function AccessPanel({ cls, meta, onChanged }) {
     <>
       <h3 className="cr-settings__h">Class page access</h3>
       <div className="cr-upkeep">
-        <p className="cr-muted">Students open <b>kittipedia.hu/nyelvoktatas/{meta?.alias || cur}</b> with the class password, then their own report with their personal code. The address follows the class name; the permanent address below always works too.</p>
+        <p className="cr-muted">Students open <b>kittipedia.hu/ivbela/{meta?.alias || cur}</b> with the class password, then their own report with their personal code. The address follows the class name; the permanent address below always works too.</p>
         <div className="cr-upkeep__row">
           <input className="cr-upkeep__input" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={24} aria-label="Class name" />
           <button className="cr-btn cr-btn--sm" disabled={!label.trim() || label === meta?.label} onClick={() => patch({ label: label.trim() }, 'Name saved.')}>Rename</button>
         </div>
         {/* URL-név: a csoport állandó címe; átnevezéskor nem változik. A régi címek (9b, a névből képzett) is ide visznek. */}
         <div className="cr-upkeep__row cr-upkeep__url">
-          <span className="cr-upkeep__prefix">kittipedia.hu/nyelvoktatas/</span>
+          <span className="cr-upkeep__prefix">kittipedia.hu/ivbela/</span>
           <input className="cr-upkeep__input" value={urlName} onChange={(e) => setUrlName(urlSlug(e.target.value))} aria-label="Class page address" spellCheck="false" autoComplete="off" />
           <button className="cr-btn cr-btn--sm" disabled={!urlOk} onClick={() => patch({ slug: urlName }, 'Address saved – old links still work.')}>Save address</button>
         </div>
@@ -265,7 +265,7 @@ export function DeleteClassPanel({ cls, meta, onDeleted }) {
       <h3 className="cr-settings__h cr-delclass__h">Delete this class permanently</h3>
       <div className="cr-upkeep cr-delclass">
         {!meta?.archived ? (
-          <p className="cr-muted">To delete {label}, first hide it on the <b>Access</b> tab (“Hide class”). This protects your active classes from being deleted by mistake.</p>
+          <p className="cr-muted">To delete {label}, first hide it above (“Hide class”). This protects your active classes from being deleted by mistake.</p>
         ) : (
           <>
             <p className="cr-muted">This deletes <b>everything</b> in {label}: students, points, lessons, avatars, extra-task hand-ins and photos, uploaded files and archived school years. <b>It can’t be undone.</b> Download a backup above first if you might need anything.</p>

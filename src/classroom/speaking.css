@@ -1,0 +1,57 @@
+/* Beszédidő – kivetítőre */
+.cr-full.cr-sp { justify-content: flex-start; padding: 2rem 2.4rem; text-align: left; }
+.cr-sp__wrap { width: min(1300px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 1.6rem; flex: 1; }
+.cr-sp__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-right: 64px; flex-wrap: wrap; }
+.cr-sp__modes { display: flex; gap: 0.4rem; background: rgba(0, 0, 0, 0.18); border-radius: 999px; padding: 0.3rem; }
+.cr-sp .cr-sp__modes button { border: 0; border-radius: 999px; padding: 0.55rem 1.1rem; background: none; color: #fff; font-weight: 700; cursor: pointer; }
+.cr-sp .cr-sp__modes button.is-on { background: #fff; color: #7A2E57; }
+.cr-sp__unit { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+.cr-sp__unit select { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; background: rgba(255, 255, 255, 0.16); color: #fff; }
+.cr-sp__unit option { color: #241422; }
+.cr-sp__main { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem; flex: 1; align-items: stretch; }
+.cr-sp__topic { background: #fff; color: #241422; border-radius: 26px; padding: 1.6rem 1.8rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.cr-sp__topic small { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; color: #B0477A; font-size: 0.85rem; }
+.cr-sp__topic p { margin: 0; font-family: var(--font-heading); font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.15; min-height: 2.3em; }
+.cr-sp .cr-sp__spin { align-self: flex-start; border: 0; border-radius: 999px; background: #7A2E57; color: #fff; font-weight: 800; padding: 0.65rem 1.3rem; cursor: pointer; }
+.cr-sp__list { list-style: none; margin: auto 0 0; padding: 0.8rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem; border-top: 1px solid #EFE6EC; }
+.cr-sp .cr-sp__list button { border: 0; border-radius: 999px; background: #F6EEF2; color: #5C3A4E; padding: 0.3rem 0.75rem; font-size: 0.88rem; cursor: pointer; text-align: left; }
+.cr-sp .cr-sp__list button.is-on { background: #7A2E57; color: #fff; }
+.cr-sp__list input { font: inherit; font-size: 0.88rem; border: 1.5px dashed #D9C3CF; border-radius: 999px; padding: 0.28rem 0.75rem; width: 10rem; }
+.cr-sp__clock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; text-align: center; }
+.cr-sp__rounds { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
+.cr-sp__rounds span { border-radius: 999px; padding: 0.3rem 0.8rem; background: rgba(255, 255, 255, 0.14); font-weight: 700; font-size: 0.95rem; }
+.cr-sp__rounds .is-now { background: #FFD25A; color: #5A2140; }
+.cr-sp__rounds .is-done { opacity: 0.7; }
+.cr-sp__time { font-family: var(--font-heading); font-weight: 800; font-size: clamp(6rem, 15vw, 12rem); line-height: 0.95; font-variant-numeric: tabular-nums; }
+.cr-sp__time.is-low { color: #FFD25A; }
+.cr-sp__hint { margin: 0; opacity: 0.8; font-weight: 600; }
+.cr-sp__btns { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; justify-content: center; }
+.cr-sp .cr-sp__go { border: 0; border-radius: 999px; background: #fff; color: #7A2E57; font-weight: 800; font-size: 1.2rem; padding: 0.8rem 2rem; cursor: pointer; }
+.cr-sp .cr-sp__ghost { border: 0; border-radius: 999px; background: rgba(0, 0, 0, 0.2); color: #fff; font-weight: 700; padding: 0.7rem 1.2rem; cursor: pointer; }
+.cr-sp__hes { display: inline-flex; gap: 0.4rem; align-items: center; background: rgba(0, 0, 0, 0.2); border-radius: 999px; padding: 0.35rem 0.5rem 0.35rem 1rem; font-weight: 700; }
+.cr-sp .cr-sp__hes button { border: 0; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); color: #fff; font-weight: 800; cursor: pointer; }
+.cr-sp__flash { position: absolute; inset: 0; background: #FFD25A; color: #5A2140; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; z-index: 40; cursor: pointer; text-align: center; }
+.cr-sp__flash b { font-family: var(--font-heading); font-size: clamp(3.5rem, 10vw, 8rem); line-height: 1; }
+.cr-sp__flash span { font-size: clamp(1.2rem, 2.4vw, 2rem); font-weight: 700; }
+.cr-sp .cr-sp__flash button { margin-top: 1rem; border: 0; border-radius: 999px; background: #5A2140; color: #fff; font-weight: 800; font-size: 1.2rem; padding: 0.85rem 2rem; cursor: pointer; }
+@media (max-width: 900px) { .cr-sp__main { grid-template-columns: 1fr; } }
+.cr-sp:has(.cr-sp__flash) > .cr-full__close { color: #5A2140; background: rgba(90, 33, 64, 0.12); }
+.cr-sp__rounds .is-who { background: #fff; color: #7A2E57; }
+.cr-sp__opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin-top: 0.4rem; }
+.cr-sp .cr-sp__opts button { border: 0; border-radius: 999px; padding: 0.35rem 0.85rem; background: rgba(255, 255, 255, 0.12); color: #fff; font-weight: 700; cursor: pointer; }
+.cr-sp .cr-sp__opts button.is-on { background: #FFD25A; color: #5A2140; }
+.cr-sp__try { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; background: #FFF6DA; border-radius: 16px; padding: 0.7rem 0.9rem; }
+.cr-sp__try b { color: #7A2E57; margin-right: 0.2rem; }
+.cr-sp__try ul { list-style: none; margin: 0; padding: 0; display: contents; }
+.cr-sp__try li { background: #fff; border-radius: 999px; padding: 0.25rem 0.8rem; font-weight: 700; font-size: 1.15rem; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06); }
+.cr-sp .cr-sp__mini { border: 0; background: none; color: #7A2E57; font-weight: 800; cursor: pointer; font-size: 1.1rem; }
+.cr-sp .cr-sp__flash button.is-ghost { background: none; color: #5A2140; text-decoration: underline; text-underline-offset: 3px; margin-top: 0; padding: 0.4rem 1rem; }
+.cr-sp__vol { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; margin-top: 0.4rem; max-width: 760px; color: #5A2140; }
+.cr-sp__vol > span { font-weight: 800; }
+.cr-sp__vol ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; }
+.cr-sp .cr-sp__flash .cr-sp__vol button { border: 0; background: rgba(90, 33, 64, 0.08); border-radius: 12px; padding: 0.25rem 0.45rem; margin: 0; display: flex; flex-direction: column; align-items: center; color: inherit; cursor: pointer; min-width: 3.6rem; font-size: inherit; }
+.cr-sp .cr-sp__flash .cr-sp__vol button.is-on { background: #5A2140; color: #fff; }
+.cr-sp .cr-sp__flash .cr-sp__vol button:disabled { opacity: 0.45; cursor: default; }
+.cr-sp__vol .cr-avatar { width: 30px; height: 30px; }
+.cr-sp__vol small { font-size: 0.75rem; font-weight: 700; }
+.cr-sp .cr-sp__flash button.is-ghost { background: none; color: #5A2140; text-decoration: underline; text-underline-offset: 3px; }

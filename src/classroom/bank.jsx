@@ -17,31 +17,7 @@ export function BankIcon({ className = '' }) {
   )
 }
 
-// „Alszik” ikon: holdsarló és z betűk – a nem aktuális (archívba tett) feladathoz
-export function SleepIcon({ className = '' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" /><path d="M15 3.5h3l-3 3.5h3" />
-    </svg>
-  )
-}
-// beadott munkák (érkezett tálca) ikon
-export function TrayIcon({ className = '' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 13.5l2.4-7.2a2 2 0 0 1 1.9-1.3h8.4a2 2 0 0 1 1.9 1.3l2.4 7.2" /><path d="M3.5 13.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-4.5h-5l-1 2h-5l-1-2z" />
-    </svg>
-  )
-}
 
-// Extra work archive ikon: archiváló doboz
-export function ArchiveIcon({ className = '' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="4" width="18" height="5" rx="1.5" /><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9" /><path d="M10 13h4" />
-    </svg>
-  )
-}
 
 export function BankList({ doc, update, lessonKey, onAdded, empty = null }) {
   const bank = doc.bank || []

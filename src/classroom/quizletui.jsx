@@ -4,7 +4,7 @@ import { Icon } from './ui.jsx'
 import { Art } from './art.jsx'
 import { dayKey, nameOf, sortStudents, uid, lessonLabel, periodLabel } from './model.js'
 import {
-  unitsSorted, unitOn, helpersOf, unitEntry, suggestHelpers, turnCounts, TEST_KINDS, testKindLabel, WEEKDAY_NAMES, lessonsOnDay, testLesson, upcomingTests, nextVocabQuiz,
+  unitsSorted, unitOn, unitEnd, helpersOf, unitEntry, suggestHelpers, turnCounts, TEST_KINDS, testKindLabel, WEEKDAY_NAMES, lessonsOnDay, testLesson, upcomingTests, nextVocabQuiz,
 } from './quizlet.js'
 
 /*
@@ -26,7 +26,7 @@ function UnitPicker({ doc, unit, per, exclude, isNow, onSet, onUrl }) {
     <div className={`cr-qturn ${isNow ? 'is-now' : ''}`}>
       <div className="cr-qturn__head">
         <b>{name}</b>
-        <small>{unit.from ? `${fmtDay(unit.from)} – ${fmtDay(unit.to || unit.from)}` : 'no dates yet'}{isNow ? ' · now' : ''}</small>
+        <small>{unit.from ? `${fmtDay(unit.from)} – ${unitEnd(doc, unit) < '9999' ? fmtDay(unitEnd(doc, unit)) : 'open'}` : 'no dates yet'}{isNow ? ' · now' : ''}</small>
         <span className="cr-spacer" />
         <button type="button" className="cr-btn cr-btn--sm" onClick={() => onSet(suggestHelpers(doc, per, exclude))} title="Picks the students who have had the fewest units so far">
           <Icon.shuffle />Suggest
@@ -69,7 +69,7 @@ export function QuizletSettings({ doc, update, onOpenUnits }) {
   })
   const units = unitsSorted(doc)
   const now = unitOn(doc, today)
-  const isPast = (u) => u.from && (u.to || u.from) < today
+  const isPast = (u) => u.from && unitEnd(doc, u) < today
   const shown = units.filter((u) => showPast || !isPast(u))
   const pastN = units.filter(isPast).length
   return (
@@ -90,7 +90,7 @@ export function QuizletSettings({ doc, update, onOpenUnits }) {
           Each unit gets its own Quizlet Master, who uploads the unit’s word set. Give the <b>Quizlet Master</b> point on the <b>Attendance</b> card of the lesson – this marks the set as uploaded.
         </p>
         {!units.length && (
-          <p className="cr-qset__empty">No units yet. {onOpenUnits ? <button type="button" className="cr-link" onClick={onOpenUnits}>Add units</button> : 'Add units in the Units tab'} to pick a Quizlet Master for each.</p>
+          <p className="cr-qset__empty">No units yet. {onOpenUnits ? <button type="button" className="cr-link" onClick={onOpenUnits}>Add units</button> : 'Add units above'} to pick a Quizlet Master for each.</p>
         )}
         {shown.map((u) => {
           const prev = units[units.indexOf(u) - 1]
@@ -199,7 +199,7 @@ export function StudentQuizletCard({ data }) {
         <p className="cr-qcard__who">
           <span className="cr-qcard__avs">{helpers.map((s) => <Avatar key={s.id} a={s.avatar} />)}</span>
           <span>Quizlet Master{helpers.length > 1 ? 's' : ''}: <b>{helpers.map((s) => `${nameOf(s)} ${s.last ? `${s.last[0]}.` : ''}`.trim()).join(', ')}</b>
-            {q.unit && <small>{q.unit.name || 'This unit'}{q.unit.from ? ` · ${fmtDay(q.unit.from)} – ${fmtDay(q.unit.to)}` : ''}</small>}
+            {q.unit && <small>{q.unit.name || 'This unit'}{q.unit.from ? ` · ${fmtDay(q.unit.from)}${q.unit.to ? ` – ${fmtDay(q.unit.to)}` : ''}` : ''}</small>}
             {!q.unit && q.from && <small>{fmtDay(q.from)} – {fmtDay(q.to)}</small>}</span>
         </p>
       )}

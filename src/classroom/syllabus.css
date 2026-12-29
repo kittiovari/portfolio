@@ -1,0 +1,81 @@
+/* Tanmenettervező */
+.cr-syl { display: flex; flex-direction: column; gap: 0.7rem; }
+.cr-syl__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.cr-syl__bar .cr-muted { margin: 0; }
+.cr-syl__bar svg { width: 15px; height: 15px; }
+.cr-syl__ok { margin: 0; padding: 0.4rem 0.8rem; border-radius: 10px; background: #E8F4EC; color: #2F6B45; font-size: 0.85rem; font-weight: 600; }
+.cr-syl__table { display: flex; flex-direction: column; border-radius: 16px; background: #fff; border: 1px solid rgba(36, 20, 34, 0.1); overflow: hidden; }
+.cr-syl__month { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 0.6rem; padding: 0.55rem 0.9rem; background: #F6F1EC; border-bottom: 1px solid rgba(36, 20, 34, 0.08); }
+.cr-syl__month b { font-family: var(--font-heading); font-size: 1rem; }
+.cr-syl__month small { color: var(--muted); font-size: 0.75rem; }
+.cr-syl__break { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.9rem 0.45rem 3.4rem; background: repeating-linear-gradient(-45deg, #FBF6EA 0 10px, #F7EFDA 10px 20px); color: #8A6A2A; font-size: 0.85rem; font-weight: 700; }
+.cr-syl__break small { font-weight: 500; opacity: 0.8; }
+.cr-syl__row { display: grid; grid-template-columns: 2.6rem 8.5rem 9.5rem minmax(0, 1fr) minmax(0, 0.6fr); align-items: center; gap: 0.4rem; padding: 0.2rem 0.6rem 0.2rem 0; border-bottom: 1px solid rgba(36, 20, 34, 0.06); }
+.cr-syl__row:last-child { border-bottom: none; }
+.cr-syl__row.is-past { background: rgba(36, 20, 34, 0.02); }
+.cr-syl__row.is-past .cr-syl__date { opacity: 0.6; }
+.cr-syl__row.is-start { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--uc) 45%, transparent); }
+.cr-syl__no { text-align: right; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.cr-syl__date { display: flex; flex-direction: column; font-size: 0.86rem; font-weight: 600; line-height: 1.2; }
+.cr-syl__date small { font-weight: 500; font-size: 0.72rem; color: var(--muted); }
+.cr-syl__unit { position: relative; display: flex; align-items: center; min-height: 2rem; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+.cr-syl__unit b { padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--uc); color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cr-syl__unit span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.7; }
+.cr-syl__unit select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cr-syl__unit:hover span, .cr-syl__unit:focus-within span { opacity: 1; text-decoration: underline dotted; }
+.cr-syl .cr-inl { font-size: 0.88rem; min-height: 1.9rem; display: flex; align-items: center; }
+.cr-syl textarea.cr-inl { display: block; }
+.cr-syl__note.cr-inl { color: var(--muted); font-size: 0.8rem; }
+@media (max-width: 760px) {
+  .cr-syl__row { grid-template-columns: 2rem 6.5rem minmax(0, 1fr); }
+  .cr-syl__unit { grid-column: 3; }
+  .cr-syl__t { grid-column: 2 / -1; }
+  .cr-syl__note { grid-column: 2 / -1; }
+}
+
+.cr-syl__import { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1rem; border-radius: 16px; background: #FBF7EC; border: 1px solid #EBD9A6; }
+.cr-syl__importhead { display: flex; align-items: center; justify-content: space-between; }
+.cr-syl__import p { margin: 0; font-size: 0.85rem; }
+.cr-syl__import textarea { width: 100%; box-sizing: border-box; padding: 0.6rem 0.7rem; border-radius: 12px; border: 1px solid rgba(36, 20, 34, 0.18); font: inherit; font-size: 0.85rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #fff; resize: vertical; }
+.cr-syl__preview { max-height: 260px; overflow: auto; margin: 0; padding: 0; list-style: none; border-radius: 12px; background: #fff; border: 1px solid rgba(36, 20, 34, 0.1); font-size: 0.82rem; }
+.cr-syl__preview li { display: grid; grid-template-columns: 10rem 4.5rem 1fr; gap: 0.5rem; padding: 0.3rem 0.7rem; border-bottom: 1px solid rgba(36, 20, 34, 0.06); }
+.cr-syl__preview li.is-miss { color: #A23B3B; background: #FDF3F3; }
+.cr-syl__preview li span:first-child { font-weight: 600; }
+.cr-syl .cr-inl.is-empty .cr-inl__ph { opacity: 0; transition: opacity 0.12s; }
+.cr-syl__row:hover .cr-inl.is-empty .cr-inl__ph, .cr-syl .cr-inl.is-empty:focus-visible .cr-inl__ph { opacity: 1; }
+@media (hover: none) { .cr-syl .cr-inl.is-empty .cr-inl__ph { opacity: 0.6; } }
+
+/* óra-cella: típus, tankönyvi leckék, szabad szöveg */
+.cr-syl__cell { min-width: 0; }
+.cr-syl__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; min-height: 2rem; }
+.cr-syl__line .cr-syl__t { flex: 1 1 8rem; width: auto; min-width: 6rem; }
+.cr-syl__kind { display: inline-flex; align-items: center; gap: 0.25rem; height: 1.7rem; padding: 0 0.35rem; border-radius: 9px; border: 1px solid transparent; background: transparent; font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; opacity: 0.45; transition: opacity 0.12s, background 0.12s; }
+.cr-syl__row:hover .cr-syl__kind, .cr-syl__kind[aria-expanded="true"], .cr-syl__kind:not(.is-book) { opacity: 1; }
+.cr-syl__kind:hover { background: rgba(36, 20, 34, 0.05); }
+.cr-syl__kind .cr-art { width: 18px; height: 18px; }
+.cr-syl__kind.is-skills { background: #EEF4EA; color: #3E7A52; }
+.cr-syl__kind.is-test { background: #FBEFD9; color: #8A5F12; }
+.cr-syl__kind.is-fun { background: #FCE9EF; color: #A2385E; }
+.cr-syl__kind.is-event { background: #E9EEF7; color: #3F5F8F; }
+.cr-syl__sec { display: inline-flex; align-items: baseline; gap: 0.3rem; max-width: 100%; padding: 0.15rem 0.55rem; border-radius: 999px; background: color-mix(in srgb, var(--sk) 13%, #fff); border: 1px solid color-mix(in srgb, var(--sk) 30%, transparent); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-syl__sec b { color: color-mix(in srgb, var(--sk) 80%, #241422); }
+.cr-syl__pick { display: flex; flex-direction: column; gap: 0.55rem; margin: 0.3rem 0 0.6rem; padding: 0.7rem; border-radius: 14px; background: #FBF8F4; border: 1px solid rgba(36, 20, 34, 0.08); }
+.cr-syl__kinds { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.cr-syl__kinds button { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.65rem; border-radius: 999px; border: 1px solid rgba(36, 20, 34, 0.14); background: #fff; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.cr-syl__kinds button.is-on { background: #241422; border-color: #241422; color: #fff; }
+.cr-syl__kinds .cr-art { width: 16px; height: 16px; }
+.cr-syl__secs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0.3rem; }
+.cr-syl__secs button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.4rem; padding: 0.4rem 0.6rem; border-radius: 10px; border: 1px solid rgba(36, 20, 34, 0.12); background: #fff; font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer; line-height: 1.3; }
+.cr-syl__secs button b { color: color-mix(in srgb, var(--sk) 80%, #241422); }
+.cr-syl__secs button i { font-style: normal; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--sk); }
+.cr-syl__secs button.is-on { background: color-mix(in srgb, var(--sk) 15%, #fff); border-color: var(--sk); box-shadow: inset 0 0 0 1px var(--sk); }
+.cr-syl__done { align-self: flex-end; }
+
+/* lefedettség unitonként: unit-címke + a nyelvtan/szókincs leckék kis korongjai */
+.cr-syl__cover { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.cr-syl__cover li { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.4rem 0.3rem 0.3rem; border-radius: 999px; background: #fff; box-shadow: 0 1px 0 rgba(36, 20, 34, 0.06), 0 6px 14px -12px rgba(36, 20, 34, 0.5); }
+.cr-syl__cover b { padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--uc); color: #fff; font-size: 0.78rem; font-weight: 800; }
+.cr-syl__dots { display: inline-flex; gap: 0.2rem; }
+.cr-syl__dots i { display: grid; place-items: center; min-width: 1.9rem; height: 1.45rem; padding: 0 0.3rem; border-radius: 999px; border: 1.5px dashed color-mix(in srgb, var(--sk) 55%, transparent); color: color-mix(in srgb, var(--sk) 75%, #241422); font-style: normal; font-size: 0.7rem; font-weight: 800; cursor: default; }
+.cr-syl__dots i.is-on { border: 1.5px solid var(--sk); background: var(--sk); color: #fff; }
+.cr-syl__cover em { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: #3E8A5A; color: #fff; font-style: normal; font-size: 0.78rem; font-weight: 800; }

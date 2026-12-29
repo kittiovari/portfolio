@@ -299,101 +299,72 @@ function UXArt(props) {
 // ── Nyelvoktatás profilválasztó: kör alakú ikonok (négyzetes vászon) ──
 const profileCommon = { ...common, viewBox: '0 0 120 120' }
 
-// NYEK9B: lapos olasz sapkás (coppola) babszem-figura, aki egy tányér
-// spagettiből éppen egy hosszú szálat szippant be; kezében feltekert villa
-function SpaghettiArt(props) {
+// NYEK9B: babszem-figura, aki két kézzel támasztja a pisai ferde tornyot, nehogy eldőljön
+function PisaArt(props) {
   return (
     <svg {...profileCommon} {...props}>
-      <defs>
-        {/* a fej teteje a sapka alatt ne látsszon */}
-        <clipPath id="nyek9b-under-cap">
-          <rect x="0" y="37" width="120" height="90" />
-        </clipPath>
-      </defs>
       <g strokeWidth="2.2">
-        {/* figura a tányér mögött, a fej teteje a sapka alá bújik */}
-        <path d={bean(60, 104, 56, 80)} clipPath="url(#nyek9b-under-cap)" />
-
-        {/* olasz lapos sapka (coppola): lapos, előre dőlő tető, ellenző, gomb */}
-        <path d="M32 38C31 31 42 25 58 24C75 23 88 28 89 35C89 37 88 38 87 38" />
-        <path d="M32 38C46 35 74 35 87 38" />
-        <path d="M41 38C47 46 72 46 79 38" />
-        <circle cx="60" cy="24" r="1.8" {...dot} />
-
-        {/* élvezettől csukott szem, kipirult arc */}
-        <path d="M43 53q4.5 3.5 9 0M68 53q4.5 3.5 9 0" />
-        <path d="M39 62q2.5 2 5 0M76 62q2.5 2 5 0" opacity=".5" />
-        {/* csücsörítő, szürcsölő száj */}
-        <ellipse cx="60" cy="67" rx="3.4" ry="3" />
-
-        {/* a beszippantott hosszú spagettiszál – kijelöléskor felfelé kúszik */}
-        <g className="a-slurp" strokeWidth="1.8">
-          <path d="M60 70C55 74 64 78 59.5 82.5C55 87 64 90 60 93" />
-        </g>
-
-        {/* villa a jobb kézben, feltekert tésztával */}
-        <g className="a-bob">
-          <path d="M87 72C92 77 92 84 88 88" />
-          <circle cx="86" cy="91" r="4" />
-          <path d="M83 94L75.5 99" />
-          <g strokeWidth="1.6">
-            <path d="M69 96q5-3.5 7.5 1q-5 3.5-7.5-1M69 99q5-3 7.5 1" />
+        {/* a ferde torony (kissé dől a figura felé), emeletenként árkádokkal */}
+        <g className="a-lean">
+          <g transform="rotate(14 30 108)">
+            <path d="M19 108V36h22v72" />
+            <path d="M17 36h26M18 48h24M18 60h24M18 72h24M18 84h24M18 96h24" />
+            <path d="M22 26h16v10H22z" />
+            <path d="M25 26v-4h10v4" />
+            <path d="M24 42v4M30 42v4M36 42v4M24 54v4M30 54v4M36 54v4M24 66v4M30 66v4M36 66v4M24 78v4M30 78v4M36 78v4M24 90v4M30 90v4M36 90v4" opacity=".55" />
+            <path d="M26 108v-7a4 4 0 0 1 8 0v7" />
           </g>
         </g>
-
-        {/* tányér */}
-        <ellipse cx="58" cy="110" rx="32" ry="6.5" />
-        <ellipse cx="58" cy="109" rx="23" ry="3.8" opacity=".4" />
-
-        {/* bőséges spagettikupac: magas halom, hosszú, vékony, hullámzó szálak */}
-        <path d="M33 107C33 97 41 92 47 95C49 87 58 86 63 91C67 86 76 88 77 94C82 92 87 98 85 107" />
-        <g strokeWidth="1.5">
-          <path d="M36 104C40 99 44 103 48 99S56 101 60 97S68 100 72 96S80 100 82 103" />
-          <path d="M39 100C43 95 47 99 51 95S59 97 63 93S71 95 75 93" opacity=".8" />
-          <path d="M44 96C47 92 51 95 54 92S60 93 63 90" opacity=".7" />
-          {/* a tányér széléről lelógó szálak */}
-          <path d="M35 106C31 108 33 111 29.5 114M84 106C88 108 86 111 89.5 114M46 108C45 111 47 113 45 116M70 108C71 111 69 113 71 116" />
-        </g>
-        {/* húsgombócok */}
-        <circle cx="69" cy="92" r="3.2" />
-        <circle cx="48.5" cy="97.5" r="2.6" />
+        {/* a figura */}
+        <path d={bean(78, 108, 42, 66)} />
+        {/* erőlködő arc: összeszorított szem, kidugott nyelv */}
+        <path d="M68 62l5 2-5 2M90 62l-5 2 5 2" />
+        <path d="M73 74q5 3 10 0" />
+        <path d="M76 75.5q2 4 4 0" />
+        {/* izzadságcsepp */}
+        <path d="M96 52c1.5 2.5 2.5 4 2.5 5a2.5 2.5 0 0 1-5 0c0-1 1-2.5 2.5-5z" opacity=".6" />
+        {/* két kéz a tornyon */}
+        <path d="M58 70C54 66 51 61 50 56" />
+        <circle cx="49.5" cy="53" r="3.4" />
+        <path d="M59 86C55 84 52 81 50 78" />
+        <circle cx="48" cy="76" r="3.4" />
+        {/* talaj */}
+        <path d="M8 110h104" opacity=".5" />
       </g>
     </svg>
   )
 }
 
-// NYEK9D: salsát táncoló figura fodros ruhában, legyezővel, virággal a hajában
-function SalsaDancerArt(props) {
+// NYEK9D: sportos babszem-figura fejpánttal – egyik kezével győzelmesen a magasba öklöz, a másikkal kosárlabdát pattint
+function SportyArt(props) {
   return (
     <svg {...profileCommon} {...props}>
       <g strokeWidth="2.2">
-        {/* felemelt, ívelt kar */}
-        <g className="a-raise">
-          <path d="M72 54C82 46 86 34 80 22M73 63C88 52 94 34 85 18" />
-          <circle cx="82" cy="17" r="3.6" />
-        </g>
-        {/* fej + felsőtest (babszem) */}
-        <path d="M44 80C42 62 43 44 51 35C56 29 66 29 70 35C76 44 76 62 74 80" />
-        <circle cx="62" cy="28" r="4.6" />
+        <path d={bean(60, 104, 50, 72)} />
+        {/* fejpánt, hátul lobogó két szárral */}
+        <path d="M37 45C49 40 71 40 83 45" />
+        <path d="M36.5 51C49 46 71 46 83.5 51" />
         <g className="a-sway">
-          <Flower x={46} y={38} r={2.2} />
+          <path d="M84 47l10-5M84 49l9 4" />
         </g>
-        <path d="M52 50q2.5 2.5 5 0M63 50q2.5 2.5 5 0" />
-        <path d="M56 58q4 3.5 8 0" />
-        {/* fodros szoknya */}
-        <g className="a-ruffle">
-          <path d="M44 78C38 90 30 102 22 112M74 78C80 90 88 102 96 112" />
-          <path d="M22 112q6-5 12 0t12 0t12 0t12 0t12 0t12 0" />
-          <path d="M33 98q5-4 10 0t10 0t10 0t10 0t10 0" opacity=".7" />
-          <path d="M40 87q4-3 8 0t8 0t8 0t8 0" opacity=".55" />
+        {/* lelkes arc */}
+        <circle cx="52" cy="59" r="2" {...dot} />
+        <circle cx="68" cy="59" r="2" {...dot} />
+        <path d="M51 67q9 8 18 0" />
+        <path d="M43 64q2.5 2 5 0M72 64q2.5 2 5 0" opacity=".5" />
+        {/* magasba öklöző kar */}
+        <g className="a-raise">
+          <path d="M84 74C92 66 96 54 96 42" />
+          <circle cx="96.5" cy="38" r="4" />
         </g>
-        {/* legyező a másik kézben */}
-        <path d="M45 62C38 66 33 70 30 74" />
+        {/* pattintó kar és kosárlabda */}
+        <path d="M36 76C30 81 27 86 26 90" />
         <g className="a-fan">
-          <path d="M30 74L14 62A20 20 0 0 1 36 54Z" />
-          <path d="M30 74L20 57M30 74L27 54" opacity=".6" />
+          <circle cx="22" cy="100" r="9" />
+          <path d="M13 100h18M22 91v18" opacity=".7" />
+          <path d="M15.5 93.5c4 4 4 9 0 13M28.5 93.5c-4 4-4 9 0 13" opacity=".7" />
         </g>
-        <circle cx="30" cy="74" r="3.2" />
+        <path d="M8 88l-3-3M10 84l-1.5-4" opacity=".55" />
       </g>
     </svg>
   )
@@ -444,8 +415,8 @@ function ClassGenericArt(props) {
 export const classArt = (area) => profileArt[area] || (area?.startsWith('language-') ? ClassGenericArt : null)
 
 export const profileArt = {
-  'language-9b': SpaghettiArt,
-  'language-9d': SalsaDancerArt,
+  'language-9b': PisaArt,
+  'language-9d': SportyArt,
   teacher: TeacherArt,
 }
 

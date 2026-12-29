@@ -1,7 +1,7 @@
 // GET   /api/classes → [{ id, label }] (nyilvános: a belépőképernyő csoportválasztójához)
 // POST  /api/classes { id, label, password } → új osztály (csak tanár)
 // PATCH /api/classes { id, label?, password?, archived?, slug? } → módosítás (csak tanár)
-// URL-név (slug): a csoport címe (kittipedia.hu/nyelvoktatas/<slug>); az adatok kulcsa (id) NEM változik.
+// URL-név (slug): a csoport címe (kittipedia.hu/ivbela/<slug>); az adatok kulcsa (id) NEM változik.
 //   Alias: a megjelenített névből képzett cím (pl. „iFonKupiz” → ifonkupiz) – az is a csoportra visz.
 // DELETE /api/classes { id, confirm } → az osztály VÉGLEGES törlése minden adatával (csak tanár;
 //   csak elrejtett osztályra, és ha a confirm pontosan az osztály neve)

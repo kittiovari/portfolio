@@ -62,7 +62,7 @@ export async function notifyStudent({ cls, label, student, w }) {
   const r = await sendMail({
     to: student.email,
     subject: `Your teacher replied (${label || cls})`,
-    text: `Hi ${student.first || ''},\n\nYour teacher replied to your message.\n\nOpen your page: ${SITE()}/nyelvoktatas/${cls}\nThen open your avatar, enter your personal code, and choose the Messages tab.\n\n(This is an automatic notification – the reply itself is only on your page.)`,
+    text: `Hi ${student.first || ''},\n\nYour teacher replied to your message.\n\nOpen your page: ${SITE()}/ivbela/${cls}\nThen open your avatar, enter your personal code, and choose the Messages tab.\n\n(This is an automatic notification – the reply itself is only on your page.)`,
   })
   if (r.sent) mark(w, 's')
   return r.sent

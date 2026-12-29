@@ -17,7 +17,15 @@ export const unitsSorted = (doc) => [...(doc?.units || [])].sort((a, b) => ((a.f
 // az adott napon futó unit
 export const unitOn = (doc, day) => {
   const d = String(day || '').slice(0, 10)
-  return unitsSorted(doc).find((u) => u.from && u.from <= d && d <= (u.to || u.from)) || null
+  return unitsSorted(doc).find((u) => u.from && u.from <= d && d <= unitEnd(doc, u)) || null
+}
+// a unit vége: a megadott záró nap; ha nincs, a következő unit kezdete előtti nap (az utolsó unit nyitott)
+export function unitEnd(doc, u) {
+  if (u?.to) return u.to
+  const next = unitsSorted(doc).find((x) => x.id !== u.id && x.from && x.from > u.from)
+  if (!next) return '9999-12-31'
+  const t = new Date(`${next.from}T12:00`); t.setDate(t.getDate() - 1)
+  return t.toISOString().slice(0, 10)
 }
 export const unitEntry = (doc, unitId) => doc?.quizlet?.units?.[unitId] || {}
 export const helpersOf = (doc, unitId) => {

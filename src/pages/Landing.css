@@ -379,13 +379,17 @@
 }
 .class-title__badge svg { width: 84%; height: auto; stroke-width: 3; }
 
-/* Osztályoldal: tanári belépés gomb a fejlécben */
-.class-header__right { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; justify-content: flex-end; }
-.class-teacher-link {
-  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.9rem 0.3rem 0.3rem;
-  border-radius: 999px; border: 1px solid rgba(36, 20, 34, 0.12); background: rgba(255, 255, 255, 0.6);
-  font-size: 0.85rem; font-weight: 600; color: #241422; transition: background 0.2s, box-shadow 0.2s;
-}
-.class-teacher-link:hover { background: #fff; box-shadow: 0 6px 16px -10px rgba(36, 20, 34, 0.4); }
-.class-teacher-link__icon { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; }
-.class-teacher-link__icon svg { width: 90%; height: auto; stroke-width: 3; }
+
+/* Osztályoldal: vissza (bal) és kijelentkezés (jobb) egy sorban */
+.class-topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.class-topbar .bento-back { margin-bottom: 0; }
+.class-logout { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.95rem; border: 0; border-radius: 999px; background: #fff; color: #241422; font: inherit; font-size: 0.85rem; font-weight: 600; box-shadow: 0 2px 10px rgba(36, 20, 34, 0.1); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.class-logout svg { width: 16px; height: 16px; }
+.class-logout:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(36, 20, 34, 0.16); }
+.class-logout:focus-visible { outline: 2px solid #241422; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .class-logout { transition: none; } .class-logout:hover { transform: none; } }
+.bento-header__titles:has(> .class-topbar) { flex: 1; min-width: 0; }
+
+/* Belépett diák: az osztálynév másodlagos (kicsi), a „Hi, …!” a fő cím */
+.landing .class-title--small { font-size: clamp(1.1rem, 1.8vw, 1.35rem); gap: 0.5rem; margin: 0; }
+.class-topbar__left { display: flex; align-items: center; gap: 0.6rem 1.4rem; flex-wrap: wrap; min-width: 0; }

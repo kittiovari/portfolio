@@ -3,41 +3,31 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { CrownIcon, CardMark, TicketIcon } from './trackicons.jsx'
-import { STEPS, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, fmtSteps } from './track.js'
+import { STEPS, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, fmtSteps, EXCEL_STEP } from './track.js'
 
 /*
   Teljes képernyős döntés (kivetítve) – a diák választ két lehetőség közül; a döntéshez szükséges
   számok lenyitható, másodlagos sávban. Egyszerre egy diák; Esc / „Not now”: nem történik semmi.
-  queue: [{ id, name, avatar, st, mode, gkey? }]
+  queue: [{ id, name, avatar, st, mode }]
     mode 'card':  kiválóság sárga lappal – kiüt egy sárga lapot VAGY +½ lépés         → onPick(id, 'cancel' | 'step')
-    mode 'five':  az 5. kiválóság – naplós 5-ös VAGY egy röpdolgozat-kihagyás           → onPick(id, 'grade' | 'skip')
     mode 'quiz':  10 lépés beváltása egy röpdolgozat-kihagyásra, illetve egy meglévő felhasználása → onPick(id, 'buy' | 'use')
 */
 function optionsOf(cur, metro) {
   const { st, mode } = cur
   const unit = metro ? 'stops' : 'km'
-  const excelNow = (st.excels % EXCEL_PER_FIVE) + 1
-  if (mode === 'five') return {
-    icon: <CrownIcon on className="cr-xchoice__crown" />,
-    title: `${EXCEL_PER_FIVE}th excellence! Your choice:`,
-    opts: [
-      { key: 'grade', cls: 'is-step', ic: <span className="cr-xchoice__five">5</span>, b: 'Grade 5 for classwork', small: 'goes into e-KRÉTA' },
-      { key: 'skip', cls: 'is-quiz', ic: <TicketIcon on />, b: 'Skip a mini test', small: `saved until you use it${st.skipsLeft ? ` · you have ${st.skipsLeft}` : ''}` },
-    ],
-    note: 'Either way the excellence counter starts again from 0/5.',
-  }
+  const excelNow = (st.excels % PRAISE_AT) + 1
   if (mode === 'quiz') {
     const can = st.pos >= QUIZ_STEPS
     return {
       icon: <TicketIcon on className="cr-xchoice__crown is-ticket" />,
-      title: 'Mini test skip',
+      title: 'Mini test retake',
       opts: [
-        { key: 'buy', cls: 'is-quiz', ic: <span className="cr-xchoice__minus">−{QUIZ_STEPS}</span>, b: `Swap ${QUIZ_STEPS} steps for a skip`, disabled: !can,
+        { key: 'buy', cls: 'is-quiz', ic: <span className="cr-xchoice__minus">−{QUIZ_STEPS}</span>, b: `Swap ${QUIZ_STEPS} steps for a retake`, disabled: !can,
           small: can ? `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos - QUIZ_STEPS)}/${STEPS} ${unit}` : `needs ${QUIZ_STEPS} steps on this ${'level'} · now ${fmtSteps(st.pos)}` },
-        { key: 'use', cls: 'is-step', ic: <TicketIcon on />, b: 'Use a skip for today’s mini test', disabled: !st.skipsLeft,
-          small: st.skipsLeft ? `${st.skipsLeft} → ${st.skipsLeft - 1} left` : 'no skip saved yet' },
+        { key: 'use', cls: 'is-step', ic: <TicketIcon on />, b: 'Retake today’s mini test', disabled: !st.skipsLeft,
+          small: st.skipsLeft ? `${st.skipsLeft} → ${st.skipsLeft - 1} left` : 'no retake saved yet' },
       ],
-      note: `A skip comes from ${QUIZ_STEPS} steps on the track or from every ${EXCEL_PER_FIVE}th excellence.`,
+      note: `A retake comes from ${QUIZ_STEPS} steps on the track. The better result counts.`,
     }
   }
   return {
@@ -45,9 +35,9 @@ function optionsOf(cur, metro) {
     title: 'Excellence! Your choice:',
     opts: [
       { key: 'cancel', cls: 'is-card', ic: <span className="cr-xchoice__ic is-cancel"><CardMark on /></span>, raw: true, b: 'Cancel a yellow card', small: `${st.cardCount}/${CARD_PER_ONE} → ${st.cardCount - 1}/${CARD_PER_ONE} · no step this time` },
-      { key: 'step', cls: 'is-step', ic: '+½', b: 'Take +½ and move on', small: `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos + 0.5)}/${STEPS}${st.pos + 0.5 >= STEPS ? ' · finish!' : ''}` },
+      { key: 'step', cls: 'is-step', ic: `+${fmtSteps(EXCEL_STEP)}`, b: `Take +${fmtSteps(EXCEL_STEP)} and move on`, small: `${fmtSteps(st.pos)}/${STEPS} → ${fmtSteps(st.pos + EXCEL_STEP)}/${STEPS}${st.pos + EXCEL_STEP >= STEPS ? ' · finish!' : ''}` },
     ],
-    note: `The excellence counts towards the ${EXCEL_PER_FIVE}th either way${excelNow >= EXCEL_PER_FIVE ? ' – and this is the 5th!' : '.'}`,
+    note: `The excellence counts towards the ${PRAISE_AT}th either way${excelNow >= PRAISE_AT ? ` – and this is the ${PRAISE_AT}th: ${PRAISE_LABEL.toLowerCase()}!` : '.'}`,
   }
 }
 
@@ -64,7 +54,7 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
   if (!cur) return null
   const { st } = cur
   const o = optionsOf(cur, metro)
-  const excelNow = cur.mode === 'five' ? EXCEL_PER_FIVE : cur.mode === 'card' ? (st.excels % EXCEL_PER_FIVE) + 1 : st.excels % EXCEL_PER_FIVE
+  const excelNow = cur.mode === 'card' ? (st.excels % PRAISE_AT) + 1 : st.excels % PRAISE_AT
   const first = o.opts.findIndex((x) => !x.disabled)
   return createPortal(
     <motion.div className={`cr-xflash cr-xchoice is-${cur.mode || 'card'}`} role="dialog" aria-modal="true" aria-label={`${o.title} – ${cur.name}`}
@@ -92,8 +82,8 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
             <summary>Details</summary>
             <dl>
               <div><dt><CardMark on />Yellow cards</dt><dd>{st.cardCount}/{CARD_PER_ONE}{st.cardOnes ? ` · ${st.cardOnes}× grade 1 so far` : ''}</dd></div>
-              <div><dt><CrownIcon on />Excellence</dt><dd>{excelNow}/{EXCEL_PER_FIVE}{cur.mode === 'card' ? ' with this one' : ''}{st.excelFives ? ` · ${st.excelFives}× reached 5` : ''}</dd></div>
-              <div><dt><TicketIcon on />Mini test skips</dt><dd>{st.skipsLeft || 0} saved{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''}</dd></div>
+              <div><dt><CrownIcon on />Excellence</dt><dd>{excelNow}/{PRAISE_AT}{cur.mode === 'card' ? ' with this one' : ''}{st.praises ? ` · ${PRAISE_LABEL.toLowerCase()} ×${st.praises}` : ''}</dd></div>
+              <div><dt><TicketIcon on />Mini test retakes</dt><dd>{st.skipsLeft || 0} saved{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''}</dd></div>
               <div><dt>{'This level'}</dt><dd>{fmtSteps(st.pos)}/{STEPS} steps · level {st.run}</dd></div>
             </dl>
             <p className="cr-xchoice__note">{o.note}</p>
@@ -102,8 +92,8 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
             const last = [...(st.skips || [])].reverse().find((k) => !k.used)
             return (
               <span className="cr-xchoice__back">
-                {last && <button type="button" onClick={() => onPick(cur.id, 'giveback')}>↩ Give back a skip <small>{last.from === 'steps' ? `+${QUIZ_STEPS} steps back on the track` : 'the grade 5 goes to e-KRÉTA instead'}</small></button>}
-                {st.skips?.some((k) => k.used) && <button type="button" onClick={() => onPick(cur.id, 'unuse')}>↩ Undo the last use <small>the skip is saved again</small></button>}
+                {last && <button type="button" onClick={() => onPick(cur.id, 'giveback')}>↩ Give back a retake <small>{last.from === 'steps' ? `+${QUIZ_STEPS} steps back on the track` : 'the grade 5 goes to e-KRÉTA instead'}</small></button>}
+                {st.skips?.some((k) => k.used) && <button type="button" onClick={() => onPick(cur.id, 'unuse')}>↩ Undo the last use <small>the retake is saved again</small></button>}
               </span>
             )
           })()}

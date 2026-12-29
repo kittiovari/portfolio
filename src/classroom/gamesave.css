@@ -1,0 +1,17 @@
+/* „Save to plan” – a játékok bal felső sarkában */
+.cr-gsave { position: fixed; top: 14px; left: 16px; z-index: 1120; font-family: var(--font-body, 'Inter', sans-serif); }
+.cr-gsave__btn { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; border-radius: 999px; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+.cr-gsave__btn:hover, .cr-gsave__btn[aria-expanded="true"] { background: rgba(0, 0, 0, 0.34); }
+.cr-gsave__btn svg { width: 18px; height: 18px; }
+.cr-gsave__menu { position: absolute; top: calc(100% + 8px); left: 0; width: 340px; max-height: 70vh; overflow: auto; padding: 0.9rem; border-radius: 20px; background: #fff; color: #241422; display: flex; flex-direction: column; gap: 0.4rem; box-shadow: 0 24px 48px -18px rgba(20, 10, 30, 0.55); }
+.cr-gsave__menu b { font-family: var(--font-heading); font-size: 1.1rem; }
+.cr-gsave__menu small { color: #6B5A69; font-size: 0.85rem; }
+.cr-gsave__menu button { border: 0; border-radius: 12px; padding: 0.55rem 0.8rem; background: #F4EEF2; color: #241422; font: inherit; font-weight: 700; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
+.cr-gsave__menu button:hover { background: #EADFE7; }
+.cr-gsave__menu button.is-main { background: #FFD25A; }
+.cr-gsave__opts { display: flex; flex-direction: column; gap: 0.3rem; }
+.cr-gsave__opts i { font-style: normal; width: 1.5rem; height: 1.5rem; border-radius: 8px; background: #fff; display: grid; place-items: center; font-size: 0.8rem; flex: none; }
+.cr-gsave__opts span { flex: 1; }
+.cr-gsave__opts em { font-style: normal; font-size: 0.75rem; color: #9A4426; }
+.cr-gsave__done { position: absolute; top: calc(100% + 8px); left: 0; margin: 0; white-space: nowrap; background: #FFD25A; color: #2A2350; font-weight: 800; border-radius: 999px; padding: 0.45rem 1rem; }
+@media print { .cr-gsave { display: none !important; } }

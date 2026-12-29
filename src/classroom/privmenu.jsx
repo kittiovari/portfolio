@@ -3,9 +3,8 @@ import Avatar from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
 import { Art } from './art.jsx'
 import { ChannelArt, MUSIC_CHANNELS } from './session.jsx'
-import { privilegesOf, PRIV_ARTS, DEFAULT_PRIVILEGES } from './privileges.js'
 import { LEVELS, levelIndex, positiveTotal } from './levels.js'
-import { fullName, uid } from './model.js'
+import { fullName } from './model.js'
 
 /*
   Kiváltság-menü: a tanár állítja össze (név, szint), a kiváltság a szint elérésekor nyílik meg
@@ -134,35 +133,3 @@ export function PrivilegeRequests({ doc, work, post, onClose }) {
   )
 }
 
-// ── Tanár: a menü szerkesztése (Class settings → Privileges) ──
-export function PrivilegeEditor({ doc, update }) {
-  const list = privilegesOf(doc)
-  const setList = (fn) => update((d) => ({ ...d, privileges: fn(privilegesOf(d)) }))
-  const set = (id, patch) => setList((l) => l.map((p) => (p.id === id ? { ...p, ...patch } : p)))
-  return (
-    <div className="cr-priveditor">
-      <ul>
-        {list.map((p) => (
-          <li key={p.id}>
-            <details className="cr-priveditor__art">
-              <summary aria-label="Change icon"><Art name={p.art} className="cr-art cr-art--md" /></summary>
-              <span>{PRIV_ARTS.map((a) => <button key={a} type="button" className={a === p.art ? 'is-active' : ''} onClick={(e) => { set(p.id, { art: a }); e.currentTarget.closest('details').open = false }} aria-label={a}><Art name={a} className="cr-art cr-art--sm" /></button>)}</span>
-            </details>
-            <input value={p.name} onChange={(e) => set(p.id, { name: e.target.value.slice(0, 60) })} aria-label="Privilege" />
-            <label className="cr-priveditor__level">
-              <select value={p.level} onChange={(e) => set(p.id, { level: Number(e.target.value) })} aria-label="Unlocks at level">
-                {LEVELS.map((l, i) => <option key={l.id} value={i + 1}>{i + 1} · {l.name}</option>)}
-              </select>
-            </label>
-            {p.dj && <span className="cr-chip cr-chip--muted">DJ</span>}
-            <button className="cr-iconbtn cr-iconbtn--sm" onClick={() => setList((l) => l.filter((x) => x.id !== p.id))} aria-label={`Delete ${p.name}`}><Icon.trash /></button>
-          </li>
-        ))}
-      </ul>
-      <div className="cr-form__actions">
-        <button className="cr-btn cr-btn--sm" onClick={() => setList((l) => [...l, { id: uid(), name: 'New privilege', level: 1, art: 'ticket' }])} disabled={list.length >= 20}><Icon.plus />Add privilege</button>
-        {!list.some((p) => p.dj) && <button className="cr-btn cr-btn--sm" onClick={() => setList((l) => [DEFAULT_PRIVILEGES[0], ...l])}>Add DJ again</button>}
-      </div>
-    </div>
-  )
-}

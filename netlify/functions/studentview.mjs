@@ -6,7 +6,8 @@
 import { json, sameOrigin } from '../lib/security.mjs'
 import { isClass, loadArchive, loadAvatars, saveAvatars, cleanAvatar, loadWork } from '../lib/classroomStore.mjs'
 import { authStudent, workEvents, publicSub, publicExtra, assignedTo, allWorkEvents, loadAllWorkFast } from '../lib/studentWork.mjs'
-import { trackIsOn, trackOf, trackFor, trackOpts } from '../../src/classroom/track.js'
+import { trackOf, trackFor, trackOpts, STEPS } from '../../src/classroom/track.js'
+import { resultsFor } from '../../src/classroom/results.js'
 import { levelIndex, positiveTotal, avatarAllowed } from '../../src/classroom/levels.js'
 
 export default async (req, context) => {
@@ -46,21 +47,28 @@ export default async (req, context) => {
     // a saját pálya: a szerver számolja az EGÉSZ csoport bejegyzéseiből (a régi pontok átszámolásához kell,
     // ki volt az óra legjobbjai között) – a diák csak a saját eredményét kapja meg
     let track = null
-    if (trackIsOn(doc)) {
-      try {
-        const ids = new Set((doc.students || []).map((x) => x.id))
-        const others = await loadAllWorkFast(cls, [...ids].filter((x) => x !== s.id), { budgetMs: 2500 }).catch(() => ({}))
-        const classEvents = [...(doc.events || []).filter((e) => e.src !== 'x' && ids.has(e.s)), ...allWorkEvents(doc, { ...others, [s.id]: work })]
-        const st = trackFor(trackOf(classEvents, trackOpts(doc)), s.id)
-        track = { ...st, history: st.history.map(({ fixId, ...x }) => x) }
-      } catch (err) { console.error('track failed', cls, err?.message) }
-    }
+    let near = []
+    try {
+      const ids = new Set((doc.students || []).map((x) => x.id))
+      const others = await loadAllWorkFast(cls, [...ids].filter((x) => x !== s.id), { budgetMs: 2500 }).catch(() => ({}))
+      const classEvents = [...(doc.events || []).filter((e) => e.src !== 'x' && ids.has(e.s)), ...allWorkEvents(doc, { ...others, [s.id]: work })]
+      const map = trackOf(classEvents, trackOpts(doc))
+      const st = trackFor(map, s.id)
+      track = { ...st, history: st.history.map(({ fixId, ...x }) => x) }
+      // a pályán csak a hozzá legközelebb álló néhány diák látszik – név és azonosító nélkül
+      const dist = (x) => x.finishes * STEPS + x.pos
+      const meAt = dist(st)
+      near = (doc.students || []).filter((x) => x.id !== s.id)
+        .map((x) => { const o = trackFor(map, x.id); return { pos: o.pos, finishes: o.finishes, avatar: avatars[x.id]?.a || x.avatar, d: dist(o) - meAt } })
+        .sort((a, b) => Math.abs(a.d) - Math.abs(b.d)).slice(0, 4)
+        .map(({ d, ...x }) => ({ ...x, ahead: d > 0 }))
+    } catch (err) { console.error('track failed', cls, err?.message) }
     const attendance = Object.entries(doc.attendance || {})
       .filter(([, m]) => m?.[s.id]).map(([date, m]) => ({ date, status: m[s.id] }))
     const subs = Object.fromEntries(Object.entries(work.subs).map(([k, v]) => [k, publicSub(v)]))
     // csak neki kiosztott szorgalmik (a közös osztálynézetben nem látszanak)
     const extraTasks = (doc.extras || []).filter((e) => assignedTo(e).includes(s.id) && ((e.aim || '').trim() || e.xt)).map((e) => publicExtra(e, true))
-    return json(200, { id: s.id, avatar: avatars[s.id]?.a || s.avatar, events, track, resets: doc.resets?.[s.id] || {}, attendance, subs, reqs: work.reqs, msgs: work.msgs || [], extraTasks }, { 'Cache-Control': 'no-store' })
+    return json(200, { id: s.id, avatar: avatars[s.id]?.a || s.avatar, events, track, near, results: resultsFor(doc, s.id), resets: doc.resets?.[s.id] || {}, attendance, subs, reqs: work.reqs, msgs: work.msgs || [], extraTasks }, { 'Cache-Control': 'no-store' })
   } catch (err) {
     console.error('studentview failed', cls, err?.message)
     return json(500, { error: 'store' })

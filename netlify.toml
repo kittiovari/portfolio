@@ -56,6 +56,11 @@
     X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
+  for = "/ivbela*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
   for = "/nyelvoktatas*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"

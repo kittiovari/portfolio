@@ -1,5 +1,5 @@
-import { LEVELS, levelInfo, AV_LOCKS } from './levels.js'
-import Avatar, { HEADWEAR } from './Avatar.jsx'
+import { AV_LOCKS } from './levels.js'
+import { HEADWEAR } from './Avatar.jsx'
 import { AVATAR } from './model.js'
 
 /*
@@ -115,56 +115,3 @@ export const REWARDS = [
   ...Object.entries(AV_LOCKS.x).map(([v, l]) => ({ k: 'x', v: Number(v), level: l, name: EXTRA_NAMES[v] || AVATAR.extras[v] })),
 ].sort((a, b) => a.level - b.level)
 
-// Szintkártya: jelenlegi szint, haladás a következőig, a (még zárolt) avatar-jutalmak
-export function LevelCard({ events, own = false, avatar = null }) {
-  const info = levelInfo(events)
-  const cur = info.level
-  const prevMin = cur ? cur.min : 0
-  const pct = info.next ? Math.round(((info.pts - prevMin) / (info.next.min - prevMin)) * 100) : 100
-  return (
-    <section className="cr-level" aria-label="Level">
-      <div className="cr-level__head">
-        <LevelBadge id={cur?.id || 'start'} className="cr-art cr-level__badge" />
-        <div className="cr-level__title">
-          <small>{own ? 'Your level' : 'Level'}</small>
-          <b>{cur ? cur.name : 'Just starting'}</b>
-          <span className="cr-muted">{info.pts} XP (positive points) in total · levels never go down</span>
-        </div>
-      </div>
-      {info.next && (
-        <div className="cr-level__next">
-          <span className="cr-level__bar" role="progressbar" aria-valuemin={prevMin} aria-valuemax={info.next.min} aria-valuenow={info.pts}><i style={{ width: `${Math.max(4, pct)}%` }} /></span>
-          <small>{info.toNext} more to <b>{info.next.name}</b>{unlocksAt(info.index + 1).length ? ` · unlocks ${unlocksAt(info.index + 1).join(', ')}` : ''}</small>
-        </div>
-      )}
-      <ol className="cr-level__steps">
-        {LEVELS.map((l, i) => (
-          <li key={l.id} className={i < info.index ? 'is-on' : ''} title={`${l.name} – ${l.min} points${unlocksAt(i + 1).length ? ` · ${unlocksAt(i + 1).join(', ')}` : ''}`}>
-            <LevelBadge id={l.id} className="cr-art cr-art--sm" locked={i >= info.index} />
-            <span>{l.name}</span>
-            <small>{l.min}</small>
-          </li>
-        ))}
-      </ol>
-      <div className="cr-level__rewards">
-        <h4>Avatar rewards</h4>
-        <ul>
-          {REWARDS.map((r) => {
-            const locked = r.level > info.index
-            const lv = LEVELS[r.level - 1]
-            return (
-              <li key={`${r.k}${r.v}`} className={locked ? 'is-locked' : 'is-open'} title={locked ? `Unlocks at ${lv.name} (${lv.min} XP)` : `Unlocked at ${lv.name}`}>
-                <span className="cr-level__rewardart">
-                  <Avatar a={{ ...(avatar || {}), [r.k]: r.v }} />
-                  {locked ? <LockMark /> : <RewardMark />}
-                </span>
-                <b>{r.name}</b>
-                <small>{lv.name}</small>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-    </section>
-  )
-}

@@ -11,7 +11,7 @@ const fmtDay = (x) => {
   const d = x.l ? new Date(`${String(x.l).slice(0, 10)}T12:00:00`) : new Date(x.t)
   return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 }
-const LABEL = { lesson: 'Classwork 👍', hw: 'Homework done', joker: 'Extra work joker', bonus: 'Excellence', card: 'Yellow card', nohw: 'Missing homework', spend: '🎟 Mini test skip' }
+const LABEL = { lesson: 'Classwork 👍', hw: 'Homework done', joker: 'Extra work joker', game: 'Class game win', bonus: 'Excellence', card: 'Yellow card', nohw: 'Missing homework', spend: '🎟 Mini test retake' }
 
 // az aktuális futam bejegyzései (legújabb elöl); only: csak egy fajta (pl. 'joker')
 // jokernél az egész év (a korábbi futamokéi is, jelölve), különben csak az aktuális futam

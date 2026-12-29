@@ -4,15 +4,15 @@
 // amit a JavaScript nem is lát. Ez a modul csak kérdez és megjegyzi a választ.
 
 export const AREAS = {
-  'language-9b': { path: '/nyelvoktatas/9b' },
-  'language-9d': { path: '/nyelvoktatas/9d' },
+  'language-9b': { path: '/ivbela/9b' },
+  'language-9d': { path: '/ivbela/9d' },
   arttherapy: { path: '/muveszetterapia' },
   ux: { path: '/ux' },
   teacher: { path: '/classroom' },
 }
 
-// Egy terület oldala (a nyelvi csoportoké dinamikus: /nyelvoktatas/<id>)
-export const areaPath = (area) => (area?.startsWith('language-') ? `/nyelvoktatas/${classSlugOf(area.slice(9))}` : AREAS[area]?.path || '/')
+// Egy terület oldala (a nyelvi csoportoké dinamikus: /ivbela/<id>)
+export const areaPath = (area) => (area?.startsWith('language-') ? `/ivbela/${classSlugOf(area.slice(9))}` : AREAS[area]?.path || '/')
 
 // A Nyelvoktatás csempe mögötti csoportok (profilválasztó a jelszómodalban).
 // Az alap lista a 9b/9d; a többit a szerver osztálynyilvántartása adja (loadClasses).
@@ -126,6 +126,22 @@ export async function logoutArea(area) {
       body: JSON.stringify({ area }),
     })
   } catch { /* a süti 7 nap után úgyis lejár */ }
+}
+
+// Kijelentkezés MINDEN területről (tanári és diák nézet „Log out” gombja), utána a nyitóoldal
+export async function logoutAll() {
+  known.clear()
+  emit()
+  try { Object.keys(sessionStorage).filter((k) => k.startsWith('kp-code-')).forEach((k) => sessionStorage.removeItem(k)) } catch { /* */ }
+  try {
+    await fetch('/api/session', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ logout: true }),
+    })
+  } catch { /* a süti 7 nap után úgyis lejár */ }
+  window.location.assign('/')
 }
 
 // Védett tartalom lekérése. { status: 200, data } | { status: 401 } | { status: 0 }

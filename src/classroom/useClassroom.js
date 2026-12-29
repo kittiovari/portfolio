@@ -41,14 +41,16 @@ export function useClassroom(cls) {
     setStatus('loading')
     setLoadError('')
     try {
-      const res = await fetch(`/api/classroom/${cls}`, { credentials: 'same-origin', cache: 'no-store' })
+      // az iskolai naptár a csoport adataival EGYSZERRE indul (nem egymás után)
+      const schoolP = fetch('/api/school', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).then((x) => x.school).catch(() => null)
+      const res = await fetch(`/api/classroom/${cls}?lite=1`, { credentials: 'same-origin', cache: 'no-store' })
       if (res.status === 401) { setStatus('locked'); return }
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
         throw new Error(`HTTP ${res.status}${body?.detail ? ` – ${body.detail}` : ''}`)
       }
       const data = await res.json()
-      const school = await fetch('/api/school', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).then((x) => x.school).catch(() => null)
+      const school = await schoolP
       const base = data.doc ? { ...emptyClass(), ...data.doc } : emptyClass()
       // a közös naptár az irányadó; ha még nincs, ennek az osztálynak a beállításaiból indul
       const loaded = school ? { ...base, calendar: school.calendar || base.calendar, shortDays: school.shortDays || base.shortDays } : base
@@ -134,6 +136,14 @@ export function useClassroom(cls) {
     timer.current = setTimeout(save, 600)
   }, [save, saveSchool])
 
+  // csak helyi frissítés, mentés nélkül (pl. a diákok beadásaiból képzett pontok – a szerver úgyis kiszűri őket)
+  const merge = useCallback((fn) => {
+    if (!docRef.current) return
+    const next = fn(docRef.current)
+    docRef.current = next
+    setDoc(next)
+  }, [])
+
   // Oldal elhagyása előtt figyelmeztetés, ha még nincs elmentve
   useEffect(() => {
     const onLeave = (e) => {
@@ -143,5 +153,5 @@ export function useClassroom(cls) {
     return () => window.removeEventListener('beforeunload', onLeave)
   }, [])
 
-  return { doc, status, update, reload: load, retry: save, loadError }
+  return { doc, status, update, merge, reload: load, retry: save, loadError }
 }

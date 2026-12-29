@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { LEVELS } from './levels.js'
 import { LevelBadge, LockMark, RewardMark, REWARDS, unlocksAt } from './progress.jsx'
-import { STEPS, JOKER_CAP, MISS_PER_ONE, CARD_PER_ONE, EXCEL_PER_FIVE, QUIZ_STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
+import { STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, trackOf, trackFor, trackOpts, themeOf, fmtSteps, levelFromTrack } from './track.js'
 import { STATIONS, cityOf, raceOf, MedalIcon, Stamp } from './trackboard.jsx'
 import TrackRules, { RulesButton } from './trackrules.jsx'
 import TrackEditor from './trackedit.jsx'
-import { SparkIcon, CrownIcon, StarMark } from './trackicons.jsx'
+import { SparkIcon, CrownIcon, StarMark, GameIcon } from './trackicons.jsx'
 import './track.css'
 
 /*
@@ -28,13 +28,14 @@ export function useMyTrack(doc, sid, own = null) {
 const LINE = {
   lesson: { label: 'Classwork 👍' },
   bonus: { label: 'Excellence' },
+  game: { label: 'Class game win' },
   hw: { label: 'Homework done' },
   nohw: { label: 'Missing homework' },
   card: { label: 'Yellow card', sub: 'No classwork 👍 that day' },
   joker: { label: 'Extra work' },
 }
 
-export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, update = null }) {
+export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, update = null, noLine = false }) {
   const [rules, setRules] = useState(false)
   const [editing, setEditing] = useState(false)
   const st = useMyTrack(doc, sid, own)
@@ -48,7 +49,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
 
   return (
     <section className={`cr-my cr-my--${metro ? 'metro' : 'run'}`} aria-label="My journey">
-      <header className="cr-my__head">
+      {!noLine && <><header className="cr-my__head">
         <div>
           <small className="cr-my__kicker">{metro ? `Trip ${st.run} · Central line` : `Race ${st.run} · ${raceOf(st.run).name}`}</small>
           <h3 className="cr-my__title">
@@ -82,41 +83,52 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
             <span className="cr-my__finish" aria-hidden="true" />
           </div>
         </div>
-      )}
+      )}</>}
 
+      {/* csoportosítva, mint a szabálykönyvben: mit érint – egy szóval */}
       <div className="cr-my__stats">
-        <div className="cr-my__stat">
+        <div className="cr-my__stat is-work">
+          <em className="cr-my__area">Classwork</em>
           <small>Jokers this {'level'}</small>
           <span className="cr-my__stars">{Array.from({ length: JOKER_CAP }, (_, i) => <SparkIcon key={i} on={i < st.jokers} className={`cr-my__star ${i < st.jokers ? '' : 'is-off'}`} />)}</span>
           <p>{st.jokerRoom > 0 ? `${fmtSteps(st.jokerRoom)} more ${st.jokerRoom > 1 ? 'steps' : 'step'} from extra work` : 'Full – new jokers on your next ' + 'level'}</p>
         </div>
-        <div className={`cr-my__stat ${st.missesLeft <= 1 ? 'is-warn' : ''}`}>
-          <small>Missing homework</small>
-          <span className="cr-my__dots">{Array.from({ length: MISS_PER_ONE }, (_, i) => <i key={i} className={i < st.misses % MISS_PER_ONE ? 'is-on' : ''} />)}</span>
-          <p><b>{st.misses % MISS_PER_ONE} of {MISS_PER_ONE}</b> · the 5th one means a grade 1{st.ones ? <><br />Grade 1s so far: {st.ones}</> : null}</p>
-        </div>
-        <div className="cr-my__stat">
+        <div className="cr-my__stat is-work">
+          <em className="cr-my__area">Behaviour</em>
           <small>Excellence</small>
-          <span className="cr-my__dots">{Array.from({ length: EXCEL_PER_FIVE }, (_, i) => <i key={i} className={i < st.excels % EXCEL_PER_FIVE ? 'is-on is-crown' : ''} />)}</span>
-          <p><b>{st.excels % EXCEL_PER_FIVE} of {EXCEL_PER_FIVE}</b> · the 5th one: a grade 5 or a mini test skip – you choose</p>
+          <span className="cr-my__dots">{Array.from({ length: PRAISE_AT }, (_, i) => <i key={i} className={i < st.excels % PRAISE_AT ? 'is-on is-crown' : ''} />)}</span>
+          <p><b>{st.excels % PRAISE_AT} of {PRAISE_AT}</b> · for attitude, behaviour, helping the group and the work · +1 step each · every {PRAISE_AT}th: {PRAISE_LABEL.toLowerCase()} 🏅 · cancels a yellow card{st.praises ? <><br />{PRAISE_LABEL} so far: {st.praises}</> : null}{st.excels > 0 && <><br />Wings to use on a quiz: <b>{st.wings ?? st.excels}</b> · one wing = +1 point on a quiz (max. 1 per quiz)</>}</p>
         </div>
-        <div className="cr-my__stat">
-          <small>Mini test skips</small>
-          <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps or a 5th excellence for one</p>
+        <div className="cr-my__stat is-hw">
+          <em className="cr-my__area">Homework</em>
+          <small>Missing homework</small>
+          <p><b>{st.misses}</b> missing so far · just counted, no points taken</p>
         </div>
-        <div className={`cr-my__stat ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-warn' : ''}`}>
+        <div className={`cr-my__stat is-hw ${st.freeDue?.length ? 'is-warn' : ''}`}>
+          <em className="cr-my__area">Homework</em>
+          <small>Free homework</small>
+          <p>{st.freeDue?.length ? <><b>{st.freeDue.length} to do</b> · it earns nothing – not done = another yellow card</> : <><b>None</b> · comes with a 2nd or 3rd yellow card in a lesson</>}</p>
+        </div>
+        <div className={`cr-my__stat is-bad ${st.cardCount >= CARD_PER_ONE - 1 ? 'is-warn' : ''}`}>
+          <em className="cr-my__area">Behaviour</em>
           <small>Yellow cards</small>
           <span className="cr-my__dots">{Array.from({ length: CARD_PER_ONE }, (_, i) => <i key={i} className={i < st.cardCount ? 'is-on is-card' : ''} />)}</span>
-          <p><b>{st.cardCount} of {CARD_PER_ONE}</b> · the 5th one means a grade 1 for classwork · an excellence cancels one{st.cardOnes ? <><br />Grade 1s so far: {st.cardOnes}</> : null}</p>
+          <p><b>{st.cardCount} of {CARD_PER_ONE}</b> · the {CARD_PER_ONE}th one means a grade 1 for classwork · an excellence cancels one{st.cardOnes ? <><br />Grade 1s so far: {st.cardOnes}</> : null}</p>
         </div>
-        <div className="cr-my__stat">
+        <div className="cr-my__stat is-goal">
+          <em className="cr-my__area">Goals</em>
+          <small>Mini test retakes</small>
+          <p><b>{st.skipsLeft || 0} saved</b>{st.skips?.some((k) => k.used) ? ` · ${st.skips.filter((k) => k.used).length} used` : ''} · swap {QUIZ_STEPS} steps for one</p>
+        </div>
+        <div className="cr-my__stat is-goal">
+          <em className="cr-my__area">Goals</em>
           <small>Level</small>
           <span className="cr-my__lvl"><LevelBadge id={LEVELS[level - 1]?.id || 'start'} className="cr-art cr-my__lvlart" /><b>{LEVELS[level - 1]?.name || 'Just starting'}</b></span>
           <p>{level < LEVELS.length ? `${LEVELS[level].name} after ${metro ? 'stamp' : 'medal'} no. ${level + 1}${unlocksAt(level + 1).length ? ` · ${unlocksAt(level + 1).join(', ')}` : ''}` : 'Top level reached'}</p>
         </div>
       </div>
 
-      {editing && teacher && update ? <TrackEditor doc={doc} sid={sid} metro={metro} update={update} onDone={() => setEditing(false)} /> : recent.length > 0 && (
+      {editing && teacher && update ? <TrackEditor doc={doc} sid={sid} metro={metro} update={update} onDone={() => setEditing(false)} /> : recent.length > 0 && !noLine && (
         <div className="cr-my__log">
           <h4>Latest</h4>
           <ul>
@@ -125,8 +137,8 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
               const gain = x.gain || 0
               return (
                 <li key={i} className={`is-${x.kind}`}>
-                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarMark on className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <SparkIcon on className="cr-my__ic" /> : x.kind === 'bonus' ? <CrownIcon on className="cr-my__ic" /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
-                  <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{x.edited ? ' · edited by the teacher' : (x.kind === 'joker' || x.kind === 'bonus') && x.why && !/^extra (work|task)$/i.test(x.why) ? ` · ${x.why}` : m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
+                  <span className="cr-my__logic">{x.kind === 'lesson' ? <StarMark on className="cr-my__ic" /> : x.kind === 'card' ? <i className="cr-my__card" /> : x.kind === 'joker' ? <SparkIcon on className="cr-my__ic" /> : x.kind === 'game' ? <GameIcon on className="cr-my__ic" /> : x.kind === 'bonus' ? <CrownIcon on className="cr-my__ic" /> : <i className={`cr-my__hw ${x.kind === 'nohw' ? 'is-miss' : ''}`} />}</span>
+                  <span className="cr-my__logtxt"><b>{m.label}</b><small>{fmtWeekday(x.t)}{x.edited ? ' · edited by the teacher' : (x.kind === 'joker' || x.kind === 'bonus' || x.kind === 'game') && x.why && !/^(extra (work|task)|class game win)$/i.test(x.why) ? ` · ${x.why}` : m.sub ? ` · ${m.sub}` : ''}{x.kind === 'joker' && !gain ? ' · joker limit reached' : ''}</small></span>
                   <em className={gain ? 'is-plus' : x.kind === 'nohw' ? 'is-miss' : ''}>{gain ? `+${fmtSteps(gain)}` : x.kind === 'nohw' ? `${'●'}` : '–'}</em>
                 </li>
               )
