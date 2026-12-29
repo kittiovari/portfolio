@@ -14,6 +14,7 @@
     "@netlify/blobs": "^11.1.12",
     "@supabase/supabase-js": "^2.119.2",
     "framer-motion": "^14.14.0",
+    "qrcode-generator": "^1.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"

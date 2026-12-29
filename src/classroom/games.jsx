@@ -29,6 +29,7 @@ export const GAMES = [
   { id: 'tennis', label: 'Verb tennis', note: 'Irregular verbs: past simple and past participle, fast!', art: 'energy', tool: 'text', mode: 'tennis', skills: ['grammar', 'speaking'] },
   { id: 'sound', label: 'Sound Code', note: 'Crack the phonemic code: read, choose, hear', art: 'pronunciation', tool: 'text', mode: 'sound', skills: ['pronunciation', 'listening'] },
   { id: 'stress', label: 'Stress patterns', note: '●○ or ○●? Sort the words by their stress', art: 'pronunciation', tool: 'text', mode: 'stress', skills: ['pronunciation', 'listening'] },
+  { id: 'act', label: 'Act it out', note: 'A secret scene, no words – guess it in a full sentence', art: 'act', tool: 'act', mode: 'act', skills: ['speaking', 'grammar'] },
   { id: 'chain', label: 'Chain story', note: 'One sentence each – keep the tense, use the words', art: 'creative', tool: 'text', mode: 'chain', skills: ['speaking', 'grammar'] },
   { id: 'writing', label: 'Writing Challenge', note: 'Draw a card: genre, topic, must-use words – write against the clock, then check with the rubric', art: 'writing', tool: 'text', mode: 'writing', skills: ['writing'] },
   { id: 'story3', label: '3-minute story', note: 'Three words, three minutes – write in pairs', art: 'writing', tool: 'text', mode: 'story3', skills: ['writing', 'vocabulary'] },

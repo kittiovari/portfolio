@@ -11,6 +11,7 @@ const ClassroomIndex = lazy(() => import('./pages/Classroom.jsx').then((m) => ({
 const SpotifyCallback = lazy(() => import('./classroom/session.jsx').then((m) => ({ default: m.SpotifyCallback })))
 // A művészetterápiás hóráskönyv is külön csomagban
 const BookOfHours = lazy(() => import('./arttherapy/BookOfHours.jsx'))
+const ActPhone = lazy(() => import('./act/ActPhone.jsx'))
 const lazyEl = (el) => <Suspense fallback={<div className="home" aria-busy="true" />}>{el}</Suspense>
 import { areaPath, fetchContent, logoutArea, refreshSession, unlockedLanguageAreas, classIdOf, classSlugOf, classesReady } from './lib/unlock.js'
 import { useProtectedContent } from './i18n/LanguageContext.jsx'
@@ -168,6 +169,8 @@ function App() {
         <Route path="/classroom" element={<Gated area="teacher" key="teacher">{lazyEl(<ClassroomIndex />)}</Gated>} />
         <Route path="/osztalyterem/spotify" element={lazyEl(<SpotifyCallback />)} />
         <Route path="/classroom/:cls" element={<Gated area="teacher" key="teacher"><TeacherClassRoute /></Gated>} />
+        {/* Act it out: a tanár telefonja a kivetítőn látható kóddal (belépés nélkül) */}
+        <Route path="/act/:code?" element={lazyEl(<ActPhone />)} />
         <Route path="/cv" element={<CV />} />
         {/* Rövid / alternatív címek */}
         <Route path="/osztalyterem" element={<Navigate to="/classroom" replace />} />

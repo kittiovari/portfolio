@@ -358,6 +358,20 @@ export const ART = {
       <path d="M30 18.5l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill={C.gold} strokeWidth="0.9" />
     </>
   ),
+  // Act it out: két színházi maszk (vidám és szomorú)
+  act: (
+    <>
+      <path d="M17 8.5C21.5 6 27 6 32 7.5C34 14 33 22 28.5 26C25.5 28.6 21.6 28 19.4 25C16.6 21 16 14 17 8.5Z" fill="#D9CBE6" />
+      <path d="M21.6 14.4q1.6-1 3 .2M27.4 13.6q1.6-.6 2.8.8" strokeWidth="1.3" />
+      <path d="M22.6 22.2q3.2-2.4 6.2-.4" strokeWidth="1.4" />
+      <path d="M5.6 12.5C10.5 10 16 10 21 12C22.6 19 21 27 16.4 30.6C13.2 33 9.4 32 7.4 28.8C5 24.6 4.6 18 5.6 12.5Z" fill="#FBE7A1" />
+      <path d="M9.4 18.2q1.5 1.2 3 0M15.4 18.6q1.5 1.2 3 0" strokeWidth="1.3" />
+      <path d="M10.6 24q3 3 6.2 .2" strokeWidth="1.4" />
+      <circle cx="9" cy="22" r="1.1" fill="#F2C4C0" stroke="none" />
+      <circle cx="18.6" cy="22.4" r="1.1" fill="#F2C4C0" stroke="none" />
+      <path d="M21 12c2 2.8 3.6 4.4 6.6 5.6M7 30.8c-1 2.6-1.2 4.4-.4 6" stroke="#D9675F" strokeWidth="1.5" />
+    </>
+  ),
   seat: (
     <>
       <path d="M11 6h16a2 2 0 0 1 2 2v12H9V8a2 2 0 0 1 2-2z" fill={C.sky} />

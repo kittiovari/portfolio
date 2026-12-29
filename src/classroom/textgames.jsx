@@ -127,7 +127,7 @@ function useCountdown(total, onEnd) {
   }, [run])
   return { left, run, start: () => { if (left === 0) setLeft(total); setRun(true) }, pause: () => setRun(false), reset: () => { setLeft(total); setRun(false) }, restart: () => { setLeft(total); setRun(true) } }
 }
-function Clock({ left, total, size = 'md' }) {
+export function Clock({ left, total, size = 'md' }) {
   const r = 46, c = 2 * Math.PI * r
   const low = left <= Math.max(3, total * 0.2)
   return (
@@ -141,7 +141,7 @@ function Clock({ left, total, size = 'md' }) {
 function useUnit(doc, day) {
   return useKept('unit', useCurrentUnit(doc, day))
 }
-function Chips({ label, items, on, set, wide }) {
+export function Chips({ label, items, on, set, wide }) {
   return (
     <div className={`cr-cm__row${wide ? ' cr-tx__wide' : ''}`}>
       {label && <span className="cr-cm__lbl">{label}</span>}
@@ -150,7 +150,7 @@ function Chips({ label, items, on, set, wide }) {
   )
 }
 const unitItems = UNITS.map((u) => [u, u === 0 ? 'Intro' : String(u)])
-function Head({ art, title, lead }) {
+export function Head({ art, title, lead }) {
   return (
     <>
       <motion.span className="cr-tx__art" initial={{ scale: 0.5, rotate: -14 }} animate={{ scale: 1, rotate: -6 }} transition={{ type: 'spring', stiffness: 260, damping: 13 }}><Art name={art} className="cr-art" /></motion.span>
