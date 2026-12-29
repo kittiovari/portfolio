@@ -20,8 +20,8 @@ export const PasteIcon = (props) => (
 const orgLabel = (id) => ORG_FORMS.find((o) => o.id === id)?.label || ''
 const hasContent = (it) => Boolean((it.aim || '').trim() || (it.activity || '').trim() || it.resources?.length)
 
-export function PlanPaste({ plan, length, onApply, onClose }) {
-  const [text, setText] = useState('')
+export function PlanPaste({ plan, length, onApply, onClose, initial = '' }) {
+  const [text, setText] = useState(initial || '')
   const [done, setDone] = useState('')
   const parsed = useMemo(() => parsePastedPlan(text), [text])
   const replacing = parsed.kind === 'plan'

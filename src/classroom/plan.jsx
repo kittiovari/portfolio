@@ -11,6 +11,7 @@ import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.j
 import { ExtraTaskSetup, taskIdOf } from './extratask.jsx'
 import { PlanCopy } from './plancopy.jsx'
 import { PlanPaste, PasteIcon } from './planpasteui.jsx'
+import { takeHandoff } from './planpaste.js'
 import { BankPicker, BankSheet, BankIcon } from './bank.jsx'
 import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './timetable.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
@@ -1195,6 +1196,13 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
   }, [planned.join('|'), key]) // eslint-disable-line react-hooks/exhaustive-deps
   const [kreta, setKreta] = useState(false)
   const [pasteOpen, setPasteOpen] = useState(false) // óraterv importálása (Claude-ból bemásolt szöveg)
+  const [pasteInit, setPasteInit] = useState('')
+  // a dosszié „Copy to lesson planner” gombja: bezárja a Prep lapot, és kitöltve nyitja a „Paste from Claude” mezőt
+  useEffect(() => {
+    const f = () => { const t = takeHandoff(); if (t == null) return; setPrepOpen(false); setPasteInit(t); setPasteOpen(true) }
+    window.addEventListener('cr-plan-handoff', f)
+    return () => window.removeEventListener('cr-plan-handoff', f)
+  }, [])
   const [copyOpen, setCopyOpen] = useState(false) // az óraterv másolása másik órára / csoportba
   const setBoardPlan = (fn) => update((d) => ({ ...d, plans: { ...(d.plans || {}), [key]: withSkeleton(fn(withSkeleton(getPlan(d, key)))) } }))
   const [undo, setUndo] = useState(null) // { key, itemId, title, to | bank } – az imént áttolt / gyűjteménybe tett feladat
@@ -1349,8 +1357,8 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
           }} />
       )}
       {pasteOpen && key && (
-        <Sheet title={`Import a lesson plan · ${lessonLabel(key, undefined, doc)}`} onClose={() => setPasteOpen(false)} wide>
-          <PlanPaste key={key} plan={withSkeleton(getPlan(doc, key))} length={lessonLength(doc, key)} onApply={(fn) => { setBoardPlan(fn); setPasteOpen(false) }} onClose={() => setPasteOpen(false)} />
+        <Sheet title={`Import a lesson plan · ${lessonLabel(key, undefined, doc)}`} onClose={() => { setPasteOpen(false); setPasteInit('') }} wide>
+          <PlanPaste key={`${key}-${pasteInit.length}`} initial={pasteInit} plan={withSkeleton(getPlan(doc, key))} length={lessonLength(doc, key)} onApply={(fn) => { setBoardPlan(fn); setPasteOpen(false); setPasteInit('') }} onClose={() => { setPasteOpen(false); setPasteInit('') }} />
         </Sheet>
       )}
       {copyOpen && key && (
