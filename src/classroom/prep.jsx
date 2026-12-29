@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Sheet } from './ui.jsx'
+import { Art } from './art.jsx'
 import { getPlan } from './model.js'
 import { unitOn } from './quizlet.js'
 import './prep.css'
@@ -144,7 +145,7 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
 
   const title = first ? `Prep for ${codes.join(', ')}` : 'Prep & look-up'
   return (
-    <Sheet title={title} color="#2F6F73" onClose={onClose} wide className="cr-prep">
+    <Sheet title={title} color="#2F6F73" icon={<span className="cr-herotile"><Art name="prep" className="cr-art" /></span>} onClose={onClose} wide className="cr-prep">
       <div className="cr-prep__search">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Look anything up – an English or Hungarian word, a grammar point…" aria-label="Search the whole book" />
         {q.trim().length >= 2 && <a className="cr-prep__dict" href={dict(q)} target="_blank" rel="noreferrer">Oxford Learner’s Dictionaries ↗</a>}

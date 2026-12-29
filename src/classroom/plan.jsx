@@ -1294,9 +1294,9 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
         {/* műveletek: ikonos gombok (a név a súgóban / képernyőolvasónak) */}
         <span className="cr-lboard__tools" role="group" aria-label="Lesson plan actions">
           {key && <button type="button" className="cr-iconbtn" onClick={() => setPasteOpen(true)} aria-label="Import a lesson plan" title="Import – paste a lesson plan, a warmer or a homework text (e.g. from Claude)"><PasteIcon className="cr-planpaste__icon" /></button>}
-          {key && <button type="button" className="cr-iconbtn" onClick={() => setPrepOpen(true)} aria-label="Prep" title="Prep – the lesson’s words with meaning and pronunciation, typical mistakes, and a search in the whole book"><Art name="vocabulary" className="cr-art cr-art--xs" /></button>}
+          {key && <button type="button" className="cr-iconbtn" onClick={() => setPrepOpen(true)} aria-label="Prep" title="Prep – the lesson’s words with meaning and pronunciation, typical mistakes, and a search in the whole book"><Art name="prep" className="cr-art cr-art--xs" /></button>}
           {key && <button type="button" className="cr-iconbtn" onClick={() => setQuizOpen(true)} aria-label="Quiz builder" title="Quiz builder – a vocabulary or grammar quiz in versions A and B, with answer key and scores"><Art name="writing" className="cr-art cr-art--xs" /></button>}
-          {key && <button type="button" className="cr-iconbtn" onClick={() => setMbOpen({ mode: 'add' })} aria-label="Method bank" title="Method bank – warmers, fillers, review games and coolers for this lesson"><Art name="warmup" className="cr-art cr-art--xs" /></button>}
+          {key && <button type="button" className="cr-iconbtn" onClick={() => setMbOpen({ mode: 'add' })} aria-label="Method bank" title="Method bank – warmers, fillers, review games and coolers for this lesson"><Art name="brain" className="cr-art cr-art--xs" /></button>}
           {isPlanned && <button type="button" className="cr-iconbtn" onClick={() => setCopyOpen(true)} aria-label="Copy plan" title="Copy this plan to another lesson or class"><Art name="copy" className="cr-art cr-art--xs" /></button>}
           {isPlanned && <button type="button" className="cr-iconbtn" onClick={() => setKreta(true)} aria-label="E-Kréta" title="E-Kréta – copy the lesson text, download files"><Icon.download /></button>}
           <button type="button" className="cr-iconbtn cr-inboxbtn" onClick={() => setBankOpen(true)} aria-label="Task bank" title="Task bank – tasks that did not fit into a lesson">
@@ -1441,7 +1441,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                   {/* módszertár: ötletek a warmerhez a lecke kódja szerint */}
                   {!it.moved && it.role === 'warmer' && (
                     <button type="button" className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" onClick={() => setMbOpen({ mode: 'fill', id: it.id })}>
-                      <Art name="warmup" className="cr-art cr-art--xs" />{it.aim ? 'Other ideas' : 'Ideas'}
+                      <Art name="brain" className="cr-art cr-art--xs" />{it.aim ? 'Other ideas' : 'Ideas'}
                     </button>
                   )}
                   {/* a jelenlét és a házi-ellenőrzés gombja magán a kártyán */}
