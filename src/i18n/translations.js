@@ -22,7 +22,7 @@ export const translations = {
     landing: {
       title: 'Kittipedia',
       areas: [
-        { key: 'language', to: '/ivbela', title: 'Dunakeszi IV. Béla Király Gimnázium' },
+        { key: 'language', to: '/ivbela', title: 'IV. Béla Király Gimnázium' },
         { key: 'arttherapy', to: '/muveszetterapia', title: 'Antalfai\nművészet­terápia' },
         { key: 'ux', to: '/ux', title: 'UX/UI design' },
       ],
@@ -50,9 +50,9 @@ export const translations = {
     topics: {
       back: 'Kittipedia',
       soon: 'Ez az oldal épül. Hamarosan itt lesz a részletes tartalom.',
-      language: { title: 'Dunakeszi IV. Béla Király Gimnázium' },
+      language: { title: 'IV. Béla Király Gimnázium' },
       classes: { '9b': { title: 'NYEK9B' }, '9d': { title: 'NYEK9D' } },
-      classBack: 'Dunakeszi IV. Béla Király Gimnázium',
+      classBack: 'IV. Béla Király Gimnázium',
       arttherapy: { title: 'Antalfai művészetterápia' },
       hours: { eyebrow: 'A művészet mibenléte és története', title: 'Hóráskönyv', desc: 'Évkör hónapról hónapra: naptár, jeles napok, ihletanyag és saját alkotások.' },
     },
@@ -154,7 +154,7 @@ export const translations = {
     landing: {
       title: 'Kittipedia',
       areas: [
-        { key: 'language', to: '/ivbela', title: 'Dunakeszi IV. Béla Király Gimnázium' },
+        { key: 'language', to: '/ivbela', title: 'IV. Béla Király Gimnázium' },
         { key: 'arttherapy', to: '/muveszetterapia', title: 'Antalfai\nart therapy' },
         { key: 'ux', to: '/ux', title: 'UX/UI design' },
       ],
@@ -182,9 +182,9 @@ export const translations = {
     topics: {
       back: 'Kittipedia',
       soon: 'This page is under construction. Detailed content is coming soon.',
-      language: { title: 'Dunakeszi IV. Béla Király Gimnázium' },
+      language: { title: 'IV. Béla Király Gimnázium' },
       classes: { '9b': { title: 'NYEK9B' }, '9d': { title: 'NYEK9D' } },
-      classBack: 'Dunakeszi IV. Béla Király Gimnázium',
+      classBack: 'IV. Béla Király Gimnázium',
       arttherapy: { title: 'Antalfai art therapy' },
       hours: { eyebrow: 'The nature and history of art', title: 'Book of Hours', desc: 'The cycle of the year, month by month: calendar, notable days, inspiration and my own work.' },
     },
