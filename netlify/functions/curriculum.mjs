@@ -1,6 +1,7 @@
 // GET /api/curriculum?unit=Unit%204 · ?games=4 · ?prep=1 – a unit tananyaga a tanári oldalnak (a tanári anyagokkal együtt); unit nélkül az összes unit vázlata
 import { json, hasSession } from '../lib/security.mjs'
 import { LESSON_PACKS } from '../lib/lessonpacks.mjs'
+import { IRREGULAR_EXTRA } from '../lib/irregularextra.mjs'
 import { unitInfo, gameData, prepData, irregularVerbs, CURRICULUM, BOOK } from '../lib/curriculum.mjs'
 
 export default async (req) => {
@@ -10,7 +11,7 @@ export default async (req) => {
   const unit = q.get('unit') || ''
   // ?games=4 – a 4. unit szólistája, Jeopardy-kérdései és beszédtémái (a mini osztályjátékokhoz)
   // ?prep=1 – az egész könyv a tanári felkészüléshez (lecke-előkészítő, kereső)
-  if (q.has('prep')) return json(200, { units: prepData(), irregular: irregularVerbs() }, { 'Cache-Control': 'private, max-age=600' })
+  if (q.has('prep')) return json(200, { units: prepData(), irregular: irregularVerbs(), irregularExtra: IRREGULAR_EXTRA }, { 'Cache-Control': 'private, max-age=600' })
   if (q.has('games')) return json(200, { games: gameData(String(Number(q.get('games')))) }, { 'Cache-Control': 'private, max-age=300' })
   // unit nélkül: a teljes tanmenet vázlata (a tanmenettervezőnek) – unitok, leckék
   if (!unit) return json(200, { book: BOOK, units: Object.entries(CURRICULUM).map(([n, c]) => ({ n: Number(n), title: c.title, sections: c.sections })), packs: LESSON_PACKS }, { 'Cache-Control': 'private, max-age=300' })

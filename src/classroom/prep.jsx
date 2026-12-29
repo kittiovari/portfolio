@@ -21,7 +21,7 @@ export function usePrep() {
       .catch(() => { if (!off) setErr('Could not load the book data.') })
     return () => { off = true }
   }, [])
-  return [data, err, cache?.irregular || []]
+  return [data, err, cache?.irregular || [], cache?.irregularExtra || []]
 }
 
 // az óra leckekódjai: a terv címéből és a tanmenet sorából

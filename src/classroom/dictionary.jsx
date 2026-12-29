@@ -15,13 +15,14 @@ const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { re
 const lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch { /* */ } }
 
 // minden kereshető tétel egy listában
-function buildIndex(units, irregular) {
+function buildIndex(units, irregular, extra) {
   const out = []
   for (const u of units || []) {
     for (const w of [...u.words, ...(u.ext || [])]) out.push({ kind: 'word', key: w.w, ...w, n: u.n })
     for (const x of u.notes || []) if (x.t === 'pron' || x.t === 'idiom' || x.t === 'text') out.push({ kind: 'note', key: x.w, w: x.w, ipa: x.ipa, d: x.en, hu: x.hu, l: x.l, n: u.n, c: x.t === 'idiom' ? 'idiom' : x.t === 'pron' ? 'say it right' : '' })
   }
-  for (const v of irregular || []) out.push({ kind: 'verb', key: v.v, w: v.v, hu: v.hu, forms: [v.v, v.ps, v.pp], c: 'irregular verb' })
+  for (const v of irregular || []) out.push({ kind: 'verb', key: v.v, w: v.v, hu: v.hu, forms: [v.v, v.ps, v.pp], c: 'irregular verb', book: true })
+  for (const v of extra || []) out.push({ kind: 'verb', key: v.v, w: v.v, hu: v.hu, forms: [v.v, v.ps, v.pp], c: 'irregular verb' })
   return out
 }
 function score(x, s) {
@@ -53,6 +54,7 @@ function Card({ x, hu, onHu }) {
         {x.c && <span className="cr-dict__pill">{x.c}</span>}
         {x.lv && <span className="cr-dict__pill is-lv">{x.lv}</span>}
         {x.l && <span className="cr-dict__pill">Unit {x.n} · {x.l}</span>}
+        {x.book && <span className="cr-dict__pill">Student’s Book p.148</span>}
       </div>
       {x.forms && <p className="cr-dict__forms">{x.forms.map((f, i) => <span key={i}><small>{['base', 'past simple', 'past participle'][i]}</small><b>{f}</b></span>)}</p>}
       {x.d && <p className="cr-dict__def">{x.d}</p>}
@@ -64,8 +66,8 @@ function Card({ x, hu, onHu }) {
 }
 
 export function Dictionary({ onClose }) {
-  const [units, err, irregular] = usePrep()
-  const index = useMemo(() => buildIndex(units, irregular), [units, irregular])
+  const [units, err, irregular, extra] = usePrep()
+  const index = useMemo(() => buildIndex(units, irregular, extra), [units, irregular, extra])
   const [q, setQ] = useState('')
   const [pick, setPick] = useState(0)
   const [hu, setHu] = useState(() => lsGet('cr-dict-hu', '0') === '1')
