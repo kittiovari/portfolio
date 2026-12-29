@@ -391,4 +391,5 @@
 .bento-header__titles:has(> .class-topbar) { flex: 1; min-width: 0; }
 
 /* Belépett diák: az osztálynév másodlagos (kicsi), a „Hi, …!” a fő cím */
-.landing .class-title--small { font-size: clamp(1.25rem, 2.2vw, 1.6rem); gap: 0.55rem; margin-top: 0.4rem; }
+.landing .class-title--small { font-size: clamp(1.1rem, 1.8vw, 1.35rem); gap: 0.5rem; margin: 0; }
+.class-topbar__left { display: flex; align-items: center; gap: 0.6rem 1.4rem; flex-wrap: wrap; min-width: 0; }

@@ -29,23 +29,31 @@ function ClassPage({ id }) {
     return () => { document.title = prev }
   }, [title])
 
+  const heading = (
+    <h1 className={`bento-portfolio-title class-title ${signedIn ? 'class-title--small' : ''}`}>
+      {Art && <span className={`class-title__badge pw-profile__circle--language-${id}`} aria-hidden="true"><Art /></span>}
+      {title}
+    </h1>
+  )
+
   return (
     <main className="landing">
       <div className="container landing__inner">
         <header className="bento-header">
           <div className="bento-header__titles">
             <div className="class-topbar">
-              <Link to="/" className="bento-back">← {t.topics.back}</Link>
+              <div className="class-topbar__left">
+                <Link to="/" className="bento-back">← {t.topics.back}</Link>
+                {/* belépett diák: az osztálynév kicsiben, a vissza gomb mellett */}
+                {signedIn && heading}
+              </div>
               {/* kijelentkezés minden területről, utána a nyitóoldal */}
               <button type="button" className="class-logout" onClick={logoutAll}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" /></svg>
                 Log out
               </button>
             </div>
-            <h1 className={`bento-portfolio-title class-title ${signedIn ? 'class-title--small' : ''}`}>
-              {Art && <span className={`class-title__badge pw-profile__circle--language-${id}`} aria-hidden="true"><Art /></span>}
-              {title}
-            </h1>
+            {!signedIn && heading}
           </div>
         </header>
         <Suspense fallback={<div className="cr-skeleton" />}>
