@@ -1,3 +1,4 @@
+import { UnitSlidesButton } from './slides.jsx'
 import { useEffect, useState } from 'react'
 import './unitbar.css'
 
@@ -27,7 +28,7 @@ export function useUnitInfo(name) {
 }
 
 // unit: { name, from, to? }, info: a tananyag (vagy null), current: a mai / kiválasztott lecke kódja („4.5”), ha ismert
-export function UnitBar({ unit, info, current = '', className = '' }) {
+export function UnitBar({ unit, info, current = '', className = '', teacher = false }) {
   const [open, setOpen] = useState(false)
   if (!unit) return null
   const title = info ? info.title : unit.name
@@ -58,6 +59,7 @@ export function UnitBar({ unit, info, current = '', className = '' }) {
                 : <span key={m.title}>{KIND[m.kind] || '•'} {m.title}</span>))}
             </div>
           )}
+          {teacher && <div className="cr-unit__slides"><UnitSlidesButton unit={info.n} /></div>}
           <p className="cr-unit__book">{info.book}</p>
         </div>
       )}
