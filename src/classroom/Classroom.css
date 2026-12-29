@@ -2121,3 +2121,6 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 /* illusztrált ikon fehér csempén a panel fejlécében */
 .cr-sheet__heroicon .cr-herotile { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 24px; background: #fff; box-shadow: 0 10px 24px -14px rgba(36, 20, 34, 0.55); }
 .cr-sheet__heroicon .cr-herotile svg { width: 58px; height: 58px; stroke-width: 1.8; }
+/* B1–B2 kiegészítő szavak címkéje a játékokban és a Prepben */
+.cr-lvtag { display: inline-block; margin-left: 0.4em; padding: 0.1em 0.5em; border-radius: 999px; background: #FFD25A; color: #241422; font: normal 800 0.62rem/1.35 'Inter', system-ui, sans-serif; letter-spacing: 0.02em; vertical-align: middle; white-space: nowrap; text-transform: none; }
+.cr-wc__w .cr-lvtag, .cr-ws__chip .cr-lvtag { background: #241422; color: #FFD25A; }

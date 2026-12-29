@@ -4,6 +4,7 @@ import { FullScreen, play } from './ui.jsx'
 import { Art } from './art.jsx'
 import Avatar from './Avatar.jsx'
 import { useGameData } from './teamgame.jsx'
+import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
 import { TeamScore, TeamsSetup, TurnBadge, useCurrentUnit, useLessonTeams, useTeamScore, useUsed } from './teamscore.jsx'
 import { Finale, useBurst } from './celebrate.jsx'
 import { useKept, useOnChange } from './gamesave.jsx'
@@ -751,7 +752,8 @@ function VerbTennis({ doc, day, onClose, onWin }) {
 const Dots = ({ p }) => <span className="cr-tx__dots">{p.split('').map((c, k) => <i key={k} className={c === 'O' ? 'is-big' : ''} />)}</span>
 function StressPatterns({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
-  const [data] = useGameData(unit)
+  const [src, setSrc] = useKept('src', 'both')
+  const [data] = useWordData(unit, src)
   const words = useMemo(() => (data?.words || []).filter((w) => w.s), [data])
   const voice = useVoice()
   const [syl, setSyl] = useKept('syl', [2, 3])
@@ -791,8 +793,9 @@ function StressPatterns({ doc, day, onClose, onWin }) {
         <div className="cr-cm__setup">
           <Head art="pronunciation" title="Stress patterns" lead="Say the word. Where is the stress? Show the pattern with your fingers or on the board – then the word jumps into its box." />
           <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           <Chips label="Syllables" items={[[2, '2 syllables'], [3, '3 syllables']]} on={syl} set={(v) => setSyl((s) => (s.includes(v) ? (s.length > 1 ? s.filter((x) => x !== v) : s) : [...s, v]))} />
-          <Chips label="Words" items={[[8, '8'], [12, '12'], [16, '16'], [20, '20']]} on={count} set={setCount} />
+          <Chips label="How many" items={[[8, '8'], [12, '12'], [16, '16'], [20, '20']]} on={count} set={setCount} />
           <VoicePick v={voice} sample="canteen, pottery, computer" />
           <TeamsSetup ts={ts} n={Math.min(count, pool.length)} />
           <button className="cr-cm__go" disabled={!pool.length} onClick={start}>{data ? (pool.length ? `Start · ${Math.min(count, pool.length)} words` : 'No words with stress marks') : 'Loading…'}</button>
@@ -811,7 +814,7 @@ function StressPatterns({ doc, day, onClose, onWin }) {
         <TurnBadge ts={ts} />
         {!(shown && i === deck.length - 1) && (
           <div className="cr-tx__word">
-            {!shown && <motion.b layoutId={`st-${i}`} className="cr-tx__wcard">{cur.w}<small>{cur.hu}</small></motion.b>}
+            {!shown && <motion.b layoutId={`st-${i}`} className="cr-tx__wcard">{cur.w}<LvTag w={cur} /><small>{cur.hu}</small></motion.b>}
             {voice.on && <button className="cr-tx__say" onClick={() => speak(cur.w, voice)} aria-label="Say it">🔊</button>}
           </div>
         )}
@@ -869,7 +872,8 @@ function pickLinkers(data, unit, tense) {
 const pickWords = (words, n) => shuffle(words.filter((w) => !w.x && w.w.length <= 18 && !/[/…(]/.test(w.w))).slice(0, n)
 function ChainStory({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
-  const [data] = useGameData(unit)
+  const [src, setSrc] = useKept('src', 'both')
+  const [data] = useWordData(unit, src)
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
   const [tense, setTense] = useKept('tense', 0)
   const [secs, setSecs] = useKept('secs', 30)
@@ -897,6 +901,7 @@ function ChainStory({ doc, day, onClose, onWin }) {
         <div className="cr-cm__setup">
           <Head art="speaking" title="Chain story" lead="One story, one sentence each. Keep the tense and try to use the words and the linkers – the next speaker continues the story!" />
           <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           <Chips label="Tense" wide items={TENSES.map(([t], k) => [k, t])} on={tense} set={setTense} />
           <Chips label="Seconds" items={[[20, '20'], [30, '30'], [45, '45'], [60, '60']]} on={secs} set={setSecs} />
           <button className="cr-cm__go" disabled={!data} onClick={() => { setWords(pickWords(data.words, 5)); setUsed([]); setLinks(pickLinkers(data, unit, tense)); setUsedL([]); setSpoke([]); setWho(null); setOn(true); clock.reset() }}>{data ? 'Start the story' : 'Loading…'}</button>
@@ -914,7 +919,7 @@ function ChainStory({ doc, day, onClose, onWin }) {
           {words.map((w, k) => (
             <motion.button key={w.w} className={used.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: k * 0.06 }}
               onClick={() => { const was = used.includes(k); setUsed((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) fire('yes', `“${w.w}” ✓`) }}>
-              {w.w}{hu && <small>{w.hu}</small>}
+              {w.w}<LvTag w={w} />{hu && <small>{w.hu}</small>}
             </motion.button>
           ))}
         </div>
@@ -954,7 +959,8 @@ function ChainStory({ doc, day, onClose, onWin }) {
 // ───────────── 3-minute story ─────────────
 function ThreeMinuteStory({ doc, day, onClose }) {
   const [unit, setUnit] = useUnit(doc, day)
-  const [data] = useGameData(unit)
+  const [src, setSrc] = useKept('src', 'both')
+  const [data] = useWordData(unit, src)
   const lessons = useMemo(() => [...new Set((data?.words || []).map((w) => w.l))].sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)), [data])
   const [lesson, setLesson] = useKept('lesson', 'all')
   useOnChange(unit, () => setLesson('all'))
@@ -969,6 +975,7 @@ function ThreeMinuteStory({ doc, day, onClose }) {
         <div className="cr-cm__setup">
           <Head art="writing" title="3-minute story" lead="Three words, three minutes. Write a short story in pairs on paper – use all three words!" />
           <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           {lessons.length > 0 && <Chips label="Lesson" wide items={[['all', 'All'], ...lessons.map((l) => [l, l])]} on={lesson} set={setLesson} />}
           <button className="cr-cm__go" disabled={!data} onClick={() => { draw(); clock.reset() }}>{data ? 'Give us three words!' : 'Loading…'}</button>
         </div>
@@ -982,7 +989,7 @@ function ThreeMinuteStory({ doc, day, onClose }) {
         <div className="cr-tx__three">
           {words.map((w, k) => (
             <motion.div key={`${w.w}-${k}`} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ delay: 0.15 + k * 0.18, type: 'spring', stiffness: 200, damping: 16 }}>
-              <i>{k + 1}</i><b>{w.w}</b>{hu && <small>{w.hu}</small>}
+              <i>{k + 1}</i><b>{w.w}<LvTag w={w} /></b>{hu && <small>{w.hu}</small>}
             </motion.div>
           ))}
         </div>
@@ -1027,6 +1034,9 @@ const Ipa = ({ children, className = '' }) => <span className={`cr-ipa ${classNa
 function SoundCode({ doc, day, onClose, onWin }) {
   useIpaFont()
   const [data] = useGameData(1)
+  // „B1–B2” szint: a mai unit kiegészítő szavainak brit átírása (csak Decode)
+  const [ud] = useGameData(Math.min(8, Math.max(1, useCurrentUnit(doc, day) || 1)))
+  const ext = useMemo(() => ud?.ext || [], [ud])
   const all = useMemo(() => data?.phonemic || [], [data])
   const pairs = useMemo(() => data?.pairs || [], [data])
   const levels = useMemo(() => [...new Map(all.map((w) => [w.lv, w])).values()].sort((a, b) => a.lv - b.lv), [all])
@@ -1049,7 +1059,8 @@ function SoundCode({ doc, day, onClose, onWin }) {
     if (mode === 'symbols') {
       const words = all.filter((w) => w.lv === lv)
       d = (lvl?.new || '').split(/\s+/).filter(Boolean).map((sym) => ({ sym, ex: words.find((w) => w.ipa.includes(sym)) || words[0] }))
-    } else if (mode === 'hear') d = shuffle(hearPool).slice(0, count)
+    } else if (lv === 'b12') d = shuffle(ext).slice(0, count)
+    else if (mode === 'hear') d = shuffle(hearPool).slice(0, count)
     else {
       d = levelDeck(all, lv, count)
       if (mode === 'pick') d = d.map((w) => ({ ...w, opts: shuffle([{ ipa: w.ipa, ok: true }, ...w.x.filter(Boolean).map((ipa) => ({ ipa, ok: false }))]) }))
@@ -1101,8 +1112,13 @@ function SoundCode({ doc, day, onClose, onWin }) {
                 <b>{x.lv}</b><span>{x.name}</span><Ipa>{x.new}</Ipa>
               </button>
             ))}
+            {ext.length > 0 && (
+              <button className={lv === 'b12' ? 'is-on' : ''} onClick={() => { setLv('b12'); setMode('decode') }}>
+                <b>B1–B2</b><span>Unit {ud.n} words – read the code</span><Ipa>{ext[0].ipa}</Ipa>
+              </button>
+            )}
           </div>
-          <Chips label="Game" wide items={SC_MODES.map(([id, t]) => [id, t])} on={mode} set={setMode} />
+          <Chips label="Game" wide items={SC_MODES.filter(([id]) => lv !== 'b12' || id === 'decode').map(([id, t]) => [id, t])} on={mode} set={setMode} />
           <p className="cr-tx__none">{SC_MODES.find((m) => m[0] === mode)[2]}</p>
           {mode !== 'symbols' && <Chips label={mode === 'hear' ? 'Pairs' : 'Words'} items={[[8, '8'], [10, '10'], [16, '16'], [20, '20']]} on={count} set={setCount} />}
           {mode === 'hear' && <VoicePick v={voice} sample="ship, sheep" />}
@@ -1120,7 +1136,7 @@ function SoundCode({ doc, day, onClose, onWin }) {
   return (
     <FullScreen color="#5C2A78" onClose={onClose} className="cr-cm cr-tx cr-sc">
       <div className="cr-tx__play">
-        <div className="cr-cm__top"><span>Level {lv} · {SC_MODES.find((m) => m[0] === mode)[1]}</span><span className="cr-cm__dots">{deck.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span></div>
+        <div className="cr-cm__top"><span>{lv === 'b12' ? 'B1–B2 words' : `Level ${lv}`} · {SC_MODES.find((m) => m[0] === mode)[1]}</span><span className="cr-cm__dots">{deck.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span></div>
         {mode !== 'symbols' && <TurnBadge ts={ts} />}
         <AnimatePresence mode="wait">
           <motion.div key={i} className="cr-sc__stage" initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -16 }} transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
@@ -1233,7 +1249,8 @@ const planText = (x) => x.replace(/^\d+\s*[.)]?\s*/, '')
 const pickOne = (list, not = []) => { const pool = list.filter((x) => !not.includes(x)); return (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length ? pool : list).length)] }
 function WritingChallenge({ doc, day, onClose }) {
   const [unit, setUnit] = useUnit(doc, day)
-  const [data] = useGameData(Math.max(1, unit))
+  const [src, setSrc] = useKept('src', 'both') // a kötelező szavak forrása
+  const [data] = useWordData(Math.max(1, unit), src)
   const all = useMemo(() => data?.writing || [], [data])
   const rub = data?.rubric
   const [level, setLevel] = useKept('level', 'Silver')
@@ -1302,6 +1319,7 @@ function WritingChallenge({ doc, day, onClose }) {
         <div className="cr-cm__setup">
           <Head art="writing" title="Writing Challenge" lead="Draw a writing card, write on paper against the clock – then check your text with the rubric." />
           <Chips label="Unit" items={unitItems.filter(([u]) => u > 0)} on={N} set={setUnit} />
+          <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           <div className="cr-wc__levels">
             {(rub?.levels || []).map((x) => (
               <button key={x.name} className={`is-${x.name.toLowerCase()}${level === x.name ? ' is-on' : ''}`} onClick={() => { setLevel(x.name); setMins(null) }}>
@@ -1352,7 +1370,7 @@ function WritingChallenge({ doc, day, onClose }) {
             <section className="cr-wc__panel">
               <h3>Challenge</h3>
               <ul className="cr-wc__ticks">
-                {card.words.map((w) => <li key={w.w}>☐ {w.w}</li>)}
+                {card.words.map((w) => <li key={w.w}>☐ {w.w}<LvTag w={w} /></li>)}
                 {card.linkers.items.map((x) => <li key={x}>☐ {x}</li>)}
                 {card.twist && <li>☐ Twist: {card.twist}</li>}
               </ul>
@@ -1395,7 +1413,7 @@ function WritingChallenge({ doc, day, onClose }) {
           </section>
           <section>
             <h3>Must-use words</h3>
-            <div className="cr-wc__chips">{card.words.map((w, k) => <span key={k} className="cr-wc__w">{w.w}{hu && <small>{w.hu}</small>}<Re what="word" k={k} label="word" /></span>)}</div>
+            <div className="cr-wc__chips">{card.words.map((w, k) => <span key={k} className="cr-wc__w">{w.w}<LvTag w={w} />{hu && <small>{w.hu}</small>}<Re what="word" k={k} label="word" /></span>)}</div>
             <h3>{card.linkers.label}</h3>
             <div className="cr-wc__chips">{card.linkers.items.map((x, k) => <span key={k} className={`cr-wc__l${isUp(card.linkers.label, x) ? ' is-up' : ''}`}>{isUp(card.linkers.label, x) && <small>level up</small>}{x}{hu && huOf(x) && <i className="cr-wc__hu">{huOf(x)}</i>}<Re what="linker" k={k} label="linker" /></span>)}</div>
             {card.twist && (

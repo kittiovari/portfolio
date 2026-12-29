@@ -4,7 +4,7 @@ import { useKept, useOnChange, useRestored } from './gamesave.jsx'
 import { Art } from './art.jsx'
 import { useBurst } from './celebrate.jsx'
 import { FullScreen, play } from './ui.jsx'
-import { useGameData } from './teamgame.jsx'
+import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
 import { TeamScore, TurnBadge, useCurrentUnit, useTeamScore } from './teamscore.jsx'
 import './wordscreen.css'
 
@@ -47,8 +47,9 @@ function Gapped({ w }) {
 export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   const [unit, setUnit] = useKept('unit', useCurrentUnit(doc, day))
   const ts = useTeamScore(doc, day)
-  const [data] = useGameData(unit)
-  const [prev] = useGameData(unit > 0 ? unit - 1 : null)
+  const [src, setSrc] = useKept('src', 'both') // Book / B1–B2 / Both
+  const [data] = useWordData(unit, src)
+  const [prev] = useWordData(unit > 0 ? unit - 1 : null, src)
   const [mode, setMode] = useKept('mode', () => MODES.find((m) => m.id === initialMode) || MODES[0])
   const [booster, setBooster] = useKept('booster', false)
   const [mix, setMix] = useKept('mix', false)
@@ -116,6 +117,10 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
                 {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} className={unit === n ? 'is-on' : ''} onClick={() => setUnit(n)}>{n || 'Intro'}</button>)}
               </div>
               <div className="cr-ws__panelrow">
+                <span>Words</span>
+                {WORD_SRC.map(([v, t]) => <button key={v} className={`cr-ws__chip${src === v ? ' is-on' : ''}`} onClick={() => setSrc(v)}>{t}</button>)}
+              </div>
+              <div className="cr-ws__panelrow">
                 <span>Lessons</span>
                 {lessons.map((l) => <button key={l} className={`cr-ws__chip${off.includes(l) ? '' : ' is-on'}`} onClick={() => setOff((o) => (o.includes(l) ? o.filter((x) => x !== l) : [...o, l]))}>{l}</button>)}
               </div>
@@ -142,7 +147,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
                   <button onClick={() => reveal(k)}>
                     <i>{k + 1}</i>
                     {mode.id === 'anagram' ? <b style={{ fontSize: `min(2.8rem, ${(24 / clean(w.w).length).toFixed(2)}vw)` }}>{scramble(w.w)}</b> : <Gapped w={w.w} />}
-                    <span className={open[k] ? 'is-open' : ''}>{open[k] ? clean(w.w) : 'Show answer'}</span>
+                    <span className={open[k] ? 'is-open' : ''}>{open[k] ? clean(w.w) : 'Show answer'}</span><LvTag w={w} />
                   </button>
                 </li>
               ))}
@@ -164,7 +169,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
               {words.map((w, k) => (
                 // a szó helye megmarad (láthatatlanul), a kérdőjel rákerül – így semmi nem ugrál
                 <li key={w.w + k} className={gone.includes(w) ? (stage === 'answer' ? 'is-back' : 'is-gone') : ''}>
-                  <span className={gone.includes(w) && stage === 'hidden' ? 'is-hid' : ''}>{clean(w.w)}</span>
+                  <span className={gone.includes(w) && stage === 'hidden' ? 'is-hid' : ''}>{clean(w.w)}<LvTag w={w} /></span>
                   {gone.includes(w) && stage === 'hidden' && <motion.b className="cr-ws__q" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 14 }}>?</motion.b>}
                 </li>
               ))}
@@ -202,7 +207,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
                 {covered
                   ? <motion.div key="back" className="cr-ws__back" initial={{ rotateY: -90 }} animate={{ rotateY: 0 }} exit={{ rotateY: 90 }} transition={{ duration: 0.22 }}>Ready?</motion.div>
                   : <motion.div key={word.w} initial={{ rotateY: -90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-                    <p className="cr-ws__big">{clean(word.w)}</p>
+                    <p className="cr-ws__big">{clean(word.w)}<LvTag w={word} /></p>
                     <p className="cr-ws__hu is-small">{word.c} · {word.l}</p>
                   </motion.div>}
               </AnimatePresence>
@@ -234,7 +239,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
             {stage === 'show' ? (
               <>
                 <p className="cr-ws__lead">Draw a 3 × 3 grid in your notebook and write in 9 of these {dir === 'en' ? 'Hungarian meanings' : 'words'}.</p>
-                {!hideCalled ? <ul className="cr-ws__kim is-bingo">{words.map((w, k) => <li key={w.w + k}>{onCard(w)}</li>)}</ul>
+                {!hideCalled ? <ul className="cr-ws__kim is-bingo">{words.map((w, k) => <li key={w.w + k}>{onCard(w)}<LvTag w={w} /></li>)}</ul>
                   : <p className="cr-ws__msg">The word list is hidden.</p>}
                 <div className="cr-ws__btns">
                   <button className="cr-ws__go" onClick={() => { setCalled([]); setStage('call') }}>Ready – start calling</button>
@@ -342,7 +347,7 @@ function Hangman({ word, guess, setGuess, hint, onHint, giveUp, onGiveUp, onNext
             </span>
           ))}
         </p>
-        {hint && <p className="cr-ws__hu">„{word.hu}”</p>}
+        {hint && <p className="cr-ws__hu">„{word.hu}”<LvTag w={word} /></p>}
         {over && <p className={`cr-hm__end${won ? ' is-win' : ''}`}>{won ? 'Well done!' : 'The word was…'}</p>}
         {!over && (
           <div className="cr-hm__keys">

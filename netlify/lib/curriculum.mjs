@@ -3,6 +3,7 @@
 // materials: kapcsolódó anyagok; a teacher: true jelűek csak a tanári oldalon látszanak.
 import { BOOK_DATA, IRREGULAR, PHONEMIC, MINIMAL_PAIRS, WRITING_CHALLENGES, WRITING_RUBRIC, EXTRA_BANK } from './bookdata.mjs'
 import { LINKER_HU } from './linkershu.mjs'
+import { B1B2_WORDS } from './b1b2words.mjs'
 import { WORD_IPA } from './wordipa.mjs'
 
 const S = (code, skill, title) => ({ code, skill, title })
@@ -156,13 +157,13 @@ export const CURRICULUM = Object.fromEntries(Object.entries(BOOK_DATA).map(([n, 
 // a tanári felkészüléshez: minden unit leckéi, szavai, nyelvtani mondatpárjai és Jeopardy-válaszai (kereséshez)
 export const irregularVerbs = () => IRREGULAR
 export function prepData() {
-  return Object.entries(BOOK_DATA).map(([n, b]) => ({ n: Number(n), title: b.title, toc: b.toc, words: b.words.map((w) => (WORD_IPA[w.w] ? { ...w, ipa: `/${WORD_IPA[w.w]}/` } : w)), grammar: b.grammar, jeopardy: b.jeopardy, notes: b.notes || [] }))
+  return Object.entries(BOOK_DATA).map(([n, b]) => ({ n: Number(n), title: b.title, toc: b.toc, words: b.words.map((w) => (WORD_IPA[w.w] ? { ...w, ipa: `/${WORD_IPA[w.w]}/` } : w)), grammar: b.grammar, jeopardy: b.jeopardy, notes: b.notes || [], ext: B1B2_WORDS[n] || [] }))
 }
 
 // a mini osztályjátékok adatai egy unithoz: szólista, Jeopardy-kérdések, beszédtémák, nyelvtani mondatpárok
 export function gameData(n) {
   const b = BOOK_DATA[n]
-  return b ? { n: Number(n), title: b.title, words: b.words, jeopardy: b.jeopardy, topics: b.topics, grammar: b.grammar, texts: b.texts || [], toc: b.toc, irregular: IRREGULAR, phonemic: PHONEMIC, pairs: MINIMAL_PAIRS, writing: WRITING_CHALLENGES, rubric: WRITING_RUBRIC, linkerHu: LINKER_HU, extraBank: EXTRA_BANK.filter((x) => x.unit === Number(n)) } : null
+  return b ? { n: Number(n), title: b.title, words: b.words, ext: B1B2_WORDS[n] || [], jeopardy: b.jeopardy, topics: b.topics, grammar: b.grammar, texts: b.texts || [], toc: b.toc, irregular: IRREGULAR, phonemic: PHONEMIC, pairs: MINIMAL_PAIRS, writing: WRITING_CHALLENGES, rubric: WRITING_RUBRIC, linkerHu: LINKER_HU, extraBank: EXTRA_BANK.filter((x) => x.unit === Number(n)) } : null
 }
 
 // a unit neve alapján („Unit 4 – …”, „U4”, „4”) a tartalma; teacher: a tanári anyagok is
