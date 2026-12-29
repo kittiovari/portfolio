@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot sits in a big cooking pot with bubbles, looking worried">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.worried path,.worried circle{animation:none}
+.bubbles circle{transform-box:fill-box;animation:bb 1.6s ease-out infinite;opacity:0}
+.b2{animation-delay:.5s!important}.b3{animation-delay:1s!important}
+@keyframes bb{0%{transform:translateY(0) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-36px) scale(1.1);opacity:0}}
+.worried .body circle[fill="#241422"]{animation:look 2.4s ease-in-out infinite}
+@keyframes look{0%,100%{transform:translateX(-3px)}50%{transform:translateX(5px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF4E6"/>
+
+<rect x="0" y="246" width="400" height="54" fill="#E2C9A6"/><path d="M0 246H400" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(140 72)"><g class="m worried" transform="translate(0 0) scale(1.2)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="36.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="56.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M42 81Q50 75 58 81" fill="none"/><path d="M32 46l12 -4M68 46l-12 -4" stroke-width="2.4"/></g></g></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round">
+<path d="M90 160H310L296 242H104Z" fill="#9FA8BC"/><path d="M76 168h14M310 168h14" stroke-width="7"/><path d="M84 160H316" stroke-width="3"/>
+<path d="M96 160C120 146 150 164 176 154C200 146 230 164 254 154C278 146 296 158 306 160" fill="#BFE7FA"/>
+</g>
+<g class="a bubbles" fill="#fff" stroke="#241422" stroke-width="1.8"><circle class="b1" cx="118" cy="154" r="6"/><circle class="b2" cx="276" cy="152" r="7"/><circle class="b3" cx="230" cy="156" r="4"/></g>
+
+</g>
+</svg>

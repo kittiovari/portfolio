@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot jumps happily next to a smiling violin that is doing jumping jacks">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.bounce1{transform-box:fill-box;animation:bnc 1.2s ease-in-out infinite}
+.jj{transform-box:fill-box;animation:bnc 1.2s ease-in-out infinite;animation-delay:-.6s}
+@keyframes bnc{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.armsj{transform-box:fill-box;transform-origin:50% 100%;animation:arms 1.2s ease-in-out infinite;animation-delay:-.6s}
+@keyframes arms{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.6)}}
+.notes{animation:nt 2.4s ease-in-out infinite}@keyframes nt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E8F4EC"/>
+
+<rect x="0" y="244" width="400" height="56" fill="#CFE3C3"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g class="a notes" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="26" fill="#241422"><text x="190" y="70">♪</text><text x="360" y="96">♫</text></g>
+<g class="a bounce1"><g class="m " transform="translate(60 118) scale(1.15)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 76C8 66 6 56 10 48"/><path d="M82 76C92 66 94 56 90 48"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<g transform="translate(232 70)"><g class="a jj">
+<g fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round"><g class="a armsj"><path d="M20 70C6 58 0 46 -4 34"/><path d="M84 70C98 58 104 46 108 34"/></g><path d="M38 138l-8 26M66 138l8 26"/></g>
+<path d="M52 10V40" stroke="#241422" stroke-width="6" stroke-linecap="round"/><rect x="44" y="0" width="16" height="16" rx="5" fill="#8A5A3B" stroke="#241422" stroke-width="2.4"/>
+<path d="M52 40C30 40 22 52 30 66C18 72 16 96 26 110C34 124 44 140 52 140C60 140 70 124 78 110C88 96 86 72 74 66C82 52 74 40 52 40Z" fill="#D98A4E" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M40 104q4 -8 0 -16M64 104q-4 -8 0 -16" fill="none" stroke="#241422" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M50 44V132M54 44V132" stroke="#FBF6EC" stroke-width="1.2"/>
+<circle cx="44" cy="62" r="3" fill="#241422"/><circle cx="60" cy="62" r="3" fill="#241422"/><path d="M44 72q8 7 16 0" fill="none" stroke="#241422" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="36" cy="70" r="3.5" fill="#F08A9B" opacity=".5"/><circle cx="68" cy="70" r="3.5" fill="#F08A9B" opacity=".5"/>
+</g></g>
+
+</g>
+</svg>

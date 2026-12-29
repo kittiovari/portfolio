@@ -1,6 +1,6 @@
 // Idiom of the day: óránként egy B2–C1 kifejezés saját, animált képpel (public/idioms/<id>.svg).
 // Tanári folyamat a Prep lapon: tervezett → jóváhagyott → bemutatott (vagy „ma kihagyjuk”).
-// Az állapot az osztály dokumentumában: doc.idioms = { byLesson: { [lessonKey]: { id, st, at } }, redraw: { [id]: [{ note, at }] } }
+// Az állapot az osztály dokumentumában: doc.idioms = { byLesson: { [lessonKey]: { id, st, at } }, noPic: { [id]: true } } – noPic: a tanár kikapcsolta a kártya képét
 import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FullScreen, Sheet } from './ui.jsx'
@@ -46,7 +46,8 @@ export const sourceLabel = (x) => String(x.source || '').split(/\s+[–-]\s+|;/)
 
 export const ST_LABEL = { planned: 'Planned', approved: 'Approved', shown: 'Shown', skipped: 'Skipped today', none: 'Not used yet' }
 const RANK = { shown: 3, approved: 2, planned: 1 }
-const idState = (doc) => ({ byLesson: doc.idioms?.byLesson || {}, redraw: doc.idioms?.redraw || {} })
+const idState = (doc) => ({ byLesson: doc.idioms?.byLesson || {}, noPic: doc.idioms?.noPic || {} })
+export const picOff = (doc, id) => !!doc?.idioms?.noPic?.[id]
 
 // egy kártya állapota az osztályban (a legelőrehaladottabb óra szerint)
 export function cardStatus(doc, id) {
@@ -89,7 +90,7 @@ function Details({ x, link = 'unknown', teacher = false }) {
     <div className="cr-id__details">
       <p className="cr-id__meaning">{x.meaning}</p>
       <p className="cr-id__example">“{x.example}”</p>
-      <p className="cr-id__hu"><span>🇭🇺</span>{x.hu}{x.literal === 'yes' && <em className="cr-id__same">Ugyanígy mondjuk magyarul!</em>}{x.literal === 'partial' && <em className="cr-id__same is-part">Hasonlóan mondjuk magyarul</em>}</p>
+      <p className="cr-id__hu"><span>🇭🇺</span>{x.hu}{x.literal === 'yes' && <em className="cr-id__same">Ugyanígy mondjuk magyarul!</em>}</p>
       {x.link && (!dead || teacher) && (
         <p className="cr-id__more">
           <a href={x.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>More: {SITE(x.link)} ↗</a>
@@ -107,7 +108,6 @@ function Details({ x, link = 'unknown', teacher = false }) {
 export function IdiomPrep({ doc, update, lessonKey, unit }) {
   const [list, err] = useIdioms()
   const links = useLinkStatus()
-  const [redraw, setRedraw] = useState(null) // megjegyzés szövege
   const [show, setShow] = useState(false)
   const [bank, setBank] = useState(false)
   const saved = idState(doc).byLesson[lessonKey]
@@ -119,15 +119,15 @@ export function IdiomPrep({ doc, update, lessonKey, unit }) {
   if (err) return <p className="cr-muted">{err}</p>
   if (!list) return null
   const st = saved?.st || 'planned'
-  const notes = card ? idState(doc).redraw[card.id] || [] : []
+  const off = card ? picOff(doc, card.id) : false
   const approve = () => setLesson(update, lessonKey, { id: card.id, st: 'approved' })
   const another = () => { const n = autoPick(doc, list, unit, lessonKey, card?.id); if (n) setLesson(update, lessonKey, { id: n.id, st: 'planned' }) }
   const skip = () => setLesson(update, lessonKey, { id: card.id, st: 'skipped' })
-  const sendRedraw = () => {
-    const note = redraw.trim()
-    update((d) => { const s = idState(d); return { ...d, idioms: { ...s, redraw: { ...s.redraw, [card.id]: [...(s.redraw[card.id] || []), { note, at: new Date().toISOString() }] } } } })
-    setRedraw(null)
-  }
+  const togglePic = () => update((d) => {
+    const s = idState(d); const noPic = { ...s.noPic }
+    if (noPic[card.id]) delete noPic[card.id]; else noPic[card.id] = true
+    return { ...d, idioms: { ...(d.idioms || {}), noPic } }
+  })
   return (
     <section className="cr-id">
       <header className="cr-id__top">
@@ -141,30 +141,23 @@ export function IdiomPrep({ doc, update, lessonKey, unit }) {
       )}
       {card && st !== 'skipped' && (
         <div className="cr-id__card">
-          <div className="cr-id__picwrap"><IdiomPic x={card} /></div>
+          <div className="cr-id__picwrap">{off ? <div className="cr-idpic is-off"><span>Picture off</span><small>Only the words will be shown.</small></div> : <IdiomPic x={card} />}</div>
           <div className="cr-id__body">
             <h3>{card.expression}</h3>
             <div className="cr-id__meta"><span>{card.level}</span><span>Unit {card.unit} · #{card.order}</span><span>{card.cast.join(', ')}</span></div>
             <Details x={card} link={links[card.id]} teacher />
-            {notes.length > 0 && <p className="cr-id__notes">Redraw asked: {notes.map((n) => `„${n.note || '–'}”`).join(', ')}</p>}
             <div className="cr-id__btns">
               {st === 'planned' && <button type="button" className="cr-id__yes" onClick={approve}>Approve</button>}
               {(st === 'approved' || st === 'shown') && <button type="button" className="cr-id__yes" onClick={() => setShow(true)}>Show on the board</button>}
               {st !== 'shown' && <button type="button" className="cr-id__ghost" onClick={another}>Another one</button>}
-              <button type="button" className="cr-id__ghost" onClick={() => setRedraw(redraw == null ? '' : null)}>Redraw the picture</button>
+              {card.img && <button type="button" className="cr-id__ghost" onClick={togglePic}>{off ? 'Show the picture' : 'Hide the picture'}</button>}
               {st !== 'shown' && <button type="button" className="cr-id__ghost" onClick={skip}>Skip today</button>}
             </div>
-            {redraw != null && (
-              <div className="cr-id__redraw">
-                <textarea value={redraw} onChange={(e) => setRedraw(e.target.value)} placeholder="What should change? e.g. make the elephant bigger" rows={2} />
-                <button type="button" className="cr-id__yes" onClick={sendRedraw}>Send</button>
-              </div>
-            )}
           </div>
         </div>
       )}
       <AnimatePresence>
-        {show && card && <IdiomScreen x={card} link={links[card.id]} onShown={() => st !== 'shown' && setLesson(update, lessonKey, { id: card.id, st: 'shown' })} onClose={() => setShow(false)} />}
+        {show && card && <IdiomScreen x={card} noPic={off} link={links[card.id]} onShown={() => st !== 'shown' && setLesson(update, lessonKey, { id: card.id, st: 'shown' })} onClose={() => setShow(false)} />}
       </AnimatePresence>
       {bank && <IdiomBank doc={doc} list={list} onClose={() => setBank(false)} />}
     </section>
@@ -172,7 +165,7 @@ export function IdiomPrep({ doc, update, lessonKey, unit }) {
 }
 
 // ── kivetítés: 1. kattintás kép + kifejezés (tippelés), 2. jelentés, példa, magyar ──
-export function IdiomScreen({ x, link, onClose, onShown }) {
+export function IdiomScreen({ x, link, noPic = false, onClose, onShown }) {
   const [step, setStep] = useState(0)
   const [left, setLeft] = useState(60)
   useEffect(() => { const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000); return () => clearInterval(t) }, [])
@@ -182,7 +175,7 @@ export function IdiomScreen({ x, link, onClose, onShown }) {
       <div className="cr-idscreen__wrap" onClick={next} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') next() }}>
         <span className="cr-idscreen__tag">Idiom of the day</span>
         <span className="cr-idscreen__clock" aria-label={`${left} seconds`} style={{ '--p': left / 60 }}>{left ? `0:${String(left).padStart(2, '0')}` : '1 min ✓'}</span>
-        <motion.div className="cr-idscreen__pic" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><IdiomPic x={x} /></motion.div>
+        {!noPic && <motion.div className="cr-idscreen__pic" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><IdiomPic x={x} /></motion.div>}
         <h2>{x.expression}</h2>
         <AnimatePresence mode="wait">
           {step === 0
@@ -227,12 +220,12 @@ export function IdiomBank({ doc, list, onClose }) {
             <b>{x.expression}</b>
             <span className="cr-id__meta"><span>{x.level}</span><span>Unit {x.unit} · #{x.order}</span></span>
             <Pill st={x.st} />
-            {(idState(doc).redraw[x.id] || []).length > 0 && <small className="cr-id__notes">Redraw asked</small>}
+            {picOff(doc, x.id) && <small className="cr-id__notes">Picture off</small>}
             {links[x.id] === 'dead' && <small className="cr-id__dead">Link nem működik</small>}
           </button>
         ))}
       </div>
-      <AnimatePresence>{open && <IdiomScreen x={open} link={links[open.id]} onClose={() => setOpen(null)} />}</AnimatePresence>
+      <AnimatePresence>{open && <IdiomScreen x={open} noPic={picOff(doc, open.id)} link={links[open.id]} onClose={() => setOpen(null)} />}</AnimatePresence>
     </Sheet>
   )
 }

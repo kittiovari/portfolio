@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot as a little steam train going up a hill, slowing down">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.train{animation:chug 4s ease-out infinite}
+@keyframes chug{0%{transform:translateX(-50px)}100%{transform:translateX(0)}}
+.steam circle{transform-box:fill-box;transform-origin:50% 50%;animation:shr 4s ease-out infinite}
+@keyframes shr{0%{transform:scale(1.2)}100%{transform:scale(.35)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EAF3FB"/>
+
+<path d="M0 270L400 150V300H0Z" fill="#CFE3C3" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M0 262L400 142" stroke="#8A5A3B" stroke-width="3"/>
+<g transform="translate(150 150) rotate(-16.7)"><g class="a train">
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="30" width="110" height="50" rx="10" fill="#C3B0EA"/><rect x="70" y="0" width="44" height="56" rx="8" fill="#B59CD9"/><rect x="78" y="10" width="28" height="20" rx="4" fill="#fff"/>
+<rect x="18" y="12" width="16" height="20" rx="3" fill="#3A2B38"/>
+<circle cx="24" cy="84" r="12" fill="#3A2B38"/><circle cx="58" cy="84" r="12" fill="#3A2B38"/><circle cx="92" cy="84" r="12" fill="#3A2B38"/>
+<circle cx="24" cy="84" r="4" fill="#B8BEC9"/><circle cx="58" cy="84" r="4" fill="#B8BEC9"/><circle cx="92" cy="84" r="4" fill="#B8BEC9"/>
+<path d="M-6 48Q-14 52 -6 60" fill="none"/>
+</g>
+<g fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round"><path d="M14 50Q20 54 26 50M36 50Q42 54 48 50"/><path d="M27 64q4 3 8 0"/></g>
+<circle cx="12" cy="62" r="4" fill="#F08A9B" opacity=".45"/><circle cx="58" cy="62" r="4" fill="#F08A9B" opacity=".45"/>
+<path d="M92 0C92 -10 98 -14 102 -12" fill="none" stroke="#241422" stroke-width="2.6"/><circle cx="104" cy="-12" r="3.4" fill="#FFD25A" stroke="#241422" stroke-width="2.4"/>
+<g class="a steam" fill="#fff" stroke="#241422" stroke-width="2"><circle class="q1" cx="26" cy="0" r="12"/><circle class="q2" cx="16" cy="-24" r="8"/><circle class="q3" cx="8" cy="-42" r="4"/></g>
+</g></g>
+
+</g>
+</svg>

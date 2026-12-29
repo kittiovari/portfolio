@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A big friendly apple stands in a doorway; a cartoon doctor with a bag walks away, shrugging">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.walker{animation:walk 4s ease-in-out infinite}
+@keyframes walk{0%{transform:translate(-20px,0)}50%{transform:translate(40px,-3px)}100%{transform:translate(110px,0)}}
+.walker{animation-name:walk2}@keyframes walk2{0%{transform:translateX(0);opacity:1}80%{transform:translateX(70px);opacity:1}100%{transform:translateX(90px);opacity:0}}
+.wave{transform-box:fill-box;transform-origin:0 100%;animation:wv 1s ease-in-out infinite alternate}
+@keyframes wv{0%{transform:rotate(-12deg)}100%{transform:rotate(14deg)}}
+.apple{transform-box:fill-box;transform-origin:50% 100%;animation:ap 2s ease-in-out infinite}
+@keyframes ap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.97)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF6EA"/>
+
+<rect x="0" y="240" width="400" height="60" fill="#CFE3C3"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M40 240V60H180V240" fill="#F3E6D2"/><path d="M54 240V74H166V240" fill="#8A5A3B"/>
+</g>
+<g transform="translate(62 116)"><g class="a apple">
+<path d="M48 14C20 0 -4 22 4 60C10 96 34 112 48 104C62 112 86 96 92 60C100 22 76 0 48 14Z" fill="#F28B82" stroke="#241422" stroke-width="2.6"/>
+<path d="M48 14C48 4 52 -4 56 -8" stroke="#241422" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M54 2C64 -8 78 -6 80 2C70 8 60 8 54 2Z" fill="#A9D18E" stroke="#241422" stroke-width="2.2"/>
+<circle cx="36" cy="50" r="3.4" fill="#241422"/><circle cx="60" cy="50" r="3.4" fill="#241422"/><path d="M38 64q10 9 20 0" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="26" cy="62" r="4" fill="#fff" opacity=".45"/><circle cx="70" cy="62" r="4" fill="#fff" opacity=".45"/>
+<g class="a wave"><path d="M92 54C104 44 108 34 106 24" stroke="#241422" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+</g></g>
+<g class="a walker"><g transform="translate(230 130)"><g class="doc"><g class="m " transform="translate(0 0) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#FFFFFF"/><path d="M55 100v5h9v-5" fill="#FFFFFF"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#FFFFFF"/><path d="M18 80C8 74 6 66 10 60"/><path d="M82 80C92 74 94 66 90 60"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="36.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="56.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M43 78H57" fill="none"/><circle cx="50" cy="40" r="6" fill="#B8BEC9" stroke-width="2"/><path d="M40 86h20" stroke="#F28B82" stroke-width="3"/><path d="M50 80v12" stroke="#F28B82" stroke-width="3"/></g></g></g><g transform="translate(78 92)" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><rect x="0" y="-4" width="30" height="20" rx="4" fill="#3A2B38"/><path d="M9 -4v-5h12v5" fill="none"/></g></g></g>
+
+</g>
+</svg>

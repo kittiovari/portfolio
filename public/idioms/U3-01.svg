@@ -14,7 +14,9 @@
 
 @media (prefers-reduced-motion: reduce){*{animation:none!important}}
 </style>
-<rect width="400" height="300" rx="28" fill="#E7F0FA"/>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E7F0FA"/>
 
 <circle cx="340" cy="56" r="26" fill="#FFD25A" stroke="#241422" stroke-width="2.6"/>
 <g class="a rays" stroke="#E0B33A" stroke-width="3" stroke-linecap="round"><path d="M340 16v-8M340 104v-8M300 56h-8M388 56h-8M312 28l-6-6M368 84l6 6M368 28l6-6M312 84l-6 6"/></g>
@@ -33,4 +35,5 @@
 <path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M34 51l11 -4M66 51l-11 -4" stroke-width="2"/><path d="M42 81Q50 75 58 81" fill="none"/><path d="M92 48l10-4 4 12-10 4z" fill="#fff" stroke-width="2"/><path d="M47 70q3 2 6 0" stroke-width="1.6"/></g></g></g>
 <g class="a achoo" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="18" fill="#241422"><text x="214" y="150">Achoo!</text></g>
 
+</g>
 </svg>
