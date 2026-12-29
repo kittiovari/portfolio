@@ -25,6 +25,9 @@
 .cr-next__item.is-urgent { background: #FCE9E3; border-color: rgba(180, 68, 59, 0.45); }
 .cr-next__item.is-urgent small { color: var(--neg); }
 .cr-next__item.is-soon { background: #FFF5DD; border-color: rgba(224, 179, 58, 0.6); }
+.cr-next__item.is-empty { background: rgba(255, 255, 255, 0.55); box-shadow: none; cursor: default; }
+.cr-next__item.is-empty:hover { transform: none; }
+.cr-next__item.is-empty .cr-next__ic { opacity: 0.55; }
 
 /* A pálya: saját sor + a legközelebbiek elmosva */
 .cr-board .cr-near { padding: 0.8rem 1rem; border-radius: 16px; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); }

@@ -195,9 +195,12 @@ export default function ClassBoard({ cls, onSignedIn }) {
   const goalExtras = goalSkill ? openExtras.filter((x) => (x.item.task?.skills || []).includes(goalSkill)) : []
   const items = [
     ...(st.freeDue?.length ? [{ id: 'free', tone: 'urgent', icon: <FreeHwIcon />, label: `Free homework${st.freeDue.length > 1 ? ` ×${st.freeDue.length}` : ''}`, sub: 'not done = another yellow card', onClick: () => setSheet('free') }] : []),
+    // a Homework és az Extra work csempe üresen is látszik – a diák mindig tudja, hol keresse
+    ...(!homework ? [{ id: 'hw0', tone: 'empty', icon: <Art name="homework" className="cr-art" />, label: 'Homework', sub: 'nothing due now' }] : []),
     ...(homework ? [{ id: 'hw', tone: homework.due && daysTo(homework.due.slice(0, 10)) <= 1 ? 'soon' : '', icon: <Art name="homework" className="cr-art" />, label: 'Homework', sub: homework.due ? `due ${fmtDate(homework.due.slice(0, 10))}` : homework.items[0]?.aim || '', onClick: () => setSheet('hw') }] : []),
     ...(nextTest ? [{ id: 'test', tone: daysTo(nextTest.date) <= 7 ? 'soon' : '', icon: <Art name="perfect_task" className="cr-art" />, label: testKindLabel(nextTest.kind) + (nextTest.title ? ` – ${nextTest.title}` : ''), sub: daysTo(nextTest.date) === 0 ? 'today' : daysTo(nextTest.date) === 1 ? 'tomorrow' : fmtDate(nextTest.date), onClick: () => setSheet('tests') }] : []),
     ...(extrasOpen.length ? [{ id: 'extra', icon: <Art name="extra_hw" className="cr-art" />, label: `Extra work${extrasOpen.length > 1 ? ` · ${extrasOpen.length}` : ''}`, sub: myExtras.some(notDone) ? 'one just for you' : goalExtras.some((x) => notDone(x)) ? `${goalExtras.filter(notDone).length} for your next goal` : extrasOpen[0].item.aim || 'open', onClick: () => setSheet('extras') }] : []),
+    ...(!extrasOpen.length ? [{ id: 'extra0', tone: 'empty', icon: <Art name="extra_hw" className="cr-art" />, label: 'Extra work', sub: 'new tasks coming soon' }] : []),
     ...(latest ? [{ id: 'lesson', icon: <Icon.list />, label: 'Last lesson', sub: `${fmtDate(latest.key.slice(0, 10))}${latest.title ? ` · ${latest.title}` : ''}`, onClick: () => { setLessonKey(null); setSheet('lesson') } }] : []),
     ...(data.quizlet ? [{ id: 'quizlet', icon: <Art name="quizlet" className="cr-art" />, label: 'Quizlet', sub: data.quizlet.lastSetTitle || 'word sets', onClick: () => setSheet('quizlet') }] : []),
   ]

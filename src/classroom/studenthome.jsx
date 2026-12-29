@@ -27,7 +27,9 @@ export function UpNext({ items }) {
         const inner = (<><span className="cr-next__ic">{x.icon}</span><span className="cr-next__txt"><b>{x.label}</b>{x.sub && <small>{x.sub}</small>}</span></>)
         return x.href
           ? <a key={x.id} className={`cr-next__item is-${x.tone || 'plain'}`} href={x.href} target="_blank" rel="noopener noreferrer">{inner}</a>
-          : <button key={x.id} type="button" className={`cr-next__item is-${x.tone || 'plain'}`} onClick={x.onClick}>{inner}</button>
+          : x.onClick
+            ? <button key={x.id} type="button" className={`cr-next__item is-${x.tone || 'plain'}`} onClick={x.onClick}>{inner}</button>
+            : <div key={x.id} className={`cr-next__item is-${x.tone || 'plain'}`}>{inner}</div>
       })}
     </nav>
   )
