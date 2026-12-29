@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A little mascot whistles and looks away from a huge elephant in the living room">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.ear{transform-origin:0% 40%;animation:ear 2.4s ease-in-out infinite}
+@keyframes ear{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+.note{animation:note 3s ease-in-out infinite}
+@keyframes note{0%{transform:translate(0,6px);opacity:0}25%{opacity:1}100%{transform:translate(-14px,-30px);opacity:0}}
+.drop{animation:drop 2s ease-in infinite}
+@keyframes drop{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+.m .body{transform-origin:50% 100%;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<rect width="400" height="300" rx="28" fill="#F6E7EE"/>
+
+<rect x="0" y="228" width="400" height="72" rx="0" fill="#EAD9C8"/><path d="M0 228H400" stroke="#241422" stroke-width="2.6"/>
+<rect x="0" y="272" width="400" height="28" rx="0" fill="#EAD9C8"/><rect x="16" y="268" width="368" height="20" rx="10" fill="#F2A283" opacity=".45"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="34" y="44" width="62" height="46" rx="6" fill="#E7F0FA"/><path d="M42 82l14-16 10 10 8-6 14 12" fill="#A9D18E"/><circle cx="82" cy="58" r="5" fill="#FFD25A"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+ <rect x="232" y="206" width="22" height="38" rx="8" fill="#C9C2D6"/><rect x="318" y="206" width="22" height="38" rx="8" fill="#C9C2D6"/>
+ <ellipse cx="292" cy="170" rx="88" ry="66" fill="#C9C2D6"/>
+ <rect x="262" y="212" width="22" height="36" rx="8" fill="#C9C2D6"/><rect x="346" y="204" width="22" height="40" rx="8" fill="#C9C2D6"/>
+ <path d="M378 160c14 4 16 20 8 26" fill="none"/>
+ <circle cx="236" cy="128" r="52" fill="#C9C2D6"/>
+ <g class="a ear"><path d="M262 100C300 86 318 120 306 150C298 170 274 172 262 160Z" fill="#B8AFCB"/><path d="M270 112C292 106 302 128 294 146" fill="none" stroke-width="1.8" opacity=".5"/></g>
+ <path d="M200 146C188 168 186 196 196 214C202 222 210 220 210 212C204 206 202 188 214 160Z" fill="#C9C2D6"/>
+ <path d="M196 214c-4 6 4 10 10 6" fill="none"/>
+ <circle cx="226" cy="116" r="7" fill="#fff"/><circle cx="223.6" cy="116.0" r="3.1" fill="#241422" stroke="none"/><circle cx="228.1" cy="115.0" r="1.0" fill="#fff" stroke="none"/>
+ <circle cx="214" cy="140" r="5" fill="#F08A9B" stroke="none" opacity=".45"/>
+ <path d="M222 148q6 5 12 2" fill="none"/>
+</g>
+<g class="m " transform="translate(36 118) scale(1.18)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="36.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="56.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><ellipse cx="44" cy="78" rx="3.2" ry="3.8" fill="#241422"/></g></g>
+<g class="a note"><path d="M82 150v-18l12-4v16" fill="none" stroke="#241422" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="78" cy="151" rx="5" ry="4" fill="#241422"/><ellipse cx="90" cy="145" rx="5" ry="4" fill="#241422"/></g>
+<g transform="translate(140 150)"><g class="a drop"><path d="M0 -7q-5 8 0 11q5 -3 0 -11z" fill="#BFE7FA" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g></g>
+
+</svg>

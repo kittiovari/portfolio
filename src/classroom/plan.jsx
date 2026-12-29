@@ -1317,7 +1317,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
           <QuizBuilder doc={doc} update={update} lessonKey={key} unitNow={currentUnit(doc, String(key || '').slice(0, 10), key)} onClose={() => setQuizOpen(false)} />
         </GameSave>
       )}
-      {prepOpen && key && <PrepSheet doc={doc} lessonKey={key} onClose={() => setPrepOpen(false)} />}
+      {prepOpen && key && <PrepSheet doc={doc} update={update} lessonKey={key} onClose={() => setPrepOpen(false)} />}
       {mbOpen && key && (
         <MethodBank doc={doc} lessonKey={key} mode={mbOpen.mode} initialType={mbOpen.mode === 'fill' ? 'warmer' : null} onClose={() => setMbOpen(null)}
           onPick={(m) => {

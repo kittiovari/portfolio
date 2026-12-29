@@ -3,6 +3,7 @@ import { Sheet } from './ui.jsx'
 import { Art } from './art.jsx'
 import { getPlan } from './model.js'
 import { unitOn } from './quizlet.js'
+import { IdiomPrep } from './idiom.jsx'
 import './prep.css'
 
 // Felkészülés egy órára („Prep”): a lecke szavai (magyar jelentés, kiejtés), a tipikus nyelvtani hibák,
@@ -98,7 +99,7 @@ function Pair({ g }) {
 // az IPA-jelekhez jól olvasható betűtípus (ugyanaz, mint a Sound Code-ban)
 const IPA_FONT = 'https://fonts.googleapis.com/css2?family=Charis+SIL:wght@400;700&family=Noto+Sans:wght@400;700&display=swap'
 
-export function PrepSheet({ doc, lessonKey, onClose }) {
+export function PrepSheet({ doc, update, lessonKey, onClose }) {
   useEffect(() => {
     if (document.querySelector(`link[href="${IPA_FONT}"]`)) return
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = IPA_FONT; document.head.appendChild(l)
@@ -154,6 +155,8 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
       </div>
       {err && <p className="cr-muted">{err}</p>}
       {!units && !err && <p className="cr-muted">Loading…</p>}
+
+      {!hits && update && lessonKey && <IdiomPrep doc={doc} update={update} lessonKey={lessonKey} unit={unitN} />}
 
       {hits && (
         <div className="cr-prep__hits">
