@@ -4,6 +4,7 @@ import { Art } from './art.jsx'
 import { getPlan } from './model.js'
 import { unitOn } from './quizlet.js'
 import { IdiomPrep } from './idiom.jsx'
+import { LessonMethods } from './methodbank.jsx'
 import './prep.css'
 
 // Felkészülés egy órára („Prep”): a lecke szavai (magyar jelentés, kiejtés), a tipikus nyelvtani hibák,
@@ -194,6 +195,7 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
               <div><b>{x.t.title}</b><p>{x.t.focus}</p></div>
             </div>
           ))}
+          {update && <LessonMethods doc={doc} update={update} lessonKey={lessonKey} codes={codes} />}
           {['pron', 'text', 'idiom', 'name', 'culture'].map((t) => {
             const list = notes.filter((x) => x.t === t)
             return list.length > 0 && (
