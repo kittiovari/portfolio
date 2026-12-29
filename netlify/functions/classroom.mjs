@@ -37,7 +37,11 @@ export default async (req, context) => {
 
   try {
     if (req.method === 'GET') {
-      return gz(req, 200, { doc: await withWork(cls, mergeAvatars(await loadClass(cls), await loadAvatars(cls))) })
+      // a tárolt adat és az avatarok egyszerre töltődnek; ?lite: a beadásokat a tanári oldal úgyis külön
+      // kéri le (/api/studentwork) – így a diákonkénti blobokat nem olvassuk be kétszer, egymás után
+      const [doc, avatars] = await Promise.all([loadClass(cls), loadAvatars(cls)])
+      const merged = mergeAvatars(doc, avatars)
+      return gz(req, 200, { doc: new URL(req.url).searchParams.has('lite') ? merged : await withWork(cls, merged) })
     }
     if (req.method !== 'PUT') return json(405, { error: 'method' }, { Allow: 'GET, PUT' })
     if (!sameOrigin(req)) return json(403, { error: 'origin' })

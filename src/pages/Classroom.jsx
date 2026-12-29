@@ -66,18 +66,25 @@ export default function Classroom({ clsId = null }) {
   const meta = classList.find((c) => c.id === cls)
   // ismeretlen (pl. törölt) osztály → az első
   useEffect(() => { if (classesLoaded && !meta && classList[0]) navigate(`/classroom/${classSlugOf(classList[0].id)}`, { replace: true }) }, [classesLoaded, meta]) // eslint-disable-line react-hooks/exhaustive-deps
-  const { doc, status, update, retry, reload, loadError } = useClassroom(meta ? cls : '9b')
+  // az útvonal már ellenőrizte a csoportot: nem várjuk meg a lista betöltését (és nem töltjük be előbb a 9b-t)
+  const dataCls = meta || !classesLoaded ? cls : '9b'
+  const { doc, status, update, merge, retry, reload, loadError } = useClassroom(dataCls)
   // az archivált tanévek eseményei is a riportokba kerülnek (tanéveken átívelő kép)
-  const archives = useArchives(meta ? cls : '9b', doc?.previousYears || [])
+  const archives = useArchives(dataCls, doc?.previousYears || [])
   // a diákok saját munkái (szorgalmi beadások, kiváltság-kérések) – csak tanári sütivel
-  const studentWork = useStudentWork(meta ? cls : '9b', Boolean(doc))
+  // a csoport adataival EGYSZERRE indul (a szerver a csoport adataiba már nem olvassa bele, lásd ?lite)
+  const studentWork = useStudentWork(dataCls, true)
   // a friss beadás-pontok ráfésülése a betöltött dokumentumra (csak ha változott)
   useEffect(() => {
     if (!doc || !studentWork.events) return
     const sig = (list) => list.map((e) => `${e.id}:${e.v}:${e.t}`).sort().join('|')
     if (sig(doc.events.filter((e) => e.src === 'x')) === sig(studentWork.events)) return
-    update((d) => ({ ...d, events: [...d.events.filter((e) => e.src !== 'x'), ...studentWork.events] }))
-  }, [studentWork.events]) // eslint-disable-line react-hooks/exhaustive-deps
+    merge((d) => ({ ...d, events: [...d.events.filter((e) => e.src !== 'x'), ...studentWork.events] }))
+  }, [studentWork.events, Boolean(doc)]) // eslint-disable-line react-hooks/exhaustive-deps
+  // a pálya csak akkor jelenik meg, ha a beadás-pontok is megjöttek (különben utólag ugrana) – legfeljebb 6 mp-ig várunk
+  const [workWait, setWorkWait] = useState(true)
+  useEffect(() => { setWorkWait(true); const t = setTimeout(() => setWorkWait(false), 6000); return () => clearTimeout(t) }, [cls])
+  const workPending = workWait && !studentWork.tried
 
   // új diák-üzenetek: percenként frissül a postafiók-jelvény (csak látható lapon)
   useEffect(() => {
@@ -392,7 +399,7 @@ export default function Classroom({ clsId = null }) {
     </header>
   )
 
-  if (!doc) {
+  if (!doc || workPending) {
     return (
       <div className="cr">
         {header}

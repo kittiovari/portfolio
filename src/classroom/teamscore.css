@@ -18,6 +18,3 @@
 .cr-full .cr-ts__cols button { border: 0; background: #fff; border-radius: 999px; padding: 0.15rem 0.6rem 0.15rem 0.2rem; display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #22202A; }
 .cr-ts__cols .cr-avatar { width: 24px; height: 24px; }
 .cr-ts__row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
-.cr-ts__final { display: flex; gap: 0.6rem; margin: 0; }
-.cr-ts__final span { background: var(--tc); color: #fff; border-radius: 999px; padding: 0.3rem 0.9rem; font-weight: 700; }
-.cr-ts__final b { font-size: 1.3rem; margin-left: 0.2rem; }

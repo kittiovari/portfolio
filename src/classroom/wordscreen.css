@@ -4,12 +4,8 @@
 .cr-ws__modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; background: rgba(0, 0, 0, 0.2); border-radius: 999px; padding: 0.3rem; margin-right: 64px; }
 .cr-ws .cr-ws__modes button { border: 0; border-radius: 999px; padding: 0.5rem 1rem; background: none; color: #fff; font-weight: 700; cursor: pointer; }
 .cr-ws .cr-ws__modes button.is-on { background: #fff; color: #1F4E79; }
-.cr-ws__opts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.35rem; font-size: 0.9rem; }
-.cr-ws__opts select { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 0.35rem 0.8rem; background: rgba(255, 255, 255, 0.16); color: #fff; }
-.cr-ws__opts option { color: #241422; }
 .cr-ws .cr-ws__chip { border: 0; border-radius: 999px; padding: 0.3rem 0.7rem; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.75); font-weight: 700; cursor: pointer; font-size: 0.88rem; }
 .cr-ws .cr-ws__chip.is-on { background: #FFD25A; color: #173A5C; }
-.cr-ws__count { opacity: 0.7; margin-left: 0.4rem; }
 .cr-ws__msg { opacity: 0.85; font-weight: 600; }
 .cr-ws__lead { margin: 0.4rem 0 0; font-size: clamp(1.2rem, 2.2vw, 1.7rem); font-weight: 700; text-align: center; }
 .cr-ws__lead small { display: block; font-size: 0.65em; opacity: 0.75; margin-top: 0.2rem; }

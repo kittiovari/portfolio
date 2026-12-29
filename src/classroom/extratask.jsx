@@ -180,6 +180,7 @@ export function ExtraTaskView({ cls, item, onClose }) {
 export function useStudentWork(cls, enabled = true) {
   const [work, setWork] = useState(null)
   const [events, setEvents] = useState(null) // a beadásokból / beváltásokból képzett pont-események
+  const [tried, setTried] = useState(false) // az első lekérés lefutott (sikerrel vagy hibával)
   const lastSig = useRef('')
   const load = useCallback(async () => {
     try {
@@ -194,9 +195,9 @@ export function useStudentWork(cls, enabled = true) {
         setEvents(d.events || [])
       }
       return d
-    } catch { return null }
+    } catch { return null } finally { setTried(true) }
   }, [cls])
-  useEffect(() => { setWork(null); if (enabled) load() }, [load, enabled])
+  useEffect(() => { setWork(null); setTried(false); if (enabled) load() }, [load, enabled])
   const post = useCallback(async (body) => {
     const res = await fetch(`/api/studentwork/${cls}`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     if (!res.ok) throw new Error(res.status)
@@ -205,7 +206,7 @@ export function useStudentWork(cls, enabled = true) {
     setEvents((ev) => [...(ev || []).filter((e) => e.s !== body.sid), ...(d.events || [])])
     return d
   }, [cls])
-  return { work, events, reload: load, post }
+  return { work, events, tried, reload: load, post }
 }
 
 

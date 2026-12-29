@@ -39,7 +39,6 @@
 .cr-tg__scores.is-final .cr-tg__score { flex-wrap: wrap; }
 .cr-tg__score i { display: flex; flex-wrap: wrap; gap: 2px; width: 100%; margin-top: 0.3rem; }
 .cr-tg__score i .cr-avatar { width: 26px; height: 26px; }
-.cr-tg__winner { margin: 0; font-family: var(--font-heading); font-size: clamp(2.4rem, 6vw, 4.4rem); font-weight: 800; }
 
 .cr-tg__q { width: min(1100px, 100%); margin: auto; display: flex; flex-direction: column; gap: 1.3rem; text-align: center; align-items: center; }
 .cr-tg__qhead { display: flex; gap: 1.4rem; align-items: center; justify-content: center; }
