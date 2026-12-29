@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="White sheep sit at a family table with one black sheep in sunglasses, who waves">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.wave{transform-box:fill-box;transform-origin:0 100%;animation:wv .5s ease-in-out infinite alternate}@keyframes wv{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F2F6EC"/>
+
+<rect width="400" height="300" fill="#F2F6EC"/><rect x="0" y="250" width="400" height="50" fill="#D9C7AE"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g class=""><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M34 200C20 200 18 180 30 176C28 160 50 154 60 164C70 156 86 174 80 190C84 204 60 206 34 200Z" fill="#fff"/><ellipse cx="80" cy="164" rx="15" ry="13" fill="#4A3F55"/></g><circle cx="74" cy="161" r="2" fill="#fff"/><circle cx="88" cy="161" r="2" fill="#fff"/></g><g class=""><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M104 190C90 190 88 170 100 166C98 150 120 144 130 154C140 146 156 164 150 180C154 194 130 196 104 190Z" fill="#fff"/><ellipse cx="150" cy="154" rx="15" ry="13" fill="#4A3F55"/></g><circle cx="144" cy="151" r="2" fill="#fff"/><circle cx="158" cy="151" r="2" fill="#fff"/></g><g class=""><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M290 196C276 196 274 176 286 172C284 156 306 150 316 160C326 152 342 170 336 186C340 200 316 202 290 196Z" fill="#fff"/><ellipse cx="336" cy="160" rx="15" ry="13" fill="#4A3F55"/></g><circle cx="330" cy="157" r="2" fill="#fff"/><circle cx="344" cy="157" r="2" fill="#fff"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="20" y="206" width="360" height="18" rx="6" fill="#C9A27E"/><path d="M40 224V250M360 224V250" stroke-width="6"/></g>
+<g class=""><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M180 180C166 180 164 160 176 156C174 140 196 134 206 144C216 136 232 154 226 170C230 184 206 186 180 180Z" fill="#4A3F55"/><ellipse cx="226" cy="144" rx="15" ry="13" fill="#2F2430"/></g><path d="M216 142h20M228 142h18" stroke="#241422" stroke-width="2"/><rect x="214" y="137" width="11" height="8" rx="3" fill="#241422"/><rect x="230" y="137" width="11" height="8" rx="3" fill="#241422"/></g>
+<g class="a wave"><path d="M236 172C250 160 256 146 254 134" fill="none" stroke="#241422" stroke-width="4" stroke-linecap="round"/><circle cx="254" cy="130" r="6" fill="#2F2430" stroke="#241422" stroke-width="2"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="80" y="196" width="22" height="12" rx="3" fill="#fff"/><rect x="290" y="196" width="22" height="12" rx="3" fill="#fff"/><circle cx="200" cy="200" r="10" fill="#F7D774"/></g>
+
+</g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="An avatar on skis zooms past a Beginners sign">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.ski{animation:zm 2.6s ease-in infinite}@keyframes zm{0%{transform:translate(-160px,-40px)}100%{transform:translate(260px,70px)}}
+.lines{animation:ln .3s linear infinite}@keyframes ln{50%{opacity:.4}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EAF3FB"/>
+
+<path d="M0 150L400 250V300H0Z" fill="#fff" stroke="#241422" stroke-width="2.6"/>
+<path d="M240 40L300 0H400V60Z" fill="#DDE8F3"/><path d="M0 120L80 60L160 110Z" fill="#DDE8F3" stroke="#241422" stroke-width="2" stroke-linejoin="round"/>
+<g stroke="#241422" stroke-width="2.4"><path d="M330 236V176" stroke-width="4"/><rect x="290" y="150" width="84" height="28" rx="6" fill="#9BCB7C"/></g>
+<text x="332" y="169" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#241422">Beginners</text>
+<g class="a ski"><g transform="rotate(14 200 200)">
+<g class="a lines" stroke="#9FB9D6" stroke-width="4" stroke-linecap="round"><path d="M60 170h-40M64 190h-56M62 210h-34"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(90 104) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F28B82"/><path d="M55 100v5h9v-5" fill="#F28B82"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F28B82"/><path d="M18 80C6 84 0 92 -4 100"/><path d="M82 80C94 84 100 92 104 100"/><path d="M24 42C24 23 76 23 76 42Z" fill="#6E9CCB"/><path d="M70 42H88" stroke-width="4.4"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<path d="M70 212H210q10 0 14 -8" fill="none" stroke="#6E9CCB" stroke-width="6" stroke-linecap="round"/>
+</g></g>
+
+</g>
+</svg>

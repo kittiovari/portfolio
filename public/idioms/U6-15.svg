@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A clock with wings flies across the sky">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.fly{animation:fy 5s ease-in-out infinite}@keyframes fy{0%{transform:translate(-120px,30px)}50%{transform:translate(0,-20px)}100%{transform:translate(120px,30px)}}
+.wl{transform-box:fill-box;transform-origin:100% 50%;animation:fl .5s ease-in-out infinite}.wr{transform-box:fill-box;transform-origin:0% 50%;animation:fr .5s ease-in-out infinite}
+@keyframes fl{50%{transform:rotate(18deg)}}@keyframes fr{50%{transform:rotate(-18deg)}}
+.mh,.hh{transform-box:fill-box;transform-origin:50% 100%}
+.mh{animation:rot .8s linear infinite}.hh{animation:rot 6s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E5F0FB"/>
+
+<g transform="translate(30 200) scale(1.1)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#fff" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g><g transform="translate(280 30) scale(0.9)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#fff" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g>
+<g class="a fly"><g transform="translate(200 140)">
+<g class="a wl"><path d="M-40 -6C-80 -40 -110 -30 -118 -10C-100 -12 -90 0 -96 10C-80 6 -64 12 -40 6Z" fill="#fff" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g>
+<g class="a wr"><path d="M40 -6C80 -40 110 -30 118 -10C100 -12 90 0 96 10C80 6 64 12 40 6Z" fill="#fff" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g>
+<circle r="48" fill="#F7D774" stroke="#241422" stroke-width="2.8"/><circle r="38" fill="#fff" stroke="#241422" stroke-width="2.2"/>
+<g stroke="#241422" stroke-width="2.4" stroke-linecap="round"><path d="M0 -32v6M0 32v-6M-32 0h6M32 0h-6"/></g>
+<g class="a hh"><path d="M0 0V-20" stroke="#241422" stroke-width="3.6" stroke-linecap="round"/></g>
+<g class="a mh"><path d="M0 0V-30" stroke="#E05A4F" stroke-width="2.4" stroke-linecap="round"/></g>
+<circle r="3.5" fill="#241422"/>
+<path d="M-20 -46l-8 -10M20 -46l8 -10" stroke="#241422" stroke-width="3" stroke-linecap="round"/>
+</g></g>
+
+</g>
+</svg>

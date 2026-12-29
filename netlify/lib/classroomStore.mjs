@@ -305,3 +305,18 @@ export async function loadSealedJson(key) {
 export async function saveSealedJson(key, doc) {
   await writeRaw(key, seal(Buffer.from(JSON.stringify(doc), 'utf8')))
 }
+
+// ── Tanári dosszié unitonként (feltöltött markdown) – titkosítva a tárhelyen, csak tanári belépéssel olvasható ──
+export async function loadDossier(n) {
+  const raw = await readRaw(`dossier-U${n}`)
+  return raw ? open(raw).toString('utf8') : null
+}
+export async function saveDossier(n, text) {
+  await writeRaw(`dossier-U${n}`, seal(Buffer.from(text, 'utf8')))
+  const idx = await loadDossierIndex()
+  if (!idx.includes(n)) await writeRaw('dossier-index', seal(Buffer.from(JSON.stringify([...idx, n].sort((a, b) => a - b)), 'utf8')))
+}
+export async function loadDossierIndex() {
+  const raw = await readRaw('dossier-index')
+  try { return raw ? JSON.parse(open(raw).toString('utf8')) : [] } catch { return [] }
+}

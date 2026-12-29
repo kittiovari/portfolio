@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot pushes a homework sheet to the next day of a calendar">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.sheet{animation:sl 6s ease-in-out infinite}@keyframes sl{0%,10%{transform:translateX(0)}25%,35%{transform:translateX(68px)}50%,60%{transform:translateX(136px)}75%,85%{transform:translateX(204px)}100%{transform:translateX(272px)}}
+.pm{animation:pm 6s ease-in-out infinite}@keyframes pm{0%,10%{transform:translate(40px,144px) scale(.98)}25%,35%{transform:translate(108px,144px) scale(.98)}50%,60%{transform:translate(176px,144px) scale(.98)}75%,85%{transform:translate(244px,144px) scale(.98)}100%{transform:translate(312px,144px) scale(.98)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF3FB"/>
+
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="30" y="40" width="340" height="120" rx="12" fill="#fff"/><path d="M30 70H370" /></g>
+<path d="M98 70V160" stroke="#241422" stroke-width="2"/><path d="M166 70V160" stroke="#241422" stroke-width="2"/><path d="M234 70V160" stroke="#241422" stroke-width="2"/><path d="M302 70V160" stroke="#241422" stroke-width="2"/>
+<text x="64" y="62" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="15" fill="#241422">MON</text><text x="132" y="62" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="15" fill="#241422">TUE</text><text x="200" y="62" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="15" fill="#241422">WED</text><text x="268" y="62" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="15" fill="#241422">THU</text><text x="336" y="62" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="15" fill="#241422">FRI</text>
+<g class="a sheet"><g transform="translate(64 116) rotate(-6)" stroke="#241422" stroke-width="2.2"><rect x="-22" y="-30" width="44" height="56" rx="4" fill="#FFF6CF"/><path d="M-14 -18H14M-14 -8H14M-14 2H8" stroke="#C3B0EA" stroke-width="2.4"/></g></g>
+<rect x="0" y="250" width="400" height="50" fill="#DCE6F2"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g class="m pm" transform="translate(40 144) scale(0.98)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 74C98 62 108 50 114 40"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M34 51l11 -4M66 51l-11 -4" stroke-width="2"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g>
+
+</g>
+</svg>

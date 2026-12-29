@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Two ropes tie into a heart-shaped knot">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.knot{transform-box:fill-box;transform-origin:50% 60%;animation:kn 3s ease-in-out infinite}
+@keyframes kn{0%{transform:scale(1.35,.6)}50%,100%{transform:scale(1)}}
+.hs{animation:hs 3s ease-in-out infinite}@keyframes hs{0%,45%{opacity:0}60%,100%{opacity:1}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF3EE"/>
+
+<path d="M0 150H130" stroke="#C99A5B" stroke-width="10" stroke-linecap="round"/><path d="M270 150H400" stroke="#C99A5B" stroke-width="10" stroke-linecap="round"/>
+<path d="M0 150H130M270 150H400" stroke="#241422" stroke-width="1.4" stroke-dasharray="5 6" opacity=".5"/>
+<g class="a knot"><path d="M130 150C150 150 170 120 200 190C230 120 250 150 270 150" fill="none" stroke="#C99A5B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M200 190C150 150 150 96 180 96C192 96 198 106 200 114C202 106 208 96 220 96C250 96 250 150 200 190Z" fill="none" stroke="#C99A5B" stroke-width="10" stroke-linejoin="round"/>
+<path d="M200 190C150 150 150 96 180 96C192 96 198 106 200 114C202 106 208 96 220 96C250 96 250 150 200 190Z" fill="none" stroke="#241422" stroke-width="1.4" stroke-dasharray="5 6" opacity=".5"/></g>
+<g class="a hs"><path transform="translate(150 80) scale(0.9)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F28BA8" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/><path transform="translate(258 84) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F28BA8" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g>
+
+</g>
+</svg>

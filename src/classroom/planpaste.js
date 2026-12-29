@@ -232,3 +232,11 @@ export function applyPasted(plan0, parsed) {
   }
   return { ...plan, title: plan.title || parsed.title || '', items, drop }
 }
+
+// Átadás más nézetből (pl. a dosszié óravázlata) az óratervező „Paste from Claude” mezőjébe
+let pendingPlan = null
+export function handoffPlan(text) {
+  pendingPlan = String(text || '')
+  window.dispatchEvent(new Event('cr-plan-handoff'))
+}
+export function takeHandoff() { const t = pendingPlan; pendingPlan = null; return t }

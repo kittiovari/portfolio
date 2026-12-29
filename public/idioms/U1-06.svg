@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Phones, books and alarm clocks fly away while students stretch on a mountain top">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.o1,.o2,.o3{transform-box:fill-box;transform-origin:50% 50%;animation:aw 4s ease-in infinite}
+.o2{animation-delay:-1.3s}.o3{animation-delay:-2.6s}
+@keyframes aw{0%{transform:translate(0,30px) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(var(--x,0),-120px) scale(.2);opacity:0}}
+.o1{--x:-120px}.o2{--x:120px}.o3{--x:20px}
+.str1,.str2{transform-box:fill-box;transform-origin:50% 100%;animation:sr 2s ease-in-out infinite}
+@keyframes sr{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.06)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E6F0FA"/>
+
+<circle cx="330" cy="70" r="22" fill="#FFD25A" stroke="#241422" stroke-width="2.6"/>
+<path d="M0 300V250L60 210L110 236L200 130L300 236L340 214L400 250V300Z" fill="#A9C79A" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M182 150L200 130L218 150L208 146L200 152L192 146Z" fill="#fff" stroke="#241422" stroke-width="2"/>
+<g class="a o1"><g transform="translate(150 100)"><rect x="-8" y="-14" width="16" height="28" rx="4" fill="#4A3F55" stroke="#241422" stroke-width="2.2"/><rect x="-5" y="-10" width="10" height="17" fill="#9FD3E8"/></g></g>
+<g class="a o2"><g transform="translate(250 96)"><path d="M-14 -8L0 -4L14 -8V10L0 14L-14 10Z" fill="#F28B82" stroke="#241422" stroke-width="2.2" stroke-linejoin="round"/><path d="M0 -4V14" stroke="#241422" stroke-width="1.8"/></g></g>
+<g class="a o3"><g transform="translate(200 70)"><circle r="12" fill="#F7D774" stroke="#241422" stroke-width="2.2"/><path d="M0 -6V0L5 3" stroke="#241422" stroke-width="2" fill="none"/><circle cx="-10" cy="-11" r="4" fill="#F7D774" stroke="#241422" stroke-width="1.8"/><circle cx="10" cy="-11" r="4" fill="#F7D774" stroke="#241422" stroke-width="1.8"/></g></g>
+<g class="a str1"><g class="stu" data-slot="1"><g class="m " transform="translate(146 90.28) scale(0.62)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C8 66 8 50 14 38"/><path d="M82 80C92 66 92 50 86 38"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g></g>
+<g class="a str2"><g class="stu" data-slot="2"><g class="m " transform="translate(196 92.4) scale(0.6)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#6B4A3A"/><path d="M36 100v5h9v-5" fill="#A9D8C4"/><path d="M55 100v5h9v-5" fill="#A9D8C4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#A9D8C4"/><path d="M18 80C8 66 8 50 14 38"/><path d="M82 80C92 66 92 50 86 38"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#6B4A3A"/><circle cx="50" cy="25" r="7.5" fill="#6B4A3A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g></g>
+
+</g>
+</svg>

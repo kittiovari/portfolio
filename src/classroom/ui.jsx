@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { lockBody, unlockBody } from '../lib/bodylock.js'
+import './board.css'
 
 const ease = [0.22, 1, 0.36, 1]
 

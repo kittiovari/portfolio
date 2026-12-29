@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A Victorian lady types on a laptop at an old desk">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.load{transform-box:fill-box;transform-origin:50% 50%;animation:ld 1.2s linear infinite}@keyframes ld{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F6EEE2"/>
+
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="40" y="40" width="80" height="100" rx="40" fill="#F3E6D2"/><path d="M80 40V140M40 90H120" stroke-width="2"/></g>
+<rect x="0" y="252" width="400" height="48" fill="#D9C2A6"/><path d="M0 252H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M110 168C96 168 92 250 100 252H170C176 230 164 168 150 168Z" fill="#7B5EA7"/>
+<path d="M118 168C118 152 142 152 142 168Z" fill="#fff"/>
+<circle cx="130" cy="132" r="20" fill="#FFE2C6"/><circle cx="122" cy="104" r="12" fill="#6B4A3A"/><path d="M110 128C110 108 150 108 150 128C144 120 116 120 110 128Z" fill="#6B4A3A"/>
+<path d="M136 130h0" stroke-width="4"/><path d="M146 184C166 190 186 190 204 182" fill="none"/>
+<path d="M190 182H340V196H190Z" fill="#A97A44"/><path d="M200 196V252M330 196V252" stroke-width="5"/>
+<path d="M220 180L230 140H300L300 180Z" fill="#5C6377"/><rect x="236" y="146" width="58" height="30" rx="3" fill="#BFE7FA"/><path d="M210 182H310" stroke-width="4"/>
+</g>
+<g transform="translate(265 161)"><g class="a load"><circle r="9" fill="none" stroke="#fff" stroke-width="3.4" stroke-dasharray="14 8"/></g></g>
+
+</g>
+</svg>

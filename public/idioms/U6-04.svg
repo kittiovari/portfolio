@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A plant in a pot grows into a tree with the mascot sitting on a branch">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:gr 5s ease-out infinite}
+@keyframes gr{0%{transform:scale(.12)}60%,100%{transform:scale(1)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F1F7EC"/>
+
+<rect x="0" y="250" width="400" height="50" fill="#D3E6C9"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g class="a grow">
+<path d="M196 250V110M196 170C220 150 250 146 270 150M196 140C176 124 150 120 132 126" stroke="#8A5A3B" stroke-width="10" stroke-linecap="round" fill="none"/>
+<g stroke="#241422" stroke-width="2.6"><circle cx="196" cy="80" r="56" fill="#9BCB7C"/><circle cx="140" cy="110" r="36" fill="#A9D8A0"/><circle cx="256" cy="116" r="38" fill="#A9D8A0"/></g>
+<g fill="#F28B82" stroke="#241422" stroke-width="1.8"><circle cx="170" cy="70" r="6"/><circle cx="224" cy="96" r="6"/><circle cx="150" cy="118" r="5"/></g>
+<g class="m " transform="translate(238 92) scale(0.62)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g>
+</g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M162 230H230L222 272H170Z" fill="#E58F7B"/><rect x="156" y="222" width="80" height="14" rx="4" fill="#F2A283"/></g>
+
+</g>
+</svg>

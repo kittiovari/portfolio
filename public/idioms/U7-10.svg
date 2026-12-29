@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Five chefs add things to one pot; the soup turns purple">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.bub circle{transform-box:fill-box;transform-origin:50% 100%;animation:bb .9s ease-in-out infinite}
+.b1{animation-delay:.2s!important}.b2{animation-delay:.45s!important}.b3{animation-delay:.6s!important}.b4{animation-delay:.3s!important}
+@keyframes bb{0%{transform:translateY(0) scale(.4);opacity:0}40%{opacity:1}100%{transform:translateY(-34px) scale(1.2);opacity:0}}
+.st{transform-box:fill-box;transform-origin:50% 0%;animation:sw .6s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FDF1E4"/>
+
+<rect x="0" y="250" width="400" height="50" fill="#EBD9C2"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(150 150) rotate(-30)"><g class="a st" stroke="#241422" stroke-width="2.4" stroke-linecap="round"><path d="M0 0V-60" stroke-width="4"/><ellipse cx="0" cy="4" rx="9" ry="6" fill="#B8BEC9"/></g></g><g transform="translate(185 146) rotate(-10)"><g class="a st" stroke="#241422" stroke-width="2.4" stroke-linecap="round"><path d="M0 0V-60" stroke-width="4"/><ellipse cx="0" cy="4" rx="9" ry="6" fill="#B8BEC9"/></g></g><g transform="translate(215 146) rotate(10)"><g class="a st" stroke="#241422" stroke-width="2.4" stroke-linecap="round"><path d="M0 0V-60" stroke-width="4"/><ellipse cx="0" cy="4" rx="9" ry="6" fill="#B8BEC9"/></g></g><g transform="translate(250 150) rotate(30)"><g class="a st" stroke="#241422" stroke-width="2.4" stroke-linecap="round"><path d="M0 0V-60" stroke-width="4"/><ellipse cx="0" cy="4" rx="9" ry="6" fill="#B8BEC9"/></g></g><g transform="translate(200 150) rotate(0)"><g class="a st" stroke="#241422" stroke-width="2.4" stroke-linecap="round"><path d="M0 0V-60" stroke-width="4"/><ellipse cx="0" cy="4" rx="9" ry="6" fill="#B8BEC9"/></g></g>
+<g transform="translate(70 90) rotate(-20)" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><path d="M-12 0V-14C-22 -16 -22 -32 -10 -30C-8 -40 8 -40 10 -30C22 -32 22 -16 12 -14V0Z" fill="#fff"/></g><g transform="translate(120 50) rotate(-8)" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><path d="M-12 0V-14C-22 -16 -22 -32 -10 -30C-8 -40 8 -40 10 -30C22 -32 22 -16 12 -14V0Z" fill="#fff"/></g><g transform="translate(200 34) rotate(0)" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><path d="M-12 0V-14C-22 -16 -22 -32 -10 -30C-8 -40 8 -40 10 -30C22 -32 22 -16 12 -14V0Z" fill="#fff"/></g><g transform="translate(280 50) rotate(8)" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><path d="M-12 0V-14C-22 -16 -22 -32 -10 -30C-8 -40 8 -40 10 -30C22 -32 22 -16 12 -14V0Z" fill="#fff"/></g><g transform="translate(330 90) rotate(20)" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><path d="M-12 0V-14C-22 -16 -22 -32 -10 -30C-8 -40 8 -40 10 -30C22 -32 22 -16 12 -14V0Z" fill="#fff"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M110 160H290L276 244H124Z" fill="#8A93A6"/><path d="M96 168h14M290 168h14" stroke-width="5"/>
+<ellipse cx="200" cy="160" rx="90" ry="14" fill="#9B6FD0"/></g>
+<g class="a bub" fill="#C3B0EA" stroke="#241422" stroke-width="1.8"><circle class="b0" cx="150" cy="150" r="8"/><circle class="b1" cx="190" cy="150" r="11"/><circle class="b2" cx="230" cy="150" r="7"/><circle class="b3" cx="260" cy="150" r="9"/><circle class="b4" cx="170" cy="150" r="6"/></g>
+
+</g>
+</svg>

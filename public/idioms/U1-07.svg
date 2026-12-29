@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A tiny tent with the mascot on a huge empty plain next to a blank sign; a tumbleweed rolls past">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.tw{animation:tm 6s linear infinite}@keyframes tm{0%{transform:translateX(-30px)}100%{transform:translateX(440px)}}
+.twr{transform-box:fill-box;transform-origin:50% 50%;animation:rot 1.2s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF2DC"/>
+
+<rect x="0" y="0" width="400" height="300" fill="#FFF2DC"/><circle cx="70" cy="60" r="18" fill="#FFD25A" stroke="#241422" stroke-width="2.6"/>
+<rect x="0" y="196" width="400" height="104" fill="#EAD7A8"/><path d="M0 196H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M210 200L240 160L270 200Z" fill="#F28B82"/><path d="M240 160V200" stroke-width="2"/><path d="M234 200L240 184L246 200Z" fill="#4A3F55"/></g>
+<g class="m " transform="translate(278 157.48000000000002) scale(0.42)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="36.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="56.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M43 78H57" fill="none"/></g></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M140 204V160" stroke-width="4"/><rect x="112" y="140" width="56" height="26" rx="4" fill="#C9A27E"/></g>
+<text x="140" y="158" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="14" fill="#fff">???</text>
+<g class="a tw"><g transform="translate(0 226)"><g class="a twr" fill="none" stroke="#9C7A4E" stroke-width="2.4" stroke-linecap="round"><circle r="16"/><path d="M-12 -8Q4 -2 10 10M-14 4Q0 -10 12 -6M-4 -14Q-2 2 6 14"/></g></g></g>
+
+</g>
+</svg>

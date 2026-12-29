@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The background behind the mascot slides from a grey city to a green lake like a theatre set">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.slide{animation:sl 6s ease-in-out infinite}
+@keyframes sl{0%,25%{transform:translateX(0)}50%,80%{transform:translateX(-410px)}100%{transform:translateX(0)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#DFF1F8"/>
+
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="0" y="0" width="400" height="300" fill="#DFF1F8"/><path d="M0 200L80 120L150 190L230 100L320 180L400 130V244H0Z" fill="#A9D18E"/><rect x="0" y="244" width="400" height="56" fill="#9FD3E8"/></g>
+<g class="a slide"><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="0" y="0" width="400" height="300" fill="#D3D6DE"/><rect x="10" y="80" width="60" height="164" fill="#A7ADBA"/><rect x="80" y="40" width="50" height="204" fill="#A7ADBA"/><rect x="140" y="110" width="50" height="134" fill="#A7ADBA"/><rect x="250" y="60" width="60" height="184" fill="#A7ADBA"/><rect x="320" y="100" width="70" height="144" fill="#A7ADBA"/><rect x="0" y="244" width="400" height="56" fill="#9097A4"/></g></g>
+<path d="M0 0H400V22Q300 40 200 22Q100 40 0 22Z" fill="#C94B5B" stroke="#241422" stroke-width="2.6"/>
+<rect x="120" y="230" width="160" height="22" rx="6" fill="#C9A27E" stroke="#241422" stroke-width="2.6"/>
+<g class="m " transform="translate(150 126) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g>
+
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A bird with a school bag catches a worm at sunrise">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.sunr{animation:sr 5s ease-out infinite}@keyframes sr{0%{transform:translateY(60px)}70%,100%{transform:translateY(0)}}
+.worm{transform-box:fill-box;animation:wm 1.2s ease-in-out infinite}@keyframes wm{0%,100%{transform:translateX(0) scaleX(1)}50%{transform:translateX(-4px) scaleX(.85)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFE9D6"/>
+
+<g class="a sunr"><circle cx="300" cy="230" r="46" fill="#FFD25A" stroke="#241422" stroke-width="2.6"/></g>
+<rect x="0" y="230" width="400" height="70" fill="#B9D79E"/><path d="M0 230H400" stroke="#241422" stroke-width="2.6"/>
+<path d="M0 230Q100 214 200 230T400 230" fill="#9BCB7C" stroke="#241422" stroke-width="2.4"/>
+<g transform="translate(130 120)" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 60C10 20 70 10 90 40C100 56 96 80 70 90C40 98 10 90 10 60Z" fill="#6E9CCB"/>
+<path d="M30 52C40 70 62 72 70 60" fill="#9FC3E6"/>
+<rect x="-8" y="40" width="28" height="34" rx="6" fill="#F28B82"/><path d="M-2 46h16" />
+<circle cx="70" cy="42" r="7" fill="#fff"/><circle cx="72" cy="42" r="3.2" fill="#241422" stroke="none"/>
+<path d="M90 46L118 52L92 60Z" fill="#FFB547"/>
+<path d="M40 92v14M60 92v14M36 106h10M56 106h10"/>
+</g>
+<g class="a worm"><path d="M246 182q6 -10 12 0t12 0t12 0" fill="none" stroke="#F08A9B" stroke-width="7" stroke-linecap="round"/><path d="M246 182q6 -10 12 0t12 0t12 0" fill="none" stroke="#241422" stroke-width="1.2" stroke-linecap="round" opacity=".5"/></g>
+
+</g>
+</svg>

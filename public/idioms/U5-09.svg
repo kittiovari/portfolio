@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot learns to climb a rope in a gym class and waves at the top">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.climb{animation:cl 4s ease-in-out infinite}@keyframes cl{0%{transform:translateY(120px)}60%,100%{transform:translateY(0)}}
+.wv{transform-box:fill-box;transform-origin:0% 100%;animation:wv 4s ease-in-out infinite}
+@keyframes wv{0%,60%{transform:rotate(0)}70%,90%{transform:rotate(-25deg)}80%,100%{transform:rotate(10deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF1E6"/>
+
+<rect x="0" y="0" width="400" height="20" fill="#C9A27E" stroke="#241422" stroke-width="2.4"/>
+<rect x="0" y="250" width="400" height="50" fill="#E8C38F"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2"><rect x="30" y="226" width="110" height="24" rx="6" fill="#6E9CCB"/><rect x="290" y="226" width="80" height="24" rx="6" fill="#6E9CCB"/></g>
+<path d="M200 20V240" stroke="#A9773E" stroke-width="10" stroke-linecap="round"/><path d="M200 20V240" stroke="#241422" stroke-width="1.4" stroke-dasharray="4 6"/>
+<g fill="#F7D774" stroke="#241422" stroke-width="2"><path d="M60 40l60 10v24l-60 -10Z"/></g>
+<g class="a climb"><g class="m " transform="translate(150 90) scale(0.95)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 74C26 60 40 46 52 40"/><g class="a wv"><path d="M82 74C92 64 96 52 94 42"/></g><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+
+</g>
+</svg>

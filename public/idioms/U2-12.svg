@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A big bull tiptoes carefully between shelves of cups; one cup wobbles and is caught">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.wob{transform-box:fill-box;transform-origin:50% 100%;animation:wb 3s ease-in-out infinite}
+@keyframes wb{0%,20%{transform:rotate(0)}30%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}50%{transform:rotate(-18deg)}60%,100%{transform:rotate(0)}}
+.hand{animation:hd 3s ease-in-out infinite;opacity:0}@keyframes hd{0%,45%{opacity:0;transform:translateY(16px)}55%,80%{opacity:1;transform:translateY(0)}100%{opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FBF3EA"/>
+
+<rect width="400" height="300" fill="#FBF3EA"/><rect x="0" y="244" width="400" height="56" fill="#E3CDB6"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="20" y="70" width="120" height="10" fill="#C9A27E"/><rect x="20" y="140" width="120" height="10" fill="#C9A27E"/><rect x="270" y="80" width="120" height="10" fill="#C9A27E"/><rect x="270" y="150" width="120" height="10" fill="#C9A27E"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M30 52h22l-3 18h-16z" fill="#9FD3E8"/><path d="M52 56q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M70 52h22l-3 18h-16z" fill="#F4AFC4"/><path d="M92 56q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M108 52h22l-3 18h-16z" fill="#F7D774"/><path d="M130 56q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M30 122h22l-3 18h-16z" fill="#C3B0EA"/><path d="M52 126q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M70 122h22l-3 18h-16z" fill="#A9D8C4"/><path d="M92 126q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M108 122h22l-3 18h-16z" fill="#9FD3E8"/><path d="M130 126q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M280 62h22l-3 18h-16z" fill="#F7D774"/><path d="M302 66q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M318 62h22l-3 18h-16z" fill="#9FD3E8"/><path d="M340 66q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M280 132h22l-3 18h-16z" fill="#F4AFC4"/><path d="M302 136q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M356 132h22l-3 18h-16z" fill="#A9D8C4"/><path d="M378 136q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g>
+<g class="a wob"><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M356 62h22l-3 18h-16z" fill="#F28B82"/><path d="M378 66q7 0 5 7q-2 3 -6 3" fill="none" stroke-width="2"/></g></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="200" cy="190" rx="62" ry="38" fill="#8E6A55"/>
+<path d="M156 220v24M178 224v20M222 224v20M244 220v24" stroke-width="7"/>
+<ellipse cx="150" cy="160" rx="30" ry="26" fill="#8E6A55"/><ellipse cx="138" cy="172" rx="16" ry="11" fill="#E9C9B5"/>
+<path d="M128 140q-18 -6 -16 -22M170 140q18 -6 16 -22" fill="none" stroke="#FFF8EE" stroke-width="5"/>
+<circle cx="142" cy="154" r="3" fill="#241422"/><circle cx="160" cy="154" r="3" fill="#241422"/><circle cx="134" cy="172" r="2" fill="#241422"/><circle cx="142" cy="172" r="2" fill="#241422"/>
+<path d="M262 180q14 10 6 26" fill="none"/></g>
+<g class="a hand"><path d="M346 110q8 -10 20 -8l8 4" fill="#8E6A55" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"/></g>
+
+</g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Steps appear one by one on a whiteboard before the answer">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.st{opacity:.15;animation:lt 4.8s steps(1) infinite}
+.s0{animation-name:l0}.s1{animation-name:l1}.s2{animation-name:l2}.s3{animation-name:l3}
+@keyframes l0{0%,10%{opacity:.15}12%,95%{opacity:1}}
+@keyframes l1{0%,30%{opacity:.15}32%,95%{opacity:1}}
+@keyframes l2{0%,50%{opacity:.15}52%,95%{opacity:1}}
+@keyframes l3{0%,70%{opacity:.15}72%,95%{opacity:1}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F6F3EA"/>
+
+<rect x="30" y="34" width="340" height="200" rx="12" fill="#3F6F5A" stroke="#241422" stroke-width="2.6"/>
+<rect x="30" y="234" width="340" height="12" rx="4" fill="#C9A27E" stroke="#241422" stroke-width="2.4"/>
+<g class="a st s0"><circle cx="70" cy="70" r="11" fill="#fff" stroke="#fff" stroke-width="2"/><text x="70" y="75" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#3F6F5A">1</text><path d="M94 70h140" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><g class="a st s1"><circle cx="70" cy="108" r="11" fill="#fff" stroke="#fff" stroke-width="2"/><text x="70" y="113" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#3F6F5A">2</text><path d="M94 108h100" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><g class="a st s2"><circle cx="70" cy="146" r="11" fill="#fff" stroke="#fff" stroke-width="2"/><text x="70" y="151" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#3F6F5A">3</text><path d="M94 146h170" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+<g class="a st s3"><rect x="250" y="176" width="100" height="40" rx="10" fill="#FFD25A" stroke="#241422" stroke-width="2.4"/><path d="M270 196l10 10 18 -20" fill="none" stroke="#241422" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><text x="322" y="202" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="15" fill="#241422">= 42</text></g>
+
+</g>
+</svg>

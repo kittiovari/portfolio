@@ -3,7 +3,10 @@ import { Sheet } from './ui.jsx'
 import { Art } from './art.jsx'
 import { getPlan } from './model.js'
 import { unitOn } from './quizlet.js'
-import { IdiomPrep } from './idiom.jsx'
+import { UnitSlidesButton } from './slides.jsx'
+import { DossierButton, DossierSnips, StorySnips } from './dossier.jsx'
+import { LessonLearn, SharePanelButton } from './learn.jsx'
+import { PrepRun } from './preprun.jsx'
 import { LessonMethods } from './methodbank.jsx'
 import './prep.css'
 
@@ -157,7 +160,6 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
       {err && <p className="cr-muted">{err}</p>}
       {!units && !err && <p className="cr-muted">Loading…</p>}
 
-      {!hits && update && lessonKey && <IdiomPrep doc={doc} update={update} lessonKey={lessonKey} unit={unitN} />}
 
       {hits && (
         <div className="cr-prep__hits">
@@ -176,6 +178,9 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
             {!chipUnit && <option value="">Unit…</option>}
             {units.map((u) => <option key={u.n} value={u.n}>{u.n ? `Unit ${u.n}` : 'Intro'} · {u.title}</option>)}
           </select>
+          {chipUnit && <UnitSlidesButton unit={chipUnit.n} />}
+          {chipUnit && <DossierButton unit={chipUnit.n} />}
+          {chipUnit && update && <SharePanelButton doc={doc} update={update} unit={chipUnit.n} />}
           {chipUnit?.toc.map((t) => (
             <button key={t.code} type="button" className={`cr-prep__chip${codes.includes(t.code) ? ' is-on' : ''}${planned.includes(t.code) ? ' is-plan' : ''}`}
               title={`${t.skill} – ${t.title}${planned.includes(t.code) ? ' (this lesson)' : ''}`}
@@ -193,8 +198,13 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
             <div key={x.code} className="cr-prep__focus">
               <span className="cr-prep__code">{x.code}</span>
               <div><b>{x.t.title}</b><p>{x.t.focus}</p></div>
+              <UnitSlidesButton unit={x.u.n} lesson={x.code} label="Slides for this lesson" className="cr-prep__slides" />
             </div>
           ))}
+          {lessons[0]?.u && <DossierSnips unit={lessons[0].u.n} codes={codes} />}
+          <StorySnips codes={codes} />
+          <PrepRun codes={codes} />
+          {update && <LessonLearn doc={doc} update={update} codes={codes} />}
           {update && <LessonMethods doc={doc} update={update} lessonKey={lessonKey} codes={codes} />}
           {['pron', 'text', 'idiom', 'name', 'culture'].map((t) => {
             const list = notes.filter((x) => x.t === t)

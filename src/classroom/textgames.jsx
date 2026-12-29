@@ -10,6 +10,7 @@ import { Finale, useBurst } from './celebrate.jsx'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
 import './textgames.css'
+import './gamesetup.css'
 
 // Szöveges és csapatjátékok a kivetítőre (nyomtatás nélkül):
 // Gapped text, Sentence order, Dictogloss, Sentence race, Sentence auction, Verb tennis, Stress patterns, Chain story, 3-minute story.
@@ -92,13 +93,13 @@ function useVoice() {
 // a beállítóban: gépi hang vagy a tanár olvas; hang, sebesség, hangpróba
 function VoicePick({ v, sample }) {
   const [testing, setTesting] = useState(false)
-  if (!v.has) return <p className="cr-tx__none">No British voice on this computer – you read it aloud.</p>
+  if (!v.has) return <p className="cr-tx__none is-how">No British voice on this computer – you read it aloud.</p>
   const cur = v.list.find((x) => x.name === v.name) || v.list.find((x) => /female|libby|sonia|serena|kate/i.test(x.name)) || v.list[0]
   return (
     <>
-      <Chips label="Reader" items={[[true, '🔊 Browser voice'], [false, '🧑‍🏫 I’ll read it']]} on={v.on} set={(on) => v.set({ on })} />
+      <Chips label="Reader" how items={[[true, '🔊 Browser voice'], [false, '🧑‍🏫 I’ll read it']]} on={v.on} set={(on) => v.set({ on })} />
       {v.on && (
-        <div className="cr-cm__row">
+        <div className="cr-cm__row is-how">
           <span className="cr-cm__lbl">Voice</span>
           {v.list.length > 1
             ? <select className="cr-tx__select" value={cur?.name || ''} onChange={(e) => v.set({ name: e.target.value })}>{v.list.map((x) => <option key={x.name} value={x.name}>{x.name.replace(/^(Microsoft|Google) /, '').replace(/ Online \(Natural\)/, '')}</option>)}</select>
@@ -142,9 +143,9 @@ export function Clock({ left, total, size = 'md' }) {
 function useUnit(doc, day) {
   return useKept('unit', useCurrentUnit(doc, day))
 }
-export function Chips({ label, items, on, set, wide }) {
+export function Chips({ label, items, on, set, wide, how }) {
   return (
-    <div className={`cr-cm__row${wide ? ' cr-tx__wide' : ''}`}>
+    <div className={`cr-cm__row${wide ? ' cr-tx__wide' : ''}${how ? ' is-how' : ''}`}>
       {label && <span className="cr-cm__lbl">{label}</span>}
       {items.map(([v, t]) => <button key={String(v)} className={`cr-cm__chip${(Array.isArray(on) ? on.includes(v) : on === v) ? ' is-on' : ''}`} onClick={() => set(v)}>{t}</button>)}
     </div>
@@ -153,11 +154,11 @@ export function Chips({ label, items, on, set, wide }) {
 const unitItems = UNITS.map((u) => [u, u === 0 ? 'Intro' : String(u)])
 export function Head({ art, title, lead }) {
   return (
-    <>
+    <header className="cr-cm__head">
       <motion.span className="cr-tx__art" initial={{ scale: 0.5, rotate: -14 }} animate={{ scale: 1, rotate: -6 }} transition={{ type: 'spring', stiffness: 260, damping: 13 }}><Art name={art} className="cr-art" /></motion.span>
       <p className="cr-full__kicker">{title}</p>
       {lead && <p className="cr-cm__lead">{lead}</p>}
-    </>
+    </header>
   )
 }
 // a unit szövegei (leckénként 1–2 változat); ✓ jelzi, melyik volt már ezzel az osztállyal (és mikor)
@@ -917,8 +918,8 @@ function ChainStory({ doc, day, onClose, onWin }) {
         <div className="cr-tx__try">
           <span className="cr-cm__lbl">Try to use</span>
           {words.map((w, k) => (
-            <motion.button key={w.w} className={used.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: k * 0.06 }}
-              onClick={() => { const was = used.includes(k); setUsed((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) fire('yes', `“${w.w}” ✓`) }}>
+            <motion.button key={w.w} className={used.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={used.includes(k) ? { scale: [1, 1.18, 1], opacity: 1 } : { scale: 1, opacity: 1 }} transition={{ delay: k * 0.06 }}
+              onClick={() => { const was = used.includes(k); setUsed((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) play('pick') }}>
               {w.w}<LvTag w={w} />{hu && <small>{w.hu}</small>}
             </motion.button>
           ))}
@@ -927,8 +928,8 @@ function ChainStory({ doc, day, onClose, onWin }) {
           <div className="cr-tx__try is-links">
             <span className="cr-cm__lbl">Linkers</span>
             {links.map((l, k) => (
-              <motion.button key={l.w} className={usedL.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.3 + k * 0.06 }}
-                onClick={() => { const was = usedL.includes(k); setUsedL((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) fire('yes', `“${l.w}” ✓`) }}>
+              <motion.button key={l.w} className={usedL.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={usedL.includes(k) ? { scale: [1, 1.18, 1], opacity: 1 } : { scale: 1, opacity: 1 }} transition={{ delay: 0.3 + k * 0.06 }}
+                onClick={() => { const was = usedL.includes(k); setUsedL((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) play('pick') }}>
                 {l.up && <em>level up</em>}{l.w}{hu && linkerHu(data, l.w) && <small>{linkerHu(data, l.w)}</small>}
               </motion.button>
             ))}

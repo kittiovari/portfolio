@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot lies on a sofa with its feet on a cushion; a little zzz floats up">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.z1,.z2,.z3{animation:zz 3s ease-in-out infinite;opacity:0}.z2{animation-delay:.6s}.z3{animation-delay:1.2s}
+@keyframes zz{0%{transform:translateY(10px);opacity:0}30%,70%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F4EEFB"/>
+
+<rect width="400" height="300" fill="#F4EEFB"/><rect x="0" y="244" width="400" height="56" fill="#E2D2C2"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<rect x="280" y="40" width="80" height="60" rx="6" fill="#CFE8F5" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="80" y="170" width="240" height="46" rx="12" fill="#A9D8C4"/><rect x="66" y="180" width="28" height="50" rx="10" fill="#A9D8C4"/><rect x="306" y="180" width="28" height="50" rx="10" fill="#A9D8C4"/><rect x="86" y="200" width="228" height="30" rx="8" fill="#A9D8C4"/><path d="M80 230v10M320 230v10" stroke-width="4"/></g>
+<g class="m " transform="translate(120 113.30000000000001) scale(0.95)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M34 51l11 -4M66 51l-11 -4" stroke-width="2"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="216" y="226" width="70" height="18" rx="6" fill="#C9A27E"/><rect x="222" y="206" width="58" height="22" rx="9" fill="#F4AFC4"/></g>
+<g class="a z" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" fill="#241422"><text class="z1" x="150" y="120" font-size="22">z</text><text class="z2" x="166" y="100" font-size="18">z</text><text class="z3" x="180" y="82" font-size="14">z</text></g>
+
+</g>
+</svg>

@@ -1,7 +1,10 @@
 // Idiom of the day: óránként egy B2–C1 kifejezés saját, animált képpel (public/idioms/<id>.svg).
 // Tanári folyamat a Prep lapon: tervezett → jóváhagyott → bemutatott (vagy „ma kihagyjuk”).
-// Az állapot az osztály dokumentumában: doc.idioms = { byLesson: { [lessonKey]: { id, st, at } }, noPic: { [id]: true } } – noPic: a tanár kikapcsolta a kártya képét
-import { useEffect, useMemo, useState } from 'react'
+// Az állapot az osztály dokumentumában: doc.idioms = { byLesson: { [lessonKey]: { id, st, at } }, noPic: { [id]: true }, avatars: bool } – noPic: a tanár kikapcsolta a kártya képét;
+// avatars: a „students-ok” jelenetekben a diák-helyettes figurák helyén az osztály saját avatarjai (alapból ki)
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import Avatar, { AvatarThemeContext } from './Avatar.jsx'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FullScreen, Sheet } from './ui.jsx'
 import { Art } from './art.jsx'
@@ -46,7 +49,7 @@ export const sourceLabel = (x) => String(x.source || '').split(/\s+[–-]\s+|;/)
 
 export const ST_LABEL = { planned: 'Planned', approved: 'Approved', shown: 'Shown', skipped: 'Skipped today', none: 'Not used yet' }
 const RANK = { shown: 3, approved: 2, planned: 1 }
-const idState = (doc) => ({ byLesson: doc.idioms?.byLesson || {}, noPic: doc.idioms?.noPic || {} })
+const idState = (doc) => ({ ...(doc.idioms || {}), byLesson: doc.idioms?.byLesson || {}, noPic: doc.idioms?.noPic || {} })
 export const picOff = (doc, id) => !!doc?.idioms?.noPic?.[id]
 
 // egy kártya állapota az osztályban (a legelőrehaladottabb óra szerint)
@@ -77,8 +80,74 @@ const setLesson = (update, key, val) => update((d) => {
   return { ...d, idioms: { ...st, byLesson } }
 })
 
-export function IdiomPic({ x, className = '' }) {
+// a tanár bekapcsolhatja: a jelenetekben az osztály avatarjai (a lecke szerint mindig ugyanazok, véletlenszerűen)
+export const avatarsOn = (doc) => !!doc?.idioms?.avatars
+export function castFor(doc, x, seed = '') {
+  if (!avatarsOn(doc) || !x?.cast?.includes('students-ok')) return null
+  const pool = (doc.students || []).filter((s) => s.avatar && !s.left)
+  if (!pool.length) return null
+  let h = 0; for (const c of `${seed}${x.id}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  const out = []; const p = [...pool]
+  while (p.length && out.length < 4) { h = (h * 1103515245 + 12345) >>> 0; out.push(p.splice(h % p.length, 1)[0].avatar) }
+  return { avatars: out, theme: doc.avatarTheme || 'monsters' }
+}
+const svgCache = new Map()
+// beágyazott SVG: a saját <style> szabályai, animációnevei és id-i ne szivárogjanak ki az oldalra – minden a .sc-<id> alá kerül
+function scopeCss(css, sc, names) {
+  let out = ''; let i = 0
+  while (i < css.length) {
+    const open = css.indexOf('{', i)
+    if (open < 0) break
+    const head = css.slice(i, open).trim()
+    let depth = 1; let j = open + 1
+    while (j < css.length && depth) { if (css[j] === '{') depth++; else if (css[j] === '}') depth--; j++ }
+    const body = css.slice(open + 1, j - 1)
+    if (/^@keyframes/.test(head)) out += `${head.replace(/(@keyframes\s+)([\w-]+)/, `$1$2-${sc}`)}{${body}}`
+    else if (/^@media/.test(head)) out += `${head}{${scopeCss(body, sc, names)}}`
+    else out += `${head.split(',').map((x) => `.${sc} ${x.trim() === '*' ? '*' : x.trim()}`).join(',')}{${body.replace(new RegExp(`\\b(${names.join('|') || '$^'})\\b`, 'g'), `$1-${sc}`)}}`
+    i = j
+  }
+  return out
+}
+function scopeSvg(text, id) {
+  const sc = `sc-${id.replace(/[^\w-]/g, '')}`
+  const names = [...text.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1])
+  return text
+    .replace(/<style>([\s\S]*?)<\/style>/g, (_, css) => `<style>${scopeCss(css, sc, names)}</style>`)
+    .replace(/\bid="([^"]+)"/g, `id="$1-${sc}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${sc})`).replace(/href="#([^"]+)"/g, `href="#$1-${sc}"`)
+    .replace(/<svg\b/, `<svg class="${sc}"`)
+}
+// a kép SVG-je beágyazva: a data-slot figurák teste helyére (ugyanabba az animált csoportba) kerül a diák avatarja
+function CastPic({ x, cast, className }) {
+  const [svg, setSvg] = useState(svgCache.get(x.id) || null)
+  const box = useRef(null)
+  const [slots, setSlots] = useState([])
+  useEffect(() => {
+    if (svgCache.has(x.id)) { setSvg(svgCache.get(x.id)); return undefined }
+    let off = false
+    fetch(`/idioms/${x.id}.svg`).then((r) => r.text()).then((t0) => { const t = scopeSvg(t0, x.id); svgCache.set(x.id, t); if (!off) setSvg(t) }).catch(() => {})
+    return () => { off = true }
+  }, [x.id])
+  useLayoutEffect(() => {
+    const root = box.current
+    if (!root || !svg) return
+    const gs = [...root.querySelectorAll('g.stu[data-slot] > g.m')]
+    gs.forEach((g) => { const b = g.querySelector(':scope > g.body'); if (b) b.style.display = 'none' })
+    setSlots(gs)
+  }, [svg])
+  if (!svg) return <img className={`cr-idpic ${className}`} src={`/idioms/${x.id}.svg`} alt={x.scene || x.expression} draggable="false" />
+  return (
+    <div className={`cr-idpic is-inline ${className}`} role="img" aria-label={x.scene || x.expression}>
+      <div ref={box} className="cr-idpic__svg" dangerouslySetInnerHTML={{ __html: svg }} />
+      <AvatarThemeContext.Provider value={cast.theme}>
+        {slots.map((g, i) => createPortal(<Avatar a={cast.avatars[i % cast.avatars.length]} className="" x={12} y={8} width={76} height={98} />, g, `${x.id}-${i}`))}
+      </AvatarThemeContext.Provider>
+    </div>
+  )
+}
+export function IdiomPic({ x, className = '', cast = null }) {
   if (!x.img) return <div className={`cr-idpic is-todo ${className}`}><Art name="creative" className="cr-art" /><span>Picture coming soon</span><small>{x.scene}</small></div>
+  if (cast) return <CastPic key={x.id} x={x} cast={cast} className={className} />
   return <img className={`cr-idpic ${className}`} src={`/idioms/${x.id}.svg`} alt={x.scene || x.expression} draggable="false" />
 }
 const Pill = ({ st }) => <span className={`cr-id__st is-${st}`}>{ST_LABEL[st]}</span>
@@ -90,7 +159,7 @@ function Details({ x, link = 'unknown', teacher = false }) {
     <div className="cr-id__details">
       <p className="cr-id__meaning">{x.meaning}</p>
       <p className="cr-id__example">“{x.example}”</p>
-      <p className="cr-id__hu"><span>🇭🇺</span>{x.hu}{x.literal === 'yes' && <em className="cr-id__same">Ugyanígy mondjuk magyarul!</em>}</p>
+      <p className="cr-id__hu"><span>🇭🇺</span>{x.hu}{x.literal === 'yes' && <em className="cr-id__same">Ugyanígy mondjuk magyarul!</em>}{x.literal === 'partial' && <em className="cr-id__same is-part">Similar in Hungarian</em>}{x.literal === 'no' && <em className="cr-id__same is-no">Different in Hungarian</em>}</p>
       {x.link && (!dead || teacher) && (
         <p className="cr-id__more">
           <a href={x.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>More: {SITE(x.link)} ↗</a>
@@ -141,7 +210,7 @@ export function IdiomPrep({ doc, update, lessonKey, unit }) {
       )}
       {card && st !== 'skipped' && (
         <div className="cr-id__card">
-          <div className="cr-id__picwrap">{off ? <div className="cr-idpic is-off"><span>Picture off</span><small>Only the words will be shown.</small></div> : <IdiomPic x={card} />}</div>
+          <div className="cr-id__picwrap">{off ? <div className="cr-idpic is-off"><span>Picture off</span><small>Only the words will be shown.</small></div> : <IdiomPic x={card} cast={castFor(doc, card, lessonKey)} />}</div>
           <div className="cr-id__body">
             <h3>{card.expression}</h3>
             <div className="cr-id__meta"><span>{card.level}</span><span>Unit {card.unit} · #{card.order}</span><span>{card.cast.join(', ')}</span></div>
@@ -153,11 +222,17 @@ export function IdiomPrep({ doc, update, lessonKey, unit }) {
               {card.img && <button type="button" className="cr-id__ghost" onClick={togglePic}>{off ? 'Show the picture' : 'Hide the picture'}</button>}
               {st !== 'shown' && <button type="button" className="cr-id__ghost" onClick={skip}>Skip today</button>}
             </div>
+            {card.cast.includes('students-ok') && card.img && (
+              <label className="cr-id__cast">
+                <input type="checkbox" checked={avatarsOn(doc)} onChange={(e) => { const on = e.target.checked; update((d) => ({ ...d, idioms: { ...idState(d), avatars: on } })) }} />
+                <span>Use our class avatars in the pictures</span>
+              </label>
+            )}
           </div>
         </div>
       )}
       <AnimatePresence>
-        {show && card && <IdiomScreen x={card} noPic={off} link={links[card.id]} onShown={() => st !== 'shown' && setLesson(update, lessonKey, { id: card.id, st: 'shown' })} onClose={() => setShow(false)} />}
+        {show && card && <IdiomScreen x={card} cast={castFor(doc, card, lessonKey)} noPic={off} link={links[card.id]} onShown={() => st !== 'shown' && setLesson(update, lessonKey, { id: card.id, st: 'shown' })} onClose={() => setShow(false)} />}
       </AnimatePresence>
       {bank && <IdiomBank doc={doc} list={list} onClose={() => setBank(false)} />}
     </section>
@@ -165,7 +240,7 @@ export function IdiomPrep({ doc, update, lessonKey, unit }) {
 }
 
 // ── kivetítés: először csak a kép és egy kérdés (tippelés), kattintásra a jobb oldalon a kifejezés, jelentés, példa, magyar ──
-export function IdiomScreen({ x, link, noPic = false, onClose, onShown }) {
+export function IdiomScreen({ x, link, noPic = false, cast = null, onClose, onShown }) {
   const [step, setStep] = useState(0)
   const next = () => { if (step === 0) { setStep(1); onShown?.() } }
   return (
@@ -184,7 +259,7 @@ export function IdiomScreen({ x, link, noPic = false, onClose, onShown }) {
           </div>
         </header>
         <div className={`cr-idscreen__grid${noPic ? ' is-nopic' : ''}`}>
-          {!noPic && <motion.div className="cr-idscreen__pic" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><IdiomPic x={x} /></motion.div>}
+          {!noPic && <motion.div className="cr-idscreen__pic" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><IdiomPic x={x} cast={cast} /></motion.div>}
           <div className="cr-idscreen__side">
             <AnimatePresence mode="wait">
               {step === 0
@@ -242,7 +317,7 @@ export function IdiomBank({ doc, list, onClose }) {
           </button>
         ))}
       </div>
-      <AnimatePresence>{open && <IdiomScreen x={open} noPic={picOff(doc, open.id)} link={links[open.id]} onClose={() => setOpen(null)} />}</AnimatePresence>
+      <AnimatePresence>{open && <IdiomScreen x={open} cast={castFor(doc, open)} noPic={picOff(doc, open.id)} link={links[open.id]} onClose={() => setOpen(null)} />}</AnimatePresence>
     </Sheet>
   )
 }

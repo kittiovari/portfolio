@@ -2,6 +2,7 @@
 // hogy ne kerüljön a nyilvános kódba. A csoport Units beállításában megadott név („Unit 4 …”) számához tartozik.
 // materials: kapcsolódó anyagok; a teacher: true jelűek csak a tanári oldalon látszanak.
 import { BOOK_DATA, IRREGULAR, PHONEMIC, MINIMAL_PAIRS, WRITING_CHALLENGES, WRITING_RUBRIC, EXTRA_BANK } from './bookdata.mjs'
+import { VIDEO_TASKS } from './videotasks.mjs'
 import { LINKER_HU } from './linkershu.mjs'
 import { B1B2_WORDS } from './b1b2words.mjs'
 import { WORD_IPA } from './wordipa.mjs'
@@ -163,7 +164,7 @@ export function prepData() {
 // a mini osztályjátékok adatai egy unithoz: szólista, Jeopardy-kérdések, beszédtémák, nyelvtani mondatpárok
 export function gameData(n) {
   const b = BOOK_DATA[n]
-  return b ? { n: Number(n), title: b.title, words: b.words, ext: B1B2_WORDS[n] || [], jeopardy: b.jeopardy, topics: b.topics, grammar: b.grammar, texts: b.texts || [], toc: b.toc, irregular: IRREGULAR, phonemic: PHONEMIC, pairs: MINIMAL_PAIRS, writing: WRITING_CHALLENGES, rubric: WRITING_RUBRIC, linkerHu: LINKER_HU, extraBank: EXTRA_BANK.filter((x) => x.unit === Number(n)) } : null
+  return b ? { n: Number(n), title: b.title, words: b.words, ext: B1B2_WORDS[n] || [], jeopardy: b.jeopardy, topics: b.topics, grammar: b.grammar, texts: b.texts || [], toc: b.toc, irregular: IRREGULAR, phonemic: PHONEMIC, pairs: MINIMAL_PAIRS, writing: WRITING_CHALLENGES, rubric: WRITING_RUBRIC, linkerHu: LINKER_HU, extraBank: [...EXTRA_BANK.filter((x) => x.unit === Number(n)), ...videoExtras(Number(n))] } : null
 }
 
 // a unit neve alapján („Unit 4 – …”, „U4”, „4”) a tartalma; teacher: a tanári anyagok is
@@ -172,4 +173,9 @@ export function unitInfo(name, { teacher = false } = {}) {
   const c = CURRICULUM[n]
   if (!c) return null
   return { n, book: BOOK, title: c.title, sections: c.sections, test: c.test, materials: c.materials.filter((m) => teacher || !m.teacher).map(({ teacher: t, ...m }) => (teacher ? { ...m, ...(t ? { teacher: true } : {}) } : m)) }
+}
+
+// a videófeladatok otthoni extra feladata is a szorgalmi-bankba kerül (listening, M méret)
+function videoExtras(n) {
+  return VIDEO_TASKS.filter((v) => v.unit === n && v.extra).map((v) => ({ unit: n, skill: 'listening', title: `Video: ${v.title}`, task: `Watch “${v.title}” (${v.by}): ${v.link}\n${v.extra}`, hand: 'Teams', type: 'video', size: 'M', gain: 1 }))
 }

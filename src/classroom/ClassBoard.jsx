@@ -19,6 +19,7 @@ import TrackRules from './trackrules.jsx'
 import { UnitBar } from './unitbar.jsx'
 import { ClassLanguageSheet, PhraseWeek } from './classlangui.jsx'
 import { UpNext, NearRace, LessonLog, TestResults, FreeHwIcon, skillSummary } from './studenthome.jsx'
+import { LearnRow } from './learn.jsx'
 import { skillOf } from './results.js'
 import './Classroom.css'
 
@@ -220,6 +221,7 @@ export default function ClassBoard({ cls, onSignedIn }) {
 
       {data.unitNow && <UnitBar unit={data.unitNow} info={data.unitNow.info} current={String(latest?.title || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''} />}
       <UpNext items={items} />
+      <LearnRow items={data.learn || []} cls={cls} />
       <PhraseWeek ids={data.potw || []} onMore={() => setSheet('lang')} />
       <NearRace st={st} avatar={myAvatar} metro={metro} onRules={() => setRules(true)} />
 

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A blacksmith hammers a glowing iron">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.ham{transform-box:view-box;transform-origin:0 0;animation:hm 1.2s ease-in infinite}
+@keyframes hm{0%{transform:rotate(-40deg)}60%{transform:rotate(0)}100%{transform:rotate(-40deg)}}
+.glow{animation:gw 1.2s ease-in-out infinite}@keyframes gw{50%{fill:#FFD25A}}
+.sp circle{transform-box:fill-box;animation:sp 1.2s ease-out infinite;opacity:0}
+.s0{--x:-30px}.s1{--x:30px}.s2{--x:-14px}.s3{--x:20px}
+@keyframes sp{0%,55%{transform:translate(0,0);opacity:0}60%{opacity:1}100%{transform:translate(var(--x),-40px);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FDEFE4"/>
+
+<rect x="0" y="250" width="400" height="50" fill="#D9C2A6"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M110 170H290C280 186 250 190 240 194V222H270V250H130V222H160V194C140 190 116 186 110 170Z" fill="#5C6377"/></g>
+<rect x="170" y="158" width="80" height="12" rx="5" fill="#FF9A4A" stroke="#241422" stroke-width="2.2" class="glow"/>
+<g transform="translate(236 160)"><g class="a ham"><path d="M0 0L60 -70" stroke="#A97A44" stroke-width="7" stroke-linecap="round"/><rect x="-18" y="-14" width="36" height="22" rx="4" fill="#8A93A6" stroke="#241422" stroke-width="2.4" transform="rotate(-40)"/></g></g>
+<g class="a sp" fill="#FFD25A" stroke="#241422" stroke-width="1.4"><circle class="s0" cx="200" cy="150" r="3.4"/><circle class="s1" cx="214" cy="144" r="3.4"/><circle class="s2" cx="190" cy="146" r="3.4"/><circle class="s3" cx="226" cy="150" r="3.4"/></g>
+
+</g>
+</svg>

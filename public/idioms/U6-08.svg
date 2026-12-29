@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A family tree with tiny guitars on every branch">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.g{transform-box:fill-box;transform-origin:50% 100%;animation:st 2s ease-in-out infinite}
+@keyframes st{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-8deg)}86%{transform:rotate(8deg)}}
+.notes{animation:nt 2s ease-in-out infinite}@keyframes nt{0%,65%{opacity:0;transform:translateY(8px)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FBF6E9"/>
+
+<rect x="0" y="250" width="400" height="50" fill="#E7DCC3"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<path d="M200 250V150M200 190L130 150M200 190L270 150M200 150L160 100M200 150L240 100M130 150L96 118M270 150L306 118" stroke="#8A5A3B" stroke-width="9" stroke-linecap="round" fill="none"/>
+<g stroke="#241422" stroke-width="2.6"><ellipse cx="200" cy="86" rx="120" ry="60" fill="#9BCB7C" opacity=".55"/></g>
+<g transform="translate(160 90) rotate(-20)"><g class="a g g0" stroke="#241422" stroke-width="2" stroke-linejoin="round"><path d="M0 0C-12 0 -14 10 -8 16C-14 24 -8 34 2 32C10 30 12 22 8 16C14 10 10 0 0 0Z" fill="#F28B82"/><circle cx="0" cy="18" r="3" fill="#241422"/><path d="M0 0V-22" stroke-width="3.6"/><rect x="-3" y="-28" width="6" height="7" rx="1.5" fill="#8A5A3B"/></g></g><g transform="translate(240 90) rotate(-20)"><g class="a g g1" stroke="#241422" stroke-width="2" stroke-linejoin="round"><path d="M0 0C-12 0 -14 10 -8 16C-14 24 -8 34 2 32C10 30 12 22 8 16C14 10 10 0 0 0Z" fill="#F7D774"/><circle cx="0" cy="18" r="3" fill="#241422"/><path d="M0 0V-22" stroke-width="3.6"/><rect x="-3" y="-28" width="6" height="7" rx="1.5" fill="#8A5A3B"/></g></g><g transform="translate(96 112) rotate(-20)"><g class="a g g2" stroke="#241422" stroke-width="2" stroke-linejoin="round"><path d="M0 0C-12 0 -14 10 -8 16C-14 24 -8 34 2 32C10 30 12 22 8 16C14 10 10 0 0 0Z" fill="#C3B0EA"/><circle cx="0" cy="18" r="3" fill="#241422"/><path d="M0 0V-22" stroke-width="3.6"/><rect x="-3" y="-28" width="6" height="7" rx="1.5" fill="#8A5A3B"/></g></g><g transform="translate(306 112) rotate(-20)"><g class="a g g3" stroke="#241422" stroke-width="2" stroke-linejoin="round"><path d="M0 0C-12 0 -14 10 -8 16C-14 24 -8 34 2 32C10 30 12 22 8 16C14 10 10 0 0 0Z" fill="#6E9CCB"/><circle cx="0" cy="18" r="3" fill="#241422"/><path d="M0 0V-22" stroke-width="3.6"/><rect x="-3" y="-28" width="6" height="7" rx="1.5" fill="#8A5A3B"/></g></g><g transform="translate(130 144) rotate(-20)"><g class="a g g4" stroke="#241422" stroke-width="2" stroke-linejoin="round"><path d="M0 0C-12 0 -14 10 -8 16C-14 24 -8 34 2 32C10 30 12 22 8 16C14 10 10 0 0 0Z" fill="#F7B6C6"/><circle cx="0" cy="18" r="3" fill="#241422"/><path d="M0 0V-22" stroke-width="3.6"/><rect x="-3" y="-28" width="6" height="7" rx="1.5" fill="#8A5A3B"/></g></g><g transform="translate(270 144) rotate(-20)"><g class="a g g5" stroke="#241422" stroke-width="2" stroke-linejoin="round"><path d="M0 0C-12 0 -14 10 -8 16C-14 24 -8 34 2 32C10 30 12 22 8 16C14 10 10 0 0 0Z" fill="#A9D8C4"/><circle cx="0" cy="18" r="3" fill="#241422"/><path d="M0 0V-22" stroke-width="3.6"/><rect x="-3" y="-28" width="6" height="7" rx="1.5" fill="#8A5A3B"/></g></g>
+<g class="a notes" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="22" fill="#241422"><text x="60" y="60">♪</text><text x="330" y="54">♫</text><text x="196" y="30">♪</text></g>
+
+</g>
+</svg>

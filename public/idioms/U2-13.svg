@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Two students laugh together; little friendly flames above them turn into hearts">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl 4s ease-in-out infinite}
+.ht{transform-box:fill-box;transform-origin:50% 50%;animation:ht 4s ease-in-out infinite}
+@keyframes fl{0%,40%{transform:scale(1,1);opacity:1}10%,30%{transform:scale(1.1,.9)}50%,95%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes ht{0%,40%{transform:scale(.2);opacity:0}55%,90%{transform:scale(1);opacity:1}100%{transform:scale(.2);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF3E6"/>
+
+<rect x="0" y="244" width="400" height="56" fill="#F3DCC3"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g class="stu" data-slot="1"><g class="m " transform="translate(80 132.7) scale(1.05)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 91 62 75Z" fill="#241422"/><path d="M44 83q6 -4 12 0" fill="#F08A9B" stroke="none"/></g></g></g>
+<g class="stu" data-slot="2"><g class="m " transform="translate(210 132.7) scale(1.05) translate(100 0) scale(-1 1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M36 100v5h9v-5" fill="#A9D8C4"/><path d="M55 100v5h9v-5" fill="#A9D8C4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#A9D8C4"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 91 62 75Z" fill="#241422"/><path d="M44 83q6 -4 12 0" fill="#F08A9B" stroke="none"/></g></g></g>
+<g transform="translate(150 70)"><g class="a fl f1"><path d="M0 18C-14 10 -10 -6 0 -18C2 -8 12 -6 10 6C10 14 6 18 0 18Z" fill="#FFB25A" stroke="#241422" stroke-width="2.2" stroke-linejoin="round"/></g></g><g transform="translate(200 70)"><g class="a fl f2"><path d="M0 18C-14 10 -10 -6 0 -18C2 -8 12 -6 10 6C10 14 6 18 0 18Z" fill="#FFB25A" stroke="#241422" stroke-width="2.2" stroke-linejoin="round"/></g></g><g transform="translate(250 70)"><g class="a fl f3"><path d="M0 18C-14 10 -10 -6 0 -18C2 -8 12 -6 10 6C10 14 6 18 0 18Z" fill="#FFB25A" stroke="#241422" stroke-width="2.2" stroke-linejoin="round"/></g></g>
+<g transform="translate(150 70)"><g class="a ht h0"><path d="M0 6C-10 -4 -14 -12 -7 -16C-3 -18 0 -14 0 -12C0 -14 3 -18 7 -16C14 -12 10 -4 0 6Z" transform="scale(1.4)" fill="#F28B82" stroke="#241422" stroke-width="1.6" stroke-linejoin="round"/></g></g><g transform="translate(200 70)"><g class="a ht h1"><path d="M0 6C-10 -4 -14 -12 -7 -16C-3 -18 0 -14 0 -12C0 -14 3 -18 7 -16C14 -12 10 -4 0 6Z" transform="scale(1.4)" fill="#F28B82" stroke="#241422" stroke-width="1.6" stroke-linejoin="round"/></g></g><g transform="translate(250 70)"><g class="a ht h2"><path d="M0 6C-10 -4 -14 -12 -7 -16C-3 -18 0 -14 0 -12C0 -14 3 -18 7 -16C14 -12 10 -4 0 6Z" transform="scale(1.4)" fill="#F28B82" stroke="#241422" stroke-width="1.6" stroke-linejoin="round"/></g></g>
+
+</g>
+</svg>

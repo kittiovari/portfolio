@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A team pulls a rope with a rocket; everyone pulls equally">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.fwd{animation:fw 3s ease-in-out infinite}@keyframes fw{0%,100%{transform:translateX(0)}50%{transform:translateX(-24px)}}
+.stu{animation:lean 3s ease-in-out infinite}@keyframes lean{0%,100%{transform:translateX(0)}50%{transform:translateX(-14px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E7F1FA"/>
+
+<rect x="0" y="240" width="400" height="60" fill="#D7E8CF"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/>
+<g class="a fwd">
+<path d="M40 208H286" stroke="#A97A44" stroke-width="4"/>
+<g transform="translate(330 196) rotate(90) scale(.5) translate(-200 -120)"><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round">
+<path d="M200 40C236 70 244 130 236 196H164C156 130 164 70 200 40Z" fill="#F7F3EE"/>
+<path d="M200 40C214 52 222 66 226 80H174C178 66 186 52 200 40Z" fill="#F08A9B"/>
+<circle cx="200" cy="120" r="18" fill="#BFE7FA"/><circle cx="200" cy="120" r="10" fill="#fff" stroke-width="1.8"/>
+<path d="M164 160L134 204L166 196Z" fill="#F08A9B"/><path d="M236 160L266 204L234 196Z" fill="#F08A9B"/>
+<path d="M176 196H224L216 212H184Z" fill="#B8BEC9"/></g></g>
+<g stroke="#241422" stroke-width="2.4" fill="#fff"><circle cx="306" cy="232" r="8"/><circle cx="352" cy="232" r="8"/></g>
+</g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(30 138) scale(0.9)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#9FD3E8"/><path d="M55 100v5h9v-5" fill="#9FD3E8"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#9FD3E8"/><path d="M18 80C30 78 40 74 50 72"/><path d="M82 80C94 78 104 76 114 74"/><circle cx="27.9" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="38.3" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="50.0" cy="36.0" r="7.5" fill="#2F2430"/><circle cx="61.7" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="72.1" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M43 78H57" fill="none"/></g></g></g>
+<g class="stu" data-slot="2"><g class="m " transform="translate(100 138) scale(0.9)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#6B4A3A"/><path d="M36 100v5h9v-5" fill="#F4AFC4"/><path d="M55 100v5h9v-5" fill="#F4AFC4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F4AFC4"/><path d="M18 80C30 78 40 74 50 72"/><path d="M82 80C94 78 104 76 114 74"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#6B4A3A"/><circle cx="50" cy="25" r="7.5" fill="#6B4A3A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M43 78H57" fill="none"/></g></g></g>
+<g class="stu" data-slot="3"><g class="m " transform="translate(170 138) scale(0.9)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#C3E6B5"/><path d="M55 100v5h9v-5" fill="#C3E6B5"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#C3E6B5"/><path d="M18 80C30 78 40 74 50 72"/><path d="M82 80C94 78 104 76 114 74"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#E9C46A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M43 78H57" fill="none"/></g></g></g>
+
+</g>
+</svg>

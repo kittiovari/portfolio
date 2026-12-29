@@ -11,6 +11,7 @@ import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.j
 import { ExtraTaskSetup, taskIdOf } from './extratask.jsx'
 import { PlanCopy } from './plancopy.jsx'
 import { PlanPaste, PasteIcon } from './planpasteui.jsx'
+import { takeHandoff } from './planpaste.js'
 import { BankPicker, BankSheet, BankIcon } from './bank.jsx'
 import { TimetableGrid, useOtherSchedules, toggleSlot, toggleHistSlot } from './timetable.jsx'
 import { RichText, FormatBar, EnglishCheck, fmtKeys } from './richtext.jsx'
@@ -20,13 +21,14 @@ import { helpersOn, quizletOn, testsOnLesson, testKindLabel, unitOn, unitEnd, un
 import { UnitBar, useUnitInfo } from './unitbar.jsx'
 import { InlineText, InlineNote, InlineMinutes, TagPicker, AddRes } from './inlinecard.jsx'
 import { SyllabusPlanner } from './syllabus.jsx'
-import { PrepSheet } from './prep.jsx'
+import { PrepSheet, lessonCodes } from './prep.jsx'
+import { IdiomPrep } from './idiom.jsx'
 import { QuizBuilder } from './quizbuilder.jsx'
 import { gameArt } from './games.jsx'
 import { GameSave } from './gamesave.jsx'
 import { useGameData } from './teamgame.jsx'
 import { MethodBank, itemFromMethod } from './methodbank.jsx'
-import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas } from './model.js'
+import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, projName } from './model.js'
 import { LessonNotes } from './notes.jsx'
 
 
@@ -457,7 +459,28 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
 }
 
 // Óraválasztó: egyedi gomb + lenyíló lista (a natív select helyett)
-export function LessonPicker({ value, options, nextKey, planned, onChange, doc = null }) {
+// ── Idiom of the day: külön eszköz a lebegő gombsorból – a következő óra (vagy bármelyik kiválasztott) kártyája ──
+export function IdiomSheet({ doc, update, onClose }) {
+  const timeline = lessonTimeline(doc)
+  const nextKey = nextLessonKey(doc)
+  const [key, setKey] = useState(nextKey || timeline[timeline.length - 1] || null)
+  const codes = key ? lessonCodes(doc, key) : []
+  const unit = codes[0] ? Number(codes[0].split('.')[0]) : Number(String(unitOn(doc, String(key || '').slice(0, 10))?.name || '').match(/(\d{1,2})/)?.[1]) || null
+  return (
+    <Sheet title="Idiom of the day" icon={<span className="cr-herotile"><Art name="speaking" className="cr-art" /></span>} color="#6F9BD8" wide onClose={onClose} className="cr-idsheet">
+      {key && timeline.length > 0 && (
+        <div className="cr-idsheet__pick">
+          <LessonPicker doc={doc} value={key} nextKey={nextKey} options={timeline} planned={(k) => Boolean(doc.plans?.[k])} onChange={setKey} />
+        </div>
+      )}
+      {key ? <IdiomPrep key={key} doc={doc} update={update} lessonKey={key} unit={unit} /> : <p className="cr-muted">Set up the timetable first – the idiom is planned for a lesson.</p>}
+    </Sheet>
+  )
+}
+
+export function LessonPicker({ value, options: given, nextKey, planned, onChange, doc = null }) {
+  // időrendben (a kijelölt óra is a helyére kerül, nem a lista elejére), így a hónapok nem keverednek
+  const options = [...new Set(given)].sort()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -1173,6 +1196,13 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
   }, [planned.join('|'), key]) // eslint-disable-line react-hooks/exhaustive-deps
   const [kreta, setKreta] = useState(false)
   const [pasteOpen, setPasteOpen] = useState(false) // óraterv importálása (Claude-ból bemásolt szöveg)
+  const [pasteInit, setPasteInit] = useState('')
+  // a dosszié „Copy to lesson planner” gombja: bezárja a Prep lapot, és kitöltve nyitja a „Paste from Claude” mezőt
+  useEffect(() => {
+    const f = () => { const t = takeHandoff(); if (t == null) return; setPrepOpen(false); setPasteInit(t); setPasteOpen(true) }
+    window.addEventListener('cr-plan-handoff', f)
+    return () => window.removeEventListener('cr-plan-handoff', f)
+  }, [])
   const [copyOpen, setCopyOpen] = useState(false) // az óraterv másolása másik órára / csoportba
   const setBoardPlan = (fn) => update((d) => ({ ...d, plans: { ...(d.plans || {}), [key]: withSkeleton(fn(withSkeleton(getPlan(d, key)))) } }))
   const [undo, setUndo] = useState(null) // { key, itemId, title, to | bank } – az imént áttolt / gyűjteménybe tett feladat
@@ -1327,8 +1357,8 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
           }} />
       )}
       {pasteOpen && key && (
-        <Sheet title={`Import a lesson plan · ${lessonLabel(key, undefined, doc)}`} onClose={() => setPasteOpen(false)} wide>
-          <PlanPaste key={key} plan={withSkeleton(getPlan(doc, key))} length={lessonLength(doc, key)} onApply={(fn) => { setBoardPlan(fn); setPasteOpen(false) }} onClose={() => setPasteOpen(false)} />
+        <Sheet title={`Import a lesson plan · ${lessonLabel(key, undefined, doc)}`} onClose={() => { setPasteOpen(false); setPasteInit('') }} wide>
+          <PlanPaste key={`${key}-${pasteInit.length}`} initial={pasteInit} plan={withSkeleton(getPlan(doc, key))} length={lessonLength(doc, key)} onApply={(fn) => { setBoardPlan(fn); setPasteOpen(false); setPasteInit('') }} onClose={() => { setPasteOpen(false); setPasteInit('') }} />
         </Sheet>
       )}
       {copyOpen && key && (
@@ -1420,6 +1450,9 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                     <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light cr-lcard__board" onClick={() => (it.game.tool === 'quiz' ? setQuizOpen({ saved: it.game.state, itemId: it.id }) : onRunGame?.({ game: it.game, key, itemId: it.id }))} title={`Open ${it.game.label} as saved`}>
                       <Art name={gameArt(it.game.tool, it.game.mode)} className="cr-art cr-art--xs" />{it.game.label}
                     </button>
+                  )}
+                  {!it.moved && it.game?.wings?.length > 0 && (
+                    <span className="cr-lcard__wings" title="Wings used on this quiz (+1 point each)">🪽 Wings: {it.game.wings.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean).map((x) => projName(x, doc.students)).join(', ')}</span>
                   )}
                   {!it.moved && it.role !== 'attendance' && it.role !== 'reflection' && it.role !== 'extra' && (
                     <div className="cr-lcard__org" role="radiogroup" aria-label="Organisation form">
@@ -1689,5 +1722,5 @@ function LessonUnit({ doc, lessonKey }) {
   const end = unitEnd(doc, u)
   const code = (t) => String(t || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''
   const cur = code(getPlan(doc, lessonKey)?.title) || doc.syllabus?.[lessonKey]?.secs?.[0] || code(doc.syllabus?.[lessonKey]?.t)
-  return <UnitBar unit={{ name: u.name || 'Unit', from: u.from, ...(end < '9999' ? { to: end } : {}) }} info={info} current={cur} />
+  return <UnitBar unit={{ name: u.name || 'Unit', from: u.from, ...(end < '9999' ? { to: end } : {}) }} info={info} current={cur} teacher />
 }

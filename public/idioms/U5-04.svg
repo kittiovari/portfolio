@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A tiny cartoon pet sits on a desk next to an apple">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.flag{transform-box:fill-box;transform-origin:0% 100%;animation:fl 1.4s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(12deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F3F7EA"/>
+
+<rect x="0" y="0" width="400" height="300" fill="#F3F7EA"/>
+<rect x="30" y="30" width="150" height="90" rx="8" fill="#3F6F5A" stroke="#241422" stroke-width="2.6"/><path d="M46 56h70M46 74h96M46 92h50" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="60" y="196" width="290" height="20" rx="4" fill="#C9A27E"/><path d="M80 216V286M330 216V286" stroke-width="6" stroke-linecap="round"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M110 196C94 196 90 170 102 160C108 156 114 158 116 162C118 158 126 156 132 160C142 170 136 196 120 196Z" fill="#F28B82"/><path d="M116 160C116 152 120 148 124 146" fill="none" stroke-linecap="round"/><path d="M118 152C124 144 134 146 136 150C130 154 124 154 118 152Z" fill="#9BCB7C"/></g>
+<g transform="translate(210 120)">
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 76C0 76 -4 64 4 58C-6 50 4 30 26 30C46 30 58 46 52 60C60 66 56 76 46 76Z" fill="#E9C9A2"/>
+<path d="M6 40L0 18L18 30Z" fill="#E9C9A2"/><path d="M44 32L52 12L56 36Z" fill="#E9C9A2"/>
+<circle cx="20" cy="48" r="4" fill="#241422"/><circle cx="36" cy="48" r="4" fill="#241422"/><path d="M24 58q4 4 8 0" fill="none"/>
+<circle cx="14" cy="56" r="3.4" fill="#F08A9B" stroke="none" opacity=".5"/><circle cx="42" cy="56" r="3.4" fill="#F08A9B" stroke="none" opacity=".5"/>
+<path d="M56 68C72 70 74 56 68 50" fill="none"/>
+<g class="a flag"><path d="M52 60L70 20" stroke-width="2.4"/><path d="M70 20L96 26L72 36Z" fill="#F7D774"/></g>
+</g></g>
+
+</g>
+</svg>

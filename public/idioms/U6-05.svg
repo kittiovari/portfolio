@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A big book turns a page with a new picture">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.page{transform-box:fill-box;transform-origin:0% 50%;animation:pg 4s ease-in-out infinite}
+@keyframes pg{0%,25%{transform:scaleX(1)}60%,100%{transform:scaleX(-1)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FBF3E6"/>
+
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round">
+<path d="M40 70Q120 50 200 76Q280 50 360 70V250Q280 232 200 256Q120 232 40 250Z" fill="#C3B0EA"/>
+<path d="M50 72Q122 56 200 80V246Q122 226 50 240Z" fill="#fff"/><path d="M350 72Q278 56 200 80V246Q278 226 350 240Z" fill="#fff"/></g>
+<g stroke="#241422" stroke-width="2.2" stroke-linecap="round" opacity=".6"><path d="M70 100h100M70 120h90M70 140h104M70 160h80"/></g>
+<g transform="translate(270 150)"><circle r="40" fill="#FFE27A" stroke="#241422" stroke-width="2.4"/><path d="M-40 10Q-10 -10 10 10T40 6V20Q20 40 0 40Q-30 40 -40 20Z" fill="#9BCB7C" stroke="#241422" stroke-width="2.2"/><path transform="translate(26 -24) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g>
+<text x="270" y="224" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="15" fill="#241422">Chapter 2</text>
+<g class="a page"><path d="M200 80Q278 56 350 72V240Q278 226 200 246Z" fill="#FFFDF5" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+<g stroke="#241422" stroke-width="2.2" stroke-linecap="round" opacity=".5"><path d="M226 104h96M226 124h80M226 144h90"/></g></g>
+
+</g>
+</svg>

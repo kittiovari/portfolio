@@ -1,0 +1,44 @@
+/* Játékbeállító képernyő (kivetítő): bal oldalt a játék (ikon, név, leírás), jobb oldalt a beállítások soronként, alul a Start */
+.cr-full .cr-cm__setup:has(> .cr-cm__head) {
+  width: min(1280px, 100%); display: grid; grid-template-columns: minmax(250px, 360px) minmax(0, 1fr);
+  column-gap: clamp(1.6rem, 4vw, 4rem); row-gap: 0; align-items: start; text-align: left;
+}
+.cr-cm__setup > .cr-cm__head { grid-column: 1; grid-row: 1 / span 30; align-self: start; position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; padding-top: 0.4rem; }
+.cr-cm__setup > .cr-cm__head .cr-full__kicker { margin: 0.3rem 0 0; text-align: left; line-height: 1.05; }
+.cr-cm__setup > .cr-cm__head .cr-cm__lead { font-size: clamp(1.05rem, 1.25vw, 1.25rem); line-height: 1.5; opacity: 0.88; max-width: none; }
+.cr-cm__setup:has(> .cr-cm__head) > :not(.cr-cm__head) { grid-column: 2; margin-bottom: 0.55rem; }
+
+/* egy beállítás = egy világos sorkártya; a címkék egy oszlopban, a gombok egy vonalban kezdődnek */
+.cr-cm__setup:has(> .cr-cm__head) > .cr-cm__row {
+  position: relative; justify-content: flex-start; gap: 0.45rem; min-height: 3.6rem;
+  padding: 0.6rem 0.9rem 0.6rem 9.6rem; border-radius: 22px; background: rgba(255, 255, 255, 0.08);
+}
+.cr-cm__setup:has(> .cr-cm__head) > .cr-cm__row > .cr-cm__lbl {
+  position: absolute; left: 1.15rem; top: 0; height: 3.6rem; display: flex; align-items: center;
+  margin: 0; font-size: 0.82rem; opacity: 0.7;
+}
+.cr-cm__setup:has(> .cr-cm__head) .cr-cm__chip { padding: 0.48rem 0.95rem; }
+.cr-cm__setup:has(> .cr-cm__head) > .cr-cm__row .cr-ts__hint { margin-left: 0.3rem; opacity: 0.7; font-size: 0.9rem; }
+.cr-cm__setup:has(> .cr-cm__head) > .cr-tx__none { margin: 0; padding: 0.7rem 1.15rem; border-radius: 22px; background: rgba(255, 255, 255, 0.08); }
+
+/* Start: a beállítások alatt, jól láthatóan, végig a jobb oszlopon */
+.cr-full .cr-cm__setup:has(> .cr-cm__head) > .cr-cm__go { justify-self: stretch; margin-top: 0.7rem; padding: 1rem 2rem; font-size: 1.35rem; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18); }
+
+@media (max-width: 900px) {
+  .cr-full .cr-cm__setup:has(> .cr-cm__head) { grid-template-columns: 1fr; }
+  .cr-cm__setup > .cr-cm__head { grid-row: auto; position: static; align-items: center; text-align: center; }
+  .cr-cm__setup:has(> .cr-cm__head) > :not(.cr-cm__head) { grid-column: 1; }
+  .cr-cm__setup:has(> .cr-cm__head) > .cr-cm__row { padding-left: 0.9rem; padding-top: 2.2rem; }
+  .cr-cm__setup:has(> .cr-cm__head) > .cr-cm__row > .cr-cm__lbl { height: 2.2rem; }
+}
+
+/* két csoport: MIT játszunk (unit, szavak, mennyi) – HOGYAN (felolvasó, csapatok) */
+.cr-cm__setup:has(> .cr-cm__head) > :not(.is-how) + .is-how { margin-top: 0.9rem; }
+.cr-cm__setup:has(> .cr-cm__head) > .is-how { background: rgba(0, 0, 0, 0.14); }
+.cr-full .cr-cm__setup > .cr-cm__head .cr-full__kicker { font-family: var(--font-heading); font-weight: 800; font-size: clamp(2.2rem, 3.4vw, 3.2rem); letter-spacing: 0; text-transform: none; opacity: 1; }
+.cr-cm__setup:has(> .cr-cm__head) .cr-cm__chip { text-align: left; border-radius: 22px; }
+/* telefonon a lebegő gombok (csapatok, szótár) ne takarják a Start gombot */
+@media (max-width: 600px) {
+  .cr-full .cr-cm__setup:has(> .cr-cm__head) { padding: 2.4rem 0 5rem; }
+  .cr-cm__setup > .cr-cm__head .cr-tx__art { width: 72px; height: 72px; }
+}

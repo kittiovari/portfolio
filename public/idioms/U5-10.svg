@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="An avatar walks out of a door marked Course">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.door{transform-box:fill-box;transform-origin:0% 50%;animation:dr 4s ease-in-out infinite}
+@keyframes dr{0%,10%{transform:scaleX(.15)}70%,100%{transform:scaleX(1)}}
+.walk{animation:wk 4s ease-in-out infinite}@keyframes wk{0%{transform:translateX(-80px)}60%,100%{transform:translateX(60px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF4F8"/>
+
+<rect x="0" y="240" width="400" height="60" fill="#D6E3EC"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/>
+<rect x="60" y="40" width="150" height="200" fill="#E7DCCF" stroke="#241422" stroke-width="2.6"/>
+<rect x="90" y="90" width="80" height="150" fill="#3A2B38" stroke="#241422" stroke-width="2.6"/>
+<g class="a door"><rect x="90" y="90" width="80" height="150" fill="#6E9CCB" stroke="#241422" stroke-width="2.6"/><circle cx="160" cy="168" r="4" fill="#FFD25A" stroke="#241422" stroke-width="1.6"/></g>
+<rect x="88" y="56" width="84" height="24" rx="6" fill="#fff" stroke="#241422" stroke-width="2.2"/><text x="130" y="73" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="14" fill="#241422">Course</text>
+<path d="M260 240q40 -14 80 0" fill="none" stroke="#241422" stroke-width="2" stroke-dasharray="6 6" opacity=".5"/>
+<g class="a walk"><g class="stu" data-slot="1"><g class="m " transform="translate(200 128) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="43.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="63.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g></g>
+
+</g>
+</svg>

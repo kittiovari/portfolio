@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A big heart is the roof of a tiny house with a family inside; the heart beats gently">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.beat{transform-box:fill-box;transform-origin:50% 100%;animation:bt 1.4s ease-in-out infinite}@keyframes bt{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(1)}45%{transform:scale(1.05)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF2F2"/>
+
+<rect x="0" y="250" width="400" height="50" fill="#F3DCD3"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="140" y="150" width="120" height="100" fill="#FFF8EE"/><rect x="160" y="170" width="80" height="50" rx="6" fill="#FFE9A8"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="180" cy="196" r="10" fill="#F7D774"/><circle cx="176.5" cy="195" r="1.6" fill="#241422" stroke="none"/><circle cx="183.5" cy="195" r="1.6" fill="#241422" stroke="none"/><path d="M176 199q4 4 8 0" fill="none" stroke-width="1.8"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="220" cy="196" r="10" fill="#C3B0EA"/><circle cx="216.5" cy="195" r="1.6" fill="#241422" stroke="none"/><circle cx="223.5" cy="195" r="1.6" fill="#241422" stroke="none"/><path d="M216 199q4 4 8 0" fill="none" stroke-width="1.8"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="200" cy="206" r="7" fill="#A9D8C4"/><circle cx="196.5" cy="205" r="1.6" fill="#241422" stroke="none"/><circle cx="203.5" cy="205" r="1.6" fill="#241422" stroke="none"/><path d="M196 209q4 4 8 0" fill="none" stroke-width="1.8"/></g>
+<g transform="translate(200 120)"><g class="a beat"><path d="M0 34C-50 6 -86 -18 -60 -52C-40 -76 -10 -64 0 -46C10 -64 40 -76 60 -52C86 -18 50 6 0 34Z" fill="#F28B82" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/><path d="M-50 -40q8 -12 20 -10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></g></g>
+
+</g>
+</svg>

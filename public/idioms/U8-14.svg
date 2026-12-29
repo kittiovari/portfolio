@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot climbs stairs labelled with job titles">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.st{animation:lt 5s ease-in-out infinite}.s1{animation-delay:1s}.s2{animation-delay:2s}.s3{animation-delay:3s}.s4{animation-delay:4s}
+@keyframes lt{0%,30%,100%{fill:#fff}10%,20%{fill:#FFD25A}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F6F1E7"/>
+
+<rect x="0" y="266" width="400" height="34" fill="#E6D9C3"/>
+<rect class="st s0" x="40" y="236" width="70" height="30" fill="#fff" stroke="#241422" stroke-width="2.6"/><rect class="st s1" x="110" y="206" width="70" height="60" fill="#fff" stroke="#241422" stroke-width="2.6"/><rect class="st s2" x="180" y="176" width="70" height="90" fill="#fff" stroke="#241422" stroke-width="2.6"/><rect class="st s3" x="250" y="146" width="70" height="120" fill="#fff" stroke="#241422" stroke-width="2.6"/><rect class="st s4" x="320" y="116" width="70" height="150" fill="#fff" stroke="#241422" stroke-width="2.6"/>
+<text x="75" y="256" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#241422">Intern</text><text x="145" y="252" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#241422">Junior</text><text x="215" y="222" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#241422">Senior</text><text x="285" y="192" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#241422">Lead</text><text x="355" y="162" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#241422">Boss</text>
+<g class="m " transform="translate(108 127) scale(0.75)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 76C92 66 96 56 98 46"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g>
+<g transform="translate(355 92)"><g transform="translate(0 0)"><g class="a "><circle r="12" fill="#FFD25A" stroke="#241422" stroke-width="2.2"/><circle r="7.2" fill="none" stroke="#E0B33A" stroke-width="1.8"/></g></g></g>
+
+</g>
+</svg>

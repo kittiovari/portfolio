@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A house with open windows; dust clouds puff out, flowers outside">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.d1,.d2{transform-box:fill-box;transform-origin:50% 50%;animation:dp 2s ease-out infinite}.d2{animation-delay:-1s}
+.d1{--dx:-60px}.d2{--dx:60px}
+@keyframes dp{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),-40px) scale(1.6);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EAF6EE"/>
+
+<rect x="0" y="244" width="400" height="56" fill="#CFE3C3"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="110" y="96" width="180" height="148" fill="#FFF1D6"/><path d="M96 100L200 36L304 100Z" fill="#9FBF8E"/>
+<rect x="130" y="120" width="44" height="40" rx="4" fill="#4A3F55"/><rect x="226" y="120" width="44" height="40" rx="4" fill="#4A3F55"/>
+<path d="M130 120l-18 6v34l18 -0" fill="#CFE8F5"/><path d="M270 120l18 6v34l-18 0" fill="#CFE8F5"/><rect x="186" y="200" width="28" height="44" rx="4" fill="#B97A57"/></g>
+<g class="a d1" fill="#E6DCCB" stroke="#241422" stroke-width="2"><circle cx="152" cy="140" r="12"/><circle cx="140" cy="130" r="8"/></g>
+<g class="a d2" fill="#E6DCCB" stroke="#241422" stroke-width="2"><circle cx="248" cy="140" r="12"/><circle cx="262" cy="130" r="8"/></g>
+
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M40 244v-18" stroke="#5FA46F"/><circle cx="40" cy="222" r="7" fill="#F4AFC4"/><circle cx="40" cy="222" r="2.6" fill="#FFD25A" stroke="none"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M70 244v-18" stroke="#5FA46F"/><circle cx="70" cy="222" r="7" fill="#F28B82"/><circle cx="70" cy="222" r="2.6" fill="#FFD25A" stroke="none"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M330 244v-18" stroke="#5FA46F"/><circle cx="330" cy="222" r="7" fill="#C3B0EA"/><circle cx="330" cy="222" r="2.6" fill="#FFD25A" stroke="none"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M360 244v-18" stroke="#5FA46F"/><circle cx="360" cy="222" r="7" fill="#F4AFC4"/><circle cx="360" cy="222" r="2.6" fill="#FFD25A" stroke="none"/></g>
+
+</g>
+</svg>

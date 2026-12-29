@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A car with students drives off from a house; a road sign says Lake Balaton 120 km">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.drive{animation:dv 4.5s ease-in infinite}
+@keyframes dv{0%,12%{transform:translateX(170px)}85%{transform:translateX(560px)}86%,100%{transform:translateX(560px);opacity:0}}
+.dust{transform-box:fill-box;transform-origin:100% 50%;animation:ds .6s ease-out infinite}@keyframes ds{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.wh{transform-box:fill-box;transform-origin:50% 50%;animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E6F2FB"/>
+
+<g transform="translate(40 40) scale(0.8)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g><g transform="translate(260 26) scale(0.7)"><g class="a cl"><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="28" y="150" width="100" height="90" fill="#FFF1D6"/><path d="M16 154L78.0 106L140 154Z" fill="#E58E73"/><rect x="65.0" y="200" width="26" height="40" rx="4" fill="#B97A57"/></g>
+<rect x="0" y="240" width="400" height="60" fill="#B8BEC9"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/><path d="M0 270H400" stroke="#fff" stroke-width="4" stroke-dasharray="20 16"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M346 244V150" stroke-width="5"/><path d="M296 120H384L396 136L384 152H296Z" fill="#5FA46F"/></g>
+<text x="340" y="134" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff">Lake Balaton</text><text x="340" y="148" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="11" fill="#fff">120 km</text>
+<g class="a drive"><g transform="translate(0 266)"><g class="a dust" fill="#E6DCCB" stroke="#241422" stroke-width="2"><circle cx="-84" cy="-8" r="9"/><circle cx="-98" cy="-14" r="6"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M-70 0V-30Q-68 -40 -56 -40H-40L-26 -66H34L52 -40H66Q74 -38 74 -28V0Z" fill="#F28B82"/>
+<path d="M-20 -60H4V-42H-32Z M10 -60H30L44 -42H10Z" fill="#CFE8F5"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(-34 -78) scale(0.34)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#6B4A3A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<g class="stu" data-slot="2"><g class="m " transform="translate(-2 -78) scale(0.34)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#A9D8C4"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+<path d="M-70 -14H74" stroke="#241422" stroke-width="2"/><g transform="translate(-40 0)"><g class="a wh"><circle r="14" fill="#4A3F55" stroke="#241422" stroke-width="2.6"/><circle r="5.6" fill="#D9D3E0" stroke="#241422" stroke-width="2"/><path d="M0 -5.6V5.6" stroke="#241422" stroke-width="1.6"/></g></g><g transform="translate(44 0)"><g class="a wh"><circle r="14" fill="#4A3F55" stroke="#241422" stroke-width="2.6"/><circle r="5.6" fill="#D9D3E0" stroke="#241422" stroke-width="2"/><path d="M0 -5.6V5.6" stroke="#241422" stroke-width="1.6"/></g></g></g></g>
+
+</g>
+</svg>

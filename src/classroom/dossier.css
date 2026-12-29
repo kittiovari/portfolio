@@ -1,0 +1,104 @@
+/* Tanári dosszié – olvasónézet */
+.cr-dos__layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.cr-dos__toc { position: sticky; top: 0; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.8rem; border-radius: 18px; background: #F4F1FA; }
+.cr-dos__toc > b { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: #6E6290; margin: 0 0 0.3rem 0.4rem; }
+.cr-dos__toc button { border: 0; background: none; text-align: left; padding: 0.4rem 0.6rem; border-radius: 10px; font: inherit; font-size: 0.9rem; font-weight: 600; color: #3D3456; cursor: pointer; line-height: 1.3; }
+.cr-dos__toc button:hover { background: #fff; }
+.cr-dos__toc button.is-on { background: #fff; color: #241422; font-weight: 800; box-shadow: 0 4px 10px -8px rgba(36, 20, 34, 0.5); }
+.cr-dos__toc small { margin: 0.6rem 0.4rem 0; color: #8E86A6; font-size: 0.72rem; line-height: 1.35; }
+.cr-dos__doc { max-width: 760px; text-align: left; color: #2A2234; font-size: 1rem; line-height: 1.6; }
+.cr-dos__title { margin: 0 0 0.6rem; font-family: var(--font-heading); font-size: 1.6rem; line-height: 1.2; }
+.cr-dos__doc .cr-dos__h2 { margin: 2rem 0 0.6rem; padding-top: 0.2rem; font-family: var(--font-heading); font-size: 1.35rem; color: #241422; scroll-margin-top: 12px; }
+.cr-dos__doc .cr-dos__h3 { margin: 1.4rem 0 0.4rem; font-size: 1.05rem; color: #5B4B8A; scroll-margin-top: 12px; }
+.cr-dos__doc .cr-dos__h4 { margin: 1rem 0 0.3rem; font-size: 0.98rem; }
+.cr-dos__doc p { margin: 0 0 0.7rem; }
+.cr-dos__doc ul, .cr-dos__doc ol { margin: 0 0 0.8rem; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.cr-dos__doc li ul { margin: 0.35rem 0 0; }
+.cr-dos__doc a { color: #2F6F9F; font-weight: 600; text-underline-offset: 2px; }
+.cr-dos__doc code { padding: 0.05rem 0.3rem; border-radius: 6px; background: #F4F1FA; font-size: 0.9em; }
+.cr-dos__tablewrap { overflow-x: auto; margin: 0 0 1rem; }
+.cr-dos__table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.92rem; line-height: 1.45; }
+.cr-dos__table th { text-align: left; padding: 0.5rem 0.7rem; background: #F4F1FA; font-weight: 800; color: #3D3456; }
+.cr-dos__table th:first-child { border-radius: 10px 0 0 10px; }
+.cr-dos__table th:last-child { border-radius: 0 10px 10px 0; }
+.cr-dos__table td { padding: 0.5rem 0.7rem; border-bottom: 1px solid #EEE9F3; vertical-align: top; }
+@media (max-width: 760px) { .cr-dos__layout { grid-template-columns: minmax(0, 1fr); } .cr-dos__toc { position: static; flex-direction: row; flex-wrap: wrap; } .cr-dos__toc small { display: none; } }
+
+/* „Dossziéból” doboz a lecke Prep lapján */
+.cr-dossnip { margin: 0 0 0.9rem; padding: 0.9rem 1rem 0.6rem; border-radius: 18px; background: #F4F1FA; }
+.cr-dossnip header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+.cr-dossnip h4 { margin: 0; font-size: 1rem; flex: 1; }
+.cr-dossnip h4 small { font-weight: 600; color: #8E86A6; margin-left: 0.4rem; }
+.cr-dossnip__tile { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: #fff; }
+.cr-dossnip__tile svg { width: 28px; height: 28px; }
+.cr-dossnip header button, .cr-dossnip__parts button { border: 0; border-radius: 999px; padding: 0.3rem 0.8rem; background: #fff; color: #3D3456; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.cr-dossnip header button:hover, .cr-dossnip__parts button:hover { background: #FFF6DC; }
+.cr-dossnip__parts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0 0 0.5rem; }
+.cr-dossnip__parts span { font-size: 0.75rem; font-weight: 800; color: #8E86A6; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.2rem; }
+.cr-dossnip__body { max-width: none; font-size: 0.93rem; line-height: 1.5; }
+.cr-dossnip__group { padding: 0.6rem 0.8rem 0.2rem; margin-bottom: 0.5rem; border-radius: 14px; background: #fff; }
+.cr-dossnip__ctx { margin: 0 0 0.3rem !important; font-size: 0.75rem; font-weight: 800; color: #6E6290; text-transform: uppercase; letter-spacing: 0.04em; }
+.cr-dossnip .cr-dos__table td, .cr-dossnip .cr-dos__table th { padding: 0.35rem 0.55rem; }
+.cr-dos__toc .cr-dos__upload { margin-top: 0.4rem; background: #fff; font-size: 0.8rem; text-align: center; }
+.cr-dosbtn.is-empty { padding: 0.45rem 0.9rem; color: #6E6290; box-shadow: inset 0 0 0 1.5px #DCD5EA; background: #FAF8FD; }
+
+/* óravázlat-kódblokk → óratervező */
+.cr-dos__code { margin: 0.8rem 0 1rem; border-radius: 18px; background: #F7F5FA; overflow: hidden; }
+.cr-dos__codebar { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; padding: 0.6rem 0.8rem; background: #EFEAF7; }
+.cr-dos__codebar span { flex: 1; min-width: 160px; font-weight: 700; font-size: 0.85rem; color: #5B4B8A; }
+.cr-dos__copyplan { border: 0; border-radius: 999px; padding: 0.45rem 1rem; background: #FFD25A; color: #241422; font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+.cr-dos__code pre { margin: 0; padding: 0.8rem 1rem; max-height: 320px; overflow: auto; white-space: pre-wrap; font: 0.82rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #3A3046; }
+
+/* idézet / felolvasandó szöveg */
+.cr-dos__quote { margin: 0.6rem 0 1rem; padding: 0.7rem 1rem; border-radius: 16px; background: #F3F8F6; }
+.cr-dos__quote p { margin: 0.25rem 0; font-style: italic; }
+.cr-dos__quote.is-read { background: #EAF6F1; }
+.cr-dos__aloudbtn { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; border: 0; border-radius: 999px; padding: 0.35rem 1rem 0.35rem 0.4rem; background: #FFD25A; color: #241422; font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+.cr-dos__aloudbtn svg { width: 26px; height: 26px; background: #fff; border-radius: 50%; }
+.cr-dos__storyh { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.cr-dos__storyh h3 { flex: 1; }
+.cr-dos__storyh button { display: inline-flex; align-items: center; gap: 0.35rem; border: 0; border-radius: 999px; padding: 0.35rem 0.9rem 0.35rem 0.4rem; background: #F6ECF0; font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+.cr-dos__storyh button svg { width: 24px; height: 24px; }
+.cr-dos__nostory { margin-top: 1.5rem; font-size: 0.85rem; }
+
+/* felolvasónézet */
+.cr-full.cr-aloud { background: #FBF7EF; color: #241422; gap: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; text-align: left; }
+.cr-aloud__bar { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; padding: 1rem 5rem 0.6rem 1.4rem; }
+.cr-aloud__bar > div { flex: 1; min-width: 180px; display: flex; flex-direction: column; }
+.cr-aloud__bar small { color: #6E8A7E; font-weight: 700; }
+.cr-aloud__bar b { font-family: var(--font-heading); font-size: 1.5rem; }
+.cr-aloud__tile { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #fff; }
+.cr-aloud__tile svg { width: 40px; height: 40px; }
+.cr-aloud__time { font-family: var(--font-heading); font-size: 1.8rem; font-variant-numeric: tabular-nums; margin-right: 0.4rem; }
+.cr-aloud__time small { font-size: 0.9rem; color: #8E86A6; }
+.cr-aloud__time.is-over { color: #B5651D; }
+.cr-aloud__bar button { border: 0; border-radius: 999px; padding: 0.55rem 1.1rem; background: #EFEAE0; font: inherit; font-weight: 800; cursor: pointer; }
+.cr-aloud__bar button.is-go { background: #FFD25A; }
+.cr-aloud__hint { margin: 0 1.4rem 0.6rem; color: #7A7088; font-size: 0.9rem; }
+.cr-aloud__text { flex: 1; width: 100%; box-sizing: border-box; overflow: auto; padding: 0.5rem max(1.4rem, calc((100vw - 980px) / 2)) 3rem; line-height: 1.75; color: #241422; }
+.cr-aloud__text p { margin: 0 0 1.1em; }
+.cr-aloud__pause { display: inline-flex; gap: 0.18em; margin: 0 0.35em; vertical-align: middle; }
+.cr-aloud__pause i { width: 0.22em; height: 0.22em; border-radius: 50%; background: #9ED9C8; }
+.cr-aloud__prog { height: 6px; background: #EFEAE0; }
+.cr-aloud__prog i { display: block; height: 100%; background: #6FC3A8; transition: width 1s linear; }
+@media (max-width: 520px) {
+  .cr-aloud__bar { padding: 0.8rem 4rem 0.4rem 0.9rem; }
+  .cr-aloud__bar b { font-size: 1.15rem; }
+  .cr-aloud__time { font-size: 1.4rem; }
+  .cr-aloud__text { padding: 0.4rem 1rem 2rem; }
+}
+.cr-full.cr-aloud .cr-full__close { background: #EFEAE0; color: #241422; }
+
+/* Saját sztori (Prep) */
+.cr-story { margin: 0 0 0.9rem; padding: 0.8rem 0.9rem; border-radius: 18px; background: #FBF1F4; }
+.cr-story header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+.cr-story h4 { margin: 0; }
+.cr-story h4 small { color: #8E7A86; font-weight: 600; margin-left: 0.3rem; }
+.cr-story ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.cr-story__item { padding: 0.7rem 0.9rem; border-radius: 16px; background: #fff; }
+.cr-story__tell { margin: 0.35rem 0 0; font-size: 1.02rem; line-height: 1.55; }
+.cr-story__ask { margin: 0.5rem 0 0; line-height: 1.55; }
+.cr-story__ask span { display: inline-block; margin-right: 0.45rem; padding: 0.1rem 0.6rem; border-radius: 999px; background: #FFF1C7; font-size: 0.75rem; font-weight: 800; }
+.cr-story__hu { margin-top: 0.5rem; border: 0; border-radius: 999px; padding: 0.25rem 0.8rem; background: #F1EEF6; color: #5B4B8A; font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+.cr-story__notes { margin-top: 0.4rem; padding: 0.5rem 0.8rem; border-radius: 12px; background: #F7F5FA; font-size: 0.9rem; color: #4A4058; }
+.cr-story__notes p { margin: 0.2rem 0; }

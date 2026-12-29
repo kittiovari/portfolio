@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Friends bring a plant and a cake to a new flat with boxes; balloons rise">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.b1,.b2,.b3{animation:br 5s ease-in infinite}.b2{animation-delay:-1.6s}.b3{animation-delay:-3.2s}
+@keyframes br{0%{transform:translateY(60px);opacity:0}15%{opacity:1}100%{transform:translateY(-200px);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF6E6"/>
+
+<rect width="400" height="300" fill="#FFF6E6"/><rect x="0" y="244" width="400" height="56" fill="#E3CDB6"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="162" y="190" width="64" height="54" fill="#E6DCCB"/><rect x="172" y="150" width="46" height="40" fill="#E6DCCB"/><path d="M162 204h64M172 162h46" stroke-width="1.8"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(30 143.3) scale(0.95)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C94 80 104 78 110 74"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<g transform="translate(0 132)" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M112 74l4 24h20l4 -24z" fill="#E58E73"/><path d="M126 74C116 54 126 46 132 58C140 42 148 56 132 74" fill="#A9D18E"/></g>
+<g class="stu" data-slot="2"><g class="m " transform="translate(290 143.3) scale(0.95) translate(100 0) scale(-1 1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M36 100v5h9v-5" fill="#C3B0EA"/><path d="M55 100v5h9v-5" fill="#C3B0EA"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#C3B0EA"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C94 80 104 78 110 74"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+<g transform="translate(-6 46)" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="236" y="154" width="44" height="22" rx="4" fill="#F4AFC4"/><path d="M236 164h44" stroke="#fff" stroke-width="2"/><path d="M258 154v-10" stroke-width="2"/><circle cx="258" cy="140" r="3" fill="#FFD25A"/></g>
+<g transform="translate(110 120)"><g class="a b1"><path d="M0 40q-4 20 4 40" fill="none" stroke="#241422" stroke-width="1.6"/><ellipse cx="0" cy="18" rx="16" ry="20" fill="#F28B82" stroke="#241422" stroke-width="2.4"/><path d="M-3 38h6l-3 4z" fill="#F28B82" stroke="#241422" stroke-width="1.6"/></g></g><g transform="translate(200 90)"><g class="a b2"><path d="M0 40q-4 20 4 40" fill="none" stroke="#241422" stroke-width="1.6"/><ellipse cx="0" cy="18" rx="16" ry="20" fill="#9FD3E8" stroke="#241422" stroke-width="2.4"/><path d="M-3 38h6l-3 4z" fill="#9FD3E8" stroke="#241422" stroke-width="1.6"/></g></g><g transform="translate(330 110)"><g class="a b3"><path d="M0 40q-4 20 4 40" fill="none" stroke="#241422" stroke-width="1.6"/><ellipse cx="0" cy="18" rx="16" ry="20" fill="#F7D774" stroke="#241422" stroke-width="2.4"/><path d="M-3 38h6l-3 4z" fill="#F7D774" stroke="#241422" stroke-width="1.6"/></g></g>
+
+</g>
+</svg>

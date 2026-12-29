@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A certificate rises like a flag with rainbow colours">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.rise{animation:rs 4s ease-in-out infinite}@keyframes rs{0%{transform:translateY(110px)}40%,100%{transform:translateY(0)}}
+.rb{transform-box:fill-box;animation:wv 1.2s ease-in-out infinite}.rb1{animation-delay:-.2s}.rb2{animation-delay:-.4s}.rb3{animation-delay:-.6s}.rb4{animation-delay:-.8s}
+@keyframes wv{0%,100%{transform:skewY(0)}50%{transform:skewY(4deg)}}
+.rb{opacity:.9}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF6FF"/>
+
+<rect x="0" y="244" width="400" height="56" fill="#CFE3C3"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<path d="M140 240V40" stroke="#241422" stroke-width="4" stroke-linecap="round"/><circle cx="140" cy="38" r="5" fill="#FFD25A" stroke="#241422" stroke-width="2.4"/>
+<g class="a rise"><g class="a wavef"><path class="rb rb0" d="M150 60q30 -8 60 0t60 0" fill="none" stroke="#F28B82" stroke-width="8" stroke-linecap="round"/><path class="rb rb1" d="M150 72q30 -8 60 0t60 0" fill="none" stroke="#F7D774" stroke-width="8" stroke-linecap="round"/><path class="rb rb2" d="M150 84q30 -8 60 0t60 0" fill="none" stroke="#A9D8C4" stroke-width="8" stroke-linecap="round"/><path class="rb rb3" d="M150 96q30 -8 60 0t60 0" fill="none" stroke="#6E9CCB" stroke-width="8" stroke-linecap="round"/><path class="rb rb4" d="M150 108q30 -8 60 0t60 0" fill="none" stroke="#C3B0EA" stroke-width="8" stroke-linecap="round"/>
+<rect x="144" y="48" width="96" height="60" rx="6" fill="#FFFDF5" stroke="#241422" stroke-width="2.6"/>
+<path d="M158 64h60M158 74h44" stroke="#241422" stroke-width="2.2" stroke-linecap="round"/><circle cx="222" cy="92" r="8" fill="#F28B82" stroke="#241422" stroke-width="2"/><path d="M218 99l-3 8M226 99l3 8" stroke="#241422" stroke-width="2"/>
+</g></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(180 130) scale(1.05)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 76C8 66 6 56 10 48"/><path d="M82 76C92 66 94 56 90 48"/><circle cx="27.9" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="38.3" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="50.0" cy="36.0" r="7.5" fill="#2F2430"/><circle cx="61.7" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="72.1" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<g class="stu" data-slot="2"><g class="m " transform="translate(276 136) scale(1) translate(100 0) scale(-1 1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M36 100v5h9v-5" fill="#A9D8C4"/><path d="M55 100v5h9v-5" fill="#A9D8C4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#A9D8C4"/><path d="M18 76C8 66 6 56 10 48"/><path d="M82 76C92 66 94 56 90 48"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 91 62 75Z" fill="#241422"/><path d="M44 83q6 -4 12 0" fill="#F08A9B" stroke="none"/></g></g></g>
+
+</g>
+</svg>

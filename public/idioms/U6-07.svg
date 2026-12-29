@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A big and a small avatar kick a ball in the same way">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.big,.small{transform-box:fill-box;transform-origin:50% 100%;animation:jp 2s ease-in-out infinite}
+@keyframes jp{0%,40%,100%{transform:translateY(0)}55%{transform:translateY(-14px)}70%{transform:translateY(0)}}
+.ball{transform-box:fill-box;animation:bl 2s ease-in-out infinite}@keyframes bl{0%,100%{transform:translate(0,0)}40%{transform:translate(0,-60px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EAF4EF"/>
+
+<rect x="0" y="240" width="400" height="60" fill="#B9D79E"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/>
+<g class="a big"><g class="stu" data-slot="1"><g class="m " transform="translate(40 62) scale(1.62)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#6E9CCB"/><path d="M55 100v5h9v-5" fill="#6E9CCB"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#6E9CCB"/><path d="M18 76C8 66 6 56 10 48"/><path d="M82 76C92 66 94 56 90 48"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#6B4A3A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g></g>
+<g class="a small"><g class="stu" data-slot="2"><g class="m " transform="translate(250 150) scale(0.86)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#6E9CCB"/><path d="M55 100v5h9v-5" fill="#6E9CCB"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#6E9CCB"/><path d="M18 76C8 66 6 56 10 48"/><path d="M82 76C92 66 94 56 90 48"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#6B4A3A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g></g>
+<g class="a ball"><circle cx="200" cy="226" r="13" fill="#fff" stroke="#241422" stroke-width="2.4"/><path d="M193 220l7 -4 7 4-2 8h-10z" fill="#241422"/></g>
+
+</g>
+</svg>

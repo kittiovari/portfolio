@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A piggy bank with an umbrella under a rain cloud">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.rain path{animation:rn 1s linear infinite;opacity:0}.r1{animation-delay:.33s!important}.r2{animation-delay:.66s!important}
+@keyframes rn{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(30px);opacity:0}}
+.cn{animation:cn 2.4s ease-in infinite}@keyframes cn{0%{transform:translateY(-40px);opacity:0}20%{opacity:1}70%{transform:translateY(20px);opacity:1}80%,100%{transform:translateY(24px);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E7EEF6"/>
+
+<path d="M110 60C90 60 88 36 110 34C110 14 140 8 152 24C162 4 204 8 206 28C226 22 244 40 234 56C230 62 116 64 110 60Z" fill="#B8BEC9" stroke="#241422" stroke-width="2.6"/>
+<g class="a rain" stroke="#6E9CCB" stroke-width="3" stroke-linecap="round"><path class="r0" d="M120 74v10"/><path class="r1" d="M145 74v10"/><path class="r2" d="M170 74v10"/><path class="r0" d="M195 74v10"/><path class="r1" d="M220 74v10"/><path class="r2" d="M132 74v10"/><path class="r0" d="M208 74v10"/></g>
+<rect x="0" y="246" width="400" height="54" fill="#D7E0EA"/><path d="M0 246H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M100 132C110 92 230 92 240 132C226 124 212 124 198 132C184 124 156 124 142 132C128 124 114 124 100 132Z" fill="#F25F5C"/><path d="M170 100V200" fill="none" stroke-width="3"/></g>
+<g transform="translate(186 204) scale(0.95)" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-40 22v18h12v-12M22 28v12h12v-18" fill="#F4AFC4"/>
+<ellipse cx="0" cy="0" rx="56" ry="40" fill="#F4AFC4"/><path d="M-30 -30L-22 -52L-6 -38Z" fill="#F4AFC4"/>
+<ellipse cx="54" cy="4" rx="10" ry="13" fill="#F08A9B"/><circle cx="52" cy="0" r="1.8" fill="#241422"/><circle cx="56" cy="8" r="1.8" fill="#241422"/>
+<circle cx="30" cy="-10" r="4" fill="#241422"/><path d="M-56 -4q-14 -6 -10 -16q6 -6 10 4" fill="none"/>
+<path d="M-14 -38H10" stroke-width="4"/><circle cx="34" cy="8" r="4" fill="#F08A9B" stroke="none" opacity=".6"/></g>
+<g transform="translate(176 150)"><g class="a cn"><circle r="10" fill="#FFD25A" stroke="#241422" stroke-width="2.2"/><circle r="6.0" fill="none" stroke="#E0B33A" stroke-width="1.8"/></g></g>
+
+</g>
+</svg>

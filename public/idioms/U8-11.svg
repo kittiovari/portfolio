@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A laptop screen goes black; the mascot sighs">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.saved{animation:bk 1.4s steps(2) infinite}@keyframes bk{50%{opacity:0}}
+.sigh{animation:sg 3s ease-out infinite}@keyframes sg{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(20px,-14px);opacity:0}}
+.m{transform-box:fill-box;transform-origin:50% 100%;animation:sl 3s ease-in-out infinite}@keyframes sl{0%,100%{transform:translate(50px,132px)}50%{transform:translate(50px,138px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF3FB"/>
+
+<rect x="0" y="240" width="400" height="60" fill="#DCE6F2"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/>
+<rect x="180" y="204" width="200" height="36" fill="#C9A27A" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(282 204) scale(1.2)" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M-44 0L-36 -56H36L44 0Z" fill="#5C6377"/><path d="M-30 -48H30L35 -6H-35Z" fill="#241422"/><path d="M-56 0H56L50 8H-50Z" fill="#B8BEC9"/></g>
+<g class="a saved"><g transform="translate(282 160)"><rect x="-36" y="-14" width="72" height="26" rx="8" fill="#FFF6CF" stroke="#241422" stroke-width="2"/></g><text x="282" y="167" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="15" fill="#F25F5C">Saved?</text></g>
+<g class="m " transform="translate(50 132) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M42 81Q50 75 58 81" fill="none"/></g></g>
+<g class="a sigh" stroke="#9FB4C7" stroke-width="3" stroke-linecap="round" fill="none"><path d="M140 200q10 -6 22 0"/><path d="M146 186q10 -6 22 0"/></g>
+
+</g>
+</svg>

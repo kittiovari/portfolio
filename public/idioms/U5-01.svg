@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot taps a pile of books with a pencil like a drummer">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.stick{transform-box:fill-box;transform-origin:0% 100%;animation:tap .5s ease-in-out infinite}
+@keyframes tap{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+.b4{transform-box:fill-box;animation:bb .5s ease-in-out infinite}.b3{transform-box:fill-box;animation:bb .5s ease-in-out infinite;animation-delay:.08s}
+.b2{transform-box:fill-box;animation:bb .5s ease-in-out infinite;animation-delay:.16s}
+@keyframes bb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.notes{animation:nt 1s ease-in-out infinite}@keyframes nt{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EAF1FB"/>
+
+<rect x="0" y="240" width="400" height="60" fill="#D6DDEB"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(0 0)">
+<g class="a b1"><rect x="200" y="222" width="96" height="18" rx="3" fill="#6E9CCB" stroke="#241422" stroke-width="2.4"/><path d="M206 231.0H286" stroke="#fff" stroke-width="2" opacity=".7"/></g><g class="a b2"><rect x="206" y="204" width="84" height="18" rx="3" fill="#F7D774" stroke="#241422" stroke-width="2.4"/><path d="M212 213.0H280" stroke="#fff" stroke-width="2" opacity=".7"/></g><g class="a b3"><rect x="198" y="186" width="92" height="18" rx="3" fill="#F28B82" stroke="#241422" stroke-width="2.4"/><path d="M204 195.0H280" stroke="#fff" stroke-width="2" opacity=".7"/></g><g class="a b4"><rect x="210" y="168" width="74" height="18" rx="3" fill="#A9D8C4" stroke="#241422" stroke-width="2.4"/><path d="M216 177.0H274" stroke="#fff" stroke-width="2" opacity=".7"/></g>
+</g>
+<g font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="24" fill="#241422" class="a notes"><text x="300" y="120">♪</text><text x="180" y="110">♫</text></g>
+<g class="m " transform="translate(70 124) scale(1.08)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><g class="a stick"><path d="M82 78C96 74 108 66 118 60"/><path d="M116 62L150 52" stroke="#E0B33A" stroke-width="5"/><path d="M150 52l8 -2" stroke="#F28BA8" stroke-width="5"/></g><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g>
+
+</g>
+</svg>
