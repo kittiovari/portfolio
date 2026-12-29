@@ -1,51 +1,9 @@
 /* ════════════════════════════════════════════
    A pálya (metró / futás) – kivetíthető nézet
    ════════════════════════════════════════════ */
-.cr-trk {
-  --ink: #241422;
-  --muted: #6B5A69;
-  --paper: #FBF8F4;
-  --tube: #DC241F;
-  --track: #C4553A;
-  --gold: #E0B33A;
-  --green: #3F7D4E;
-  --face: clamp(30px, 3.2vw, 64px);
-  position: fixed; inset: 0; z-index: 400;
-  display: flex; flex-direction: column; gap: clamp(0.6rem, 2vh, 1.4rem);
-  padding: clamp(1rem, 3vh, 2.2rem) clamp(1rem, 3.5vw, 3.5rem) clamp(0.8rem, 2vh, 1.4rem);
-  overflow: auto;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-body, Inter, sans-serif);
-}
+
 .cr-trk__close { position: absolute; top: 1rem; right: 1rem; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(36, 20, 34, 0.12); background: #fff; color: var(--ink); display: grid; place-items: center; cursor: pointer; z-index: 3; }
 .cr-trk__close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-.cr-trk__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; padding-right: 3.5rem; flex-wrap: wrap; }
-.cr-trk__kicker { margin: 0 0 0.2rem; font-family: var(--font-heading); font-weight: 600; font-size: clamp(0.8rem, 1.2vw, 1.1rem); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.cr-trk__title { margin: 0; font-family: var(--font-heading); font-weight: 800; font-size: clamp(1.8rem, 3.6vw, 3.4rem); line-height: 1.02; letter-spacing: -0.01em; }
-.cr-trk__title span { font-weight: 500; color: var(--muted); }
-.cr-trk__stats { display: flex; gap: 0.8rem; }
-.cr-trk__stats > div { display: flex; flex-direction: column; align-items: center; padding: 0.55rem 1.2rem; border-radius: 16px; background: #fff; border: 1px solid rgba(36, 20, 34, 0.1); }
-.cr-trk__stats b { font-family: var(--font-heading); font-weight: 800; font-size: clamp(1.4rem, 2.2vw, 2.1rem); line-height: 1; }
-.cr-trk__stats small { margin-top: 0.2rem; font-size: 0.8rem; color: var(--muted); }
-
-.cr-trk__legend { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; align-items: center; padding-top: 0.9rem; border-top: 1px solid rgba(36, 20, 34, 0.1); font-size: clamp(0.8rem, 1vw, 0.95rem); color: var(--muted); }
-.cr-trk__legend > span { display: inline-flex; align-items: center; gap: 0.5rem; }
-.cr-trk__legend > b { margin-left: auto; font-family: var(--font-heading); font-weight: 700; color: var(--ink); }
-.cr-trk__lg { display: inline-block; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 4px solid var(--ink); background: #fff; }
-.cr-trk--run .cr-trk__lg--step { width: 26px; height: 10px; border: 0; border-radius: 5px; background: #F4D9CF; outline: 2px solid var(--track); }
-.cr-trk__lg--half { width: 10px; height: 10px; border-width: 3px; }
-.cr-trk--run .cr-trk__lg--half { width: 13px; height: 10px; border: 0; border-radius: 5px 0 0 5px; background: #F4D9CF; outline: 2px solid var(--track); }
-.cr-trk__lgstar { width: 18px; height: 18px; }
-
-.cr-trk__arrivals { flex: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; align-items: center; }
-.cr-trk__more { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-.cr-trk__arrival { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.8rem 0.35rem 0.4rem; border-radius: 14px; background: #fff; border: 2px solid var(--green); }
-.cr-trk__arrival > span { display: flex; flex-direction: column; }
-.cr-trk__arrival b { font-family: var(--font-heading); font-size: 0.95rem; }
-.cr-trk__arrival small { font-size: 0.76rem; color: var(--muted); }
-.cr-trk__arrmedal { width: 28px; height: 40px; }
-.cr-trk__arrival .cr-stamp.is-small { width: 2.9rem; height: 2.9rem; }
 
 /* bélyeg (útlevél, célba érés) */
 .cr-stamp { --ink: #C8372D; display: inline-grid; place-items: center; width: 8.5rem; height: 8.5rem; border-radius: 50%; border: 4px solid var(--ink); color: var(--ink); transform: rotate(-8deg); background: #FBF6EC; flex-shrink: 0; }
@@ -58,7 +16,7 @@
 .cr-stamp.is-small .cr-stamp__in strong { font-size: 0.95rem; }
 
 /* ── metró ── */
-.cr-trk--metro { --face: clamp(34px, 3.8vw, 78px); }
+
 .cr-metro { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 clamp(2rem, 4vw, 4rem) 0 clamp(1.5rem, 2.5vw, 2.5rem); }
 .cr-metro__names, .cr-metro__line, .cr-metro__riders { position: relative; }
 .cr-metro__names { height: clamp(7rem, 15vh, 10rem); }
@@ -131,7 +89,7 @@
 .cr-run__runner small { padding: 0 0.35rem; border-radius: 99px; background: rgba(255, 255, 255, 0.92); font-family: var(--font-heading); font-weight: 700; font-size: clamp(0.6rem, 0.8vw, 0.8rem); }
 
 @media (max-width: 720px) {
-  .cr-trk { --face: 30px; }
+
   .cr-metro { overflow-x: auto; }
   .cr-metro__names, .cr-metro__line, .cr-metro__riders { min-width: 900px; }
 }
@@ -328,7 +286,7 @@
 .cr-rules__hw.is-miss { background: #D9774F; }
 .cr-rules__away { display: block; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #E9E4EA; border: 2px dashed rgba(36, 20, 34, 0.4); }
 .cr-rules__foot { display: flex; justify-content: flex-end; margin-top: 1.1rem; }
-.cr-trk__legend .cr-rulesbtn { margin-left: 0.5rem; }
+
 .cr-strip__head .cr-rulesbtn { margin-left: auto; }
 .cr-strip__head .cr-rulesbtn + .cr-strip__open { margin-left: 0; }
 .cr-my__foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
@@ -1181,7 +1139,7 @@
 .cr-rider__pin { position: absolute; bottom: 100%; left: 50%; width: 0; border-left: 2px dotted rgba(200, 55, 45, 0.35); pointer-events: none; }
 
 /* ── kivetíthető tábla: a sávos nézet, jelölések nélkül ── */
-.cr-trk__lanes { flex: 1; min-height: 0; overflow-y: auto; margin: 0.4rem 0 0.6rem; }
+
 .cr-lanes.is-board { --who: 13rem; --face: clamp(34px, 3.4vw, 52px); margin: 0; }
 .cr-lanes.is-board .cr-lanes__head, .cr-lanes.is-board .cr-lane { grid-template-columns: var(--who) minmax(0, 1fr); }
 .cr-lanes.is-board .cr-lanes__scale { grid-column: 2; grid-row: 1; }
@@ -1194,11 +1152,7 @@
 .cr-lanes.is-board .cr-lane__face { width: calc(var(--face) * 0.9); height: calc(var(--face) * 0.9); }
 .cr-lanes.is-board .cr-lane__name b { font-size: clamp(0.85rem, calc(var(--face) * 0.36), 1.2rem); }
 .cr-lanes.is-board .cr-lane__name small { font-size: clamp(0.7rem, calc(var(--face) * 0.26), 0.9rem); }
-.cr-trk__lanes { display: flex; flex-direction: column; }
-.cr-trk__lanes > .cr-lanes { flex: 1; }
-.cr-trk__lanes.is-compact .cr-lane__name { flex-direction: row; align-items: baseline; gap: 0.5rem; }
-.cr-trk__lanes.is-compact .cr-lane__face { width: calc(var(--face) * 0.8); height: calc(var(--face) * 0.8); }
-.cr-trk__lanes.is-compact .cr-lanes__head { padding-bottom: 0.1rem; }
+
 .cr-lanes.is-board .cr-lane__who { padding-top: 0; padding-bottom: 0; }
 
 /* ── a mindig látható pálya: jól látható, nagy avatarok ── */
@@ -1281,7 +1235,6 @@
 .cr-quickadd__file small { font-weight: 500; color: #9A8C96; font-size: 0.75rem; }
 .cr-quickadd__tip { color: #A99BA6; font-size: 0.74rem; text-align: center; }
 .cr-lboard__track.is-empty { justify-content: flex-start; }
-
 
 /* húzd ide – az egész idővonal fogadja a fájlokat */
 .cr-lboard { position: relative; }

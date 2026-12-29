@@ -1,14 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import { pickName } from './model.js'
-import { SparkIcon, StarMark, HwIcon } from './trackicons.jsx'
-import TrackLanes from './tracklanes.jsx'
-import { STEPS, trackOf, trackFor, trackOpts, themeOf, lessonsLeftOf, trackFromPublic } from './track.js'
-import TrackRules, { RulesButton } from './trackrules.jsx'
+import { useMemo } from 'react'
+import { trackOf, trackOpts } from './track.js'
 import './track.css'
 
 /*
-  A pálya – kivetíthető, teljes képernyős nézet.
+  A pálya közös elemei (állomások, városbélyegek, érmek) – a sávos táblához (tracklanes) és a diákoldalhoz.
     metro (9B): a csoport vonala (Central line, 15 megálló), minden célba érés egy városbélyeg az útlevélben
     run   (9D): mindenkinek saját sáv a 15 km-es pályán, minden célba érés egy érem az éremfalon
   Az avatar a megszerzett lépéseknél áll (fél lépésnél két megálló / jel között).
@@ -40,10 +35,7 @@ export const RACES = [
 export const cityOf = (run) => CITIES[(run - 1) % CITIES.length]
 export const raceOf = (run) => RACES[(run - 1) % RACES.length]
 
-const RECENT = 7 * 864e5
 
-// hátralévő órák a tanév végéig (az órarend szerint)
-export const lessonsLeft = lessonsLeftOf
 
 export function useTrack(doc) {
   return useMemo(() => trackOf(doc?.events || [], trackOpts(doc)), [doc])
@@ -79,107 +71,3 @@ export function Stamp({ city, small = false, date }) {
     </span>
   )
 }
-
-function useFullscreen(onClose) {
-  const close = useRef(onClose)
-  close.current = onClose
-  useEffect(() => {
-    try { document.documentElement.requestFullscreen?.().catch(() => {}) } catch { /* nem támogatott */ }
-    const esc = (e) => { if (e.key === 'Escape') close.current() }
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('keydown', esc)
-      try { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}) } catch { /* nem támogatott */ }
-    }
-  }, [])
-}
-
-// A kivetített sávok: a sávmagasság a képernyőhöz igazodik, hogy görgetés nélkül mindenki látsszon.
-function BoardLanes({ doc, map, metro }) {
-  const ref = useRef(null)
-  const [face, setFace] = useState(null)
-  const n = Math.max(1, doc.students.length)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return undefined
-    const fit = () => {
-      const h = el.clientHeight - 34 // a fejléc (skála) sora
-      const per = h / n
-      const f = metro ? (per - 26) / 1.22 : per - 16
-      setFace(Math.max(22, Math.min(58, Math.floor(f))))
-    }
-    fit()
-    const ro = new ResizeObserver(fit)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [n, metro])
-  // a becslés után mérés: ha mégsem fér ki (pl. a nevek oszlopa magasabb), lépésenként kisebbítünk
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el || !face || face <= 16) return
-    if (el.scrollHeight > el.clientHeight + 1) setFace((f) => f - 1)
-  }, [face])
-  return (
-    <div ref={ref} className={`cr-trk__lanes ${face && face < 40 ? 'is-compact' : ''}`} style={face ? { '--bface': `${face}px` } : undefined}>
-      <TrackLanes board doc={doc} map={map} metro={metro} />
-    </div>
-  )
-}
-
-export default function TrackBoard({ doc, cls, label, onClose, pub = null }) {
-  const [rules, setRules] = useState(false)
-  useFullscreen(onClose)
-  const own = useTrack(pub ? null : doc)
-  const map = useMemo(() => (pub ? trackFromPublic(pub) : own), [pub, own])
-  const theme = themeOf(doc, cls)
-  const students = useMemo(() => doc.students.map((s) => ({ s, st: trackFor(map, s.id) })), [doc.students, map])
-  const left = pub ? pub.left : lessonsLeft(doc)
-  const now = Date.now()
-  const arrivals = students.filter(({ st }) => st.finishTimes.length && now - st.finishTimes[st.finishTimes.length - 1] < RECENT)
-  const finishedAll = students.reduce((n, { st }) => n + st.finishes, 0)
-
-  return (
-    <div className={`cr-trk cr-trk--${theme}`} role="dialog" aria-modal="true" aria-label={theme === 'metro' ? 'Our tube line' : 'Our running track'}>
-      <button className="cr-trk__close" onClick={onClose} aria-label="Close" title="Close (Esc)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-      </button>
-      <header className="cr-trk__head">
-        <div>
-          <p className="cr-trk__kicker">{label}</p>
-          <h2 className="cr-trk__title">{theme === 'metro' ? <>Central line <span>· our line</span></> : <>{STEPS}K track <span>· our race</span></>}</h2>
-        </div>
-        {arrivals.length > 0 && (
-          <motion.div className="cr-trk__arrivals" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
-            {arrivals.slice(0, 2).map(({ s, st }) => (
-              <div key={s.id} className="cr-trk__arrival">
-                {theme === 'metro' ? <Stamp city={cityOf(st.finishes)} small /> : <MedalIcon race={raceOf(st.finishes)} className="cr-trk__arrmedal" />}
-                <span><b>{pickName(s, doc.students)} arrived!</b><small>{theme === 'metro' ? `${cityOf(st.finishes).city} stamp` : `${raceOf(st.finishes).name} medal`} · grade 5</small></span>
-              </div>
-            ))}
-            {arrivals.length > 2 && <span className="cr-trk__more">+{arrivals.length - 2} more</span>}
-          </motion.div>
-        )}
-        <div className="cr-trk__stats">
-          {!pub && <div><b>{finishedAll}</b><small>{theme === 'metro' ? 'stamps so far' : 'medals so far'}</small></div>}
-          {left != null && <div><b>{left}</b><small>lessons left this year</small></div>}
-        </div>
-      </header>
-
-      {/* ugyanaz a sávos nézet, mint a jelölőtáblán – kocsik / futók, szintenkénti színek, kiemelt mozgás */}
-      <BoardLanes doc={doc} map={map} metro={theme === 'metro'} />
-
-      <footer className="cr-trk__legend">
-        <span><StarMark on className="cr-trk__lgstar" />1 {theme === 'metro' ? 'stop' : 'km'} = a classwork 👍 (no yellow card)</span>
-        <span><HwIcon state="done" className="cr-trk__lgstar" />homework done = ½</span>
-        <span><SparkIcon on className="cr-trk__lgstar" />extra-work joker in this {'level'}</span>
-        <b>{theme === 'metro' ? `${STATIONS[STEPS]} = grade 5 + a city stamp` : 'Finish line = grade 5 + a medal'}</b>
-        <RulesButton onClick={() => setRules(true)} />
-      </footer>
-      {rules && <TrackRules theme={theme} doc={doc} left={pub?.left} onClose={() => setRules(false)} />}
-    </div>
-  )
-}
-
-
-
-

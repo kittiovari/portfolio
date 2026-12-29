@@ -360,27 +360,6 @@ export function lessonsLeftOf(doc) {
   return lessonTimeline(doc).filter((k) => { const d = splitKey(k).date; return d >= today && d <= end }).length
 }
 
-// A közös (osztályjelszavas) diáknézet pályája: CSAK a pozíció, a célba érések és a futambeli jokerek –
-// hiányzó házi, sárga lap és előzmények nem kerülnek ki.
-export function publicTrack(doc, events) {
-  const map = trackOf(events, trackOpts(doc))
-  const riders = {}
-  for (const s of doc?.students || []) {
-    const st = trackFor(map, s.id)
-    riders[s.id] = { pos: st.pos, finishes: st.finishes, jokers: st.jokers, ...(st.finishTimes.length ? { last: st.finishTimes[st.finishTimes.length - 1] } : {}) }
-  }
-  return { left: lessonsLeftOf(doc), riders }
-}
-
-// a publicTrack eredményéből a pályarajzhoz szükséges forma (diák → állás)
-export function trackFromPublic(pub) {
-  const map = new Map()
-  for (const [sid, r] of Object.entries(pub?.riders || {})) {
-    map.set(sid, { ...emptyTrack(), pos: r.pos || 0, finishes: r.finishes || 0, jokers: r.jokers || 0, finishTimes: r.last ? [r.last] : [] })
-  }
-  return map
-}
-
 // szintenként más metróvonal-szín (mint a valódi metróvonalaknál): 1 piros, 2 kék, 3 zöld, 4 sárga, 5 lila, 6 narancs…
 export const LEVEL_LINES = ['#D7322B', '#1F6FC5', '#2E9A4E', '#E0A820', '#8A4FB8', '#EE7A1A', '#1AA3A3', '#C94A8B']
 export const lineOf = (level) => LEVEL_LINES[(Math.max(1, level) - 1) % LEVEL_LINES.length]
