@@ -84,3 +84,9 @@ img.cr-idpic { border-radius: 7% / 9.333%; background: transparent; }
 @media (max-width: 600px) { .cr-idscreen__deco g { display: none; } }
 .cr-idsheet__pick { display: flex; justify-content: center; margin-bottom: 0.9rem; }
 .cr-idsheet .cr-id { margin: 0; }
+.cr-idpic.is-inline { display: block; }
+.cr-idpic__svg, .cr-idpic__svg svg { display: block; width: 100%; height: 100%; }
+.cr-id__same.is-part { background: #FFF1C7; color: #6E5410; }
+.cr-id__same.is-no { background: #F1EEF6; color: #5B4B8A; }
+.cr-id__cast { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.7rem; padding: 0.4rem 0.8rem; border-radius: 999px; background: #F7F5FA; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.cr-id__cast input { width: 18px; height: 18px; accent-color: #241422; }
