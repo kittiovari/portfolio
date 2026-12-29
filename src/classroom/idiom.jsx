@@ -173,8 +173,16 @@ export function IdiomScreen({ x, link, noPic = false, onClose, onShown }) {
   return (
     <FullScreen color="#3B5B8C" onClose={onClose} className="cr-idscreen">
       <div className="cr-idscreen__wrap" onClick={next} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') next() }}>
-        <span className="cr-idscreen__tag">Idiom of the day</span>
-        <span className="cr-idscreen__clock" aria-label={`${left} seconds`} style={{ '--p': left / 60 }}>{left ? `0:${String(left).padStart(2, '0')}` : '1 min ✓'}</span>
+        <header className="cr-idscreen__head">
+          <span className="cr-idscreen__icon"><Art name="speaking" className="cr-art" /></span>
+          <div className="cr-idscreen__title">
+            <h1>Idiom of the day</h1>
+            <div className="cr-idscreen__pills"><span>Unit {x.unit}<i> · {x.unitTitle}</i></span><span className="is-lvl">{x.level}</span></div>
+          </div>
+          <span className={`cr-idscreen__clock${left ? '' : ' is-done'}`} aria-label={`${left} seconds left`} style={{ '--p': left / 60 }}>
+            <b>{left ? `0:${String(left).padStart(2, '0')}` : '✓'}</b>
+          </span>
+        </header>
         <div className={`cr-idscreen__grid${noPic ? ' is-nopic' : ''}`}>
           {!noPic && <motion.div className="cr-idscreen__pic" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><IdiomPic x={x} /></motion.div>}
           <div className="cr-idscreen__side">
