@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useKept, useOnChange, useRestored } from './gamesave.jsx'
 import { Art } from './art.jsx'
 import { useBurst } from './celebrate.jsx'
 import { FullScreen, play } from './ui.jsx'
-import { unitOn, unitsSorted } from './quizlet.js'
 import { useGameData } from './teamgame.jsx'
-import { TeamScore } from './teamscore.jsx'
+import { TeamScore, TurnBadge, useCurrentUnit, useTeamScore } from './teamscore.jsx'
 import './wordscreen.css'
 
 // Szóképernyő a kivetítőre a unit szólistájából: Anagrams, Gapped words, Kim's game, Mystery word, Hot seat, Notebook bingo.
@@ -15,11 +15,10 @@ const MODES = [
   { id: 'anagram', label: 'Anagrams', n: 8, color: '#5B3A8C', art: 'creative' },
   { id: 'gap', label: 'Gapped words', n: 8, color: '#1F6B6B', art: 'writing' },
   { id: 'kim', label: 'Kim’s game', n: 8, color: '#8C4A1F', art: 'question' },
-  { id: 'mystery', label: 'Mystery word', n: 1, color: '#2B3F8C', art: 'question' },
+  { id: 'mystery', label: 'Hangman', n: 1, color: '#2B3F8C', art: 'question' },
   { id: 'taboo', label: 'Hot seat', n: 1, color: '#A0384E', art: 'seat' },
   { id: 'bingo', label: 'Notebook bingo', n: 16, color: '#1F4E79', art: 'vocabulary' },
 ]
-const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || null
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
 const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
 
@@ -46,9 +45,8 @@ function Gapped({ w }) {
 }
 
 export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
-  const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 0 && n <= 8))]
-  const now = unitNo(unitOn(doc, day)?.name)
-  const [unit, setUnit] = useKept('unit', now >= 0 && now <= 8 ? now : units[units.length - 1] || 1)
+  const [unit, setUnit] = useKept('unit', useCurrentUnit(doc, day))
+  const ts = useTeamScore(doc, day)
   const [data] = useGameData(unit)
   const [prev] = useGameData(unit > 0 ? unit - 1 : null)
   const [mode, setMode] = useKept('mode', () => MODES.find((m) => m.id === initialMode) || MODES[0])
@@ -69,6 +67,8 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   const [words, setWords] = useKept('words', [])
   const [open, setOpen] = useKept('open', {}) // felfedett elemek
   const [hints, setHints] = useKept('hints', false) // magyar jelentések a lista alatt
+  const [guess, setGuess] = useKept('guess', []) // Hangman: a megtippelt betűk
+  const [covered, setCovered] = useKept('covered', false) // Hot seat: a következő szó még lefordítva
   const deal = () => { setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show') }
   // Kim's game / bingo / mystery állapota
   const [stage, setStage] = useKept('stage', 'show')
@@ -76,7 +76,6 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   const [take, setTake] = useKept('take', 1) // egyszerre hány szó tűnjön el (1–3)
   const [round, setRound] = useKept('round', 1)
   const [called, setCalled] = useKept('called', [])
-  const [letters, setLetters] = useKept('letters', 0)
   // bingo iránya: HU→EN (magyarul mondom, angolt húznak ki) · EN→HU · Definition→EN (az angol definíció oszlopból, ha már megvan)
   const [dir, setDir] = useKept('dir', 'hu')
   const [hideCalled, setHideCalled] = useKept('hideCalled', false)
@@ -93,12 +92,12 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
     if (dealt.current === sig) return
     dealt.current = sig
     if (restoring.current) { if (data && (unit === 0 || prev)) restoring.current = false; return }
-    setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show'); setGone([]); setRound(1); setCalled([]); setLetters(0)
+    setWords(shuffle(usable).slice(0, mode.n)); setOpen({}); setStage('show'); setGone([]); setRound(1); setCalled([]); setGuess([]); setCovered(mode.id === 'taboo')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usable, mode.id])
 
   const reveal = (k) => setOpen((o) => ({ ...o, [k]: true }))
-  const next = () => { setWords(shuffle(usable.filter((w) => !words.includes(w))).slice(0, mode.n)); setOpen({}); setLetters(0) }
+  const next = () => { setWords(shuffle(usable.filter((w) => !words.includes(w))).slice(0, mode.n)); setOpen({}); setGuess([]) }
   const word = words[0]
 
   return (
@@ -163,7 +162,11 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
             <p className="cr-ws__lead">{stage === 'show' ? 'Look at the words for 30 seconds. Then close your eyes!' : stage === 'hidden' ? 'Open your eyes!' : `It was: ${gone.map((w) => clean(w.w)).join(', ')}`}</p>
             <ul className="cr-ws__kim">
               {words.map((w, k) => (
-                <li key={w.w + k} className={gone.includes(w) ? (stage === 'answer' ? 'is-back' : 'is-gone') : ''}>{gone.includes(w) && stage === 'hidden' ? '?' : clean(w.w)}</li>
+                // a szó helye megmarad (láthatatlanul), a kérdőjel rákerül – így semmi nem ugrál
+                <li key={w.w + k} className={gone.includes(w) ? (stage === 'answer' ? 'is-back' : 'is-gone') : ''}>
+                  <span className={gone.includes(w) && stage === 'hidden' ? 'is-hid' : ''}>{clean(w.w)}</span>
+                  {gone.includes(w) && stage === 'hidden' && <motion.b className="cr-ws__q" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 14 }}>?</motion.b>}
+                </li>
               ))}
             </ul>
             <div className="cr-ws__btns">
@@ -174,8 +177,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
               )}
               {stage !== 'hidden' && (
                 <button className="cr-ws__go" onClick={() => {
-                  const mix = shuffle(words)
-                  setGone(shuffle(mix).slice(0, take)); setWords(mix); setStage('hidden'); play('pick')
+                  setGone(shuffle(words).slice(0, take)); setStage('hidden'); play('pick')
                   if (stage === 'answer') setRound((r) => r + 1)
                 }}>Eyes closed – {stage === 'show' ? (take === 1 ? 'take one away' : `take ${take} away`) : (take === 1 ? 'take another away' : `take ${take} more away`)}</button>
               )}
@@ -186,38 +188,33 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
         )}
 
         {data && pool.length > 0 && mode.id === 'mystery' && word && (
-          <div className="cr-ws__one">
-            <Art name={mode.art} className="cr-art cr-ws__cardart" />
-            <p className="cr-ws__lead">Guess the word! <small>{clean(word.w).replace(/[^ ]/g, '').length ? `${clean(word.w).split(' ').length} words · ` : ''}{word.c}</small></p>
-            <p className="cr-ws__mystery">
-              {(() => {
-                let idx = 0
-                return clean(word.w).split(' ').map((part, p) => (
-                  <span key={p} className="cr-ws__mword">
-                    {part.split('').map((c, k) => { const i = idx++; return <span key={k}>{open.all || i < letters ? c : ''}</span> })}
-                  </span>
-                ))
-              })()}
-            </p>
-            {open.hu && <p className="cr-ws__hu">„{word.hu}”</p>}
-            <div className="cr-ws__btns">
-              <button className="cr-ws__go" onClick={() => setLetters((n) => n + 1)} disabled={open.all}>Show a letter</button>
-              <button className="cr-ws__ghost" onClick={() => reveal('hu')}>Show hints</button>
-              <button className="cr-ws__ghost" onClick={() => { reveal('all'); fire('yes') }}>Show answer</button>
-              <button className="cr-ws__ghost" onClick={next}>Next word →</button>
-            </div>
-          </div>
+          <Hangman key={word.w} word={word} guess={guess} setGuess={setGuess} hint={!!open.hu} onHint={() => reveal('hu')} giveUp={!!open.all}
+            onGiveUp={() => reveal('all')} onNext={() => { setGuess([]); next() }} fire={fire} ts={ts} />
         )}
 
         {data && pool.length > 0 && mode.id === 'taboo' && word && (
           <div className="cr-ws__one">
             <Art name={mode.art} className="cr-art cr-ws__cardart" />
-            <p className="cr-ws__lead">Hot seat: sit with your back to the board. The class explains – in English, without saying the word!</p>
-            <p className="cr-ws__big">{clean(word.w)}</p>
-            <p className="cr-ws__hu is-small">{word.c} · {word.l}</p>
+            <TurnBadge ts={ts} />
+            <p className="cr-ws__lead">{covered ? 'Next player: sit with your back to the board!' : 'Hot seat: sit with your back to the board. The class explains – in English, without saying the word!'}</p>
+            <div className="cr-ws__flip">
+              <AnimatePresence mode="wait">
+                {covered
+                  ? <motion.div key="back" className="cr-ws__back" initial={{ rotateY: -90 }} animate={{ rotateY: 0 }} exit={{ rotateY: 90 }} transition={{ duration: 0.22 }}>Ready?</motion.div>
+                  : <motion.div key={word.w} initial={{ rotateY: -90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+                    <p className="cr-ws__big">{clean(word.w)}</p>
+                    <p className="cr-ws__hu is-small">{word.c} · {word.l}</p>
+                  </motion.div>}
+              </AnimatePresence>
+            </div>
             <div className="cr-ws__btns">
-              <button className="cr-ws__go" onClick={() => { fire('yes', 'Got it!'); next() }}>✓ Got it – next word</button>
-              <button className="cr-ws__ghost" onClick={next}>Skip</button>
+              {covered
+                ? <button className="cr-ws__go" onClick={() => { setCovered(false); play('pick') }}>Reveal the word</button>
+                : <>
+                  <button className="cr-ws__go" onClick={() => { fire('yes', ts.on ? `+1 ${['Team A', 'Team B'][ts.turn]}` : 'Got it!'); if (ts.on) { ts.answer(true); ts.pass() } next(); setCovered(true) }}>✓ Got it – next player</button>
+                  <button className="cr-ws__ghost" onClick={() => { if (ts.on) ts.pass(); next(); setCovered(true) }}>✗ Time’s up – next player</button>
+                  <button className="cr-ws__ghost" onClick={next}>Skip this word</button>
+                </>}
             </div>
           </div>
         )}
@@ -275,8 +272,96 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
           </>
         )}
       </div>
-      <TeamScore doc={doc} day={day} game={`Word games · ${mode.label}`} onWin={onWin} />
+      <TeamScore ts={ts} turns={mode.id === 'taboo'} doc={doc} day={day} game={`Word games · ${mode.label}`} onWin={onWin} />
         {burst}
     </FullScreen>
+  )
+}
+
+// ───────────── Hangman ─────────────
+// a betűket a tanár kattintja (vagy gépeli) az osztály tippjei alapján; minden rossz betű egy újabb vonal a rajzon
+const PARTS = [
+  ['gal', 'M20 200 H130'], ['gal', 'M50 200 V20'], ['gal', 'M50 20 H140'], ['gal', 'M50 55 L85 20'], ['gal', 'M140 20 V45'],
+  ['head'], ['man', 'M140 95 V145'], ['man', 'M140 108 L115 130'], ['man', 'M140 108 L165 130'], ['man', 'M140 145 L120 180'], ['man', 'M140 145 L160 180'],
+]
+const LIVES = PARTS.length
+const ABC = 'abcdefghijklmnopqrstuvwxyz'.split('')
+function Hangman({ word, guess, setGuess, hint, onHint, giveUp, onGiveUp, onNext, fire, ts }) {
+  const w = clean(word.w)
+  const letters = [...new Set(w.toLowerCase().split('').filter((c) => /[a-z]/.test(c)))]
+  const miss = guess.filter((c) => !letters.includes(c)).length
+  const won = letters.every((c) => guess.includes(c))
+  const lost = !won && (miss >= LIVES || giveUp)
+  const over = won || lost
+  const [scored, setScored] = useState(null)
+  const pick = (c) => {
+    if (over || guess.includes(c)) return
+    const g = [...guess, c]
+    setGuess(g)
+    const hit = letters.includes(c)
+    play(hit ? 'pick' : 'tick')
+    if (hit && letters.every((x) => g.includes(x))) fire('yes', w)
+    else if (!hit && g.filter((x) => !letters.includes(x)).length >= LIVES) fire('oops', w)
+  }
+  const pickRef = useRef(pick); pickRef.current = pick
+  useEffect(() => {
+    const k = (e) => {
+      if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (/^[a-z]$/i.test(e.key)) { e.preventDefault(); pickRef.current(e.key.toLowerCase()) }
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [])
+  return (
+    <div className="cr-hm">
+      <div className="cr-hm__fig">
+        <span className="cr-hm__left">{over ? (won ? '★' : '✗') : `${LIVES - miss} left`}</span>
+        <svg viewBox="0 0 190 215" aria-label={`${miss} of ${LIVES} wrong letters`}>
+          {PARTS.slice(0, Math.min(miss, LIVES)).map(([kind, d], k) => (kind === 'head'
+            ? <motion.g key={k} initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} style={{ originX: '140px', originY: '70px' }} transition={{ type: 'spring', stiffness: 300, damping: 14 }}>
+              <circle cx="140" cy="70" r="25" className="man" fill="#fff" />
+              {lost ? <><path d="M128 63 l7 7 M135 63 l-7 7 M145 63 l7 7 M152 63 l-7 7" className="man" style={{ strokeWidth: 3 }} /><path d="M130 84 q10 -8 20 0" className="man" style={{ strokeWidth: 3 }} /></>
+                : <><circle cx="131" cy="66" r="3.2" className="face" /><circle cx="149" cy="66" r="3.2" className="face" /><path d={miss >= LIVES - 2 ? 'M131 82 q9 -6 18 0' : 'M131 78 q9 7 18 0'} className="man" style={{ strokeWidth: 3 }} /></>}
+            </motion.g>
+            : <motion.path key={k} d={d} className={kind} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, ease: 'easeOut' }} />))}
+          {won && <motion.g initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><text x="95" y="120" textAnchor="middle" fontSize="54">🎉</text></motion.g>}
+        </svg>
+      </div>
+      <div className="cr-hm__main">
+        <p className="cr-ws__lead">Guess the letters! <small>{w.includes(' ') ? `${w.split(' ').length} words · ` : ''}{word.c}</small></p>
+        <p className="cr-hm__word">
+          {w.split(' ').map((part, p) => (
+            <span key={p}>
+              {part.split('').map((c, k) => {
+                const isL = /[a-z]/i.test(c)
+                const show = !isL || guess.includes(c.toLowerCase()) || over
+                return <i key={k} className={`${isL ? '' : 'is-sym'}${show && isL && !guess.includes(c.toLowerCase()) ? ' is-miss' : ''}`}>
+                  <AnimatePresence>{show && <motion.span initial={{ y: -18, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{c}</motion.span>}</AnimatePresence>
+                </i>
+              })}
+            </span>
+          ))}
+        </p>
+        {hint && <p className="cr-ws__hu">„{word.hu}”</p>}
+        {over && <p className={`cr-hm__end${won ? ' is-win' : ''}`}>{won ? 'Well done!' : 'The word was…'}</p>}
+        {!over && (
+          <div className="cr-hm__keys">
+            {ABC.map((c) => <button key={c} onClick={() => pick(c)} disabled={guess.includes(c)} className={guess.includes(c) ? (letters.includes(c) ? 'is-hit' : 'is-miss') : ''}>{c}</button>)}
+          </div>
+        )}
+        <div className="cr-ws__btns">
+          {won && ts.on && [0, 1].map((t) => (
+            <button key={t} className={scored === t ? 'cr-ws__go' : 'cr-ws__ghost'} disabled={scored != null} onClick={() => { ts.add(t, 1); setScored(t) }}>+1 {['Team A', 'Team B'][t]}</button>
+          ))}
+          {over
+            ? <button className="cr-ws__go" onClick={onNext}>Next word →</button>
+            : <>
+              {!hint && <button className="cr-ws__ghost" onClick={onHint}>Show hints</button>}
+              <button className="cr-ws__ghost" onClick={() => { onGiveUp(); fire('oops', w) }}>Show answer</button>
+              <button className="cr-ws__ghost" onClick={onNext}>Skip word</button>
+            </>}
+        </div>
+      </div>
+    </div>
   )
 }

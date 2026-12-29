@@ -12,6 +12,7 @@ import { SpeakingTool } from '../classroom/speaking.jsx'
 import { CorrectMeTool } from '../classroom/correctme.jsx'
 import { GamesMenu, SkillGames, gameLabel } from '../classroom/games.jsx'
 import { GameSave } from '../classroom/gamesave.jsx'
+import { GameEnv } from '../classroom/teamscore.jsx'
 import { WordScreenTool } from '../classroom/wordscreen.jsx'
 import { TextGameTool } from '../classroom/textgames.jsx'
 import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel } from '../classroom/plan.jsx'
@@ -623,6 +624,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && (
           <GameSave key={`save-${modal.id}-${modal.mode || ''}-${modal.itemId || ''}`} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)}
             itemId={modal.itemId || null} saved={modal.saved || null} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}>
+          <GameEnv.Provider value={{ doc, update, lesson: markLesson }}>
           {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}
           {modal?.kind === 'tool' && modal.id === 'text' && <TextGameTool key={`text-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}
           {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame} onWin={(ids, note) => markTrack('game', ids, { note })} />}
@@ -631,6 +633,7 @@ export default function Classroom({ clsId = null }) {
             <TeamGameTool key="game" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeGame}
               onWin={(ids, note) => markTrack('game', ids, { note })} />
           )}
+          </GameEnv.Provider>
           </GameSave>
         )}
         {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}

@@ -28,7 +28,10 @@
 .cr-qb .cr-qb__toggle { border: 0; border-radius: 999px; padding: 0.5rem 1rem; background: #fff; box-shadow: 0 0 0 1px #E3E2EC; font-weight: 700; cursor: pointer; color: #4A4D63; }
 .cr-qb .cr-qb__toggle.is-on { background: #FFE7A3; color: #4A3A00; box-shadow: none; }
 .cr-qb__mix { margin: 0.7rem 0 0; font-size: 0.85rem; color: #6C6F86; display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
-.cr-qb__mix span { background: #fff; border-radius: 999px; padding: 0.1rem 0.55rem; box-shadow: 0 0 0 1px #E3E2EC; }
+.cr-qb__mix { font-size: 0.95rem; }
+.cr-qb__mixlbl { margin-right: 0.2rem; }
+.cr-qb .cr-qb__mix button { border: 0; background: #fff; color: #6C6F86; border-radius: 999px; padding: 0.35rem 0.85rem; box-shadow: 0 0 0 1px #E3E2EC; font: inherit; font-weight: 700; cursor: pointer; }
+.cr-qb .cr-qb__mix button.is-on { background: #3B4A7A; color: #fff; box-shadow: none; }
 .cr-qb__mix em { font-style: normal; color: #A6562B; }
 .cr-qb .cr-qb__project { align-self: center; border: 0; border-radius: 999px; padding: 0.85rem 3rem; background: #FFD25A; color: #2B2F4A; font-weight: 800; font-size: 1.2rem; cursor: pointer; }
 .cr-qb .cr-qb__project:disabled { opacity: 0.45; cursor: default; box-shadow: none; }

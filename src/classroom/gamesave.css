@@ -15,3 +15,7 @@
 .cr-gsave__opts em { font-style: normal; font-size: 0.75rem; color: #9A4426; }
 .cr-gsave__done { position: absolute; top: calc(100% + 8px); left: 0; margin: 0; white-space: nowrap; background: #FFD25A; color: #2A2350; font-weight: 800; border-radius: 999px; padding: 0.45rem 1rem; }
 @media print { .cr-gsave { display: none !important; } }
+/* telefonon a fejléces lapnál (pl. Quiz builder) a „Save to plan” a cím fölé kerül, nem rá */
+@media (max-width: 700px) {
+  body:has(.cr-gsave) .cr-sheet__hero { padding-top: 3.6rem; }
+}

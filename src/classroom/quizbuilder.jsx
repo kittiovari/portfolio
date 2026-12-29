@@ -27,6 +27,7 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
   const [n, setN] = useKept('n', 10)
   const [ab, setAb] = useKept('ab', false)
   const [mins, setMins] = useKept('mins', 0)
+  const [offTypes, setOffTypes] = useKept('offTypes', []) // kikapcsolt feladattípusok (pl. Definition → word)
   const [quiz, setQuiz] = useKept('quiz', null) // { id, name, A, B? } – kivetítve
   const [printing, setPrinting] = useState(false)
 
@@ -35,10 +36,11 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
   const points = [...new Set(mine.flatMap((u) => u.grammar.filter((g) => !sel.off.includes(g.l)).map((g) => g.pt)))]
   const pool = useMemo(() => (units ? poolOf(units, sel, irregular) : null), [units, sel, irregular])
   const usable = TYPES.filter((t) => t.group === kind && (pool?.[t.id] || []).length >= MIN_ITEMS)
-  const have = usable.reduce((a, t) => a + pool[t.id].length, 0)
+  const chosen = usable.filter((t) => !offTypes.includes(t.id))
+  const have = chosen.reduce((a, t) => a + pool[t.id].length, 0)
   const name = `${kind === 'Grammar' ? 'Grammar quick test' : 'Vocabulary quiz'} · Unit ${sel.units.map((x) => x || 'Intro').join(', ')}`
   const go = () => {
-    const q = mixQuiz(pool, kind, n, ab)
+    const q = mixQuiz({ ...pool, ...Object.fromEntries(offTypes.map((id) => [id, []])) }, kind, n, ab)
     if (q) { setQuiz({ ...q, id: `qz-${Date.now().toString(36)}`, name }); play('pick') }
   }
   const toggle = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
@@ -97,12 +99,21 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
             </div>
             <p className="cr-qb__mix">
               {usable.length
-                ? <>Mixed from {usable.map((t) => <span key={t.id}>{t.label}</span>)}{have < n && <em>only {have} items here</em>}</>
+                ? <>
+                  <span className="cr-qb__mixlbl">Task types</span>
+                  {usable.map((t) => (
+                    <button key={t.id} className={offTypes.includes(t.id) ? '' : 'is-on'} aria-pressed={!offTypes.includes(t.id)}
+                      onClick={() => setOffTypes((o) => (o.includes(t.id) ? o.filter((x) => x !== t.id) : chosen.length > 1 ? [...o, t.id] : o))}>
+                      {offTypes.includes(t.id) ? '' : '✓ '}{t.label}
+                    </button>
+                  ))}
+                  {have < n && <em>only {have} items here</em>}
+                </>
                 : sel.units.length ? 'Not enough items here – switch on more lessons or another unit.' : 'Pick a unit.'}
             </p>
           </section>
 
-          <button className="cr-qb__project" disabled={!usable.length} onClick={go}>Project</button>
+          <button className="cr-qb__project" disabled={!chosen.length} onClick={go}>Project</button>
         </div>
       )}
     </Sheet>
