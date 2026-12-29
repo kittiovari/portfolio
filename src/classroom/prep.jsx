@@ -4,7 +4,7 @@ import { Art } from './art.jsx'
 import { getPlan } from './model.js'
 import { unitOn } from './quizlet.js'
 import { UnitSlidesButton } from './slides.jsx'
-import { DossierButton, DossierSnips } from './dossier.jsx'
+import { DossierButton, DossierSnips, StorySnips } from './dossier.jsx'
 import { LessonLearn, SharePanelButton } from './learn.jsx'
 import { PrepRun } from './preprun.jsx'
 import { LessonMethods } from './methodbank.jsx'
@@ -202,6 +202,7 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
             </div>
           ))}
           {lessons[0]?.u && <DossierSnips unit={lessons[0].u.n} codes={codes} />}
+          <StorySnips codes={codes} />
           <PrepRun codes={codes} />
           {update && <LessonLearn doc={doc} update={update} codes={codes} />}
           {update && <LessonMethods doc={doc} update={update} lessonKey={lessonKey} codes={codes} />}

@@ -88,3 +88,17 @@
   .cr-aloud__text { padding: 0.4rem 1rem 2rem; }
 }
 .cr-full.cr-aloud .cr-full__close { background: #EFEAE0; color: #241422; }
+
+/* Saját sztori (Prep) */
+.cr-story { margin: 0 0 0.9rem; padding: 0.8rem 0.9rem; border-radius: 18px; background: #FBF1F4; }
+.cr-story header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+.cr-story h4 { margin: 0; }
+.cr-story h4 small { color: #8E7A86; font-weight: 600; margin-left: 0.3rem; }
+.cr-story ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.cr-story__item { padding: 0.7rem 0.9rem; border-radius: 16px; background: #fff; }
+.cr-story__tell { margin: 0.35rem 0 0; font-size: 1.02rem; line-height: 1.55; }
+.cr-story__ask { margin: 0.5rem 0 0; line-height: 1.55; }
+.cr-story__ask span { display: inline-block; margin-right: 0.45rem; padding: 0.1rem 0.6rem; border-radius: 999px; background: #FFF1C7; font-size: 0.75rem; font-weight: 800; }
+.cr-story__hu { margin-top: 0.5rem; border: 0; border-radius: 999px; padding: 0.25rem 0.8rem; background: #F1EEF6; color: #5B4B8A; font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+.cr-story__notes { margin-top: 0.4rem; padding: 0.5rem 0.8rem; border-radius: 12px; background: #F7F5FA; font-size: 0.9rem; color: #4A4058; }
+.cr-story__notes p { margin: 0.2rem 0; }

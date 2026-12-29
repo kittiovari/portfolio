@@ -358,3 +358,58 @@ export function DossierSnips({ unit, codes }) {
     </section>
   )
 }
+
+// ── „Saját sztori” a Prep lapon: a sztoribank azon tételei, amelyek címében szerepel a lecke száma ──
+// felül az angol, órán elmondható változat (EN (tell it) / EN (ask them)), a magyar jegyzet kinyitható
+const EN_RX = /^\*\*EN \((tell it|ask them)\):\*\*\s*/
+export function storyFor(blocks, codes) {
+  const out = []
+  for (const b of blocks) {
+    if (b.t !== 'list') continue
+    for (const it of b.items) {
+      const head = it.text.match(/^\*\*(.+?)\*\*\s*(.*)$/)
+      const inTitle = head && codes.some((c) => hasCode(head[1], c))
+      const subs = it.sub.filter((x) => codes.some((c) => hasCode(x, c)))
+      if (!inTitle && !subs.length) continue
+      const tell = []; const ask = []; const hu = []
+      for (const x of it.sub) {
+        const m = x.match(EN_RX)
+        if (m) (m[1] === 'tell it' ? tell : ask).push(x.replace(EN_RX, ''))
+        else hu.push(x)
+      }
+      out.push({ title: (head ? head[1] : it.text).replace(/:$/, ''), hu: [head ? head[2] : '', ...hu].filter(Boolean), tell, ask })
+    }
+  }
+  return out
+}
+function StoryItem({ x }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <li className="cr-story__item">
+      <b>{x.title}</b>
+      {x.tell.map((t, i) => <p key={i} className="cr-story__tell"><Inline text={t} /></p>)}
+      {x.ask.map((t, i) => <p key={i} className="cr-story__ask"><span>Ask them</span><Inline text={t} /></p>)}
+      {x.hu.length > 0 && (
+        <>
+          <button type="button" className="cr-story__hu" onClick={() => setOpen(!open)}>{open ? 'Magyar jegyzet elrejtése' : 'Magyar jegyzet'}</button>
+          {open && <div className="cr-story__notes">{x.hu.map((t, i) => <p key={i}><Inline text={t} /></p>)}</div>}
+        </>
+      )}
+    </li>
+  )
+}
+export function StorySnips({ codes }) {
+  const md = useDossier(STORY)
+  const blocks = useMemo(() => (md ? parseMd(md) : []), [md])
+  const items = useMemo(() => storyFor(blocks, codes), [blocks, codes])
+  if (!md || !items.length) return null
+  return (
+    <section className="cr-story">
+      <header>
+        <span className="cr-dossnip__tile"><Art name="reflection" className="cr-art" /></span>
+        <h4>Saját sztori <small>{codes.join(', ')} · csak te látod</small></h4>
+      </header>
+      <ul>{items.map((x, i) => <StoryItem key={i} x={x} />)}</ul>
+    </section>
+  )
+}
