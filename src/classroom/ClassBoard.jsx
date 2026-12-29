@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import Avatar, { AvatarThemeContext } from './Avatar.jsx'
 import { Sheet, Icon } from './ui.jsx'
-import { logoutAll } from '../lib/unlock.js'
 import { AvatarEditor } from './StudentModal.jsx'
 import { sortStudents, lessonLabel, nameOf, tagOf } from './model.js'
 import { PlanTimeline, Resource, XT_AREAS } from './plan.jsx'
@@ -41,11 +40,13 @@ async function fetchMe(cls, code, id) {
   return body
 }
 
-export default function ClassBoard({ cls }) {
+export default function ClassBoard({ cls, onSignedIn }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
   const [lessonKey, setLessonKey] = useState(null)
   const [me, setMe] = useState(null)
+  // belépve a „Hi, …!” a fő cím, az osztálynév fölötte kisebben (az oldal fejléce ehhez igazodik)
+  useEffect(() => { onSignedIn?.(Boolean(me)) }, [Boolean(me)]) // eslint-disable-line react-hooks/exhaustive-deps
   const [restoring, setRestoring] = useState(() => Boolean(ssGet(codeKey(cls))))
   const [editing, setEditing] = useState(null) // a saját avatar szerkesztés alatt
   const [saveMsg, setSaveMsg] = useState('')
@@ -145,7 +146,6 @@ export default function ClassBoard({ cls }) {
   const unitOfX = (x) => (x.item.unit && (publicDoc?.units || []).some((u) => u.id === x.item.unit) ? x.item.unit : (publicDoc ? unitOn(publicDoc, x.setOn)?.id : '') || '')
   const openExtras = curUnit ? allExtras.filter((x) => unitOfX(x) === curUnit.id) : allExtras.filter((x) => x.item.task.current !== false)
   const pastExtras = allExtras.filter((x) => !openExtras.includes(x))
-  const signOut = () => { ssSet(codeKey(cls), null); setMe(null); setSheet(null); setMeTab(null) }
   const myExtras = (me?.extraTasks || []).filter((e) => e.task)
     .map((e) => ({ item: e, taskId: taskIdOf('x', e.id), setOn: new Date(e.at || 0).toISOString().slice(0, 10) }))
     .sort((a, b) => (a.setOn < b.setOn ? 1 : -1))
@@ -160,7 +160,6 @@ export default function ClassBoard({ cls }) {
       <AvatarThemeContext.Provider value={data.avatarTheme || 'monsters'}>
       <div className="cr cr-board cr-sh">
         <section className="cr-sh__signin">
-          <button type="button" className="cr-logout" onClick={logoutAll}><Icon.logout />Log out</button>
           <h2>Who are you?</h2>
           <p className="cr-muted">Tap your avatar, then type your personal code.</p>
           {!students.length ? <p className="cr-hint cr-hint--center">Your class will appear here soon.</p> : (
@@ -212,9 +211,6 @@ export default function ClassBoard({ cls }) {
           <button type="button" className="cr-avatar-edit" onClick={() => setEditing(myAvatar || {})} aria-label="Edit my avatar" title="Edit my avatar"><Icon.pencil /></button>
         </span>
         <h2>Hi, {nameOf(meStudent || {})}!</h2>
-        <span className="cr-spacer" />
-        <button className="cr-link" onClick={signOut}>Not you? Switch</button>
-        <button type="button" className="cr-logout" onClick={logoutAll}><Icon.logout />Log out</button>
       </header>
 
       {data.unitNow && <UnitBar unit={data.unitNow} info={data.unitNow.info} current={String(latest?.title || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''} />}

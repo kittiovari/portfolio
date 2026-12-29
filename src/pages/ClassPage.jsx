@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '../i18n/LanguageContext.jsx'
 import { classArt } from '../components/AreaIllustrations.jsx'
-import { LANGUAGE_PROFILES, onSessionChange, loadClasses } from '../lib/unlock.js'
+import { LANGUAGE_PROFILES, onSessionChange, loadClasses, logoutAll } from '../lib/unlock.js'
 import '../components/Hero.css'
 import './Landing.css'
 
@@ -18,6 +18,7 @@ function ClassPage({ id }) {
   const t = useTranslation()
   // a cím az osztály tanár által megadott neve (szerver-nyilvántartás); csak ha az nem jött meg, az alapértelmezett
   const [, rerender] = useState(0)
+  const [signedIn, setSignedIn] = useState(false)
   useEffect(() => { const off = onSessionChange(() => rerender((n) => n + 1)); loadClasses(); return off }, [])
   const title = LANGUAGE_PROFILES.find((p) => p.id === id)?.label ?? t.topics.classes?.[id]?.title ?? id.toUpperCase()
   const Art = classArt(`language-${id}`)
@@ -33,15 +34,22 @@ function ClassPage({ id }) {
       <div className="container landing__inner">
         <header className="bento-header">
           <div className="bento-header__titles">
-            <Link to="/" className="bento-back">← {t.topics.back}</Link>
-            <h1 className="bento-portfolio-title class-title">
+            <div className="class-topbar">
+              <Link to="/" className="bento-back">← {t.topics.back}</Link>
+              {/* kijelentkezés minden területről, utána a nyitóoldal */}
+              <button type="button" className="class-logout" onClick={logoutAll}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" /></svg>
+                Log out
+              </button>
+            </div>
+            <h1 className={`bento-portfolio-title class-title ${signedIn ? 'class-title--small' : ''}`}>
               {Art && <span className={`class-title__badge pw-profile__circle--language-${id}`} aria-hidden="true"><Art /></span>}
               {title}
             </h1>
           </div>
         </header>
         <Suspense fallback={<div className="cr-skeleton" />}>
-          <ClassBoard cls={id} />
+          <ClassBoard cls={id} onSignedIn={setSignedIn} />
         </Suspense>
       </div>
     </main>
