@@ -22,3 +22,6 @@
 .cr-gsave__save { position: relative; }
 .cr-gsave .cr-gsave__btn { color: #fff; font-weight: 700; font-family: var(--font-body, 'Inter', sans-serif); }
 .cr-gsave .cr-gsave__back svg { width: 16px; height: 16px; }
+.cr-gsave__menu { width: 400px; }
+.cr-gsave__menu .cr-lpick__btn { font-size: 0.88rem; padding-left: 0.7rem; padding-right: 0.7rem; justify-content: space-between; }
+.cr-gsave__menu .cr-lpick__list { max-height: 50vh; }

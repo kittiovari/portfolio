@@ -2124,3 +2124,4 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 /* B1–B2 kiegészítő szavak címkéje a játékokban és a Prepben */
 .cr-lvtag { display: inline-block; margin-left: 0.4em; padding: 0.1em 0.5em; border-radius: 999px; background: #FFD25A; color: #241422; font: normal 800 0.62rem/1.35 'Inter', system-ui, sans-serif; letter-spacing: 0.02em; vertical-align: middle; white-space: nowrap; text-transform: none; }
 .cr-wc__w .cr-lvtag, .cr-ws__chip .cr-lvtag { background: #241422; color: #FFD25A; }
+.cr-lcard__wings { display: inline-flex; align-items: center; padding: 0.2rem 0.65rem; border-radius: 999px; background: #FFF1C2; color: #5A4300; font-size: 0.8rem; font-weight: 700; }

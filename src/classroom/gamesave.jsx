@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { getPlan, newItem, lessonLabel, ROLE_LABELS, withSkeleton } from './model.js'
+import { getPlan, newItem, lessonLabel, lessonTimeline, nextLessonKey, ROLE_LABELS, withSkeleton } from './model.js'
+import { LessonPicker } from './plan.jsx'
 import './gamesave.css'
 
 // Játékok mentése az óratervbe: a játék beállításai és aktuális tartalma (szavak, mondatok, hol tartunk) egy lépéshez kerül
@@ -15,7 +16,7 @@ export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, 
   return (
     <Ctx.Provider value={value.current}>
       {children}
-      {(onBack || (doc && update && lessonKey)) && (
+      {(onBack || (doc && update && lessonKey)) && createPortal(
         <div className="cr-gsave">
           {onBack && (
             <button type="button" className="cr-gsave__btn cr-gsave__back" onClick={onBack} title="Back to the games of this skill">
@@ -24,7 +25,8 @@ export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, 
             </button>
           )}
           {doc && update && lessonKey && <SaveButton doc={doc} update={update} lessonKey={lessonKey} itemId={itemId} tool={tool} mode={mode} label={label} bag={bag} />}
-        </div>
+        </div>,
+        document.body,
       )}
     </Ctx.Provider>
   )
@@ -55,8 +57,12 @@ const titleOf = (it, i) => (it.aim || '').trim() || ROLE_LABELS[it.role] || `Tas
 const minsOf = { story3: 5, writing: 20 }
 const toolMins = { quiz: 15 }
 
-function SaveButton({ doc, update, lessonKey, itemId, tool, mode, label, bag }) {
+function SaveButton({ doc, update, lessonKey: boardKey, itemId, tool, mode, label, bag }) {
   const [open, setOpen] = useState(false)
+  // bármelyik órára előre elmenthető (alapból a táblán kiválasztott óra)
+  const [lessonKey, setLessonKey] = useState(boardKey)
+  const timeline = lessonTimeline(doc)
+  if (lessonKey !== boardKey) itemId = null
   const [done, setDone] = useState('')
   const items = withSkeleton(getPlan(doc, lessonKey)).items.filter((it) => !it.moved && it.role !== 'extra' && it.role !== 'hwreview')
   const save = ({ to = null, own = false }) => {
@@ -73,10 +79,10 @@ function SaveButton({ doc, update, lessonKey, itemId, tool, mode, label, bag }) 
       return { ...d, plans: { ...(d.plans || {}), [lessonKey]: { ...cur, items: list } } }
     })
     setOpen(false)
-    setDone(own ? 'Saved as a new step in the lesson plan' : `Saved to “${where || 'the task'}”`)
+    setDone(`${own ? 'Saved as a new step' : `Saved to “${where || 'the task'}”`} · ${lessonLabel(lessonKey, undefined, doc)}`)
     setTimeout(() => setDone(''), 2600)
   }
-  return createPortal(
+  return (
     <div className="cr-gsave__save">
       <button type="button" className="cr-gsave__btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} title="Save this game – settings and content – to the lesson plan">
         <svg viewBox="0 0 24 24" aria-hidden><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M8 3v5h7V3M8 21v-6h8v6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
@@ -84,7 +90,9 @@ function SaveButton({ doc, update, lessonKey, itemId, tool, mode, label, bag }) 
       </button>
       {open && (
         <div className="cr-gsave__menu" role="menu">
-          <b>Save to {lessonLabel(lessonKey, undefined, doc)}</b>
+          <b>Save to</b>
+          {timeline.length > 0 && <LessonPicker doc={doc} value={lessonKey} nextKey={nextLessonKey(doc)} options={timeline.includes(lessonKey) ? timeline : [lessonKey, ...timeline]} planned={(k) => Boolean(doc.plans?.[k])} onChange={setLessonKey} />}
+          {!timeline.length && <b>{lessonLabel(lessonKey, undefined, doc)}</b>}
           <small>The game opens again from the plan card exactly like this.</small>
           {itemId && items.some((it) => it.id === itemId) && (
             <button type="button" role="menuitem" className="is-main" onClick={() => save({ to: itemId })}>✓ Update “{titleOf(items.find((it) => it.id === itemId), items.findIndex((it) => it.id === itemId))}”</button>
@@ -101,7 +109,6 @@ function SaveButton({ doc, update, lessonKey, itemId, tool, mode, label, bag }) 
         </div>
       )}
       {done && <p className="cr-gsave__done" role="status">✓ {done}</p>}
-    </div>,
-    document.body,
+    </div>
   )
 }

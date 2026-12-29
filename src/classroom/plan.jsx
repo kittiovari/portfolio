@@ -27,7 +27,7 @@ import { gameArt } from './games.jsx'
 import { GameSave } from './gamesave.jsx'
 import { useGameData } from './teamgame.jsx'
 import { MethodBank, itemFromMethod } from './methodbank.jsx'
-import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas } from './model.js'
+import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, projName } from './model.js'
 import { LessonNotes } from './notes.jsx'
 
 
@@ -1442,6 +1442,9 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                     <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light cr-lcard__board" onClick={() => (it.game.tool === 'quiz' ? setQuizOpen({ saved: it.game.state, itemId: it.id }) : onRunGame?.({ game: it.game, key, itemId: it.id }))} title={`Open ${it.game.label} as saved`}>
                       <Art name={gameArt(it.game.tool, it.game.mode)} className="cr-art cr-art--xs" />{it.game.label}
                     </button>
+                  )}
+                  {!it.moved && it.game?.wings?.length > 0 && (
+                    <span className="cr-lcard__wings" title="Wings used on this quiz (+1 point each)">🪽 Wings: {it.game.wings.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean).map((x) => projName(x, doc.students)).join(', ')}</span>
                   )}
                   {!it.moved && it.role !== 'attendance' && it.role !== 'reflection' && it.role !== 'extra' && (
                     <div className="cr-lcard__org" role="radiogroup" aria-label="Organisation form">
