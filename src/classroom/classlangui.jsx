@@ -1,6 +1,6 @@
 // Classroom language: a kifejezések kategóriánként kártyákon (angol + magyar, szint szerint szűrhető).
 // Diákoldalon lap, a tanárnál kivetíthető teljes képernyő, ahol a „Phrase of the week” (max. 3) kiválasztható.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FullScreen, Sheet } from './ui.jsx'
 import { Art } from './art.jsx'
@@ -96,17 +96,24 @@ export function ClassLanguageScreen({ potw, onToggle, onClose }) {
   )
 }
 
-// a kivetítő sarkában (játékok, időzítő, tábla fölött): a hét kifejezései, összecsukható
+// a kivetítő sarkában: csak egy kis ★ gomb – kattintásra előjön a hét kifejezése, 20 mp múlva magától elbújik
 export function PhraseCorner({ ids = [] }) {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const t = setTimeout(() => setOpen(false), 20000)
+    return () => clearTimeout(t)
+  }, [open])
   const week = ids.map((id) => langById[id]).filter(Boolean)
   if (!week.length) return null
   return (
-    <div className={`cr-pcorner${open ? '' : ' is-closed'}`}>
-      <button type="button" className="cr-pcorner__tag" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={open ? 'Hide' : 'Show the phrases of the week'}>★ {open ? 'Phrases of the week' : week.length}</button>
+    <div className={`cr-pcorner${open ? ' is-open' : ''}`}>
+      <button type="button" className="cr-pcorner__tag" onClick={() => setOpen((o) => !o)} aria-expanded={open} title={open ? 'Hide' : 'Show the phrases of the week'}>
+        {open ? '★ Phrases of the week' : '★'}
+      </button>
       <AnimatePresence>
         {open && (
-          <motion.ul initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
+          <motion.ul initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.95 }} onClick={() => setOpen(false)}>
             {week.map((x) => <li key={x.id}>{x.en}</li>)}
           </motion.ul>
         )}
