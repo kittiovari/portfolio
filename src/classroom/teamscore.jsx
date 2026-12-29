@@ -125,7 +125,7 @@ export function TurnBadge({ ts }) {
 export function TeamsSetup({ ts, n, turns = true }) {
   if (!ts.split || ts.stage === 'off') {
     return (
-      <div className="cr-cm__row">
+      <div className="cr-cm__row is-how">
         <span className="cr-cm__lbl">Teams</span>
         <button className="cr-cm__chip" onClick={ts.open}>＋ Make two teams for today</button>
         <span className="cr-ts__hint">optional – the winners get +½</span>
@@ -134,7 +134,7 @@ export function TeamsSetup({ ts, n, turns = true }) {
   }
   return (
     <>
-      <div className="cr-cm__row cr-ts__setup">
+      <div className="cr-cm__row cr-ts__setup is-how">
         <span className="cr-cm__lbl">Teams</span>
         {TEAMS.map(([name, color], t) => (
           <span key={name} className="cr-ts__mini" style={{ '--tc': color }}>
@@ -151,7 +151,7 @@ export function TeamsSetup({ ts, n, turns = true }) {
 // váltakozva / blokkokban – a beállításokhoz
 export function RhythmPick({ ts, n }) {
   return (
-    <div className="cr-cm__row">
+    <div className="cr-cm__row is-how">
       <span className="cr-cm__lbl">Turns</span>
       {[['alt', 'A – B – A – B (like tennis)'], ['block', n ? `${Math.ceil(n / 2)} for A, then ${Math.floor(n / 2)} for B` : 'Half for A, half for B']].map(([v, t]) => (
         <button key={v} className={`cr-cm__chip${ts.rhythm === v ? ' is-on' : ''}`} onClick={() => ts.setRhythm(v)}>{t}</button>

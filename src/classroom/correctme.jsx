@@ -5,7 +5,9 @@ import { useGameData } from './teamgame.jsx'
 import { TeamScore, TeamsSetup, TurnBadge, useCurrentUnit, useTeamScore } from './teamscore.jsx'
 import { diff } from './textdiff.js'
 import { useBurst } from './celebrate.jsx'
+import { Art } from './art.jsx'
 import './correctme.css'
+import './gamesetup.css'
 
 // Correct me: a nyelvtani mondatbankból egy mondat a kivetítőn – vagy helyes, vagy hibás.
 // Az osztály dönt (👍 / 👎, felállás…), aztán felfedés: a hibásnál a javított mondat, a javított szavak kiemelve.
@@ -77,8 +79,11 @@ export function CorrectMeTool({ doc, day, onClose, onWin }) {
     return (
       <FullScreen color="#1F5E54" onClose={onClose} className="cr-cm">
         <div className="cr-cm__setup">
-          <p className="cr-full__kicker">Correct me!</p>
-          <p className="cr-cm__lead">A sentence comes up. Is it right or wrong? With teams: Team A and Team B take turns. A good guess scores a point – and fixing a wrong sentence scores one more. A bad guess: the other team comes.</p>
+          <header className="cr-cm__head">
+            <span className="cr-tx__art"><Art name="grammar" className="cr-art" /></span>
+            <p className="cr-full__kicker">Correct me!</p>
+            <p className="cr-cm__lead">A sentence comes up. Is it right or wrong? With teams: Team A and Team B take turns. A good guess scores a point – and fixing a wrong sentence scores one more. A bad guess: the other team comes.</p>
+          </header>
           <div className="cr-cm__row">
             <span className="cr-cm__lbl">Unit</span>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit === u ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}

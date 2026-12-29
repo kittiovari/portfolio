@@ -10,6 +10,7 @@ import { Finale, useBurst } from './celebrate.jsx'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
 import './textgames.css'
+import './gamesetup.css'
 
 // Szöveges és csapatjátékok a kivetítőre (nyomtatás nélkül):
 // Gapped text, Sentence order, Dictogloss, Sentence race, Sentence auction, Verb tennis, Stress patterns, Chain story, 3-minute story.
@@ -92,13 +93,13 @@ function useVoice() {
 // a beállítóban: gépi hang vagy a tanár olvas; hang, sebesség, hangpróba
 function VoicePick({ v, sample }) {
   const [testing, setTesting] = useState(false)
-  if (!v.has) return <p className="cr-tx__none">No British voice on this computer – you read it aloud.</p>
+  if (!v.has) return <p className="cr-tx__none is-how">No British voice on this computer – you read it aloud.</p>
   const cur = v.list.find((x) => x.name === v.name) || v.list.find((x) => /female|libby|sonia|serena|kate/i.test(x.name)) || v.list[0]
   return (
     <>
-      <Chips label="Reader" items={[[true, '🔊 Browser voice'], [false, '🧑‍🏫 I’ll read it']]} on={v.on} set={(on) => v.set({ on })} />
+      <Chips label="Reader" how items={[[true, '🔊 Browser voice'], [false, '🧑‍🏫 I’ll read it']]} on={v.on} set={(on) => v.set({ on })} />
       {v.on && (
-        <div className="cr-cm__row">
+        <div className="cr-cm__row is-how">
           <span className="cr-cm__lbl">Voice</span>
           {v.list.length > 1
             ? <select className="cr-tx__select" value={cur?.name || ''} onChange={(e) => v.set({ name: e.target.value })}>{v.list.map((x) => <option key={x.name} value={x.name}>{x.name.replace(/^(Microsoft|Google) /, '').replace(/ Online \(Natural\)/, '')}</option>)}</select>
@@ -142,9 +143,9 @@ export function Clock({ left, total, size = 'md' }) {
 function useUnit(doc, day) {
   return useKept('unit', useCurrentUnit(doc, day))
 }
-export function Chips({ label, items, on, set, wide }) {
+export function Chips({ label, items, on, set, wide, how }) {
   return (
-    <div className={`cr-cm__row${wide ? ' cr-tx__wide' : ''}`}>
+    <div className={`cr-cm__row${wide ? ' cr-tx__wide' : ''}${how ? ' is-how' : ''}`}>
       {label && <span className="cr-cm__lbl">{label}</span>}
       {items.map(([v, t]) => <button key={String(v)} className={`cr-cm__chip${(Array.isArray(on) ? on.includes(v) : on === v) ? ' is-on' : ''}`} onClick={() => set(v)}>{t}</button>)}
     </div>
@@ -153,11 +154,11 @@ export function Chips({ label, items, on, set, wide }) {
 const unitItems = UNITS.map((u) => [u, u === 0 ? 'Intro' : String(u)])
 export function Head({ art, title, lead }) {
   return (
-    <>
+    <header className="cr-cm__head">
       <motion.span className="cr-tx__art" initial={{ scale: 0.5, rotate: -14 }} animate={{ scale: 1, rotate: -6 }} transition={{ type: 'spring', stiffness: 260, damping: 13 }}><Art name={art} className="cr-art" /></motion.span>
       <p className="cr-full__kicker">{title}</p>
       {lead && <p className="cr-cm__lead">{lead}</p>}
-    </>
+    </header>
   )
 }
 // a unit szövegei (leckénként 1–2 változat); ✓ jelzi, melyik volt már ezzel az osztállyal (és mikor)
