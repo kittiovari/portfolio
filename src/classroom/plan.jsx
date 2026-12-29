@@ -457,7 +457,9 @@ export function PlanEditorBody({ doc, update, cls, onClose, onBack, onOpenSettin
 }
 
 // Óraválasztó: egyedi gomb + lenyíló lista (a natív select helyett)
-export function LessonPicker({ value, options, nextKey, planned, onChange, doc = null }) {
+export function LessonPicker({ value, options: given, nextKey, planned, onChange, doc = null }) {
+  // időrendben (a kijelölt óra is a helyére kerül, nem a lista elejére), így a hónapok nem keverednek
+  const options = [...new Set(given)].sort()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
