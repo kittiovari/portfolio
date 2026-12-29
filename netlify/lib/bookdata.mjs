@@ -560,10 +560,22 @@ export const BOOK_DATA = {
 "text": "Today I'm wearing my favourite baggy jeans and a striped cardigan. I usually wear trainers, but today I'm wearing boots because it's raining. My best friend has curly hair and she always wears a colourful scarf. Our teacher looks very formal today – he's wearing a suit. Maybe he's going to a meeting after school."
 },
 {
+"l": "0.1",
+"title": "Message: How will I recognise you?",
+"v": 2,
+"text": "Hi Lena! I'm meeting you at the station tomorrow, so here's how to find me. I've got long dark hair and I usually wear it in a ponytail. Tomorrow I'm wearing a yellow raincoat and white trainers, and I'm carrying a big blue umbrella. My brother is coming too – he's tall, with short curly hair, and he's always wearing headphones. See you at 10!"
+},
+{
 "l": "0.2",
 "title": "Culture lovers",
 "v": 1,
 "text": "My aunt is a real culture lover. She has been to every art gallery in Budapest, and she has read hundreds of novels. Last year she saw a live concert in Vienna. I have never been to the opera, but I have watched lots of documentaries about famous painters. Have you ever seen street art in your town?"
+},
+{
+"l": "0.2",
+"title": "Survey: Have you ever…?",
+"v": 2,
+"text": "We asked 20 students in our class about culture. 15 of them have been to the cinema this month, but only 3 have ever been to an opera. Most of us have watched a documentary at school, and 12 people have read a novel in English. Nobody has visited the National Gallery yet, so we're going there on our next class trip!"
 },
 {
 "l": "0.3",
@@ -572,10 +584,22 @@ export const BOOK_DATA = {
 "text": "I live in an apartment building in the city, but my grandparents live in a small village. In the city there are office blocks, a railway station and a big bridge over the river. In the village there's a forest, a lake and a farm. The city is exciting, but the countryside is quiet and the air is fresh."
 },
 {
+"l": "0.3",
+"title": "A postcard from the countryside",
+"v": 2,
+"text": "Dear Grandma, We're staying in a small village near a lake. There's a farm next to our house, and the farmer has got a horse and some cows. The air is fresh and it's very quiet. There isn't a cinema or a shopping centre, but there's a forest with a river. I miss the city a little, but I love it here! Love, Dóra"
+},
+{
 "l": "0.4",
 "title": "Our high street fifty years ago",
 "v": 1,
 "text": "Fifty years ago, there was a baker's and a butcher's on our high street. There were no shopping centres, and people paid in cash. There wasn't any online shopping, of course! Today there are two cafés, a phone shop and a supermarket. My grandma says the shop windows were more interesting in the past."
+},
+{
+"l": "0.4",
+"title": "Interview with a shop owner",
+"v": 2,
+"text": "When I opened my shop in 1985, there were three bakeries on this street. There was a toy shop and a big bookshop, too. There weren't any phone shops, of course! People paid in cash and they knew each other's names. Today there are more cafés than shops. Some things are better now, but I miss the old high street."
 }
 ]
 },
@@ -1764,10 +1788,22 @@ export const BOOK_DATA = {
 "text": "Last Saturday we had a day out by the river. In the morning we went canoeing, and we saw lots of wildlife – ducks, fish and even a heron. After lunch we explored an old castle and looked round the exhibition. The views from the tower were spectacular. Don't forget suncream if you go – it was very sunny!"
 },
 {
+"l": "1.1",
+"title": "Advert: Lake Day Adventure",
+"v": 2,
+"text": "Looking for a fun day out? Join our Lake Day Adventure! In the morning, you can go kayaking or try paddleboarding. At lunchtime, have a picnic on the beach. In the afternoon, explore the old castle or walk to the waterfall – the views are amazing. Don't forget your swimsuit and suncream. Tickets are cheaper for students!"
+},
+{
 "l": "1.2",
 "title": "My worst holiday",
 "v": 1,
 "text": "Last summer we went camping, but everything went wrong. It rained for three days and our tent fell down. We didn't have dry clothes, and my brother lost his phone in the lake. On the fourth day the sun came out, we swam in the lake and ate pizza. In the end, it wasn't so bad!"
+},
+{
+"l": "1.2",
+"title": "A diary: my first day at secondary school",
+"v": 2,
+"text": "Dear Diary, Today was my first day at the new school. I woke up at six because I was nervous. I didn't eat much breakfast. I took the bus with my sister, but she didn't sit with me! At school I met my new classmates. We had seven lessons and I didn't understand everything in maths. In the afternoon I felt tired but happy."
 },
 {
 "l": "1.3",
@@ -1776,10 +1812,22 @@ export const BOOK_DATA = {
 "text": "A hundred years ago, most people couldn't afford a holiday abroad. Only rich families travelled to other countries. Ordinary people had less leisure time, and they usually stayed near home. Today, travelling is much cheaper. Many families escape the city every summer, and popular destinations are often full of tourists."
 },
 {
+"l": "1.3",
+"title": "Grandpa remembers",
+"v": 2,
+"text": "When I was young, we didn't fly anywhere. Every summer we took the train to Lake Balaton. We stayed in a small tent for two weeks and cooked on a fire. There weren't any mobile phones, so we wrote postcards to our friends. Holidays were simple, but we laughed a lot. Now my grandchildren fly to Spain for four days!"
+},
+{
 "l": "1.4",
 "title": "A day trip plan",
 "v": 1,
 "text": "8.15: The train departs from platform 3 – buy tickets in advance! 10.30: Arrival in the city. 11.00: Guided tour of the old town. 13.00: Lunch – make a reservation at the restaurant by the river. 15.00: Boat cruise. 18.20: Train home. If we're late, we'll miss the train!"
+},
+{
+"l": "1.4",
+"title": "My time-saving tips",
+"v": 2,
+"text": "Here are my best tips for a busy school trip. First, write your itinerary on your phone the night before. Second, check the departure times and arrive ten minutes early. Third, don't try to see everything – choose three places and enjoy them. Finally, leave some free time for food and rest. Then you won't feel stressed!"
 },
 {
 "l": "1.5",
@@ -1788,10 +1836,22 @@ export const BOOK_DATA = {
 "text": "Last summer we travelled to Croatia. First, we drove to the port, but there was a long queue and our ferry was delayed by an hour. The passengers waited patiently. Finally, we boarded the ship and crossed to the island. It wasn't the most convenient way to travel, but the trip was amazing."
 },
 {
+"l": "1.5",
+"title": "How I get to school",
+"v": 2,
+"text": "I live in a village, so getting to school is an adventure. First, I cycle to the station – it takes ten minutes. Then I catch the 7.15 train. In winter the train is sometimes delayed, so I take the bus instead. The bus is crowded, but it's cheap. On sunny days my dad gives me a lift. I'd love to have a scooter one day!"
+},
+{
 "l": "1.6",
 "title": "A quiz about famous travellers",
 "v": 1,
 "text": "Who travelled around the world in 72 days? Nellie Bly did. What did she take with her? Only one small bag! Who wrote the novel Around the World in Eighty Days? Jules Verne wrote it. Which country did Marco Polo visit? He visited China. Who helped him? The emperor's people helped him."
+},
+{
+"l": "1.6",
+"title": "Interview with a young traveller",
+"v": 2,
+"text": "Who taught you to travel alone? My aunt did – she took me to Italy when I was twelve. What did you see first? The Colosseum in Rome. What happened on your worst day? Someone stole my bag! Who helped you? A kind waiter helped me call my parents. What did you learn? That most people are friendly."
 },
 {
 "l": "1.7",
@@ -1800,16 +1860,34 @@ export const BOOK_DATA = {
 "text": "Every summer, teams drive old, small cars from London to Mongolia. The journey is about sixteen thousand kilometres. The drivers cross deserts and mountains, and there is no help on the way. Some cars break down, and the teams have to fix them themselves. Why do they do it? For the adventure – and for charity."
 },
 {
+"l": "1.7",
+"title": "Blog: Cycling to the sea",
+"v": 2,
+"text": "Last summer my brother and I cycled from Budapest to the Adriatic Sea. It took us twelve days. We slept in campsites and once in a farmer's barn. On the fifth day it rained all day and my bike broke down. A mechanic in a small town fixed it for free. When we finally saw the sea, we jumped in with our clothes on!"
+},
+{
 "l": "1.8",
 "title": "How was your weekend?",
 "v": 1,
 "text": "A: How was your weekend? B: It was great, thanks! I went to a festival with my cousins. A: Really? What was it like? B: The music was amazing, but it rained on Sunday. A: Oh no! What did you do? B: We danced in the rain! What about you? A: I just stayed at home and relaxed."
 },
 {
+"l": "1.8",
+"title": "Chat messages: Monday morning",
+"v": 2,
+"text": "Ana: Hey! How was your weekend? Marco: Not bad! I went to my cousin's birthday party. Ana: Oh really? Was it fun? Marco: Yes, we played games and ate too much cake. What about you? Ana: I just stayed at home and watched a series. Marco: Which one? Ana: A detective series. It was so exciting – I watched six episodes!"
+},
+{
 "l": "1.9",
 "title": "Visit the Fisherman's Bastion!",
 "v": 1,
 "text": "If you visit Budapest, you should go to the Fisherman's Bastion. It's a beautiful white building on Castle Hill with seven small towers. From the top, the view of the Danube and the Parliament is spectacular, especially at sunset. It's free in the evening. Don't miss it!"
+},
+{
+"l": "1.9",
+"title": "Review: the zoo",
+"v": 2,
+"text": "★★★★☆ I visited the city zoo with my family last Sunday. It's a huge, modern zoo near the city centre. The best part was the tropical house – it was warm and full of colourful birds. The baby elephant was really cute. However, the restaurant was expensive and crowded. Overall, it's a great place for a family day out."
 }
 ]
 },
@@ -2860,10 +2938,22 @@ export const BOOK_DATA = {
 "text": "In my family everyone helps with the housework. My dad cooks and cleans the cooker. My mum does the washing and irons the clothes. My sister lays the table and clears it after dinner. I take out the rubbish, water the plants and empty the dishwasher. On Saturdays we all tidy our rooms."
 },
 {
+"l": "2.1",
+"title": "The family rota",
+"v": 2,
+"text": "Here's our new family rota. Monday: Dad cooks, Emma lays the table. Tuesday: Mum does the shopping, Tom takes out the rubbish. Wednesday: everyone tidies their room. Thursday: Emma loads the dishwasher, Tom feeds the cat. Friday: pizza night – nobody cooks! Saturday: we all clean the house together. Sunday: rest day!"
+},
+{
 "l": "2.2",
 "title": "What were you doing?",
 "v": 1,
 "text": "At eight o'clock last night, my family was very busy. My mum was cooking dinner and my dad was washing the dishes. My little brother was playing a computer game. My sister wasn't doing her homework – she was chatting with her friends on her phone. And what was I doing? I was reading a book in bed."
+},
+{
+"l": "2.2",
+"title": "The moment the lights went out",
+"v": 2,
+"text": "At nine o'clock last night there was a power cut in our block. My dad was watching football, and my mum was talking to Grandma on the phone. My little sister was having a bath and she screamed! I was doing my homework on the computer, and I lost everything. Our neighbours were having a party, but suddenly it was very quiet."
 },
 {
 "l": "2.3",
@@ -2872,10 +2962,22 @@ export const BOOK_DATA = {
 "text": "Two years ago our street was a mess. There was rubbish everywhere and the pavements were broken. Then some neighbours decided to change things. They organised a clean-up day and planted trees. The local council repaired the potholes. Now the street is clean and green, and people stop to chat with each other."
 },
 {
+"l": "2.3",
+"title": "Letter to the local newspaper",
+"v": 2,
+"text": "Dear Editor, Last year the council turned the old car park in our street into a small park. Some people were angry because they lost their parking spaces. But now children play there after school, and older people sit on the benches and chat. The street is quieter and cleaner. I think it was a change for the better. Yours, a neighbour"
+},
+{
 "l": "2.4",
 "title": "A noisy neighbour",
 "v": 1,
 "text": "My new neighbour plays loud music every night. At first I was annoyed, then I was fed up. I was worried that he would be angry if I complained. Finally, I knocked on his door and explained the problem. He was embarrassed – he didn't know the walls were so thin! Now he turns the music down after ten."
+},
+{
+"l": "2.4",
+"title": "Five rules for good neighbours",
+"v": 2,
+"text": "1. Say hello when you meet your neighbours. 2. Keep the music down after ten o'clock. 3. Offer help – carry shopping or water plants when someone is on holiday. 4. If there's a problem, talk about it politely before you complain to anyone. 5. Don't forget to say thank you. Small things make people feel happy, not annoyed."
 },
 {
 "l": "2.5",
@@ -2884,10 +2986,22 @@ export const BOOK_DATA = {
 "text": "A yurt is a traditional round tent from Mongolia. It has a wooden frame covered with thick material. Inside, there's a wood stove in the middle and a chimney in the roof. The floor is covered with colourful rugs. Many yurts don't have electricity or running water. Life there is basic, but the yurt is warm and comfortable."
 },
 {
+"l": "2.5",
+"title": "A night in a cave house",
+"v": 2,
+"text": "In some parts of Hungary and Spain, people still live in cave houses. Last summer we stayed in one. The rooms are cut into the rock, so it's cool in summer and warm in winter. There aren't many windows, but the walls are painted white, so it's quite bright. The kitchen had an old wood stove. It was the most unusual home I've ever slept in!"
+},
+{
 "l": "2.6",
 "title": "An accident in the kitchen",
 "v": 1,
 "text": "I was making pancakes when the phone rang. While I was talking to my friend, the pan started to smoke. I ran back to the kitchen, but the pancake was already black. My dad came in when I was opening the window. We were laughing about it when the smoke alarm went off!"
+},
+{
+"l": "2.6",
+"title": "An embarrassing story",
+"v": 2,
+"text": "Last week I was walking to school when I saw my favourite singer. She was standing outside a café. I was so excited that I ran to her, but while I was running, I fell over a dog! Everyone was looking at me. The singer helped me up and laughed. While she was signing my notebook, the dog's owner was saying sorry again and again."
 },
 {
 "l": "2.7",
@@ -2896,16 +3010,34 @@ export const BOOK_DATA = {
 "text": "Our street has a neighbourhood app. People use it to find out what's going on in the area. Last month someone set up a group for parents, and another neighbour gave away an old sofa. The app brings together people who never talked before. Now I get on well with neighbours I didn't know."
 },
 {
+"l": "2.7",
+"title": "Post on a neighbourhood app",
+"v": 2,
+"text": "Hi neighbours! I'm moving out next week, so I'm giving away some things for free: a desk, a lamp and lots of books. If you want them, message me and pick them up on Saturday. Also, does anyone want to set up a book club in our street? I'd love to stay in touch with people here. I've really got on well with my neighbours!"
+},
+{
 "l": "2.8",
 "title": "Can you help me?",
 "v": 1,
 "text": "A: Excuse me, could you help me, please? B: Of course. What's the problem? A: Would you mind carrying this box to the third floor? It's very heavy. B: No problem. A: Thank you so much! Could you also open the door for me? B: Sure. Here you are."
 },
 {
+"l": "2.8",
+"title": "Messages to a neighbour",
+"v": 2,
+"text": "Hello Mrs Kovács, I'm sorry to bother you, but could you water our plants this weekend? We're going away on Friday. Would you mind keeping our key? We'll be back on Sunday evening. Thank you so much! Reply: Of course, no problem! Could you leave the key under the mat? Have a lovely trip!"
+},
+{
 "l": "2.9",
 "title": "A strange night",
 "v": 1,
 "text": "Last weekend something strange happened. I was sleeping when I heard a noise in the garden. First, I thought it was a burglar. I looked out of the window and saw two little eyes. After that, I went downstairs with a torch. Finally, I saw it – a hedgehog was eating our cat's food!"
+},
+{
+"l": "2.9",
+"title": "Forum: The day our dog escaped",
+"v": 2,
+"text": "Last Sunday something crazy happened. First of all, we were having lunch in the garden when our dog, Bobo, saw a cat. Then he jumped over the fence and ran down the street! After that, we looked for him for two hours. Later, a neighbour called us – Bobo was sleeping on her sofa! In the end, she gave him a biscuit and we took him home."
 }
 ]
 },

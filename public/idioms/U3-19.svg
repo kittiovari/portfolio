@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="At sunrise a small bird pulls a worm out of the grass; behind, the mascot is still asleep in bed by the window">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.rise{animation:rise 4s ease-out infinite alternate}@keyframes rise{0%{transform:translateY(30px)}100%{transform:translateY(-14px)}}
+.tug{transform-box:fill-box;transform-origin:20% 100%;animation:tug 1s ease-in-out infinite alternate}
+@keyframes tug{0%{transform:rotate(0)}100%{transform:rotate(-10deg) translateX(-4px)}}
+.zz{animation:zz 2s ease-in-out infinite}@keyframes zz{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-6px);opacity:1}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFE9D6"/>
+
+<g class="a rise"><circle cx="300" cy="200" r="40" fill="#FFB86B" stroke="#241422" stroke-width="2.6"/></g>
+<path d="M0 200C80 186 160 192 240 188C310 184 360 192 400 190V300H0Z" fill="#CFE3C3" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="20" y="40" width="150" height="130" rx="6" fill="#F3E6D2"/><rect x="34" y="54" width="122" height="102" rx="4" fill="#3B4270"/>
+<rect x="42" y="118" width="106" height="30" rx="6" fill="#9FD3E8"/>
+</g>
+<g transform="translate(46 74)"><g class="m " transform="translate(0 0) scale(0.62)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M43 78Q50 81 57 78" fill="none"/></g></g></g>
+<path d="M60 130C80 114 140 114 148 130V148H52Z" fill="#F7D774" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+<g class="a zz" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="16" fill="#FBF6EC"><text x="110" y="84">z</text><text x="122" y="72" font-size="12">z</text></g>
+<g transform="translate(250 200)"><g class="a tug" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 30C-10 18 -6 -4 16 -6C30 -8 40 4 38 18C36 32 22 38 0 30Z" fill="#9FD3E8"/><path d="M8 4C2 -4 4 -12 10 -12" fill="none"/>
+<path d="M36 10l14 4l-14 4z" fill="#FFD25A"/><circle cx="26" cy="8" r="2.6" fill="#241422"/>
+<path d="M14 22q8 6 14 0" fill="none"/><path d="M8 32l-2 8M18 33l0 8" />
+<path class="worm" d="M50 16C56 26 46 32 54 42C60 50 52 54 56 60" fill="none" stroke="#F28B82" stroke-width="5"/>
+</g></g>
+
+</g>
+</svg>

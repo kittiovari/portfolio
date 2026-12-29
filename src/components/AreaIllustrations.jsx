@@ -299,13 +299,14 @@ function UXArt(props) {
 // ── Nyelvoktatás profilválasztó: kör alakú ikonok (négyzetes vászon) ──
 const profileCommon = { ...common, viewBox: '0 0 120 120' }
 
-// NYEK9B: babszem-figura, aki két kézzel támasztja a pisai ferde tornyot, nehogy eldőljön
+// NYEK9B: babszem-figura, aki két kézzel támasztja a pisai ferde tornyot, nehogy eldőljön.
+// Animáció: a torony időnként rádől, a figura összenyomódik, izzad, majd visszatolja.
 function PisaArt(props) {
   return (
     <svg {...profileCommon} {...props}>
       <g strokeWidth="2.2">
         {/* a ferde torony (kissé dől a figura felé), emeletenként árkádokkal */}
-        <g className="a-lean">
+        <g className="p-tower">
           <g transform="rotate(14 30 108)">
             <path d="M19 108V36h22v72" />
             <path d="M17 36h26M18 48h24M18 60h24M18 72h24M18 84h24M18 96h24" />
@@ -315,19 +316,22 @@ function PisaArt(props) {
             <path d="M26 108v-7a4 4 0 0 1 8 0v7" />
           </g>
         </g>
-        {/* a figura */}
-        <path d={bean(78, 108, 42, 66)} />
-        {/* erőlködő arc: összeszorított szem, kidugott nyelv */}
-        <path d="M68 62l5 2-5 2M90 62l-5 2 5 2" />
-        <path d="M73 74q5 3 10 0" />
-        <path d="M76 75.5q2 4 4 0" />
-        {/* izzadságcsepp */}
-        <path d="M96 52c1.5 2.5 2.5 4 2.5 5a2.5 2.5 0 0 1-5 0c0-1 1-2.5 2.5-5z" opacity=".6" />
-        {/* két kéz a tornyon */}
-        <path d="M58 70C54 66 51 61 50 56" />
-        <circle cx="49.5" cy="53" r="3.4" />
-        <path d="M59 86C55 84 52 81 50 78" />
-        <circle cx="48" cy="76" r="3.4" />
+        {/* a figura: a torony súlya alatt összenyomódik, aztán visszatolja */}
+        <g className="p-push">
+          <path d={bean(78, 108, 42, 66)} />
+          {/* erőlködő arc: összeszorított szem, kidugott nyelv */}
+          <path d="M68 62l5 2-5 2M90 62l-5 2 5 2" />
+          <path d="M73 74q5 3 10 0" />
+          <path className="p-tongue" d="M76 75.5q2 4 4 0" />
+          {/* két kéz a tornyon */}
+          <path d="M58 70C54 66 51 61 50 56" />
+          <circle cx="49.5" cy="53" r="3.4" />
+          <path d="M59 86C55 84 52 81 50 78" />
+          <circle cx="48" cy="76" r="3.4" />
+        </g>
+        {/* izzadságcseppek: lecsöppennek, amikor a torony a legnehezebb */}
+        <path className="p-drop" d="M96 52c1.5 2.5 2.5 4 2.5 5a2.5 2.5 0 0 1-5 0c0-1 1-2.5 2.5-5z" opacity=".6" />
+        <path className="p-drop p-drop--2" d="M101 44c1.2 2 2 3.2 2 4a2 2 0 0 1-4 0c0-.8.8-2 2-4z" opacity=".5" />
         {/* talaj */}
         <path d="M8 110h104" opacity=".5" />
       </g>
@@ -335,64 +339,79 @@ function PisaArt(props) {
   )
 }
 
-// NYEK9D: sportos babszem-figura fejpánttal – egyik kezével győzelmesen a magasba öklöz, a másikkal kosárlabdát pattint
+// NYEK9D: sportos babszem-figura fejpánttal – pattogtatja a kosárlabdát, időnként győzelmesen ökölbe szorított kézzel felugrik
 function SportyArt(props) {
   return (
     <svg {...profileCommon} {...props}>
       <g strokeWidth="2.2">
-        <path d={bean(60, 104, 50, 72)} />
-        {/* fejpánt, hátul lobogó két szárral */}
-        <path d="M37 45C49 40 71 40 83 45" />
-        <path d="M36.5 51C49 46 71 46 83.5 51" />
-        <g className="a-sway">
-          <path d="M84 47l10-5M84 49l9 4" />
+        <g className="s-hop">
+          <path d={bean(60, 104, 50, 72)} />
+          {/* fejpánt, hátul lobogó két szárral */}
+          <path d="M37 45C49 40 71 40 83 45" />
+          <path d="M36.5 51C49 46 71 46 83.5 51" />
+          <g className="s-tails">
+            <path d="M84 47l10-5M84 49l9 4" />
+          </g>
+          {/* lelkes arc, pislog */}
+          <g className="x-blink">
+            <circle cx="52" cy="59" r="2" {...dot} />
+            <circle cx="68" cy="59" r="2" {...dot} />
+          </g>
+          <path d="M51 67q9 8 18 0" />
+          <path d="M43 64q2.5 2 5 0M72 64q2.5 2 5 0" opacity=".5" />
+          {/* magasba öklöző kar */}
+          <g className="s-fist">
+            <path d="M84 74C92 66 96 54 96 42" />
+            <circle cx="96.5" cy="38" r="4" />
+          </g>
+          {/* pattintó kar */}
+          <g className="s-arm">
+            <path d="M36 76C30 81 27 86 26 90" />
+          </g>
         </g>
-        {/* lelkes arc */}
-        <circle cx="52" cy="59" r="2" {...dot} />
-        <circle cx="68" cy="59" r="2" {...dot} />
-        <path d="M51 67q9 8 18 0" />
-        <path d="M43 64q2.5 2 5 0M72 64q2.5 2 5 0" opacity=".5" />
-        {/* magasba öklöző kar */}
-        <g className="a-raise">
-          <path d="M84 74C92 66 96 54 96 42" />
-          <circle cx="96.5" cy="38" r="4" />
-        </g>
-        {/* pattintó kar és kosárlabda */}
-        <path d="M36 76C30 81 27 86 26 90" />
-        <g className="a-fan">
+        {/* kosárlabda: le-fel pattog, alul kicsit belapul */}
+        <g className="s-ball">
           <circle cx="22" cy="100" r="9" />
           <path d="M13 100h18M22 91v18" opacity=".7" />
           <path d="M15.5 93.5c4 4 4 9 0 13M28.5 93.5c-4 4-4 9 0 13" opacity=".7" />
         </g>
-        <path d="M8 88l-3-3M10 84l-1.5-4" opacity=".55" />
+        <path className="s-whoosh" d="M8 88l-3-3M10 84l-1.5-4" opacity=".55" />
       </g>
     </svg>
   )
 }
 
-// Tanári profil: szemüveges babszem-figura, pálcával a táblára mutat
+// Tanári profil: szemüveges babszem-figura, pálcával a táblára kopog – a táblán sorra megjelennek a sorok
 function TeacherArt(props) {
   return (
     <svg {...profileCommon} {...props}>
       <g strokeWidth="2.2">
         {/* tábla */}
         <rect x="8" y="24" width="46" height="34" rx="3" />
-        <path d="M15 34h20M15 42h28M15 50h14" opacity=".55" />
+        <path className="t-line" d="M15 34h20" opacity=".55" />
+        <path className="t-line t-line--2" d="M15 42h28" opacity=".55" />
+        <path className="t-line t-line--3" d="M15 50h14" opacity=".55" />
         <path d="M20 58l-4 10M42 58l4 10" opacity=".7" />
         {/* figura */}
-        <path d={bean(80, 104, 44, 64)} />
-        <circle cx="72" cy="60" r="5" />
-        <circle cx="88" cy="60" r="5" />
-        <path d="M77 60h6" />
-        <circle cx="72" cy="60.5" r="1.4" {...dot} />
-        <circle cx="88" cy="60.5" r="1.4" {...dot} />
-        <path d="M74 72q6 5 12 0" />
-        {/* mutatópálca – hoverre/kijelölve „magyaráz” */}
-        <g className="a-raise">
+        <g className="t-nod">
+          <path d={bean(80, 104, 44, 64)} />
+          <g className="t-brows"><path d="M68 51.5q4-2 8 0M84 51.5q4-2 8 0" /></g>
+          <circle cx="72" cy="60" r="5" />
+          <circle cx="88" cy="60" r="5" />
+          <path d="M77 60h6" />
+          <g className="x-blink">
+            <circle cx="72" cy="60.5" r="1.4" {...dot} />
+            <circle cx="88" cy="60.5" r="1.4" {...dot} />
+          </g>
+          <path d="M74 72q6 5 12 0" />
+          <path d="M100 82c4 4 4 9 1 13" />
+        </g>
+        {/* mutatópálca: kopog a táblán */}
+        <g className="t-tap">
           <path d="M60 84C54 80 52 75 51 70" />
           <path d="M51 70L36 50" strokeWidth="2.6" />
         </g>
-        <path d="M100 82c4 4 4 9 1 13" />
+        <path className="t-knock" d="M30 44l-4-3M31 49h-5M30 54l-4 3" opacity=".6" />
       </g>
     </svg>
   )

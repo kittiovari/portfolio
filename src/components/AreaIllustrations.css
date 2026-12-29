@@ -159,8 +159,113 @@
   [class*=' a-'] { animation: none !important; }
 }
 
-/* NYEK9B: a ferde torony kijelöléskor billeg – a figura épp megtartja */
-.a-lean { transform-origin: 30px 108px; transform-box: view-box; }
-:is(.pw-profile:hover, .pw-profile:focus-visible, .pw-profile--active, .area:hover, .pw-art) .a-lean { animation: a-lean 1.4s ease-in-out infinite alternate; }
-@keyframes a-lean { from { transform: rotate(0deg); } to { transform: rotate(4deg); } }
-@media (prefers-reduced-motion: reduce) { .a-lean { animation: none !important; } }
+
+/* ════════════════════════════════════════════
+   Csoportválasztó körök (NYEK9B · NYEK9D · Teacher): kis vicces, folyton futó jelenetek,
+   szünetekkel és egymáshoz képest eltolva; kijelölve / hoverre gyorsabban pörögnek.
+   ════════════════════════════════════════════ */
+.pw-profile svg [class^='p-'], .pw-profile svg [class^='s-'], .pw-profile svg [class^='t-'], .pw-profile svg [class^='x-'],
+.pw-profile svg [class*=' p-'], .pw-profile svg [class*=' t-'] { transform-box: view-box; }
+
+/* NYEK9B – a torony rádől, a figura összenyomódik és visszatolja */
+.pw-profile .p-tower { transform-origin: 30px 108px; animation: p-tower 3.6s ease-in-out infinite; }
+.pw-profile .p-push { transform-origin: 78px 108px; animation: p-push 3.6s ease-in-out infinite; }
+.pw-profile .p-tongue { transform-origin: 78px 75px; animation: p-tongue 3.6s ease-in-out infinite; }
+.pw-profile .p-drop { opacity: 0; animation: p-drop 3.6s ease-in infinite; }
+.pw-profile .p-drop--2 { animation-delay: 0.25s; }
+@keyframes p-tower {
+  0%, 15% { transform: rotate(0deg); }
+  38%, 50% { transform: rotate(9deg); }
+  62% { transform: rotate(-3deg); }
+  72% { transform: rotate(1.5deg); }
+  80%, 100% { transform: rotate(0deg); }
+}
+@keyframes p-push {
+  0%, 15% { transform: translateX(0) scale(1, 1); }
+  38%, 50% { transform: translateX(3px) scale(1.06, 0.9); }
+  62% { transform: translateX(-3px) scale(0.97, 1.05); }
+  72% { transform: translateX(0) scale(1.01, 0.99); }
+  80%, 100% { transform: translateX(0) scale(1, 1); }
+}
+@keyframes p-tongue {
+  0%, 30% { transform: scaleY(1); }
+  42%, 50% { transform: scaleY(1.7); }
+  62%, 100% { transform: scaleY(1); }
+}
+@keyframes p-drop {
+  0%, 36% { opacity: 0; transform: translateY(0); }
+  42% { opacity: 0.7; transform: translateY(0); }
+  62% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 0; transform: translateY(16px); }
+}
+
+/* NYEK9D – labdapattogtatás, időnként öröm-ugrás öklözéssel */
+.pw-profile .s-ball { transform-origin: 22px 109px; animation: s-ball 0.6s cubic-bezier(0.5, 0, 0.5, 1) infinite; animation-delay: 0.4s; }
+.pw-profile .s-arm { transform-origin: 36px 76px; animation: s-arm 0.6s cubic-bezier(0.5, 0, 0.5, 1) infinite; animation-delay: 0.4s; }
+.pw-profile .s-hop { transform-origin: 60px 104px; animation: s-hop 4.2s ease-in-out infinite; animation-delay: 0.4s; }
+.pw-profile .s-fist { transform-origin: 84px 74px; animation: s-fist 4.2s ease-in-out infinite; animation-delay: 0.4s; }
+.pw-profile .s-tails { transform-origin: 84px 48px; animation: s-tails 0.5s ease-in-out infinite alternate; }
+.pw-profile .s-whoosh { animation: s-whoosh 0.6s ease-in-out infinite; animation-delay: 0.4s; }
+@keyframes s-ball {
+  0%, 100% { transform: translateY(-10px) scale(1, 1); }
+  45% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(1px) scale(1.15, 0.82); }
+  58% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes s-arm {
+  0%, 100% { transform: rotate(-8deg); }
+  45% { transform: rotate(10deg); }
+}
+@keyframes s-hop {
+  0%, 70% { transform: translateY(0) scale(1, 1); }
+  74% { transform: translateY(2px) scale(1.05, 0.93); }
+  82% { transform: translateY(-9px) scale(0.97, 1.04); }
+  90% { transform: translateY(0) scale(1.04, 0.95); }
+  95%, 100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes s-fist {
+  0%, 72% { transform: rotate(0deg); }
+  80% { transform: rotate(-14deg); }
+  84% { transform: rotate(6deg); }
+  88% { transform: rotate(-10deg); }
+  96%, 100% { transform: rotate(0deg); }
+}
+@keyframes s-tails { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+@keyframes s-whoosh { 0%, 100% { opacity: 0; } 45%, 55% { opacity: 0.6; } }
+
+/* Teacher – kopp-kopp a táblán, sorra felíródnak a sorok, a szemöldök felszalad */
+.pw-profile .t-tap { transform-origin: 60px 84px; animation: t-tap 4s ease-in-out infinite; animation-delay: 0.8s; }
+.pw-profile .t-knock { opacity: 0; animation: t-knock 4s ease-out infinite; animation-delay: 0.8s; }
+.pw-profile .t-line { stroke-dasharray: 30; stroke-dashoffset: 30; animation: t-line 4s ease-out infinite; animation-delay: 0.8s; }
+.pw-profile .t-line--2 { animation-name: t-line2; }
+.pw-profile .t-line--3 { animation-name: t-line3; }
+.pw-profile .t-brows { animation: t-brows 4s ease-in-out infinite; animation-delay: 0.8s; }
+.pw-profile .t-nod { transform-origin: 80px 104px; animation: t-nod 4s ease-in-out infinite; animation-delay: 0.8s; }
+@keyframes t-tap {
+  0%, 8% { transform: rotate(0deg); }
+  12% { transform: rotate(-7deg); } 16% { transform: rotate(1deg); }
+  20% { transform: rotate(-7deg); } 24% { transform: rotate(1deg); }
+  28% { transform: rotate(-7deg); } 32%, 100% { transform: rotate(0deg); }
+}
+@keyframes t-knock { 0%, 10% { opacity: 0; } 12%, 30% { opacity: 0.7; } 34%, 100% { opacity: 0; } }
+@keyframes t-line { 0%, 34% { stroke-dashoffset: 30; } 46%, 88% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 30; } }
+@keyframes t-line2 { 0%, 44% { stroke-dashoffset: 30; } 56%, 88% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 30; } }
+@keyframes t-line3 { 0%, 54% { stroke-dashoffset: 30; } 66%, 88% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 30; } }
+@keyframes t-brows { 0%, 64% { transform: translateY(0); } 68%, 76% { transform: translateY(-3px); } 80%, 100% { transform: translateY(0); } }
+@keyframes t-nod { 0%, 64% { transform: rotate(0deg); } 70% { transform: rotate(-3deg); } 76% { transform: rotate(2deg); } 82%, 100% { transform: rotate(0deg); } }
+
+/* pislogás (NYEK9D, Teacher) */
+.pw-profile .x-blink { transform-origin: 0 60px; animation: x-blink 3.4s infinite; }
+.pw-profile .pw-profile__circle--teacher .x-blink { animation-delay: 1.7s; }
+@keyframes x-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+/* kijelölve / hoverre pörgősebb */
+:is(.pw-profile:hover, .pw-profile:focus-visible, .pw-profile--active) :is(.p-tower, .p-push, .p-tongue, .p-drop) { animation-duration: 2.4s; }
+:is(.pw-profile:hover, .pw-profile:focus-visible, .pw-profile--active) :is(.s-ball, .s-arm, .s-whoosh) { animation-duration: 0.45s; }
+:is(.pw-profile:hover, .pw-profile:focus-visible, .pw-profile--active) :is(.s-hop, .s-fist) { animation-duration: 2.6s; }
+:is(.pw-profile:hover, .pw-profile:focus-visible, .pw-profile--active) :is(.t-tap, .t-knock, .t-line, .t-brows, .t-nod) { animation-duration: 2.8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-profile [class^='p-'], .pw-profile [class*=' p-'], .pw-profile [class^='s-'], .pw-profile [class^='t-'], .pw-profile [class*=' t-'], .pw-profile .x-blink { animation: none !important; opacity: 1; stroke-dashoffset: 0; }
+  .pw-profile .p-drop, .pw-profile .t-knock, .pw-profile .s-whoosh { opacity: 0 !important; }
+}

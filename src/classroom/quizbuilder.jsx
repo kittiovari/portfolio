@@ -8,6 +8,7 @@ import { isAbsent, projName, sortStudents } from './model.js'
 import { fixEvent, trackFor, trackOf, trackOpts } from './track.js'
 import { usePrep } from './prep.jsx'
 import { MIN_ITEMS, TYPES, mixQuiz, poolOf } from './quiz.js'
+import { WORD_SRC, srcWords } from './wordsource.js'
 import './quizbuilder.css'
 
 // Quiz builder – röpdolgozat a kivetítőre: téma → Vocabulary quiz / Grammar quick test → 10 / 15 / 20 tétel → Project.
@@ -32,7 +33,8 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
   const [printing, setPrinting] = useState(false)
 
   const mine = (units || []).filter((u) => sel.units.includes(u.n))
-  const lessons = [...new Set(mine.flatMap((u) => (kind === 'Grammar' ? u.grammar.map((g) => g.l) : u.words.map((w) => w.l))))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+  const lessons = [...new Set(mine.flatMap((u) => (kind === 'Grammar' ? u.grammar.map((g) => g.l) : srcWords(u.words, u.ext, sel.src || 'book').map((w) => w.l))))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+  const sets = [...new Set(mine.flatMap((u) => srcWords(u.words, u.ext, sel.src || 'book').map((w) => w.set).filter(Boolean)))]
   const points = [...new Set(mine.flatMap((u) => u.grammar.filter((g) => !sel.off.includes(g.l)).map((g) => g.pt)))]
   const pool = useMemo(() => (units ? poolOf(units, sel, irregular) : null), [units, sel, irregular])
   const usable = TYPES.filter((t) => t.group === kind && (pool?.[t.id] || []).length >= MIN_ITEMS)
@@ -49,7 +51,7 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
   if (quiz) return <ProjectView doc={doc} update={update} lessonKey={lessonKey} quiz={quiz} mins={mins} onPrint={() => setPrinting(true)} onNew={go} onClose={() => setQuiz(null)} />
 
   return (
-    <Sheet title="Quiz builder" color="#3B4A7A" wide onClose={onClose} className="cr-qb">
+    <Sheet title="Quiz builder" color="#3B4A7A" icon={<span className="cr-herotile"><Art name="quiz" className="cr-art" /></span>} wide onClose={onClose} className="cr-qb">
       {!units && <p className="cr-muted">Loading the book data…</p>}
       {units && (
         <div className="cr-qb__flow">
@@ -58,7 +60,7 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
             <div className="cr-qb__units">
               {units.map((u) => (
                 <button key={u.n} className={sel.units.includes(u.n) ? 'is-on' : ''} onClick={() => setSel((s) => ({ ...s, units: toggle(s.units, u.n).sort() }))}>
-                  <b>{u.n || 'Intro'}</b><small>{u.title}</small>
+                  <b>{u.n || '★'}</b><small>{u.title}</small>
                 </button>
               ))}
             </div>
@@ -67,6 +69,13 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
                 <span>Lessons</span>
                 {lessons.map((l) => <button key={l} className={sel.off.includes(l) ? '' : 'is-on'} onClick={() => setSel((s) => ({ ...s, off: toggle(s.off, l) }))}>{l}</button>)}
                 {kind === 'Vocabulary' && <button className={sel.booster ? 'is-on' : ''} onClick={() => setSel((s) => ({ ...s, booster: !s.booster }))}>+ booster</button>}
+              </div>
+            )}
+            {kind === 'Vocabulary' && sel.units.length > 0 && (
+              <div className="cr-qb__chips">
+                <span>Words</span>
+                {WORD_SRC.map(([v, t]) => <button key={v} className={(sel.src || 'book') === v ? 'is-on' : ''} onClick={() => setSel((s) => ({ ...s, src: v }))}>{t}</button>)}
+                {sets.map((x) => <button key={x} className={sel.set === x ? 'is-on' : ''} onClick={() => setSel((s) => ({ ...s, set: s.set === x ? null : x }))} title="Only the words of this set">★ {x}</button>)}
               </div>
             )}
             {kind === 'Grammar' && sel.units.length > 0 && (

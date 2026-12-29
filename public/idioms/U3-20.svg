@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student stands on a podium flexing; a heart with a smile floats next to them">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.heart{transform-box:fill-box;transform-origin:50% 50%;animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+.flex .body{transform-box:fill-box;transform-origin:50% 100%;animation:fx 1.2s ease-in-out infinite}
+@keyframes fx{0%,100%{transform:scale(1)}50%{transform:scale(1.04,.98)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF0F0"/>
+
+<rect x="0" y="250" width="400" height="50" fill="#F3D9E3"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="110" y="190" width="100" height="60" rx="4" fill="#FFD25A"/><rect x="30" y="214" width="80" height="36" rx="4" fill="#E6E6EE"/><rect x="210" y="224" width="80" height="26" rx="4" fill="#F2A283"/>
+<text x="160" y="232" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="26" fill="#241422" stroke="none">1</text></g>
+<g class="stu" data-slot="1"><g class="m flex" transform="translate(104 78) scale(1.05)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#C3E6B5"/><path d="M55 100v5h9v-5" fill="#C3E6B5"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#C3E6B5"/><path d="M18 80C6 80 2 70 6 60C10 56 14 58 14 62"/><path d="M82 80C94 80 98 70 94 60C90 56 86 58 86 62"/><path d="M24 42C24 23 76 23 76 42Z" fill="#6E9CCB"/><path d="M70 42H88" stroke-width="4.4"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<g transform="translate(270 80)"><g class="a heart" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M40 70C10 50 0 32 4 18C8 4 28 0 40 16C52 0 72 4 76 18C80 32 70 50 40 70Z" fill="#F28B82"/>
+<circle cx="30" cy="30" r="3" fill="#241422"/><circle cx="50" cy="30" r="3" fill="#241422"/><path d="M32 40q8 7 16 0" fill="none"/>
+</g></g>
+
+</g>
+</svg>

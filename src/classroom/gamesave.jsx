@@ -8,14 +8,24 @@ import './gamesave.css'
 // A játékok a megőrzendő állapotukat useKept-tel tartják (mint a useState), a provider ebből készít pillanatképet.
 const Ctx = createContext(null)
 
-export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, tool, mode, label, children }) {
+export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, tool, mode, label, onBack, backLabel = 'Games', children }) {
   const bag = useRef({})
   const value = useRef(null)
   if (!value.current) value.current = { bag, saved }
   return (
     <Ctx.Provider value={value.current}>
       {children}
-      {doc && update && lessonKey && <SaveButton doc={doc} update={update} lessonKey={lessonKey} itemId={itemId} tool={tool} mode={mode} label={label} bag={bag} />}
+      {(onBack || (doc && update && lessonKey)) && (
+        <div className="cr-gsave">
+          {onBack && (
+            <button type="button" className="cr-gsave__btn cr-gsave__back" onClick={onBack} title="Back to the games of this skill">
+              <svg viewBox="0 0 24 24" aria-hidden><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {backLabel}
+            </button>
+          )}
+          {doc && update && lessonKey && <SaveButton doc={doc} update={update} lessonKey={lessonKey} itemId={itemId} tool={tool} mode={mode} label={label} bag={bag} />}
+        </div>
+      )}
     </Ctx.Provider>
   )
 }
@@ -67,7 +77,7 @@ function SaveButton({ doc, update, lessonKey, itemId, tool, mode, label, bag }) 
     setTimeout(() => setDone(''), 2600)
   }
   return createPortal(
-    <div className="cr-gsave">
+    <div className="cr-gsave__save">
       <button type="button" className="cr-gsave__btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} title="Save this game – settings and content – to the lesson plan">
         <svg viewBox="0 0 24 24" aria-hidden><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M8 3v5h7V3M8 21v-6h8v6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
         Save to plan

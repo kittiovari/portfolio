@@ -17,6 +17,7 @@ import { MyJourney, MyCollection } from './mytrack.jsx'
 import { themeOf as trackTheme, emptyTrack } from './track.js'
 import TrackRules from './trackrules.jsx'
 import { UnitBar } from './unitbar.jsx'
+import { ClassLanguageSheet, PhraseWeek } from './classlangui.jsx'
 import { UpNext, NearRace, LessonLog, TestResults, FreeHwIcon, skillSummary } from './studenthome.jsx'
 import { skillOf } from './results.js'
 import './Classroom.css'
@@ -202,6 +203,7 @@ export default function ClassBoard({ cls, onSignedIn }) {
     ...(extrasOpen.length ? [{ id: 'extra', icon: <Art name="extra_hw" className="cr-art" />, label: `Extra work${extrasOpen.length > 1 ? ` · ${extrasOpen.length}` : ''}`, sub: myExtras.some(notDone) ? 'one just for you' : goalExtras.some((x) => notDone(x)) ? `${goalExtras.filter(notDone).length} for your next goal` : extrasOpen[0].item.aim || 'open', onClick: () => setSheet('extras') }] : []),
     ...(!extrasOpen.length ? [{ id: 'extra0', tone: 'empty', icon: <Art name="extra_hw" className="cr-art" />, label: 'Extra work', sub: 'new tasks coming soon' }] : []),
     ...(latest ? [{ id: 'lesson', icon: <Icon.list />, label: 'Last lesson', sub: `${fmtDate(latest.key.slice(0, 10))}${latest.title ? ` · ${latest.title}` : ''}`, onClick: () => { setLessonKey(null); setSheet('lesson') } }] : []),
+    { id: 'lang', icon: <Art name="speaking" className="cr-art" />, label: 'Classroom language', sub: 'say it in English', onClick: () => setSheet('lang') },
     ...(data.quizlet ? [{ id: 'quizlet', icon: <Art name="quizlet" className="cr-art" />, label: 'Quizlet', sub: data.quizlet.lastSetTitle || 'word sets', onClick: () => setSheet('quizlet') }] : []),
   ]
 
@@ -218,6 +220,7 @@ export default function ClassBoard({ cls, onSignedIn }) {
 
       {data.unitNow && <UnitBar unit={data.unitNow} info={data.unitNow.info} current={String(latest?.title || '').match(/\b(\d{1,2}\.\d{1,2})\b/)?.[1] || ''} />}
       <UpNext items={items} />
+      <PhraseWeek ids={data.potw || []} onMore={() => setSheet('lang')} />
       <NearRace st={st} avatar={myAvatar} metro={metro} onRules={() => setRules(true)} />
 
       <div className="cr-sh__details">
@@ -237,6 +240,7 @@ export default function ClassBoard({ cls, onSignedIn }) {
 
       <SeasonScene />
 
+      {sheet === 'lang' && <ClassLanguageSheet potw={data.potw || []} onClose={() => setSheet(null)} />}
       {sheet === 'free' && (
         <Sheet title="Free homework" onClose={() => setSheet(null)}>
           <p className="cr-muted">You got it with a 2nd or 3rd yellow card. It earns nothing – but if it is not done, that is another yellow card.</p>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="An envelope with wings speeds across the screen past phones and houses; the mascot runs after it">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.env{animation:zoom 2.6s ease-in infinite}
+@keyframes zoom{0%{transform:translate(120px,100px)}100%{transform:translate(460px,60px)}}
+.wing{transform-box:fill-box;transform-origin:100% 100%;animation:flap .25s ease-in-out infinite alternate}
+@keyframes flap{0%{transform:scaleY(1)}100%{transform:scaleY(.4)}}
+.runner{transform-box:fill-box;animation:run .35s ease-in-out infinite alternate}
+@keyframes run{0%{transform:translateY(0)}100%{transform:translateY(-6px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EAF3FB"/>
+
+<rect x="0" y="236" width="400" height="64" fill="#B8BEC9"/><path d="M0 236H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round">
+<rect x="250" y="160" width="60" height="76" fill="#F7D774"/><path d="M244 162L280 132L316 162Z" fill="#D9675F"/><rect x="330" y="176" width="54" height="60" fill="#9FD3E8"/><path d="M324 178L357 150L390 178Z" fill="#D9675F"/>
+<rect x="196" y="186" width="30" height="50" rx="6" fill="#3A2B38"/><rect x="200" y="192" width="22" height="34" rx="3" fill="#BFE7FA"/>
+</g>
+<g class="a env"><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round">
+<path class="wing" d="M24 -2C10 -26 -14 -28 -20 -16C-8 -14 4 -8 14 0Z" fill="#fff"/>
+<rect x="0" y="0" width="56" height="38" rx="4" fill="#FBF6EC"/><path d="M0 2L28 22L56 2" fill="none"/>
+<text x="28" y="34" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="12" fill="#D9675F" stroke="none">!</text>
+</g><g stroke="#241422" stroke-width="2.6" stroke-linecap="round"><path d="M-14 16h-26M-10 28h-20"/></g></g>
+<g class="a runner"><g class="m " transform="translate(20 140) scale(0.95)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C8 84 6 90 10 96"/><path d="M82 76C92 70 98 66 104 60"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="43.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="63.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><ellipse cx="50" cy="80" rx="9" ry="8" fill="#241422"/><path d="M44 84q6 -4 12 0" fill="#F08A9B" stroke="none"/></g></g></g>
+
+</g>
+</svg>

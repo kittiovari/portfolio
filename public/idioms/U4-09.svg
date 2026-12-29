@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot in a shirt and tie with red cheeks; steam rises from its collar">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.fume{transform-box:fill-box;animation:sh .5s ease-in-out infinite alternate}
+@keyframes sh{0%{transform:translateX(-1px)}100%{transform:translateX(1px)}}
+.steam circle{transform-box:fill-box;transform-origin:50% 50%;animation:up 2s ease-out infinite;opacity:0}
+.q2{animation-delay:-.5s!important}.q3{animation-delay:-1s!important}.q4{animation-delay:-1.5s!important}
+@keyframes up{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translateY(-60px) scale(1.4);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF0E8"/>
+
+<rect x="0" y="246" width="400" height="54" fill="#F3D9CF"/><path d="M0 246H400" stroke="#241422" stroke-width="2.6"/>
+<g class="a fume"><g class="m " transform="translate(120 92) scale(1.5)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="7" fill="#F08A9B" stroke="none" opacity=".85"/><circle cx="69" cy="73" r="7" fill="#F08A9B" stroke="none" opacity=".85"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.9" cy="58.8" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.9" cy="58.8" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M43 78H57" fill="none"/><path d="M26 82L40 90L50 84L60 90L74 82L70 96H30Z" fill="#fff" stroke-width="2.2"/><path d="M46 88l4 4l4 -4l-1 4l3 14l-6 6l-6 -6l3 -14z" fill="#F28B82" stroke-width="2"/><path d="M32 48l12 4M68 48l-12 4" stroke-width="2.6"/></g></g></g>
+<g class="a steam" fill="#fff" stroke="#241422" stroke-width="2"><circle class="q1" cx="172" cy="212" r="8"/><circle class="q2" cx="228" cy="212" r="8"/><circle class="q3" cx="166" cy="200" r="5"/><circle class="q4" cx="234" cy="200" r="5"/></g>
+
+</g>
+</svg>

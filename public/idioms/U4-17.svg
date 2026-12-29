@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student cycles to school; the picture is half rainy, half sunny">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.wh{transform-box:fill-box;transform-origin:50% 50%;animation:rot 1.4s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.rain path{animation:rn 1s linear infinite;opacity:0}.r1{animation-delay:.33s!important}.r2{animation-delay:.66s!important}
+@keyframes rn{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+.rays{transform-box:fill-box;transform-origin:50% 50%;animation:spin 10s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF4D6"/>
+
+<rect x="0" y="0" width="200" height="300" fill="#C9D3E2"/>
+<path d="M20 50C6 50 4 30 20 28C20 12 44 8 52 20C60 4 90 8 92 24C106 18 120 30 114 44C112 50 26 52 20 50Z" fill="#8A93A6" stroke="#241422" stroke-width="2.4"/>
+<g class="a rain" stroke="#6E9CCB" stroke-width="3" stroke-linecap="round"><path class="r0" d="M30 70v10"/><path class="r1" d="M60 80v10"/><path class="r2" d="M90 66v10"/><path class="r0" d="M120 84v10"/><path class="r1" d="M150 70v10"/><path class="r2" d="M44 120v10"/><path class="r0" d="M100 124v10"/><path class="r1" d="M140 130v10"/><path class="r2" d="M170 110v10"/></g>
+<circle cx="320" cy="64" r="26" fill="#FFD25A" stroke="#241422" stroke-width="2.6"/><g class="a rays" stroke="#E0B33A" stroke-width="3" stroke-linecap="round"><path d="M320 24v-8M320 112v-8M280 64h-8M368 64h-8M292 36l-6-6M348 92l6 6M348 36l6-6M292 92l-6 6"/></g>
+<path d="M200 0V300" stroke="#241422" stroke-width="2" stroke-dasharray="6 8" opacity=".4"/>
+<rect x="0" y="248" width="400" height="52" fill="#B8BEC9"/><path d="M0 248H400" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(140 222)"><g class="a wh"><circle r="26" fill="none" stroke="#241422" stroke-width="3"/><path d="M-26 0H26M0 -26V26M-18 -18L18 18M18 -18L-18 18" stroke="#241422" stroke-width="1.6"/></g></g><g transform="translate(260 222)"><g class="a wh"><circle r="26" fill="none" stroke="#241422" stroke-width="3"/><path d="M-26 0H26M0 -26V26M-18 -18L18 18M18 -18L-18 18" stroke="#241422" stroke-width="1.6"/></g></g>
+<g stroke="#241422" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M140 222L176 170H236L260 222M176 170L200 222H236L236 170M200 222l-4 -10M236 170l4 -20h14"/><path d="M168 166h18" stroke-width="5"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(130 86) scale(0.9)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C100 82 112 80 120 74"/><path d="M24 42C24 23 76 23 76 42Z" fill="#6E9CCB"/><path d="M70 42H88" stroke-width="4.4"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+
+</g>
+</svg>

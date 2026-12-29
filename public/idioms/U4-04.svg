@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Two students stand on a frozen lake; the ice cracks between them and they shake hands, smiling">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.crack{animation:cr 4s ease-out infinite}
+@keyframes cr{0%{stroke-dashoffset:120}40%,100%{stroke-dashoffset:0}}
+.shake{transform-box:fill-box;animation:sh 4s ease-in-out infinite}
+@keyframes sh{0%,45%{transform:translateY(0)}52%{transform:translateY(-5px)}59%{transform:translateY(4px)}66%{transform:translateY(-5px)}73%,100%{transform:translateY(0)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E3F1FA"/>
+
+<path d="M0 150C60 140 120 146 200 142C280 138 340 146 400 144V300H0Z" fill="#CFE3C3" stroke="#241422" stroke-width="2.6"/>
+<ellipse cx="200" cy="236" rx="196" ry="56" fill="#D6EEF8" stroke="#241422" stroke-width="2.6"/>
+<g fill="#fff" opacity=".7"><ellipse cx="120" cy="250" rx="30" ry="4"/><ellipse cx="290" cy="222" rx="24" ry="3"/></g>
+<path class="crack" d="M200 186L190 206L208 222L194 242L206 262L198 286" fill="none" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="120" />
+<g class="stu" data-slot="1"><g class="m " transform="translate(90 118) scale(1.05)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M36 100v5h9v-5" fill="#F4AFC4"/><path d="M55 100v5h9v-5" fill="#F4AFC4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F4AFC4"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C92 80 98 78 104 74"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<g class="stu" data-slot="2"><g class="m " transform="translate(206 118) scale(1.05) translate(100 0) scale(-1 1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#9FD3E8"/><path d="M55 100v5h9v-5" fill="#9FD3E8"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#9FD3E8"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C92 80 98 78 104 74"/><circle cx="27.9" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="38.3" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="50.0" cy="36.0" r="7.5" fill="#2F2430"/><circle cx="61.7" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="72.1" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<g class="a shake"><circle cx="200" cy="196" r="7" fill="#FFF6EA" stroke="#241422" stroke-width="2.4"/></g>
+
+</g>
+</svg>

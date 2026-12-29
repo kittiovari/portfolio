@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student lifts small weights; a trophy waits on a shelf behind">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.lift{transform-box:fill-box;animation:lift 2s ease-in-out infinite}
+@keyframes lift{0%,100%{transform:translateY(8px)}50%{transform:translateY(-6px)}}
+.armL,.armR{transform-box:fill-box;transform-origin:0 100%;animation:arm 2s ease-in-out infinite}
+.armR{transform-origin:0% 100%}
+@keyframes arm{0%,100%{transform:scaleY(.6)}50%{transform:scaleY(1.05)}}
+.shine{animation:sh 2s ease-in-out infinite}@keyframes sh{0%,30%,100%{opacity:0}50%,70%{opacity:1}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF4E2"/>
+
+<rect x="0" y="240" width="400" height="60" fill="#E9D7C2"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="250" y="120" width="120" height="12" rx="4" fill="#C9A27E"/>
+<g class="a trophy"><path d="M290 70h40v10c0 18 -8 26 -20 28c-12 -2 -20 -10 -20 -28z" fill="#FFD25A"/><path d="M290 76c-12 0 -12 16 2 16M330 76c12 0 12 16 -2 16" fill="none"/><path d="M304 106h12v6h-12zM298 112h24v8h-24z" fill="#E0B33A"/></g>
+</g>
+<g class="a shine" stroke="#E0B33A" stroke-width="3" stroke-linecap="round"><path d="M276 60l-8 -8M344 60l8 -8M310 50v-12"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(100 126) scale(1.1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#A9D8C4"/><path d="M55 100v5h9v-5" fill="#A9D8C4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#A9D8C4"/><circle cx="27.9" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="38.3" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="50.0" cy="36.0" r="7.5" fill="#2F2430"/><circle cx="61.7" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="72.1" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/><g class="a lift" stroke-width="2.6"><path d="M18 80C6 70 2 60 2 48"/><path d="M82 80C94 70 98 60 98 48"/><g transform="translate(2 46)"><g stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><rect x="-22" y="-3" width="44" height="6" rx="3" fill="#B8BEC9"/><rect x="-26" y="-11" width="9" height="22" rx="3" fill="#F28B82"/><rect x="17" y="-11" width="9" height="22" rx="3" fill="#F28B82"/></g></g><g transform="translate(98 46)"><g stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><rect x="-22" y="-3" width="44" height="6" rx="3" fill="#B8BEC9"/><rect x="-26" y="-11" width="9" height="22" rx="3" fill="#F28B82"/><rect x="17" y="-11" width="9" height="22" rx="3" fill="#F28B82"/></g></g></g><path d="M84 50q-4 6 0 8q4 -2 0 -8z" fill="#BFE7FA" stroke-width="1.6"/></g></g></g>
+
+</g>
+</svg>

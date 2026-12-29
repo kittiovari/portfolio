@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot does a yoga pose on a mat; a calm smiling brain floats above it">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.breathe{transform-box:fill-box;transform-origin:50% 100%;animation:br 4s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(1)}50%{transform:scale(1.03,1.05)}}
+.brain{transform-box:fill-box;animation:fb 4s ease-in-out infinite}
+@keyframes fb{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.sparks{animation:sp 4s ease-in-out infinite}@keyframes sp{0%,100%{opacity:.3}50%{opacity:1}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF7F1"/>
+
+<rect x="0" y="244" width="400" height="56" fill="#D7EADB"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<rect x="90" y="238" width="220" height="12" rx="6" fill="#9FD3E8" stroke="#241422" stroke-width="2.6"/>
+<g class="a breathe"><g class="m " transform="translate(146 130) scale(1.05)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 74C8 62 4 48 8 36"/><path d="M82 74C92 62 96 48 92 36"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+<g transform="translate(150 22)"><g class="a brain" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 8C36 0 18 6 16 20C2 24 0 44 10 52C6 66 20 78 34 74C40 84 60 86 66 76C80 80 96 70 92 56C102 48 100 28 86 24C84 10 64 2 50 8Z" fill="#F4AFC4"/>
+<path d="M50 10V74M30 28q8 4 4 14M70 28q-8 4 -4 14M24 54q10 -2 14 6M76 54q-10 -2 -14 6" fill="none" stroke-width="2"/>
+<path d="M36 46q4 4 8 0M56 46q4 4 8 0" fill="none"/><path d="M42 58q8 6 16 0" fill="none"/>
+</g></g>
+<g class="a sparks" stroke="#7FA88A" stroke-width="2.6" stroke-linecap="round"><path d="M136 70l-10 -4M136 92l-10 4M264 70l10 -4M264 92l10 4"/></g>
+
+</g>
+</svg>

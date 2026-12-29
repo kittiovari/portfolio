@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student smiles and a ray of sunshine shines from them onto the mascot, who smiles back">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.ray{animation:rb 4s ease-in-out infinite}@keyframes rb{0%,20%{opacity:.15}50%,100%{opacity:.7}}
+.turn{animation:tn 4s ease-in-out infinite}@keyframes tn{0%,40%{opacity:0}55%,95%{opacity:1}100%{opacity:0}}
+.frown{animation:fr 4s ease-in-out infinite}@keyframes fr{0%,40%{opacity:1}55%,95%{opacity:0}100%{opacity:1}}
+.glow path{transform-box:fill-box;transform-origin:50% 50%;animation:tw 2s ease-in-out infinite}@keyframes tw{0%,100%{transform:scale(.5)}50%{transform:scale(1.1)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF7E6"/>
+
+<rect x="0" y="244" width="400" height="56" fill="#F3E6D2"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<path class="ray" d="M140 160L270 140L280 220L140 190Z" fill="#FFE27A" opacity=".55"/>
+<g class="a glow" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"><path d="M96 92l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M40 120l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(40 124) scale(1.1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<g class="m frown" transform="translate(240 128) scale(1.08)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.9" cy="58.8" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.9" cy="58.8" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M42 81Q50 75 58 81" fill="none"/></g></g>
+<g class="a turn"><g class="m " transform="translate(240 128) scale(1.08)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C8 70 6 60 10 50"/><path d="M82 80C92 70 94 60 90 50"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+
+</g>
+</svg>

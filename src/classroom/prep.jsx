@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Sheet } from './ui.jsx'
+import { Art } from './art.jsx'
 import { getPlan } from './model.js'
 import { unitOn } from './quizlet.js'
+import { IdiomPrep } from './idiom.jsx'
+import { LessonMethods } from './methodbank.jsx'
 import './prep.css'
 
 // Felkészülés egy órára („Prep”): a lecke szavai (magyar jelentés, kiejtés), a tipikus nyelvtani hibák,
@@ -20,7 +23,7 @@ export function usePrep() {
       .catch(() => { if (!off) setErr('Could not load the book data.') })
     return () => { off = true }
   }, [])
-  return [data, err, cache?.irregular || []]
+  return [data, err, cache?.irregular || [], cache?.irregularExtra || []]
 }
 
 // az óra leckekódjai: a terv címéből és a tanmenet sorából
@@ -62,9 +65,9 @@ function WordRow({ w, unit }) {
   return (
     <li className="cr-prep__word">
       <SpeakBtn text={w.w} />
-      <b>{w.w}</b>
-      <span className="cr-prep__hu">{w.hu}</span>
-      <span className="cr-prep__wc">{w.c}{w.x ? ` · ${w.x === 'real' ? 'Real English' : 'booster'}` : ''}{unit != null ? ` · ${w.l}` : ''}</span>
+      <span className="cr-prep__term"><b>{w.w}</b>{w.ipa && <span className="cr-prep__ipa">{w.ipa}</span>}</span>
+      <span className="cr-prep__hu">{String(w.hu || "").trim()}</span>
+      <span className="cr-prep__wc">{w.c}{w.x ? ` · ${w.x === 'real' ? 'Real English' : 'booster'}` : ''}{w.lv ? ` · ${w.lv}` : ''}{unit != null ? ` · ${w.l}` : ''}</span>
       <a className="cr-prep__dict" href={dict(w.w)} target="_blank" rel="noreferrer" title="Open in the Oxford Learner’s Dictionaries">dictionary ↗</a>
     </li>
   )
@@ -94,7 +97,14 @@ function Pair({ g }) {
   )
 }
 
-export function PrepSheet({ doc, lessonKey, onClose }) {
+// az IPA-jelekhez jól olvasható betűtípus (ugyanaz, mint a Sound Code-ban)
+const IPA_FONT = 'https://fonts.googleapis.com/css2?family=Charis+SIL:wght@400;700&family=Noto+Sans:wght@400;700&display=swap'
+
+export function PrepSheet({ doc, update, lessonKey, onClose }) {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${IPA_FONT}"]`)) return
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = IPA_FONT; document.head.appendChild(l)
+  }, [])
   const [units, err] = usePrep()
   const planned = useMemo(() => (lessonKey ? lessonCodes(doc, lessonKey) : []), [doc, lessonKey])
   const [picked, setPicked] = useState(null)
@@ -110,6 +120,8 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
   const words = lessons.flatMap((x) => x.u.words.filter((w) => w.l === x.code))
   const core = words.filter((w) => !w.x)
   const extra = words.filter((w) => w.x)
+  // a B1–B2 kiegészítő szókincs (nem a könyvből) ehhez a leckéhez
+  const b12 = lessons.flatMap((x) => (x.u.ext || []).filter((w) => w.l === x.code))
   const pairs = lessons.flatMap((x) => (x.u.grammar || []).filter((g) => g.l === x.code))
   // a Teacher's Guide jegyzetei: kiejtés, ritka szavak a szövegekből, nevek, kulturális háttér
   const notes = lessons.flatMap((x) => (x.u.notes || []).filter((n) => n.l === x.code))
@@ -126,7 +138,7 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
     if (!units || s.length < 2) return null
     const has = (x) => String(x || '').toLowerCase().includes(s)
     return {
-      words: units.flatMap((u) => u.words.filter((w) => has(w.w) || has(w.hu)).map((w) => ({ ...w, n: u.n }))).slice(0, 30),
+      words: units.flatMap((u) => [...u.words, ...(u.ext || [])].filter((w) => has(w.w) || has(w.hu)).map((w) => ({ ...w, n: u.n }))).slice(0, 30),
       grammar: units.flatMap((u) => (u.grammar || []).filter((g) => has(g.ok) || has(g.bad) || has(g.pt))).slice(0, 10),
       lessons: units.flatMap((u) => u.toc.filter((t) => has(t.title) || has(t.focus))).slice(0, 8),
       notes: units.flatMap((u) => (u.notes || []).filter((x) => has(x.w) || has(x.en) || has(x.hu))).slice(0, 12),
@@ -137,13 +149,15 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
 
   const title = first ? `Prep for ${codes.join(', ')}` : 'Prep & look-up'
   return (
-    <Sheet title={title} color="#2F6F73" onClose={onClose} wide className="cr-prep">
+    <Sheet title={title} color="#2F6F73" icon={<span className="cr-herotile"><Art name="prep" className="cr-art" /></span>} onClose={onClose} wide className="cr-prep">
       <div className="cr-prep__search">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Look anything up – an English or Hungarian word, a grammar point…" aria-label="Search the whole book" />
         {q.trim().length >= 2 && <a className="cr-prep__dict" href={dict(q)} target="_blank" rel="noreferrer">Oxford Learner’s Dictionaries ↗</a>}
       </div>
       {err && <p className="cr-muted">{err}</p>}
       {!units && !err && <p className="cr-muted">Loading…</p>}
+
+      {!hits && update && lessonKey && <IdiomPrep doc={doc} update={update} lessonKey={lessonKey} unit={unitN} />}
 
       {hits && (
         <div className="cr-prep__hits">
@@ -181,6 +195,7 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
               <div><b>{x.t.title}</b><p>{x.t.focus}</p></div>
             </div>
           ))}
+          {update && <LessonMethods doc={doc} update={update} lessonKey={lessonKey} codes={codes} />}
           {['pron', 'text', 'idiom', 'name', 'culture'].map((t) => {
             const list = notes.filter((x) => x.t === t)
             return list.length > 0 && (
@@ -203,6 +218,12 @@ export function PrepSheet({ doc, lessonKey, onClose }) {
             <section>
               <h4>Booster & Real English <small>students may ask about these</small></h4>
               <ul className="cr-prep__words">{extra.map((w, i) => <WordRow key={i} w={w} />)}</ul>
+            </section>
+          )}
+          {b12.length > 0 && (
+            <section>
+              <h4>B1–B2 words for this lesson <small>extra vocabulary – not in the Student’s Book</small></h4>
+              <ul className="cr-prep__words">{b12.map((w, i) => <WordRow key={i} w={w} />)}</ul>
             </section>
           )}
           {(pairs.length > 0 || unitPairs.length > 0) && (

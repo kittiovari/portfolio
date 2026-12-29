@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A dark cloud with a shining silver edge; the mascot under it smiles">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.lining{animation:shim 3s linear infinite}
+@keyframes shim{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-960}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#B9C6DA"/>
+
+<rect x="0" y="240" width="400" height="60" fill="#CFE3C3"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(40 20) scale(.82 1.3)">
+<path d="M30 58C14 58 10 34 30 30C30 10 58 4 70 18C80 0 120 2 126 22C140 6 176 10 178 30C192 18 226 22 228 40C244 26 284 30 286 48C300 38 336 40 340 56C362 52 378 64 372 76C364 84 40 84 30 76C22 70 22 62 30 58Z" fill="#7C869B" stroke="#241422" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 58C14 58 10 34 30 30C30 10 58 4 70 18C80 0 120 2 126 22C140 6 176 10 178 30C192 18 226 22 228 40C244 26 284 30 286 48C300 38 336 40 340 56C362 52 378 64 372 76C364 84 40 84 30 76C22 70 22 62 30 58Z" fill="none" stroke="#D5DDE8" stroke-width="7" stroke-linejoin="round"/>
+<path class="lining" d="M30 58C14 58 10 34 30 30C30 10 58 4 70 18C80 0 120 2 126 22C140 6 176 10 178 30C192 18 226 22 228 40C244 26 284 30 286 48C300 38 336 40 340 56C362 52 378 64 372 76C364 84 40 84 30 76C22 70 22 62 30 58Z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round" stroke-dasharray="90 870"/>
+<path d="M30 58C14 58 10 34 30 30C30 10 58 4 70 18C80 0 120 2 126 22C140 6 176 10 178 30C192 18 226 22 228 40C244 26 284 30 286 48C300 38 336 40 340 56C362 52 378 64 372 76C364 84 40 84 30 76C22 70 22 62 30 58Z" fill="none" stroke="#241422" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g class="m " transform="translate(144 126) scale(1.12)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g>
+
+</g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A quiet street with still trees; a huge dark cloud is coming from the edge of the picture">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.incoming{animation:inc 4s ease-in-out infinite alternate}
+@keyframes inc{0%{transform:translateX(30px)}100%{transform:translateX(-90px) scale(1)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EAF2FA"/>
+
+<rect x="0" y="240" width="400" height="60" fill="#B8BEC9"/><path d="M0 240H400" stroke="#241422" stroke-width="2.6"/><path d="M0 270H400" stroke="#fff" stroke-width="3" stroke-dasharray="20 16"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="40" y="170" width="60" height="70" fill="#F7D774"/><path d="M34 172L70 140L106 172Z" fill="#D9675F"/><rect x="62" y="206" width="16" height="34" fill="#8A5A3B"/><rect x="48" y="182" width="14" height="14" fill="#FFF3B0"/><rect x="78" y="182" width="14" height="14" fill="#FFF3B0"/></g><g stroke="#241422" stroke-width="2.6"><rect x="126" y="196" width="8" height="44" fill="#C9A27E"/><circle cx="130" cy="186" r="20" fill="#A9D18E"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="170" y="170" width="60" height="70" fill="#9FD3E8"/><path d="M164 172L200 140L236 172Z" fill="#D9675F"/><rect x="192" y="206" width="16" height="34" fill="#8A5A3B"/><rect x="178" y="182" width="14" height="14" fill="#FFF3B0"/><rect x="208" y="182" width="14" height="14" fill="#FFF3B0"/></g><g stroke="#241422" stroke-width="2.6"><rect x="254" y="196" width="8" height="44" fill="#C9A27E"/><circle cx="258" cy="186" r="20" fill="#A9D18E"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="290" y="170" width="60" height="70" fill="#F4AFC4"/><path d="M284 172L320 140L356 172Z" fill="#D9675F"/><rect x="312" y="206" width="16" height="34" fill="#8A5A3B"/><rect x="298" y="182" width="14" height="14" fill="#FFF3B0"/><rect x="328" y="182" width="14" height="14" fill="#FFF3B0"/></g>
+<g transform="translate(330 180)"><g class="m " transform="translate(0 0) scale(0.5)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M43 78H57" fill="none"/></g></g></g>
+<g class="a incoming"><path d="M420 20C380 10 350 30 352 54C330 54 318 76 336 90C326 108 350 124 372 116C380 130 410 130 420 120Z" fill="#5E6678" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g>
+
+</g>
+</svg>

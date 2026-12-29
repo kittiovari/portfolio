@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot leans on its knees after running past a finish line; little white puffs come from its mouth">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.pant{transform-box:fill-box;transform-origin:50% 100%;animation:pa .8s ease-in-out infinite}
+@keyframes pa{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.96)}}
+.puffs circle{transform-box:fill-box;transform-origin:50% 50%;animation:pf 1.6s ease-out infinite;opacity:0}
+.p2{animation-delay:.25s!important}.p3{animation-delay:.5s!important}
+@keyframes pf{0%{transform:scale(.3);opacity:0}30%{opacity:1}100%{transform:scale(1.4) translate(6px,-6px);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF0E0"/>
+
+<rect x="0" y="230" width="400" height="70" fill="#E58F7B"/><path d="M0 230H400" stroke="#241422" stroke-width="2.6"/>
+<path d="M0 262H400" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round">
+<rect x="296" y="80" width="10" height="160" rx="4" fill="#fff"/><rect x="372" y="80" width="10" height="160" rx="4" fill="#fff"/>
+<rect x="296" y="80" width="86" height="28" fill="#fff"/>
+<g fill="#241422" stroke="none"><rect x="296.0" y="80" width="10.75" height="14"/><rect x="306.8" y="94" width="10.75" height="14"/><rect x="317.5" y="80" width="10.75" height="14"/><rect x="328.2" y="94" width="10.75" height="14"/><rect x="339.0" y="80" width="10.75" height="14"/><rect x="349.8" y="94" width="10.75" height="14"/><rect x="360.5" y="80" width="10.75" height="14"/><rect x="371.2" y="94" width="10.75" height="14"/></g>
+</g>
+<g class="a pant"><g class="m " transform="translate(110 116) scale(1.18)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M20 84C18 94 24 100 30 102"/><path d="M80 84C82 94 76 100 70 102"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><ellipse cx="50" cy="80" rx="9" ry="8" fill="#241422"/><path d="M44 84q6 -4 12 0" fill="#F08A9B" stroke="none"/><path d="M82 46q-4 6 0 8q4 -2 0 -8z" fill="#BFE7FA" stroke-width="1.6"/><path d="M16 52q-4 6 0 8q4 -2 0 -8z" fill="#BFE7FA" stroke-width="1.6"/></g></g></g>
+<g class="a puffs" fill="#fff" stroke="#241422" stroke-width="2"><circle class="p1" cx="192" cy="206" r="8"/><circle class="p2" cx="208" cy="194" r="6"/><circle class="p3" cx="222" cy="182" r="4.5"/></g>
+
+</g>
+</svg>

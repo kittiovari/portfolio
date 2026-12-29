@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot steers a small boat on big waves, holding the wheel bravely">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.boat{transform-box:fill-box;transform-origin:50% 100%;animation:rock 2.4s ease-in-out infinite}
+@keyframes rock{0%,100%{transform:rotate(-6deg) translateY(4px)}50%{transform:rotate(6deg) translateY(-6px)}}
+.wave{animation:wv 2.4s linear infinite}@keyframes wv{0%{transform:translateX(0)}100%{transform:translateX(50px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#5E6678"/>
+
+<path d="M10 40C0 20 30 6 50 20C60 0 100 4 104 26C120 14 150 24 146 44Z" fill="#7C869B" stroke="#241422" stroke-width="2.4"/>
+<path d="M260 50C250 30 280 16 300 30C310 10 350 14 354 36C370 24 400 34 396 54Z" fill="#7C869B" stroke="#241422" stroke-width="2.4"/>
+<g stroke="#9FB4CC" stroke-width="2.4" stroke-linecap="round"><path d="M60 70l-6 14M120 80l-6 14M300 80l-6 14M350 66l-6 14M220 60l-6 14"/></g>
+<g class="a boat">
+<path d="M90 190H310L280 240H120Z" fill="#F28B82" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/><path d="M110 206H294" stroke="#fff" stroke-width="3"/>
+<g transform="translate(104 96)"><g class="m " transform="translate(0 0) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 76C92 76 100 76 108 78"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="43.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="63.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/><path d="M32 46l12 4M68 46l-12 4" stroke-width="2.6"/></g></g></g>
+<g transform="translate(222 176)" stroke="#241422" stroke-width="2.6"><path d="M0 0V16" stroke="#8A5A3B" stroke-width="5"/><circle r="14" fill="none" stroke="#8A5A3B" stroke-width="4"/><path d="M-18 0H18M0 -18V18" stroke="#8A5A3B" stroke-width="3"/><circle r="4" fill="#8A5A3B"/></g>
+</g>
+<path class="wave" d="M-40 230q25 -26 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V300H-40Z" fill="#4F86B8" stroke="#241422" stroke-width="2.6"/>
+
+</g>
+</svg>

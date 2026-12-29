@@ -1,0 +1,25 @@
+.cr-pack__meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+.cr-pack__meta span { padding: 0.3rem 0.8rem; border-radius: 999px; background: #EEF2F8; color: #34486A; font-weight: 700; font-size: 0.85rem; }
+.cr-pack__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.8rem; }
+.cr-pack__card, .cr-pack__files { border-radius: 22px; padding: 1rem 1.1rem 1.1rem; background: #F6F3FA; }
+.cr-pack__card.is-aim { background: #FFF6DA; }
+.cr-pack__card.is-stations { background: #EAF2FA; }
+.cr-pack__card.is-tasks { background: #EEF6EF; }
+.cr-pack__card.is-focus { background: #F8ECEF; }
+.cr-pack__card.is-homework { background: #F3EEF8; }
+.cr-pack h4 { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.5rem; font-family: var(--font-heading); font-size: 1.15rem; color: #241422; }
+.cr-pack h4 small { font-family: var(--font-body, 'Inter', sans-serif); font-weight: 500; font-size: 0.85rem; color: #6B5A69; }
+.cr-pack__ic { width: 40px; height: 40px; border-radius: 13px; background: #fff; display: grid; place-items: center; flex: none; box-shadow: 0 6px 12px -10px rgba(0, 0, 0, 0.5); }
+.cr-pack__ic svg.cr-art { width: 30px; height: 30px; vertical-align: top; }
+.cr-pack__card p, .cr-pack__card li { margin: 0; line-height: 1.45; color: #3A2E38; }
+.cr-pack__card ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.cr-pack__files { margin-top: 0.8rem; background: #F4F6FA; }
+.cr-pack__list { list-style: none; margin: 0 0 0.6rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.cr-pack__list li { position: relative; }
+.cr-pack__del { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: #241422; color: #fff; font-weight: 800; cursor: pointer; line-height: 1; }
+.cr-pack__empty { margin: 0 0 0.6rem; color: #6B5A69; }
+.cr-pack__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+.cr-pack__up { border: 0; border-radius: 999px; padding: 0.65rem 1.4rem; background: #FFD25A; color: #241422; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.cr-pack__up:disabled { opacity: 0.6; cursor: default; }
+.cr-pack__notes { margin: 0.9rem 0 0; padding: 0.9rem 1.1rem; border-radius: 18px; background: #FBF7EE; color: #4B3D49; line-height: 1.45; }
+.cr-pack__notes b { margin-right: 0.4rem; }

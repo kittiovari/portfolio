@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student carries a huge stack of books up stairs, smiling, while the mascot behind is sweating">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.climb{animation:cl 3s ease-in-out infinite}@keyframes cl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.sweat path{transform-box:fill-box;animation:sw 1.5s ease-in infinite;opacity:0}
+.w1{animation-delay:.5s!important}.w2{animation-delay:1s!important}
+@keyframes sw{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(0,26px);opacity:0}}
+.w0{animation-name:swl}@keyframes swl{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(-14px,20px);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F3EEFA"/>
+
+<rect x="0" y="250" width="400" height="50" fill="#E9D7C2"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/><rect x="80" y="220" width="320" height="30" fill="#E9D7C2" stroke="#241422" stroke-width="2.6"/><rect x="130" y="190" width="270" height="30" fill="#E9D7C2" stroke="#241422" stroke-width="2.6"/><rect x="180" y="160" width="220" height="30" fill="#E9D7C2" stroke="#241422" stroke-width="2.6"/><rect x="230" y="130" width="170" height="30" fill="#E9D7C2" stroke="#241422" stroke-width="2.6"/><rect x="280" y="100" width="120" height="30" fill="#E9D7C2" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(236 0)"><g class="a climb">
+<g stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><rect x="10" y="28" width="68" height="14" rx="3" fill="#F28B82"/><rect x="14" y="42" width="68" height="14" rx="3" fill="#9FD3E8"/><rect x="10" y="56" width="68" height="14" rx="3" fill="#F7D774"/><rect x="14" y="70" width="68" height="14" rx="3" fill="#A9D18E"/><rect x="10" y="84" width="68" height="14" rx="3" fill="#C3B0EA"/><rect x="14" y="98" width="68" height="14" rx="3" fill="#F4AFC4"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(4 58) scale(0.95)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C10 70 8 50 14 40"/><path d="M82 80C90 70 92 50 86 40"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#6B4A3A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+</g></g>
+<g class="a tired"><g class="m " transform="translate(30 148) scale(1.05)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 84C10 90 12 96 20 98"/><path d="M82 84C90 90 88 96 80 98"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><ellipse cx="50" cy="80" rx="9" ry="8" fill="#241422"/><path d="M44 84q6 -4 12 0" fill="#F08A9B" stroke="none"/></g></g></g>
+<g class="a sweat" fill="#BFE7FA" stroke="#241422" stroke-width="1.8"><path class="w0" d="M44 150q-5 8 0 11q5 -3 0 -11z"/><path class="w1" d="M128 154q-5 8 0 11q5 -3 0 -11z"/><path class="w2" d="M36 186q-5 8 0 11q5 -3 0 -11z"/></g>
+
+</g>
+</svg>

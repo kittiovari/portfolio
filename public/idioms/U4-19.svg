@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student relaxes on a fluffy cloud with a big number 9 on it">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.float{animation:fl 4s ease-in-out infinite}@keyframes fl{0%,100%{transform:translateY(4px)}50%{transform:translateY(-10px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E3EEFB"/>
+
+<g fill="#fff" opacity=".8"><ellipse cx="60" cy="60" rx="34" ry="12"/><ellipse cx="350" cy="250" rx="40" ry="12"/></g>
+<g class="a float">
+<g transform="translate(146 44)"><g class="stu" data-slot="1"><g class="m " transform="translate(0 0) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#C3E6B5"/><path d="M55 100v5h9v-5" fill="#C3E6B5"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#C3E6B5"/><path d="M18 74C8 62 10 50 22 46"/><path d="M82 74C92 62 90 50 78 46"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#E9C46A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g></g>
+<path d="M90 210C60 210 54 176 84 170C82 140 120 128 140 146C152 118 210 118 222 146C240 128 290 136 286 170C318 170 320 210 290 212Z" fill="#fff" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="196" y="204" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="44" fill="#6E9CCB">9</text>
+</g>
+
+</g>
+</svg>

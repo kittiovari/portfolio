@@ -79,3 +79,17 @@
 .cr-syl__dots i { display: grid; place-items: center; min-width: 1.9rem; height: 1.45rem; padding: 0 0.3rem; border-radius: 999px; border: 1.5px dashed color-mix(in srgb, var(--sk) 55%, transparent); color: color-mix(in srgb, var(--sk) 75%, #241422); font-style: normal; font-size: 0.7rem; font-weight: 800; cursor: default; }
 .cr-syl__dots i.is-on { border: 1.5px solid var(--sk); background: var(--sk); color: #fff; }
 .cr-syl__cover em { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: #3E8A5A; color: #fff; font-style: normal; font-size: 0.78rem; font-weight: 800; }
+/* Lesson pack: választó kártyák és a sorban a csomag gombja */
+.cr-syl__packs { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.cr-syl__packcard { display: flex; gap: 0.8rem; align-items: center; width: 100%; text-align: left; border: 0; border-radius: 18px; padding: 0.7rem 0.9rem; background: #F4F6FA; color: #241422; cursor: pointer; font: inherit; }
+.cr-syl__packcard:hover { background: #EAEFF7; }
+.cr-syl__packcard.is-on { background: #FFD25A; }
+.cr-syl__packcard > span:last-child { display: flex; flex-direction: column; gap: 0.1rem; }
+.cr-syl__packcard b { font-family: var(--font-heading); font-size: 1.05rem; }
+.cr-syl__packcard small { color: #5D6078; font-weight: 600; }
+.cr-syl__packcard i { font-style: normal; font-size: 0.85rem; color: #4B3D49; line-height: 1.35; }
+.cr-syl__packart { width: 48px; height: 48px; border-radius: 15px; background: #fff; display: grid; place-items: center; flex: none; }
+.cr-syl__packart svg.cr-art { width: 36px; height: 36px; vertical-align: top; }
+.cr-syl__pack { display: inline-flex; align-items: center; gap: 0.35rem; border: 0; border-radius: 999px; padding: 0.2rem 0.7rem 0.2rem 0.35rem; background: #FFE9A8; color: #241422; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.cr-syl__pack:hover { background: #FFD25A; }
+.cr-syl__kind.is-pack { background: #FFF1C9; color: #7A5A10; }

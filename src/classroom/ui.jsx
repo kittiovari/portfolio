@@ -9,7 +9,7 @@ const ease = [0.22, 1, 0.36, 1]
 // (korábban az egymásra nyílt lapok egyszerre csukódtak be)
 const escStack = []
 let escBound = false
-function useEscape(onClose) {
+export function useEscape(onClose) {
   const ref = useRef(onClose)
   ref.current = onClose
   useEffect(() => {

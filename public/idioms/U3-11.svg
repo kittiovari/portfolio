@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student relaxes in a hammock between two trees with headphones on">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.swing{transform-box:view-box;transform-origin:200px 150px;animation:sw 4s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.notes text{animation:nt 4s ease-out infinite;opacity:0}.n2{animation-delay:-2s!important}
+@keyframes nt{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(14px,-50px);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E7F4F1"/>
+
+<rect x="0" y="246" width="400" height="54" fill="#CFE3C3"/><path d="M0 246H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="56" y="110" width="16" height="140" rx="5" fill="#C9A27E"/><rect x="328" y="110" width="16" height="140" rx="5" fill="#C9A27E"/>
+<circle cx="64" cy="86" r="46" fill="#A9D18E"/><circle cx="30" cy="110" r="24" fill="#A9D18E"/><circle cx="336" cy="86" r="46" fill="#A9D18E"/><circle cx="370" cy="112" r="24" fill="#A9D18E"/>
+</g>
+<g class="a swing">
+<path d="M72 150L120 196M328 150L280 196" stroke="#241422" stroke-width="2.4" fill="none"/>
+<g transform="translate(152 122) rotate(-8)"><g class="stu" data-slot="1"><g class="m " transform="translate(0 0) scale(0.9)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M36 100v5h9v-5" fill="#F4AFC4"/><path d="M55 100v5h9v-5" fill="#F4AFC4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F4AFC4"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/><path d="M22 56C20 30 80 30 78 56" stroke-width="3.6" fill="none"/><rect x="14" y="50" width="11" height="17" rx="5" fill="#6E9CCB"/><rect x="75" y="50" width="11" height="17" rx="5" fill="#6E9CCB"/></g></g></g></g>
+<path d="M110 190C160 236 240 236 290 190C250 214 150 214 110 190Z" fill="#F28B82" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M130 204l10 12M170 214l4 14M220 216l-2 14M262 206l-8 12" stroke="#fff" stroke-width="2"/>
+</g>
+<g class="a notes" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="24" fill="#241422"><text class="n1" x="250" y="110">♪</text><text class="n2" x="272" y="96">♫</text></g>
+
+</g>
+</svg>

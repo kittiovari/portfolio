@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Sheet } from './ui.jsx'
 import { Art } from './art.jsx'
-import { tagOf, ORG_FORMS, getPlan, lessonTimeline, lessonLabel } from './model.js'
+import { tagOf, ORG_FORMS, getPlan, lessonTimeline, lessonLabel, newItem, withSkeleton } from './model.js'
 import { unitOn } from './quizlet.js'
 import { useBook } from './syllabus.jsx'
 import './methodbank.css'
@@ -100,7 +100,7 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
   const title = `${type ? METHOD_TYPES.find((t) => t.id === type).label + 's' : 'Ideas'}${code ? ` for ${code}` : ''}`
 
   return (
-    <Sheet title={title} color="#E0915A" icon={<Art name="star" className="cr-art cr-art--sm" />} onClose={onClose} wide className="cr-mb">
+    <Sheet title={title} color="#E0915A" icon={<span className="cr-herotile"><Art name="brain" className="cr-art" /></span>} onClose={onClose} wide className="cr-mb">
       <p className="cr-mb__sub">
         {lessonLabel(lessonKey, undefined, doc)}{sec ? ` · ${sec.code} ${sec.skill} – ${sec.title}` : unit ? ` · ${unit.name}` : ''} · best fits first
       </p>
@@ -145,5 +145,111 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
         </ul>
       )}
     </Sheet>
+  )
+}
+
+// ── a módszer egy kártyája (a Prep lapról megnyitva) ──
+export function MethodCard({ m, variant, onClose }) {
+  return (
+    <Sheet title={m.n} color="#E0915A" icon={<span className="cr-herotile"><Art name="brain" className="cr-art" /></span>} onClose={onClose} className="cr-mb">
+      {variant && <p className="cr-mb__sub">In this lesson: <b>{variant}</b></p>}
+      <div className="cr-mb__card is-single">
+        <p className="cr-mb__how">{m.how}</p>
+        <p lang="hu" className="cr-mb__hu">{m.hu}</p>
+        <div className="cr-mb__meta">
+          <span>{m.min}'</span>
+          <span>{METHOD_TYPES.find((t) => t.id === m.type)?.label}</span>
+          {m.org && <span>{ORG_LABEL[m.org]}</span>}
+          <span>{m.eq === 'nothing' ? 'Nothing needed' : m.eq[0].toUpperCase() + m.eq.slice(1)}</span>
+          {m.mv !== 'low' && <span className="is-warn">Some movement</span>}
+          {m.noise === 'high' && <span className="is-warn">Loud</span>}
+          {m.tags.map((t) => <span key={t} className="cr-mb__tag" style={{ '--tg': tagOf(t)?.color }}>{tagOf(t)?.label.replace(' practice', '')}</span>)}
+        </div>
+        <p className="cr-mb__fit"><b>Fits:</b> {m.fit}{m.src ? <> · <b>Source:</b> {m.src}</> : null}</p>
+      </div>
+    </Sheet>
+  )
+}
+
+// ── Prep lap: a lecke javasolt módszerei (Warmer / Main activity / End of lesson) ──
+let lmCache = null
+function useLessonMethods() {
+  const [d, setD] = useState(lmCache)
+  useEffect(() => {
+    if (lmCache) return
+    let alive = true
+    import('./lessonmethods.js').then((x) => { lmCache = x.LESSON_METHODS; if (alive) setD(lmCache) })
+    return () => { alive = false }
+  }, [])
+  return d
+}
+// „Stand up if… (you have to…)” → a „Stand up if…” kártya + a leckére szabott rész
+export function matchMethod(list, text) {
+  const s = text.trim().toLowerCase()
+  const m = [...list].sort((a, b) => b.n.length - a.n.length).find((x) => s.startsWith(x.n.toLowerCase()))
+  if (!m) return null
+  const variant = text.trim().slice(m.n.length).trim().replace(/^[–-]\s*/, '').replace(/^\((.*)\)$/, '$1').trim()
+  return { m, variant }
+}
+const ROWS = [['warmer', 'Warmer'], ['main', 'Main activity'], ['end', 'End of lesson']]
+
+// a módszer beillesztése az óratervbe: warmer → a Warmer lépés; main → új lépés (a házi elé); end → az Overall evaluation elé
+function insertMethod(d, key, slot, m, text) {
+  const p = withSkeleton(getPlan(d, key))
+  const its = [...p.items]
+  const item = { ...newItem(), ...itemFromMethod(m, slot === 'warmer' ? 'warmer' : null), aim: text }
+  const wi = its.findIndex((x) => x.role === 'warmer')
+  if (slot === 'warmer' && wi >= 0) its[wi] = { ...its[wi], ...itemFromMethod(m, 'warmer'), aim: text }
+  else if (slot === 'warmer') its.splice(Math.max(0, its.findIndex((x) => x.role === 'attendance') + 1), 0, item)
+  else {
+    const at = slot === 'end' ? its.findIndex((x) => x.role === 'reflection') : ['homework', 'reflection'].map((r) => its.findIndex((x) => x.role === r)).find((x) => x >= 0)
+    its.splice(at >= 0 && at != null ? at : its.length, 0, item)
+  }
+  return { ...d, plans: { ...(d.plans || {}), [key]: { ...p, items: its } } }
+}
+
+export function LessonMethods({ doc, update, lessonKey, codes }) {
+  const list = useMethods()
+  const data = useLessonMethods()
+  const [open, setOpen] = useState(null)
+  const [added, setAdded] = useState({})
+  const used = useMemo(() => (list ? recentUse(doc, lessonKey, list) : {}), [doc, lessonKey, list])
+  if (!list || !data) return null
+  const rows = codes.map((c) => [c, data[c]]).filter(([, x]) => x)
+  if (!rows.length) return null
+  const inPlan = new Set((getPlan(doc, lessonKey)?.items || []).map((it) => it.mb).filter(Boolean))
+  return (
+    <section className="cr-lm">
+      {rows.map(([code, x]) => (
+        <div key={code} className="cr-lm__box">
+          <h4><span className="cr-lm__art"><Art name="brain" className="cr-art" /></span>Ideas for {code}<small>from the method bank</small></h4>
+          {ROWS.map(([slot, label]) => (
+            <div key={slot} className="cr-lm__row">
+              <span className="cr-lm__lbl">{label}</span>
+              <ul>
+                {x[slot].map((text) => {
+                  const hit = matchMethod(list, text)
+                  if (!hit) return <li key={text}><span>{text}</span></li>
+                  const { m, variant } = hit
+                  const ago = used[m.id]
+                  const k = `${slot}|${text}`
+                  const done = added[k] || inPlan.has(m.id)
+                  return (
+                    <li key={text}>
+                      <button type="button" className="cr-lm__name" onClick={() => setOpen({ m, variant })} title="Open the method card">{m.n}{variant && <small>{variant}</small>}</button>
+                      {ago && ago <= 2 && <em className="cr-lm__recent" title={ago === 1 ? 'Used in the last lesson' : 'Used two lessons ago'}>used recently</em>}
+                      <button type="button" className={`cr-lm__add${done ? ' is-done' : ''}`} disabled={done}
+                        onClick={() => { update((d) => insertMethod(d, lessonKey, slot, m, text)); setAdded((a) => ({ ...a, [k]: true })) }}>{done ? '✓ In the plan' : 'Add to plan'}</button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+          {x.why && <p className="cr-lm__why" lang="hu">{x.why}</p>}
+        </div>
+      ))}
+      {open && <MethodCard m={open.m} variant={open.variant} onClose={() => setOpen(null)} />}
+    </section>
   )
 }

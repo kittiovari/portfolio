@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A giant friendly eye on legs watches a pot of boiling pasta on a cooker">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.bubbles circle{transform-box:fill-box;animation:bb 1.4s ease-out infinite;opacity:0}
+.b2{animation-delay:.45s!important}.b3{animation-delay:.9s!important}
+@keyframes bb{0%{transform:translateY(0) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-30px) scale(1.1);opacity:0}}
+.lid path{transform-box:fill-box;transform-origin:50% 0;animation:blink 3.2s ease-in-out infinite}
+@keyframes blink{0%,86%,100%{transform:scaleY(0)}92%{transform:scaleY(1.9)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF6E8"/>
+
+<rect x="0" y="244" width="400" height="56" fill="#E2C9A6"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="210" y="160" width="170" height="84" rx="8" fill="#F3F1EE"/><rect x="222" y="196" width="146" height="40" rx="5" fill="#D9DDE6"/><circle cx="236" cy="176" r="5" fill="#B8BEC9"/><circle cx="254" cy="176" r="5" fill="#B8BEC9"/>
+<rect x="244" y="104" width="104" height="56" rx="8" fill="#9FA8BC"/><path d="M234 112h10M348 112h10" stroke-width="5"/>
+<path d="M244 104c10 -8 94 -8 104 0" fill="#B8BEC9"/>
+<path d="M262 104c0 -14 4 -22 10 -26M286 104c-2 -16 2 -26 8 -32M312 104c0 -14 -4 -22 -2 -28" fill="none" stroke="#F7D774" stroke-width="3"/>
+</g>
+<g class="a bubbles" fill="#fff" stroke="#241422" stroke-width="1.8"><circle class="b1" cx="264" cy="100" r="5"/><circle class="b2" cx="300" cy="98" r="6"/><circle class="b3" cx="330" cy="100" r="4"/></g>
+<g transform="translate(70 70)" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="60" cy="174" rx="46" ry="5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<path d="M44 110L36 170H26M76 110L84 170H96" fill="none"/>
+<ellipse cx="60" cy="64" rx="58" ry="52" fill="#fff"/>
+<circle cx="80" cy="66" r="24" fill="#6E9CCB"/><circle cx="84" cy="66" r="12" fill="#241422"/><circle cx="90" cy="58" r="4" fill="#fff" stroke="none"/>
+<g class="a lid"><path d="M2 64C2 24 30 10 60 10C90 10 118 24 118 64C100 62 90 60 60 60C30 60 20 62 2 64Z" fill="#F4AFC4" transform="scale(1 0)"/></g>
+<path d="M14 30l-8 -8M34 16l-4 -10M60 10v-10M86 16l4 -10" fill="none"/>
+<path d="M14 102C4 112 0 124 4 134" fill="none"/>
+</g>
+
+</g>
+</svg>

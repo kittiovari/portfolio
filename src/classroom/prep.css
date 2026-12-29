@@ -52,3 +52,6 @@
 .cr-prep__ipa { margin-left: 0.5rem; color: #2F6F73; font-family: 'Lucida Sans Unicode', 'Arial Unicode MS', system-ui, sans-serif; }
 .cr-prep__reading { margin: 1rem 0 0; background: #EEF5F4; border-radius: 12px; padding: 0.7rem 0.9rem; color: #2F4F4F; font-size: 0.92rem; }
 @media (max-width: 720px) { .cr-prep__note-row { grid-template-columns: 30px 1fr; } .cr-prep__note-row .cr-prep__hu { grid-column: 2; } }
+/* a leckeszavak brit fonetikus átírása a szó alatt */
+.cr-prep__term { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.cr-prep__term .cr-prep__ipa { margin: 0.1rem 0 0; font-size: 0.86rem; font-family: 'Charis SIL', 'Noto Sans', 'Lucida Sans Unicode', 'Arial Unicode MS', system-ui, sans-serif; }

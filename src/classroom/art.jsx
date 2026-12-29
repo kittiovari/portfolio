@@ -138,6 +138,37 @@ export const ART = {
       <path d="M20 3v2.4M9 8l1.6 1.6M31 8l-1.6 1.6M5 17h2.2M33 17h2.2" stroke="#B59CD9" strokeWidth="1.6" />
     </>
   ),
+  // felkészülés (Prep): babszem-figura két kézzel a feje fölé emel egy súlyzót
+  prep: (
+    <>
+      <path d="M8.5 9.5L13.5 23.5M31.5 9.5L26.5 23.5" />
+      <path d="M13 36.5C12.4 26 14.6 17 20 17C25.4 17 27.6 26 27 36.5Z" fill="#FBF4DC" />
+      <path d="M6 9.5H34" strokeWidth="2.2" />
+      <rect x="2.6" y="4.6" width="4.2" height="9.8" rx="1.3" fill="#D9CBE6" />
+      <rect x="33.2" y="4.6" width="4.2" height="9.8" rx="1.3" fill="#D9CBE6" />
+      <circle cx="8.5" cy="9.5" r="1.6" fill="#FBF4DC" strokeWidth="1.3" />
+      <circle cx="31.5" cy="9.5" r="1.6" fill="#FBF4DC" strokeWidth="1.3" />
+      <path d="M16.3 24.6q1.2-1.4 2.4 0M21.3 24.6q1.2-1.4 2.4 0" strokeWidth="1.3" />
+      <path d="M18 28.2q2 1.9 4 0" strokeWidth="1.3" />
+      <circle cx="15.6" cy="27.4" r="1.2" fill="#F2C4C0" stroke="none" />
+      <circle cx="24.4" cy="27.4" r="1.2" fill="#F2C4C0" stroke="none" />
+      <path d="M30.2 19.2q1.2 1.9 0 2.9q-1.2-1 0-2.9Z" fill="#C7DDF0" strokeWidth="0.9" />
+      <path d="M17 2.6l0.6 1.6M23 2.6l-0.6 1.6M20 1.8v1.8" stroke="#E0B33A" strokeWidth="1.3" />
+      <path d="M15 36.5h3.4M21.6 36.5H25" strokeWidth="1.6" />
+    </>
+  ),
+  // ötletek (Ideas / Method bank): mosolygó agy, fölötte villanó ötletszikra
+  brain: (
+    <>
+      <path d="M20 10.5C17.6 8.4 13.6 8.6 12.2 11.6C8.8 11.4 6.4 14.6 7.6 17.8C5 19.6 5.2 23.8 8 25.4C7.6 28.8 10.6 31.6 14 30.8C15.6 33.4 18.6 33.8 20 32Z" fill="#F2C4C0" />
+      <path d="M20 10.5C22.4 8.4 26.4 8.6 27.8 11.6C31.2 11.4 33.6 14.6 32.4 17.8C35 19.6 34.8 23.8 32 25.4C32.4 28.8 29.4 31.6 26 30.8C24.4 33.4 21.4 33.8 20 32Z" fill="#F2C4C0" />
+      <path d="M20 10.5V20.6M20 30.2V32" strokeWidth="1.5" />
+      <path d="M12.2 11.6C13.2 13.6 15.4 14.2 16.8 13.4M7.6 17.8C9.4 19 11.6 18.6 12.6 17.2M8 25.4C9.6 24.4 10.4 22.8 10 21.2M27.8 11.6C26.8 13.6 24.6 14.2 23.2 13.4M32.4 17.8C30.6 19 28.4 18.6 27.4 17.2M32 25.4C30.4 24.4 29.6 22.8 30 21.2" strokeWidth="1.3" />
+      <path d="M14.6 22.6q1.2-1.2 2.4 0M23 22.6q1.2-1.2 2.4 0" strokeWidth="1.3" />
+      <path d="M18 26.4q2 1.8 4 0" strokeWidth="1.3" />
+      <path d="M20 2.4v2.6M13.4 4.4l1.2 2M26.6 4.4l-1.2 2" stroke="#E0B33A" strokeWidth="1.5" />
+    </>
+  ),
   attendance: (
     <>
       <rect x="8" y="7" width="24" height="29" rx="3" fill={C.paper} />
@@ -325,6 +356,54 @@ export const ART = {
       <path d="M26 12v16" strokeDasharray="2 2.4" strokeWidth="1.3" />
       <path d="M12 18h9M12 22.5h6" strokeWidth="1.4" />
       <path d="M30 18.5l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill={C.gold} strokeWidth="0.9" />
+    </>
+  ),
+  // Lesson pack: csomag szalaggal és címkével
+  pack: (
+    <>
+      <path d="M6 15l14-5 14 5v15l-14 5-14-5z" fill={C.peach} />
+      <path d="M6 15l14 5 14-5M20 20v15" />
+      <path d="M13 12.5l14 5v6" stroke={C.red} strokeWidth="2.2" />
+      <path d="M24 6c-2-3-6-2-4 2 1 1.6 3 2 4 2 1 0 3-.4 4-2 2-4-2-5-4-2z" fill={C.butter} strokeWidth="1.5" />
+      <circle cx="12" cy="26" r="1.2" fill={INK} stroke="none" />
+      <path d="M10 22.5l4 1.4" strokeWidth="1.3" opacity=".55" />
+    </>
+  ),
+  // Quiz builder: dolgozatlap pipákkal, ceruzával és csillaggal
+  quiz: (
+    <>
+      <rect x="5" y="6" width="22" height="29" rx="3" fill={C.paper} />
+      <path d="M9 13l1.8 1.8L14 11.5M9 20l1.8 1.8L14 18.5" stroke={C.green} strokeWidth="2" />
+      <path d="M17 13.4h6M17 20.4h5" strokeWidth="1.3" opacity=".55" />
+      <path d="M9.6 26.4l3 3M12.6 26.4l-3 3" stroke={C.red} strokeWidth="1.8" />
+      <path d="M17 28h4" strokeWidth="1.3" opacity=".55" />
+      <path d="M31.5 13.5l3 3-10.5 10.5-4.2 1.2 1.2-4.2z" fill={C.butter} />
+      <path d="M29.4 15.6l3 3" />
+      <path d="M33 4.2l.9 2 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z" fill={C.gold} strokeWidth="1.2" />
+    </>
+  ),
+  // Word search: betűrács nagyítóval
+  search: (
+    <>
+      <rect x="4" y="5" width="24" height="24" rx="3" fill={C.paper} />
+      <path d="M4 13h24M4 21h24M12 5v24M20 5v24" strokeWidth="1" opacity=".35" />
+      <rect x="5.5" y="14.5" width="21" height="5" rx="2.5" fill={C.butter} strokeWidth="1.3" />
+      <circle cx="26" cy="25" r="6.5" fill="#E7F0FA" />
+      <path d="M30.8 29.8l4.4 4.4" strokeWidth="3" />
+    </>
+  ),
+  // Act it out: két színházi maszk (vidám és szomorú)
+  act: (
+    <>
+      <path d="M17 8.5C21.5 6 27 6 32 7.5C34 14 33 22 28.5 26C25.5 28.6 21.6 28 19.4 25C16.6 21 16 14 17 8.5Z" fill="#D9CBE6" />
+      <path d="M21.6 14.4q1.6-1 3 .2M27.4 13.6q1.6-.6 2.8.8" strokeWidth="1.3" />
+      <path d="M22.6 22.2q3.2-2.4 6.2-.4" strokeWidth="1.4" />
+      <path d="M5.6 12.5C10.5 10 16 10 21 12C22.6 19 21 27 16.4 30.6C13.2 33 9.4 32 7.4 28.8C5 24.6 4.6 18 5.6 12.5Z" fill="#FBE7A1" />
+      <path d="M9.4 18.2q1.5 1.2 3 0M15.4 18.6q1.5 1.2 3 0" strokeWidth="1.3" />
+      <path d="M10.6 24q3 3 6.2 .2" strokeWidth="1.4" />
+      <circle cx="9" cy="22" r="1.1" fill="#F2C4C0" stroke="none" />
+      <circle cx="18.6" cy="22.4" r="1.1" fill="#F2C4C0" stroke="none" />
+      <path d="M21 12c2 2.8 3.6 4.4 6.6 5.6M7 30.8c-1 2.6-1.2 4.4-.4 6" stroke="#D9675F" strokeWidth="1.5" />
     </>
   ),
   seat: (

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot with a thought bubble; inside the bubble there is a plate with a knife and fork and a light bulb on it">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.bubble{transform-box:fill-box;transform-origin:30% 90%;animation:pul 3s ease-in-out infinite}
+@keyframes pul{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.bulb{animation:lit 3s ease-in-out infinite}
+@keyframes lit{0%,40%{fill:#F3EFE6}55%,100%{fill:#FFD25A}}
+.glow{animation:gl 3s ease-in-out infinite}@keyframes gl{0%,40%{opacity:0}60%,100%{opacity:.8}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF0FA"/>
+
+<rect x="0" y="246" width="400" height="54" fill="#D9DDF0"/><path d="M0 246H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="138" cy="146" r="6" fill="#fff"/><circle cx="156" cy="124" r="9" fill="#fff"/>
+<g class="a bubble"><path d="M170 108C150 104 150 70 172 66C168 38 202 24 222 40C236 18 276 20 286 40C310 30 340 50 332 74C354 82 350 116 326 116C320 132 290 136 276 124C262 138 228 136 220 122C200 130 172 124 170 108Z" fill="#fff"/></g>
+<ellipse cx="252" cy="96" rx="48" ry="14" fill="#F3EFE6"/><ellipse cx="252" cy="94" rx="30" ry="8" fill="#fff" stroke-width="2"/>
+<path d="M194 70V110M190 70v10M198 70v10M190 80q4 4 8 0" fill="none" stroke-width="2.4"/>
+<path d="M310 70V110M310 70q8 6 0 22" fill="#E6E6EE" stroke-width="2.4"/>
+<g class="a bulbg"><circle cx="252" cy="72" r="20" fill="#FFF3B0" stroke="none" opacity=".0" class="glow"/></g>
+<path d="M240 78C234 66 238 50 252 50C266 50 270 66 264 78C262 82 260 84 260 88H244C244 84 242 82 240 78Z" fill="#FFE27A" class="bulb"/>
+<path d="M245 88h14v4h-14zM247 92h10" fill="#B8BEC9" stroke-width="2"/>
+<path d="M248 78l4 -8 4 8" fill="none" stroke-width="1.8"/>
+</g>
+<g class="m " transform="translate(40 128) scale(1.12)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 82C88 76 88 70 80 66"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M43 78Q50 81 57 78" fill="none"/></g></g>
+
+</g>
+</svg>

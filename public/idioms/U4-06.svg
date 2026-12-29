@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A big blue moon in the night sky; the mascot on a roof stares at it with wide eyes">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.glow{transform-box:fill-box;transform-origin:50% 50%;animation:gl 4s ease-in-out infinite}
+@keyframes gl{0%,100%{transform:scale(.95);opacity:.6}50%{transform:scale(1.08);opacity:1}}
+.twinkle{transform-box:fill-box;transform-origin:50% 50%;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{transform:scale(.6)}50%{transform:scale(1.15)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#25294A"/>
+
+<rect width="400" height="300" rx="28" fill="#2E3460"/>
+<g class="a glow"><circle cx="290" cy="90" r="64" fill="#8FB8E0" opacity=".25"/></g>
+<circle cx="290" cy="90" r="46" fill="#8FB8E0" stroke="#241422" stroke-width="2.6"/><g fill="#6E9CCB"><circle cx="276" cy="80" r="8"/><circle cx="304" cy="104" r="6"/><circle cx="300" cy="72" r="4"/></g>
+<g class="a twinkle" fill="#FFE9A8" stroke="#241422" stroke-width="1.6" stroke-linejoin="round"><path d="M80 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+<g fill="#FFE9A8"><circle cx="160" cy="40" r="2"/><circle cx="200" cy="120" r="1.6"/><circle cx="370" cy="180" r="1.6"/><circle cx="40" cy="120" r="1.6"/></g>
+<path d="M0 230L120 170L240 230Z" fill="#9A5B4E" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="20" y="226" width="200" height="74" fill="#C9875A" stroke="#241422" stroke-width="2.6"/><rect x="60" y="246" width="26" height="26" fill="#FFF3B0" stroke="#241422" stroke-width="2.4"/>
+<rect x="150" y="150" width="20" height="40" fill="#9A5B4E" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(78 108) rotate(-14)"><g class="m " transform="translate(0 0) scale(0.82)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C92 74 96 66 96 60"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="39" cy="58" r="9" fill="#fff"/><circle cx="39.9" cy="58.9" r="4.0" fill="#241422" stroke="none"/><circle cx="41.7" cy="56.6" r="1.3" fill="#fff" stroke="none"/><circle cx="61" cy="58" r="9" fill="#fff"/><circle cx="61.9" cy="58.9" r="4.0" fill="#241422" stroke="none"/><circle cx="63.7" cy="56.6" r="1.3" fill="#fff" stroke="none"/><ellipse cx="50" cy="78" rx="3.2" ry="3.8" fill="#241422"/></g></g></g>
+
+</g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot jumps out of bed with a plaster on its arm, arms up like a winner">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.jumper{transform-box:fill-box;animation:jump 3s ease-out infinite}
+@keyframes jump{0%,15%{transform:translateY(60px)}40%{transform:translateY(-10px)}55%,100%{transform:translateY(0)}}
+.blanket{transform-box:fill-box;transform-origin:100% 100%;animation:bl 3s ease-out infinite}
+@keyframes bl{0%,15%{transform:translate(0,0) rotate(0)}45%,100%{transform:translate(40px,8px) rotate(8deg)}}
+.stars{animation:st 3s ease-out infinite}@keyframes st{0%,35%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EAF3FB"/>
+
+<rect x="0" y="236" width="400" height="64" fill="#DCCBB8"/><path d="M0 236H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="40" y="150" width="20" height="96" rx="6" fill="#C9A27E"/><rect x="300" y="186" width="16" height="60" rx="6" fill="#C9A27E"/>
+<rect x="50" y="190" width="260" height="30" rx="8" fill="#9FD3E8"/><rect x="62" y="176" width="60" height="18" rx="9" fill="#fff"/>
+</g>
+<g class="a blanket"><path d="M150 188C190 176 250 178 300 190L304 214C250 206 200 206 150 212Z" fill="#F7D774" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/><path d="M180 196l10 10M220 192l10 10M260 194l10 10" stroke="#E0B33A" stroke-width="3"/></g>
+<g class="a jumper"><g class="m " transform="translate(150 86) scale(1.12)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C10 70 8 58 12 48"/><path d="M82 80C90 70 92 58 88 48"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/><path d="M84 58l8 -6 4 5 -8 6z" fill="#F7D08A" stroke-width="1.8"/></g></g></g>
+<g class="a stars" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"><path d="M136 80l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M290 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+
+</g>
+</svg>

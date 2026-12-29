@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student hands in a test with a big smile; on the desk there is a slice of cake with a tick on top">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.sparkle path{transform-box:fill-box;transform-origin:50% 50%;animation:tw 2.4s ease-in-out infinite}
+.s2{animation-delay:-.8s!important}.s3{animation-delay:-1.6s!important}
+@keyframes tw{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1.1);opacity:1}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF1E6"/>
+
+<rect x="0" y="236" width="400" height="64" fill="#E9D7C2"/><path d="M0 236H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="190" y="176" width="200" height="16" rx="5" fill="#C9A27E"/><path d="M206 192V250M374 192V250" stroke-width="6"/><path d="M206 192V250M374 192V250" stroke="#C9A27E" stroke-width="2.4"/>
+<path d="M290 172L346 150V176H290Z" fill="#F7D08A"/><path d="M290 172L346 150V160L290 182Z" fill="#F4AFC4" opacity="0"/>
+<path d="M290 176V164L346 142V150L290 172" fill="#F4AFC4"/><path d="M346 142L346 176" />
+<circle cx="340" cy="136" r="7" fill="#F28B82"/><path d="M335 130l4 -6" stroke-width="2"/>
+<g transform="translate(150 118) rotate(-8)"><rect x="0" y="0" width="56" height="70" rx="5" fill="#fff"/><path d="M10 16h30M10 28h36M10 40h26M10 52h32" stroke="#C3B0EA" stroke-width="2.4"/><path d="M30 44l8 8 16-20" stroke="#5FA46F" stroke-width="3.4" fill="none"/></g>
+</g>
+<g class="a sparkle" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"><path class="s1" d="M300 120l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path class="s2" d="M366 126l2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5 5-2.5z"/><path class="s3" d="M372 168l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(30 124) scale(1.12)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#9FD3E8"/><path d="M55 100v5h9v-5" fill="#9FD3E8"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#9FD3E8"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 76C96 70 104 64 110 56"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#6B4A3A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+
+</g>
+</svg>
