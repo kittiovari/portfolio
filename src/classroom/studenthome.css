@@ -148,3 +148,6 @@
 .cr-tres__try .cr-art { width: 26px; height: 26px; }
 .cr-tres__try em { font-style: normal; font-weight: 900; background: #fff; border-radius: 999px; padding: 0 0.45rem; }
 
+/* Az évszakos tájkép saját helyet kap a lap alján – a tartalom sosem csúszik rá (élesben ez a fájl később töltődik be) */
+.cr.cr-board.cr-sh { padding-bottom: 270px; }
+.cr.cr-board.cr-sh > :not(.season) { position: relative; z-index: 1; }

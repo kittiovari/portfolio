@@ -1102,7 +1102,7 @@ const QUICK_ORGS = ['individual', 'pairs', 'groups']
 // rövid cím a linkhez: a domain két utolsó tagja (learnenglishteens.britishcouncil.org → britishcouncil.org)
 const siteOf = (u) => hostOf(u).split('.').slice(-2).join('.')
 const isUrl = (t) => /^https?:\/\/\S+$/i.test(t.trim())
-function QuickAdd({ onAdd, onFiles }) {
+function QuickAdd({ onAdd, onFiles, dropped = [], onRestore }) {
   const [text, setText] = useState('')
   const [org, setOrg] = useState('')
   const ref = useRef(null)
@@ -1139,6 +1139,12 @@ function QuickAdd({ onAdd, onFiles }) {
         </button>
         <input ref={fileRef} type="file" multiple hidden onChange={(e) => { files(e.target.files); e.target.value = '' }} />
         <small className="cr-quickadd__tip">…or drop files anywhere on the timeline</small>
+        {dropped.length > 0 && (
+          <span className="cr-quickadd__back">
+            <small>Put back</small>
+            {dropped.map((r) => <button key={r} type="button" className="cr-plan__restorebtn" onClick={() => onRestore(r)}><Icon.plus />{ROLE_LABELS[r]}</button>)}
+          </span>
+        )}
       </form>
     </li>
   )
@@ -1290,7 +1296,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
           {key && <button type="button" className="cr-iconbtn" onClick={() => setPasteOpen(true)} aria-label="Import a lesson plan" title="Import – paste a lesson plan, a warmer or a homework text (e.g. from Claude)"><PasteIcon className="cr-planpaste__icon" /></button>}
           {key && <button type="button" className="cr-iconbtn" onClick={() => setPrepOpen(true)} aria-label="Prep" title="Prep – the lesson’s words with meaning and pronunciation, typical mistakes, and a search in the whole book"><Art name="vocabulary" className="cr-art cr-art--xs" /></button>}
           {key && <button type="button" className="cr-iconbtn" onClick={() => setQuizOpen(true)} aria-label="Quiz builder" title="Quiz builder – a vocabulary or grammar quiz in versions A and B, with answer key and scores"><Art name="writing" className="cr-art cr-art--xs" /></button>}
-          {key && <button type="button" className="cr-iconbtn" onClick={() => setMbOpen({ mode: 'add' })} aria-label="Method bank" title="Method bank – warmers, fillers, review games and coolers for this lesson"><Art name="star" className="cr-art cr-art--xs" /></button>}
+          {key && <button type="button" className="cr-iconbtn" onClick={() => setMbOpen({ mode: 'add' })} aria-label="Method bank" title="Method bank – warmers, fillers, review games and coolers for this lesson"><Art name="warmup" className="cr-art cr-art--xs" /></button>}
           {isPlanned && <button type="button" className="cr-iconbtn" onClick={() => setCopyOpen(true)} aria-label="Copy plan" title="Copy this plan to another lesson or class"><Art name="copy" className="cr-art cr-art--xs" /></button>}
           {isPlanned && <button type="button" className="cr-iconbtn" onClick={() => setKreta(true)} aria-label="E-Kréta" title="E-Kréta – copy the lesson text, download files"><Icon.download /></button>}
           <button type="button" className="cr-iconbtn cr-inboxbtn" onClick={() => setBankOpen(true)} aria-label="Task bank" title="Task bank – tasks that did not fit into a lesson">
@@ -1435,7 +1441,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                   {/* módszertár: ötletek a warmerhez a lecke kódja szerint */}
                   {!it.moved && it.role === 'warmer' && (
                     <button type="button" className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" onClick={() => setMbOpen({ mode: 'fill', id: it.id })}>
-                      ✦ {it.aim ? 'Other ideas' : 'Ideas'}
+                      <Art name="warmup" className="cr-art cr-art--xs" />{it.aim ? 'Other ideas' : 'Ideas'}
                     </button>
                   )}
                   {/* a jelenlét és a házi-ellenőrzés gombja magán a kártyán */}
@@ -1467,6 +1473,9 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                     {!it.moved && (!it.role || it.role === 'warmer') && <>
                       {nextKeyAfter(doc, key) && <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="Move to the next lesson" title="No time left? Move it to the next lesson" onClick={() => { update((d) => moveToNext(d, key, it.id)); showUndo({ key, itemId: it.id, title, to: nextKeyAfter(doc, key) }) }}><Icon.next /></button>}
                       <button type="button" className="cr-iconbtn cr-iconbtn--sm" aria-label="Park in the task bank" title="Not now – park it in the task bank" onClick={() => { update((d) => parkItem(d, key, it.id)); showUndo({ key, itemId: it.id, title, bank: true }) }}><BankIcon className="cr-bankicon" /></button>
+                    </>}
+                    {/* bármelyik kártya törölhető (a kötelezők is – a New task kártyán visszatehetők) */}
+                    {!it.moved && it.role !== 'extra' && (
                       <button type="button" className="cr-iconbtn cr-iconbtn--sm cr-lcard__del" aria-label="Delete this card" title="Delete – you can undo it for a few seconds" onClick={() => {
                         const prev = doc.plans?.[key]
                         update((d) => {
@@ -1475,7 +1484,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                         })
                         showUndo({ key, itemId: it.id, title, deleted: true, prev })
                       }}><Icon.trash /></button>
-                    </>}
+                    )}
                     {editable && <AddRes onFile={(f) => attachFiles(it.id, f)} onLink={(r) => patchItem(it.id, (x) => ({ resources: [...(x.resources || []), r] }))} />}
                     <span className="cr-spacer" />
                     {!it.moved && it.role !== 'attendance' && <InlineMinutes value={it.minutes} onSave={(m) => patchItem(it.id, () => ({ minutes: m }))} />}
@@ -1483,7 +1492,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                 </BoardCard>
               )
             })}
-            <QuickAdd key="__add" onAdd={quickAdd} onFiles={fileTasks} />
+            <QuickAdd key="__add" onAdd={quickAdd} onFiles={fileTasks} dropped={(plan.drop || []).filter((r) => ROLE_LABELS[r] && r !== 'extra')} onRestore={(r) => update((d) => { const cur = withSkeleton(getPlan(d, key)); return { ...d, plans: { ...(d.plans || {}), [key]: withSkeleton({ ...cur, drop: (cur.drop || []).filter((x) => x !== r) }) } } })} />
             {/* jegyzet az órához: opcionális, a timeline jobb szélén – csak a tanárnak */}
             <LessonNotes key="__notes" doc={doc} update={update} lessonKey={key} label={lessonLabel(key, undefined, doc)} />
           </Reorder.Group>

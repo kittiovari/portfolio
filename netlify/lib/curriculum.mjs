@@ -3,6 +3,7 @@
 // materials: kapcsolódó anyagok; a teacher: true jelűek csak a tanári oldalon látszanak.
 import { BOOK_DATA, IRREGULAR, PHONEMIC, MINIMAL_PAIRS, WRITING_CHALLENGES, WRITING_RUBRIC, EXTRA_BANK } from './bookdata.mjs'
 import { LINKER_HU } from './linkershu.mjs'
+import { WORD_IPA } from './wordipa.mjs'
 
 const S = (code, skill, title) => ({ code, skill, title })
 
@@ -155,7 +156,7 @@ export const CURRICULUM = Object.fromEntries(Object.entries(BOOK_DATA).map(([n, 
 // a tanári felkészüléshez: minden unit leckéi, szavai, nyelvtani mondatpárjai és Jeopardy-válaszai (kereséshez)
 export const irregularVerbs = () => IRREGULAR
 export function prepData() {
-  return Object.entries(BOOK_DATA).map(([n, b]) => ({ n: Number(n), title: b.title, toc: b.toc, words: b.words, grammar: b.grammar, jeopardy: b.jeopardy, notes: b.notes || [] }))
+  return Object.entries(BOOK_DATA).map(([n, b]) => ({ n: Number(n), title: b.title, toc: b.toc, words: b.words.map((w) => (WORD_IPA[w.w] ? { ...w, ipa: `/${WORD_IPA[w.w]}/` } : w)), grammar: b.grammar, jeopardy: b.jeopardy, notes: b.notes || [] }))
 }
 
 // a mini osztályjátékok adatai egy unithoz: szólista, Jeopardy-kérdések, beszédtémák, nyelvtani mondatpárok

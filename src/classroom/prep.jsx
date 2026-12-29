@@ -62,8 +62,8 @@ function WordRow({ w, unit }) {
   return (
     <li className="cr-prep__word">
       <SpeakBtn text={w.w} />
-      <b>{w.w}</b>
-      <span className="cr-prep__hu">{w.hu}</span>
+      <span className="cr-prep__term"><b>{w.w}</b>{w.ipa && <span className="cr-prep__ipa">{w.ipa}</span>}</span>
+      <span className="cr-prep__hu">{String(w.hu || "").trim()}</span>
       <span className="cr-prep__wc">{w.c}{w.x ? ` · ${w.x === 'real' ? 'Real English' : 'booster'}` : ''}{unit != null ? ` · ${w.l}` : ''}</span>
       <a className="cr-prep__dict" href={dict(w.w)} target="_blank" rel="noreferrer" title="Open in the Oxford Learner’s Dictionaries">dictionary ↗</a>
     </li>
@@ -94,7 +94,14 @@ function Pair({ g }) {
   )
 }
 
+// az IPA-jelekhez jól olvasható betűtípus (ugyanaz, mint a Sound Code-ban)
+const IPA_FONT = 'https://fonts.googleapis.com/css2?family=Charis+SIL:wght@400;700&family=Noto+Sans:wght@400;700&display=swap'
+
 export function PrepSheet({ doc, lessonKey, onClose }) {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${IPA_FONT}"]`)) return
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = IPA_FONT; document.head.appendChild(l)
+  }, [])
   const [units, err] = usePrep()
   const planned = useMemo(() => (lessonKey ? lessonCodes(doc, lessonKey) : []), [doc, lessonKey])
   const [picked, setPicked] = useState(null)

@@ -100,7 +100,7 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
   const title = `${type ? METHOD_TYPES.find((t) => t.id === type).label + 's' : 'Ideas'}${code ? ` for ${code}` : ''}`
 
   return (
-    <Sheet title={title} color="#E0915A" icon={<Art name="star" className="cr-art cr-art--sm" />} onClose={onClose} wide className="cr-mb">
+    <Sheet title={title} color="#E0915A" icon={<span className="cr-herotile"><Art name="warmup" className="cr-art" /></span>} onClose={onClose} wide className="cr-mb">
       <p className="cr-mb__sub">
         {lessonLabel(lessonKey, undefined, doc)}{sec ? ` · ${sec.code} ${sec.skill} – ${sec.title}` : unit ? ` · ${unit.name}` : ''} · best fits first
       </p>

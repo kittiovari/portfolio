@@ -128,14 +128,23 @@ export const ART = {
     </>
   ),
   // ── óralépések ──
+  // bemelegítés: babszem-figura két kézzel a feje fölé emel egy súlyzót
   warmup: (
     <>
-      <path d="M7 34C12 28 28 28 33 34Z" fill="#D9CBE6" />
-      <path d="M20 10C26 10 28 16 28 21C28 27 25 30 20 30C15 30 12 27 12 21C12 16 14 10 20 10Z" fill="#FBF4DC" />
-      <path d="M13 24C9 26 8 29 12 31M27 24C31 26 32 29 28 31" />
-      <path d="M17 19q1.5 1.3 3 0M21.5 19q1.5 1.3 3 0" strokeWidth="1.3" />
-      <path d="M18 24q2 1.6 4 0" strokeWidth="1.3" />
-      <path d="M20 3v2.4M9 8l1.6 1.6M31 8l-1.6 1.6M5 17h2.2M33 17h2.2" stroke="#B59CD9" strokeWidth="1.6" />
+      <path d="M8.5 9.5L13.5 23.5M31.5 9.5L26.5 23.5" />
+      <path d="M13 36.5C12.4 26 14.6 17 20 17C25.4 17 27.6 26 27 36.5Z" fill="#FBF4DC" />
+      <path d="M6 9.5H34" strokeWidth="2.2" />
+      <rect x="2.6" y="4.6" width="4.2" height="9.8" rx="1.3" fill="#D9CBE6" />
+      <rect x="33.2" y="4.6" width="4.2" height="9.8" rx="1.3" fill="#D9CBE6" />
+      <circle cx="8.5" cy="9.5" r="1.6" fill="#FBF4DC" strokeWidth="1.3" />
+      <circle cx="31.5" cy="9.5" r="1.6" fill="#FBF4DC" strokeWidth="1.3" />
+      <path d="M16.3 24.6q1.2-1.4 2.4 0M21.3 24.6q1.2-1.4 2.4 0" strokeWidth="1.3" />
+      <path d="M18 28.2q2 1.9 4 0" strokeWidth="1.3" />
+      <circle cx="15.6" cy="27.4" r="1.2" fill="#F2C4C0" stroke="none" />
+      <circle cx="24.4" cy="27.4" r="1.2" fill="#F2C4C0" stroke="none" />
+      <path d="M30.2 19.2q1.2 1.9 0 2.9q-1.2-1 0-2.9Z" fill="#C7DDF0" strokeWidth="0.9" />
+      <path d="M17 2.6l0.6 1.6M23 2.6l-0.6 1.6M20 1.8v1.8" stroke="#E0B33A" strokeWidth="1.3" />
+      <path d="M15 36.5h3.4M21.6 36.5H25" strokeWidth="1.6" />
     </>
   ),
   attendance: (
