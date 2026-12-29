@@ -917,8 +917,8 @@ function ChainStory({ doc, day, onClose, onWin }) {
         <div className="cr-tx__try">
           <span className="cr-cm__lbl">Try to use</span>
           {words.map((w, k) => (
-            <motion.button key={w.w} className={used.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: k * 0.06 }}
-              onClick={() => { const was = used.includes(k); setUsed((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) fire('yes', `“${w.w}” ✓`) }}>
+            <motion.button key={w.w} className={used.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={used.includes(k) ? { scale: [1, 1.18, 1], opacity: 1 } : { scale: 1, opacity: 1 }} transition={{ delay: k * 0.06 }}
+              onClick={() => { const was = used.includes(k); setUsed((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) play('pick') }}>
               {w.w}<LvTag w={w} />{hu && <small>{w.hu}</small>}
             </motion.button>
           ))}
@@ -927,8 +927,8 @@ function ChainStory({ doc, day, onClose, onWin }) {
           <div className="cr-tx__try is-links">
             <span className="cr-cm__lbl">Linkers</span>
             {links.map((l, k) => (
-              <motion.button key={l.w} className={usedL.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.3 + k * 0.06 }}
-                onClick={() => { const was = usedL.includes(k); setUsedL((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) fire('yes', `“${l.w}” ✓`) }}>
+              <motion.button key={l.w} className={usedL.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={usedL.includes(k) ? { scale: [1, 1.18, 1], opacity: 1 } : { scale: 1, opacity: 1 }} transition={{ delay: 0.3 + k * 0.06 }}
+                onClick={() => { const was = usedL.includes(k); setUsedL((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) play('pick') }}>
                 {l.up && <em>level up</em>}{l.w}{hu && linkerHu(data, l.w) && <small>{linkerHu(data, l.w)}</small>}
               </motion.button>
             ))}
