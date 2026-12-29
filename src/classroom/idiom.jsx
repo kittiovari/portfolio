@@ -164,7 +164,7 @@ export function IdiomPrep({ doc, update, lessonKey, unit }) {
   )
 }
 
-// ── kivetítés: 1. kattintás kép + kifejezés (tippelés), 2. jelentés, példa, magyar ──
+// ── kivetítés: először csak a kép és egy kérdés (tippelés), kattintásra a jobb oldalon a kifejezés, jelentés, példa, magyar ──
 export function IdiomScreen({ x, link, noPic = false, onClose, onShown }) {
   const [step, setStep] = useState(0)
   const [left, setLeft] = useState(60)
@@ -175,13 +175,22 @@ export function IdiomScreen({ x, link, noPic = false, onClose, onShown }) {
       <div className="cr-idscreen__wrap" onClick={next} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') next() }}>
         <span className="cr-idscreen__tag">Idiom of the day</span>
         <span className="cr-idscreen__clock" aria-label={`${left} seconds`} style={{ '--p': left / 60 }}>{left ? `0:${String(left).padStart(2, '0')}` : '1 min ✓'}</span>
-        {!noPic && <motion.div className="cr-idscreen__pic" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><IdiomPic x={x} /></motion.div>}
-        <h2>{x.expression}</h2>
-        <AnimatePresence mode="wait">
-          {step === 0
-            ? <motion.p key="q" className="cr-idscreen__ask" exit={{ opacity: 0 }}>What do you think it means? <small>Click to reveal</small></motion.p>
-            : <motion.div key="a" className="cr-idscreen__ans" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Details x={x} link={link} /></motion.div>}
-        </AnimatePresence>
+        <div className={`cr-idscreen__grid${noPic ? ' is-nopic' : ''}`}>
+          {!noPic && <motion.div className="cr-idscreen__pic" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><IdiomPic x={x} /></motion.div>}
+          <div className="cr-idscreen__side">
+            <AnimatePresence mode="wait">
+              {step === 0
+                ? <motion.div key="q" className="cr-idscreen__ask" exit={{ opacity: 0, y: -8 }}>
+                  {noPic ? <><h2>{x.expression}</h2><p>What do you think it means?</p></> : <p>What idiom could this picture show?</p>}
+                  <small>Click to reveal</small>
+                </motion.div>
+                : <motion.div key="a" className="cr-idscreen__ans" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }}>
+                  <h2>{x.expression}</h2>
+                  <Details x={x} link={link} />
+                </motion.div>}
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
     </FullScreen>
   )
