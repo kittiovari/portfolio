@@ -37,3 +37,8 @@
 .cr-cm__setup:has(> .cr-cm__head) > .is-how { background: rgba(0, 0, 0, 0.14); }
 .cr-full .cr-cm__setup > .cr-cm__head .cr-full__kicker { font-family: var(--font-heading); font-weight: 800; font-size: clamp(2.2rem, 3.4vw, 3.2rem); letter-spacing: 0; text-transform: none; opacity: 1; }
 .cr-cm__setup:has(> .cr-cm__head) .cr-cm__chip { text-align: left; border-radius: 22px; }
+/* telefonon a lebegő gombok (csapatok, szótár) ne takarják a Start gombot */
+@media (max-width: 600px) {
+  .cr-full .cr-cm__setup:has(> .cr-cm__head) { padding: 2.4rem 0 5rem; }
+  .cr-cm__setup > .cr-cm__head .cr-tx__art { width: 72px; height: 72px; }
+}
