@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot pulls two ends of a rope labelled 'money' to tie them">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.el{animation:el 3s ease-in-out infinite}.er{animation:er 3s ease-in-out infinite}
+@keyframes el{0%,100%{transform:translateX(0)}50%{transform:translateX(16px)}}@keyframes er{0%,100%{transform:translateX(0)}50%{transform:translateX(-16px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF6F2"/>
+
+<rect x="0" y="246" width="400" height="54" fill="#D7E8CF"/><path d="M0 246H400" stroke="#241422" stroke-width="2.6"/>
+<g class="m " transform="translate(150 138) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C2 84 -14 86 -26 84"/><path d="M82 80C98 84 114 86 126 84"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M43 78H57" fill="none"/></g></g>
+<g class="a el"><path d="M40 210C70 180 110 220 128 222" fill="none" stroke="#A97A44" stroke-width="5" stroke-linecap="round"/></g>
+<g class="a er"><path d="M360 210C330 180 290 220 272 222" fill="none" stroke="#A97A44" stroke-width="5" stroke-linecap="round"/></g>
+<g stroke="#241422" stroke-width="2" stroke-linejoin="round"><rect x="40" y="168" width="64" height="22" rx="8" fill="#fff"/><rect x="296" y="168" width="64" height="22" rx="8" fill="#fff"/></g>
+<text x="72" y="184" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#241422">money</text><text x="328" y="184" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="#241422">money</text>
+
+</g>
+</svg>

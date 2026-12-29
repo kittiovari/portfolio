@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A magnifying glass shows hidden words between printed lines">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.glass{animation:gl 4s ease-in-out infinite}@keyframes gl{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,60px)}}
+.hid{animation:hd 4s ease-in-out infinite}@keyframes hd{0%,15%{opacity:0}40%,85%{opacity:1}100%{opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FBF7EC"/>
+
+<rect x="50" y="30" width="230" height="240" rx="8" fill="#fff" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="3" stroke-linecap="round" opacity=".75"><path d="M74 60H250"/><path d="M74 88H213"/><path d="M74 116H236"/><path d="M74 144H199"/><path d="M74 172H222"/><path d="M74 200H245"/><path d="M74 228H208"/><path d="M74 256H231"/></g>
+<g class="a hid" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="11" fill="#D4A017"><text x="90" y="78">she is sad</text><text x="120" y="106">he likes you</text><text x="90" y="134">not true!</text><text x="120" y="162">a secret</text></g>
+<g class="a glass"><circle cx="150" cy="120" r="40" fill="rgba(255,226,122,.25)" stroke="#241422" stroke-width="5"/><path d="M178 148L214 184" stroke="#241422" stroke-width="10" stroke-linecap="round"/><path d="M180 150L212 182" stroke="#A9773E" stroke-width="5" stroke-linecap="round"/></g>
+<g class="m " transform="translate(276 128) scale(1.0) translate(100 0) scale(-1 1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="36.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="56.6" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g>
+
+</g>
+</svg>

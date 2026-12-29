@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A pair of red shoes clicks three times next to a little house; sparkles circle the house">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+@keyframes ob{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.tw{transform-box:fill-box;transform-origin:50% 50%;animation:tw 1.2s ease-in-out infinite}@keyframes tw{0%,100%{transform:scale(.6)}50%{transform:scale(1.2)}}
+.sl,.sr{transform-box:fill-box;transform-origin:100% 100%;animation:ck 2.4s ease-in-out infinite}.sr{transform-origin:0 100%;animation-name:ck2}
+@keyframes ck{0%,10%,30%,50%,70%,100%{transform:rotate(0)}20%,40%,60%{transform:rotate(-14deg)}}
+@keyframes ck2{0%,10%,30%,50%,70%,100%{transform:rotate(0)}20%,40%,60%{transform:rotate(14deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF0FB"/>
+
+<rect x="0" y="244" width="400" height="56" fill="#D3E8C4"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="150" y="150" width="100" height="94" fill="#FFF1D6"/><path d="M138 154L200.0 106L262 154Z" fill="#E58E73"/><rect x="187.0" y="204" width="26" height="40" rx="4" fill="#B97A57"/><rect x="160" y="164" width="20" height="20" rx="3" fill="#CFE8F5"/><rect x="220" y="164" width="20" height="20" rx="3" fill="#CFE8F5"/></g>
+<g transform="translate(200 170)"><g><g transform="translate(0 -100) scale(1.2)"><path class="tw" d="M0 -9l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g transform="translate(87 50) scale(1)"><path class="tw" d="M0 -9l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g transform="translate(-87 50) scale(1)"><path class="tw" d="M0 -9l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/></g></g>
+<g transform="translate(60 236)"><g class="a sl"><path d="M0 0C0 -14 8 -16 14 -12L30 -8C40 -6 42 0 40 4H0Z" fill="#D9303A" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 -8l3 -3l3 3" stroke="#FFD25A" stroke-width="2" fill="none"/></g></g><g transform="translate(96 236)"><g class="a sr"><path d="M0 0C0 -14 8 -16 14 -12L30 -8C40 -6 42 0 40 4H0Z" fill="#D9303A" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 -8l3 -3l3 3" stroke="#FFD25A" stroke-width="2" fill="none"/></g></g>
+
+</g>
+</svg>

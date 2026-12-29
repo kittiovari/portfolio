@@ -152,3 +152,43 @@
 .cr-slbtn:hover { background: #FFF6DC; }
 .cr-prep__slides { margin-left: auto; flex: none; align-self: center; }
 .cr-unit__slides { margin: 0.6rem 0 0; }
+
+/* Practice: rutin időzítővel, kreatív feladat, BuJo */
+.cr-sl__routine { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); gap: 1.6em; align-items: center; width: 100%; }
+.cr-sl__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45em; }
+.cr-sl__steps li { display: flex; gap: 0.6em; align-items: baseline; padding: 0.45em 0.8em; border-radius: 16px; background: #F1FAF6; }
+.cr-sl__steps i { flex: none; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--sc); font-style: normal; font-weight: 800; font-size: 0.8em; }
+.cr-sl__timer { display: flex; flex-direction: column; align-items: center; gap: 0.6em; padding: 1em; border-radius: 26px; background: #F6FBF9; }
+.cr-sl__ring { position: relative; width: 7.2em; height: 7.2em; display: grid; place-items: center; }
+.cr-sl__ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.cr-sl__ring .bg { fill: #fff; stroke: #E2EFEA; stroke-width: 8; }
+.cr-sl__ring .fg { fill: none; stroke: #3FA98A; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.cr-sl__ring b { position: relative; font-family: var(--font-heading); font-size: 1.5em; }
+.cr-sl__ring.is-up b { color: #3FA98A; }
+.cr-sl__tbtns { display: flex; gap: 0.35em; flex-wrap: wrap; justify-content: center; }
+.cr-sl__tbtns button { border: 0; border-radius: 999px; padding: 0.35em 0.85em; background: #fff; font: inherit; font-size: 0.72em; font-weight: 700; color: #241422; cursor: pointer; box-shadow: 0 2px 0 rgba(36, 20, 34, 0.08); }
+.cr-sl__tbtns button.is-on { background: #DDF2EA; }
+.cr-sl__tbtns button.is-go { background: #FFD25A; padding-inline: 1.3em; }
+.cr-sl__box { display: flex; align-items: center; gap: 0.6em; font-size: 0.8em; }
+.cr-sl__box small { color: #6E6290; font-weight: 700; }
+.cr-sl__boxsq { position: relative; width: 2.6em; height: 2.6em; border: 3px solid #241422; border-radius: 8px; background: #fff; }
+.cr-sl__boxsq i { position: absolute; width: 0.7em; height: 0.7em; border-radius: 50%; background: #3FA98A; left: -0.45em; bottom: -0.45em; }
+.cr-sl__box.is-on .cr-sl__boxsq i { animation: crBox 16s linear infinite; }
+@keyframes crBox { 0% { left: -0.45em; bottom: -0.45em } 25% { left: -0.45em; bottom: calc(100% - 0.25em) } 50% { left: calc(100% - 0.25em); bottom: calc(100% - 0.25em) } 75% { left: calc(100% - 0.25em); bottom: -0.45em } 100% { left: -0.45em; bottom: -0.45em } }
+.cr-sl__paper { position: relative; width: 100%; padding: 1em 1.4em 1em 1.4em; border-radius: 22px; background: #FFFDF6; background-image: repeating-linear-gradient(transparent 0 1.9em, #EFE6D2 1.9em calc(1.9em + 1px)); }
+.cr-sl__paper.is-dots { background-image: radial-gradient(#E3D8C2 1.2px, transparent 1.6px); background-size: 1.1em 1.1em; }
+.cr-sl__paper ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 0.35em; line-height: 1.45; }
+.cr-sl__pencil { position: absolute; right: 0.8em; top: -1.2em; display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 16px; background: #fff; box-shadow: 0 6px 14px -10px rgba(36, 20, 34, 0.5); transform: rotate(6deg); }
+.cr-sl__pencil svg { width: 2em; height: 2em; }
+.cr-sl__bujokind { margin: 0 0 0.4em; font-size: 0.7em; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8E86A6; }
+@media (max-width: 760px) { .cr-sl__routine { grid-template-columns: 1fr; } }
+/* telefon (Galaxy S25, 360 px): a dia kitölti a szélességet, a fejléc nem csúszik az X alá */
+@media (max-width: 520px) {
+  .cr-slides__stage { padding: 3.4rem 0.6rem 0; }
+  .cr-sl { padding: 0.9em 0.9em; }
+  .cr-sl__head h2 { font-size: 1.5em; }
+  .cr-sl__timer { padding: 0.7em; }
+  .cr-sl__pencil { right: 0.4em; top: -1em; width: 2.2em; height: 2.2em; }
+  .cr-slides__bar { gap: 0.3rem; }
+}
+@media (max-width: 520px) { .cr-prep__focus { flex-wrap: wrap; } .cr-prep__focus > div { flex: 1 1 calc(100% - 50px); } .cr-prep__slides { margin-left: 0; } }

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A spaghetti tower has collapsed; the students return to a big sketch board">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.page{transform-box:fill-box;transform-origin:50% 0%;animation:pg 4s ease-in-out infinite}@keyframes pg{0%,35%{transform:scaleY(0)}50%,90%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF6F2"/>
+
+<rect x="0" y="246" width="400" height="54" fill="#D7E8CF"/><path d="M0 246H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#E0B33A" stroke-width="3" stroke-linecap="round"><path d="M40 240l60 -6"/><path d="M60 236l50 8"/><path d="M80 242l40 -14"/><path d="M50 230l66 2"/><path d="M100 238l30 -20"/></g>
+<circle cx="88" cy="226" r="7" fill="#fff" stroke="#241422" stroke-width="2"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M226 246L240 70M350 246L336 70" fill="none" stroke-width="3"/>
+<rect x="216" y="50" width="144" height="110" rx="6" fill="#fff"/></g>
+<g class="a sketch" stroke="#6E9CCB" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M260 140L288 70L316 140ZM270 116H306M278 96H298"/><path d="M234 70l10 8M340 70l-8 8"/></g>
+<g class="a page"><rect x="216" y="50" width="144" height="110" rx="6" fill="#fff" stroke="#241422" stroke-width="2.6"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(112 138) scale(0.95)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#9FD3E8"/><path d="M55 100v5h9v-5" fill="#9FD3E8"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#9FD3E8"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 78C96 72 106 64 112 56"/><circle cx="27.9" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="38.3" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="50.0" cy="36.0" r="7.5" fill="#2F2430"/><circle cx="61.7" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="72.1" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M43 78Q50 81 57 78" fill="none"/></g></g></g>
+<g class="stu" data-slot="2"><g class="m " transform="translate(20 152) scale(0.85)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="43.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="63.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+
+</g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot opens its front door and hugs a cushion; hearts float up">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.hh{transform-box:fill-box;transform-origin:50% 50%;animation:hu 3s ease-out infinite}.h2{animation-delay:-1s}.h3{animation-delay:-2s}
+@keyframes hu{0%{transform:translateY(20px) scale(.4);opacity:0}25%{opacity:1}100%{transform:translateY(-60px) scale(1.1);opacity:0}}
+.hug{transform-box:fill-box;transform-origin:50% 100%;animation:sq 1.5s ease-in-out infinite}@keyframes sq{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.97)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF0F3"/>
+
+<rect width="400" height="300" fill="#FFF0F3"/><rect x="0" y="244" width="400" height="56" fill="#E9D3C6"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="236" y="90" width="100" height="154" fill="#FFF8EE"/><path d="M336 90L370 70V256L336 244Z" fill="#C98E6B"/><circle cx="360" cy="168" r="4" fill="#FFD25A"/></g>
+<g class="a hug"><g class="m " transform="translate(110 122.10000000000001) scale(1.15)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C24 92 40 96 50 94"/><path d="M82 80C76 92 60 96 50 94"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/><rect x="34" y="78" width="32" height="24" rx="8" fill="#F4AFC4"/><path d="M38 90h24" stroke="#fff" stroke-width="2"/></g></g></g>
+<g transform="translate(170 96) scale(1)"><path class="hh h1" d="M0 6C-10 -4 -14 -12 -7 -16C-3 -18 0 -14 0 -12C0 -14 3 -18 7 -16C14 -12 10 -4 0 6Z" fill="#F28B82" stroke="#241422" stroke-width="2" stroke-linejoin="round"/></g><g transform="translate(150 110) scale(0.7)"><path class="hh h2" d="M0 6C-10 -4 -14 -12 -7 -16C-3 -18 0 -14 0 -12C0 -14 3 -18 7 -16C14 -12 10 -4 0 6Z" fill="#F28B82" stroke="#241422" stroke-width="2" stroke-linejoin="round"/></g><g transform="translate(198 112) scale(0.8)"><path class="hh h3" d="M0 6C-10 -4 -14 -12 -7 -16C-3 -18 0 -14 0 -12C0 -14 3 -18 7 -16C14 -12 10 -4 0 6Z" fill="#F28B82" stroke="#241422" stroke-width="2" stroke-linejoin="round"/></g>
+
+</g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A host student offers slippers and tea to a guest, who sinks happily into the sofa">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.sink{animation:sk 3s ease-in-out infinite}@keyframes sk{0%,20%{transform:translateY(-10px)}50%,100%{transform:translateY(2px)}}
+.steam{animation:sm 2s ease-in-out infinite}@keyframes sm{0%{transform:translateY(4px);opacity:0}50%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF6F0"/>
+
+<rect width="400" height="300" fill="#EEF6F0"/><rect x="0" y="244" width="400" height="56" fill="#D9C7AE"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<rect x="280" y="40" width="80" height="60" rx="6" fill="#FFE9A8" stroke="#241422" stroke-width="2.6"/><path d="M290 90l20 -24l14 14l10 -8l16 18" fill="none" stroke="#5FA46F" stroke-width="2.4"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="200" y="170" width="150" height="46" rx="12" fill="#C3B0EA"/><rect x="186" y="180" width="28" height="50" rx="10" fill="#C3B0EA"/><rect x="336" y="180" width="28" height="50" rx="10" fill="#C3B0EA"/><rect x="206" y="200" width="138" height="30" rx="8" fill="#C3B0EA"/><path d="M200 230v10M350 230v10" stroke-width="4"/></g>
+<g class="a sink"><g class="stu" data-slot="2"><g class="m " transform="translate(232 121.32) scale(0.78)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g></g>
+
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="206" y="200" width="138" height="30" rx="8" fill="#C3B0EA"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(50 143.3) scale(0.95)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M36 100v5h9v-5" fill="#A9D8C4"/><path d="M55 100v5h9v-5" fill="#A9D8C4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#A9D8C4"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C96 80 110 78 118 74"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="43.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="63.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="160" y="150" width="22" height="22" rx="4" fill="#fff"/><path d="M182 156q8 0 6 7q-2 4 -6 4" fill="none"/></g>
+<g class="a steam" fill="none" stroke="#B8A8C8" stroke-width="2.2" stroke-linecap="round"><path d="M166 144q-4 -6 0 -12q4 -6 0 -12"/><path d="M176 144q-4 -6 0 -12q4 -6 0 -12"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M140 244q-4 -10 10 -10h16q6 0 6 10Z" fill="#F4AFC4"/><path d="M176 244q-4 -10 10 -10h16q6 0 6 10Z" fill="#F4AFC4"/></g>
+
+</g>
+</svg>

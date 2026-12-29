@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A rocket with a simple 'Push here' button">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.push{transform-box:fill-box;transform-origin:50% 100%;animation:ps 3s ease-in-out infinite}@keyframes ps{0%,20%,60%,100%{transform:scaleY(1)}30%,50%{transform:scaleY(.4)}}
+.thumb{transform-box:fill-box;transform-origin:0% 100%;animation:th 3s ease-in-out infinite}@keyframes th{0%,30%{transform:scale(0);opacity:0}45%,85%{transform:scale(1);opacity:1}100%{transform:scale(0);opacity:0}}
+.flame{transform-box:fill-box;transform-origin:50% 0%;animation:fl .4s ease-in-out infinite alternate}@keyframes fl{to{transform:scaleY(.6)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E3EEFB"/>
+
+<g transform="translate(30 60) scale(0.9)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g><g transform="translate(300 40) scale(0.8)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g>
+<rect x="0" y="236" width="400" height="64" fill="#D7E8CF"/><path d="M0 236H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round">
+<path d="M200 40C236 70 244 130 236 196H164C156 130 164 70 200 40Z" fill="#F7F3EE"/>
+<path d="M200 40C214 52 222 66 226 80H174C178 66 186 52 200 40Z" fill="#F08A9B"/>
+<circle cx="200" cy="120" r="18" fill="#BFE7FA"/><circle cx="200" cy="120" r="10" fill="#fff" stroke-width="1.8"/>
+<path d="M164 160L134 204L166 196Z" fill="#F08A9B"/><path d="M236 160L266 204L234 196Z" fill="#F08A9B"/>
+<path d="M176 196H224L216 212H184Z" fill="#B8BEC9"/></g>
+<g class="a flame"><path d="M186 214C188 232 196 240 200 248C204 240 212 232 214 214Z" fill="#FFD25A" stroke="#241422" stroke-width="2.2" stroke-linejoin="round"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="280" y="196" width="70" height="40" rx="8" fill="#fff"/></g>
+<g class="a push"><ellipse cx="315" cy="196" rx="20" ry="9" fill="#F25F5C" stroke="#241422" stroke-width="2.6"/></g>
+<text x="315" y="226" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="12" fill="#241422">PUSH HERE</text>
+<g class="a thumb" stroke="#241422" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M236 132C252 132 258 126 260 112C262 104 270 106 270 114L268 128H284C292 128 292 140 284 140C292 142 290 152 282 152C288 156 284 164 276 164H246C240 164 236 160 236 156Z" fill="#FFE2B8"/></g>
+
+</g>
+</svg>

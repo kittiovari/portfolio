@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="An avatar and a grandma bake together and laugh">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.fl{animation:fp 2s ease-out infinite;opacity:0}.f1{animation-delay:.4s}.f2{animation-delay:.8s}
+@keyframes fp{0%{transform:translateY(0) scale(.5);opacity:0}20%{opacity:1}100%{transform:translateY(-70px) scale(1.6);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF4EA"/>
+
+<rect x="0" y="0" width="400" height="300" fill="#FFF4EA"/>
+<g stroke="#241422" stroke-width="2.4"><rect x="30" y="40" width="90" height="70" rx="8" fill="#BFE0F2"/><path d="M75 40V110M30 75H120"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(70 118) scale(1.08)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 91 62 75Z" fill="#241422"/><path d="M44 83q6 -4 12 0" fill="#F08A9B" stroke="none"/></g></g></g>
+<g class="m" transform="translate(230 118) scale(1.08)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<path d="M36 100v5h9v-5" fill="#C3B0EA"/><path d="M55 100v5h9v-5" fill="#C3B0EA"/>
+<path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#C3B0EA"/>
+<path d="M24 48C24 26 76 26 76 48C70 40 30 40 24 48Z" fill="#E7E3EE"/><circle cx="50" cy="24" r="10" fill="#E7E3EE"/>
+<path d="M30 86C40 80 60 80 70 86V100H30Z" fill="#fff" stroke-width="2"/>
+<circle cx="40" cy="58" r="8" fill="none" stroke="#7A4A3A" stroke-width="1.8"/><circle cx="60" cy="58" r="8" fill="none" stroke="#7A4A3A" stroke-width="1.8"/>
+<path d="M35 58Q40 54 45 58M55 58Q60 54 65 58" fill="none"/>
+<path d="M38 72Q50 86 62 72Z" fill="#241422"/>
+<circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M18 80C9 86 9 92 16 96" transform="translate(100 0) scale(-1 1)"/>
+</g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="0" y="232" width="400" height="68" fill="#C9A27E"/>
+<path d="M170 232C170 206 236 206 236 232Z" fill="#fff"/><ellipse cx="203" cy="232" rx="40" ry="8" fill="#F4F1EA"/></g>
+<g class="a flour" fill="#fff" stroke="#241422" stroke-width="1.6"><circle class="fl f0" cx="186" cy="214" r="5"/><circle class="fl f1" cx="195" cy="214" r="4"/><circle class="fl f2" cx="204" cy="214" r="3"/><circle class="fl f0" cx="213" cy="214" r="5"/><circle class="fl f1" cx="222" cy="214" r="4"/></g>
+
+</g>
+</svg>

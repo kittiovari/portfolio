@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A new phone zooms past an old phone on a racetrack">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.zoom{animation:zm 1.6s ease-in-out infinite alternate}@keyframes zm{from{transform:translateX(-30px)}to{transform:translateX(16px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F2F2F6"/>
+
+<rect x="0" y="150" width="400" height="150" fill="#8A93A6"/><path d="M0 150H400" stroke="#241422" stroke-width="2.6"/>
+<path d="M0 224H400" stroke="#fff" stroke-width="4" stroke-dasharray="26 18"/>
+<g transform="translate(120 190)"><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M8 -34V-50" stroke-width="3"/><rect x="-18" y="-34" width="36" height="68" rx="6" fill="#B8BEC9"/><rect x="-12" y="-26" width="24" height="16" fill="#C9D3A6"/><rect x="-12" y="-4" width="6" height="5" rx="1" fill="#fff" stroke-width="1.4"/><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#fff" stroke-width="1.4"/><rect x="6" y="-4" width="6" height="5" rx="1" fill="#fff" stroke-width="1.4"/><rect x="-12" y="5" width="6" height="5" rx="1" fill="#fff" stroke-width="1.4"/><rect x="-3" y="5" width="6" height="5" rx="1" fill="#fff" stroke-width="1.4"/><rect x="6" y="5" width="6" height="5" rx="1" fill="#fff" stroke-width="1.4"/><rect x="-12" y="14" width="6" height="5" rx="1" fill="#fff" stroke-width="1.4"/><rect x="-3" y="14" width="6" height="5" rx="1" fill="#fff" stroke-width="1.4"/><rect x="6" y="14" width="6" height="5" rx="1" fill="#fff" stroke-width="1.4"/></g></g>
+<g class="a zoom"><g transform="translate(280 254)"><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="-18" y="-34" width="36" height="68" rx="8" fill="#9B6FD0"/><rect x="-13" y="-26" width="26" height="46" rx="3" fill="#BFE7FA"/><circle cy="27" r="2.4" fill="#fff"/></g></g>
+<g stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M230 236h-40M230 254h-60M230 272h-36"/></g></g>
+<g stroke="#241422" stroke-width="2.6"><path d="M360 60V140" stroke-width="3"/></g>
+<g fill="#241422"><rect x="362" y="60" width="10" height="10" fill="#241422"/><rect x="372" y="60" width="10" height="10" fill="#fff"/><rect x="362" y="70" width="10" height="10" fill="#fff"/><rect x="372" y="70" width="10" height="10" fill="#241422"/><rect x="362" y="80" width="10" height="10" fill="#241422"/><rect x="372" y="80" width="10" height="10" fill="#fff"/></g>
+
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The students close their phones and open notebooks">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.cover{transform-box:fill-box;transform-origin:0% 50%;animation:cv 3s ease-in-out infinite}@keyframes cv{0%,20%{transform:scaleX(-1)}45%,90%{transform:scaleX(0)}100%{transform:scaleX(-1)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#F4EEFB"/>
+
+<rect x="0" y="236" width="400" height="64" fill="#E4DAF1"/>
+<path d="M20 240H380" stroke="#241422" stroke-width="3"/>
+<g class="stu" data-slot="1"><g class="m " transform="translate(30 120) scale(0.9)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#9FD3E8"/><path d="M55 100v5h9v-5" fill="#9FD3E8"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#9FD3E8"/><path d="M18 78C30 88 40 94 50 96"/><path d="M82 78C70 88 60 94 50 96"/><circle cx="27.9" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="38.3" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="50.0" cy="36.0" r="7.5" fill="#2F2430"/><circle cx="61.7" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="72.1" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+<g class="stu" data-slot="2"><g class="m " transform="translate(155 120) scale(0.9)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#6B4A3A"/><path d="M36 100v5h9v-5" fill="#F4AFC4"/><path d="M55 100v5h9v-5" fill="#F4AFC4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F4AFC4"/><path d="M18 78C30 88 40 94 50 96"/><path d="M82 78C70 88 60 94 50 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#6B4A3A"/><circle cx="50" cy="25" r="7.5" fill="#6B4A3A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+<g class="stu" data-slot="3"><g class="m " transform="translate(280 120) scale(0.9)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#C3E6B5"/><path d="M55 100v5h9v-5" fill="#C3E6B5"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#C3E6B5"/><path d="M18 78C30 88 40 94 50 96"/><path d="M82 78C70 88 60 94 50 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#E9C46A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 59Q40 63 46 59M54 59Q60 63 66 59" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+<rect x="0" y="200" width="400" height="40" fill="#C9A27A" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(75 212)"><g stroke="#241422" stroke-width="2.2" stroke-linejoin="round"><rect x="-22" y="-4" width="44" height="30" rx="3" fill="#fff"/><path d="M0 -4V26"/><path d="M-16 6H-4M-16 14H-4M4 6H16M4 14H16" stroke="#C3B0EA" stroke-width="2"/></g>
+<g class="a cover"><rect x="0" y="-4" width="22" height="30" rx="3" fill="#6E9CCB" stroke="#241422" stroke-width="2.2"/></g>
+<g transform="translate(-34 20) rotate(-80)" stroke="#241422" stroke-width="2" ><rect x="-7" y="-12" width="14" height="24" rx="3" fill="#5C6377"/></g></g><g transform="translate(200 212)"><g stroke="#241422" stroke-width="2.2" stroke-linejoin="round"><rect x="-22" y="-4" width="44" height="30" rx="3" fill="#fff"/><path d="M0 -4V26"/><path d="M-16 6H-4M-16 14H-4M4 6H16M4 14H16" stroke="#C3B0EA" stroke-width="2"/></g>
+<g class="a cover"><rect x="0" y="-4" width="22" height="30" rx="3" fill="#6E9CCB" stroke="#241422" stroke-width="2.2"/></g>
+<g transform="translate(-34 20) rotate(-80)" stroke="#241422" stroke-width="2" ><rect x="-7" y="-12" width="14" height="24" rx="3" fill="#5C6377"/></g></g><g transform="translate(325 212)"><g stroke="#241422" stroke-width="2.2" stroke-linejoin="round"><rect x="-22" y="-4" width="44" height="30" rx="3" fill="#fff"/><path d="M0 -4V26"/><path d="M-16 6H-4M-16 14H-4M4 6H16M4 14H16" stroke="#C3B0EA" stroke-width="2"/></g>
+<g class="a cover"><rect x="0" y="-4" width="22" height="30" rx="3" fill="#6E9CCB" stroke="#241422" stroke-width="2.2"/></g>
+<g transform="translate(-34 20) rotate(-80)" stroke="#241422" stroke-width="2" ><rect x="-7" y="-12" width="14" height="24" rx="3" fill="#5C6377"/></g></g>
+
+</g>
+</svg>

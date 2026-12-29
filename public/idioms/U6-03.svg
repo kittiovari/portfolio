@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A small bird with a backpack flies out of a nest; the parents wave">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.fly{animation:fy 4s ease-in-out infinite}@keyframes fy{0%{transform:translate(-120px,110px)}100%{transform:translate(100px,-30px)}}
+.flap{transform-box:fill-box;transform-origin:0% 100%;animation:fp .35s ease-in-out infinite}@keyframes fp{50%{transform:scaleY(-.6)}}
+.wv{transform-box:fill-box;transform-origin:50% 100%;animation:wv .8s ease-in-out infinite}@keyframes wv{50%{transform:rotate(-20deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E7F1FB"/>
+
+<path d="M0 214H240" stroke="#8A5A3B" stroke-width="14" stroke-linecap="round"/><path d="M0 214H240" stroke="#241422" stroke-width="1.6" opacity=".4"/>
+<g transform="translate(270 30) scale(1.1)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#fff" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g>
+<g transform="translate(34 130) scale(0.7)"><g class="a " stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 60C10 20 70 10 90 40C100 56 96 80 70 90C40 98 10 90 10 60Z" fill="#6E9CCB"/><g class="a wv"><path d="M30 60C16 40 20 28 30 22" fill="#9FC3E6"/></g>
+<circle cx="70" cy="42" r="7" fill="#fff"/><circle cx="72" cy="42" r="3.2" fill="#241422" stroke="none"/><path d="M90 46L112 52L92 58Z" fill="#FFB547"/></g></g>
+<g transform="translate(96 136) scale(0.66)"><g class="a " stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 60C10 20 70 10 90 40C100 56 96 80 70 90C40 98 10 90 10 60Z" fill="#F28BA8"/><g class="a wv"><path d="M30 60C16 40 20 28 30 22" fill="#F7B6C6"/></g>
+<circle cx="70" cy="42" r="7" fill="#fff"/><circle cx="72" cy="42" r="3.2" fill="#241422" stroke="none"/><path d="M90 46L112 52L92 58Z" fill="#FFB547"/></g></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M40 200Q110 250 180 200Z" fill="#A9773E"/><path d="M50 206q30 10 60 4M70 218q30 8 70 -6" fill="none" stroke-width="1.6"/></g>
+<g class="a fly"><g transform="translate(200 60) scale(0.6)"><g class="a " stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 60C10 20 70 10 90 40C100 56 96 80 70 90C40 98 10 90 10 60Z" fill="#F7D774"/><rect x="4" y="44" width="22" height="28" rx="5" fill="#9BCB7C"/><g class="a flap"><path d="M40 56C46 30 64 26 70 30C62 40 54 52 40 56Z" fill="#FBE7A2"/></g>
+<circle cx="70" cy="42" r="7" fill="#fff"/><circle cx="72" cy="42" r="3.2" fill="#241422" stroke="none"/><path d="M90 46L112 52L92 58Z" fill="#FFB547"/></g></g></g>
+
+</g>
+</svg>

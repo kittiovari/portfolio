@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A petri dish near an open window; a mould appears">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.mould{transform-box:fill-box;transform-origin:50% 50%;animation:ml 4s ease-out infinite}@keyframes ml{0%{transform:scale(0)}70%,90%{transform:scale(1)}100%{transform:scale(0)}}
+.breeze{animation:bz 2s ease-in-out infinite}@keyframes bz{0%,100%{transform:translateX(0);opacity:.3}50%{transform:translateX(-12px);opacity:1}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF6F2"/>
+
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="220" y="30" width="150" height="130" fill="#BFE7FA"/><path d="M220 30L180 50V178L220 160Z" fill="#fff"/><path d="M295 30V160M220 95H370" stroke-width="2"/></g>
+<g transform="translate(240 60) scale(0.7)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g>
+<g class="a breeze" stroke="#9FB4C7" stroke-width="3" stroke-linecap="round" fill="none"><path d="M170 100q-20 -6 -40 0M170 122q-26 -6 -50 2"/></g>
+<rect x="0" y="210" width="400" height="90" fill="#E8DCC8"/><path d="M0 210H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6"><ellipse cx="140" cy="212" rx="70" ry="18" fill="#F7F3EE"/><ellipse cx="140" cy="208" rx="62" ry="13" fill="#FFF6CF"/></g>
+<g transform="translate(150 208)"><g class="a mould"><ellipse rx="28" ry="7" fill="#A9D18E" stroke="#5E9A5E" stroke-width="1.8"/><ellipse cx="-6" rx="10" ry="3" fill="#7FA88A"/></g></g>
+
+</g>
+</svg>

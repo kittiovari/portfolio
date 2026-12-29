@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A rocket flies higher and higher past the clouds">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.fly{animation:fy 3.5s ease-in infinite}@keyframes fy{0%{transform:translateY(160px)}100%{transform:translateY(-260px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#DCEBFA"/>
+
+<g transform="translate(30 160) scale(1)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g><g transform="translate(270 200) scale(0.9)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g><g transform="translate(250 50) scale(0.7)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g><g transform="translate(40 30) scale(0.6)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g>
+<g class="a fly"><g transform="translate(200 160) scale(.55) translate(-200 -130)"><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round">
+<path d="M200 40C236 70 244 130 236 196H164C156 130 164 70 200 40Z" fill="#F7F3EE"/>
+<path d="M200 40C214 52 222 66 226 80H174C178 66 186 52 200 40Z" fill="#F08A9B"/>
+<circle cx="200" cy="120" r="18" fill="#BFE7FA"/><circle cx="200" cy="120" r="10" fill="#fff" stroke-width="1.8"/>
+<path d="M164 160L134 204L166 196Z" fill="#F08A9B"/><path d="M236 160L266 204L234 196Z" fill="#F08A9B"/>
+<path d="M176 196H224L216 212H184Z" fill="#B8BEC9"/></g><path d="M186 214C188 240 196 252 200 264C204 252 212 240 214 214Z" fill="#FFD25A" stroke="#241422" stroke-width="2.4"/></g></g>
+
+</g>
+</svg>

@@ -33,6 +33,7 @@ const SECTION = {
   discussion: { art: 'speaking', label: 'Let’s talk', c: '#F4A6A0' },
   video: { art: 'listening', label: 'Video', c: '#F7B97A' },
   exam: { art: 'quiz', label: 'Exam corner', c: '#9FB4F0' },
+  practice: { art: 'relax', label: 'Practice', c: '#9ED9C8' },
 }
 const secOf = (s) => SECTION[s.section] || SECTION.opener
 const splitColon = (t) => { const i = t.indexOf(':'); return i > 0 && i < 40 ? [t.slice(0, i).trim(), t.slice(i + 1).trim()] : [null, t] }
@@ -262,11 +263,85 @@ function Exam({ s }) {
   return <ol className="cr-sl__exam">{s.body.map((t, i) => <li key={i}><i>{i + 1}</i><span>{t}</span></li>)}</ol>
 }
 
-const LAYOUT = { why: Why, goals: Goals, 'did-you-know': Pairs, 'false-friends': FalseFriends, pronunciation: Pronunciation, 'collocation-wheel': Wheel, 'grammar-scale': Scale, 'grammar-table': Table, debate: Debate, phrases: Phrases, video: Video, 'exam-corner': Exam }
+// rutin (légzés, grounding, relaxáció): a lépések + beépített időzítő; a dobozlégzésnél egy lélegző négyzet mutatja a fázist
+const fmt = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`
+function RoutineTimer({ presets }) {
+  const [total, setTotal] = useState(presets[0] * 60)
+  const [left, setLeft] = useState(total)
+  const [run, setRun] = useState(false)
+  useEffect(() => { setLeft(total); setRun(false) }, [total])
+  useEffect(() => {
+    if (!run) return
+    const id = setInterval(() => setLeft((l) => { if (l <= 1) { setRun(false); return 0 } return l - 1 }), 1000)
+    return () => clearInterval(id)
+  }, [run])
+  const r = 44, c = 2 * Math.PI * r
+  return (
+    <div className="cr-sl__timer" onClick={(e) => e.stopPropagation()}>
+      <span className={`cr-sl__ring${left === 0 ? ' is-up' : ''}`}>
+        <svg viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r={r} className="bg" /><circle cx="50" cy="50" r={r} className="fg" style={{ strokeDasharray: c, strokeDashoffset: c * (1 - left / total) }} /></svg>
+        <b>{left === 0 ? 'Done' : fmt(left)}</b>
+      </span>
+      <div className="cr-sl__tbtns">
+        {presets.map((m) => <button key={m} type="button" className={total === m * 60 ? 'is-on' : ''} onClick={() => setTotal(m * 60)}>{m} min</button>)}
+      </div>
+      <div className="cr-sl__tbtns">
+        <button type="button" className="is-go" onClick={() => { if (left === 0) setLeft(total); setRun((x) => !x) }}>{run ? 'Pause' : left < total && left > 0 ? 'Go on' : 'Start'}</button>
+        <button type="button" onClick={() => { setLeft(total); setRun(false) }}>Reset</button>
+      </div>
+      <BoxBreath on={run} show={presets.box} />
+    </div>
+  )
+}
+const PHASES = ['Breathe in', 'Hold', 'Breathe out', 'Hold']
+function BoxBreath({ on, show }) {
+  const [t, setT] = useState(0)
+  useEffect(() => { if (!on || !show) return; const id = setInterval(() => setT((x) => x + 1), 1000); return () => clearInterval(id) }, [on, show])
+  if (!show) return null
+  const ph = Math.floor(t / 4) % 4
+  return (
+    <div className={`cr-sl__box${on ? ' is-on' : ''}`} data-ph={ph}>
+      <span className="cr-sl__boxsq"><i /></span>
+      <b>{on ? PHASES[ph] : 'Box breathing'}</b><small>{on ? (t % 4) + 1 : '4 · 4 · 4 · 4'}</small>
+    </div>
+  )
+}
+function Routine({ s }) {
+  const box = s.body.some((t) => /breathe in/i.test(t))
+  const long = /relaxation|imagination|guided/i.test(s.title)
+  const presets = Object.assign(long ? [5, 8, 10] : [1, 2, 3], { box })
+  return (
+    <div className="cr-sl__routine">
+      <ol className="cr-sl__steps">{s.body.map((t, i) => <li key={i}><i>{i + 1}</i><span>{t}</span></li>)}</ol>
+      <RoutineTimer presets={presets} />
+    </div>
+  )
+}
+// rajzos / kreatív feladat: „füzetlap” a lépésekkel
+function Creative({ s }) {
+  return (
+    <div className="cr-sl__paper">
+      <span className="cr-sl__pencil"><Art name="creative" className="cr-art" /></span>
+      <ol>{s.body.map((t, i) => <li key={i}>{t}</li>)}</ol>
+    </div>
+  )
+}
+// a unit BuJo-feladata (30_bullet_journal.tsv)
+function Bujo({ s }) {
+  return (
+    <div className="cr-sl__paper is-dots">
+      <span className="cr-sl__pencil"><Art name="reflection" className="cr-art" /></span>
+      <p className="cr-sl__bujokind">In your bullet journal</p>
+      <ol>{s.body.map((t, i) => <li key={i}>{t}</li>)}</ol>
+    </div>
+  )
+}
+
+const LAYOUT = { why: Why, goals: Goals, 'did-you-know': Pairs, 'false-friends': FalseFriends, pronunciation: Pronunciation, 'collocation-wheel': Wheel, 'grammar-scale': Scale, 'grammar-table': Table, debate: Debate, phrases: Phrases, video: Video, 'exam-corner': Exam, routine: Routine, creative: Creative, bujo: Bujo }
 
 // a ' / ' a forrásban sortörés, de néha a mondaton belüli „vagy” is (Why / why not?, Yes / No / It depends., must / have to):
 // táblázatnál, videónál és vizsgakérdéseknél a rövid, folytatásnak látszó darabot visszaillesztjük az előzőhöz
-const JOIN = new Set(['grammar-table', 'video', 'exam-corner'])
+const JOIN = new Set(['grammar-table', 'video', 'exam-corner', 'creative', 'bujo'])
 function joinSlashes(s) {
   if (!JOIN.has(s.type)) return s
   const out = []
@@ -303,13 +378,13 @@ function Slide({ s: raw, hu }) {
       <header className="cr-sl__head">
         <span className="cr-sl__tile"><Art name={sec.art} className="cr-art" /></span>
         <div>
-          {dyk ? <p className="cr-sl__dyk">Did you know?</p> : <p className="cr-sl__sec">{sec.label}</p>}
+          {dyk ? <p className="cr-sl__dyk">Did you know?</p> : <p className="cr-sl__sec">{s.type === 'bujo' ? 'BuJo' : s.type === 'routine' ? 'Routine' : s.type === 'creative' ? 'Create' : sec.label}</p>}
           <h2>{title}</h2>
         </div>
         {s.exam && <span className="cr-sl__badge">Exam task!</span>}
       </header>
       <div className="cr-sl__body"><Body s={s} /></div>
-      {dyk && s.link && <a className="cr-sl__more" href={s.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Read more ↗</a>}
+      {s.link && s.type !== 'video' && <a className="cr-sl__more" href={s.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Learn more ↗</a>}
       {hu && s.hu && <p className="cr-sl__hu">{s.hu}</p>}
     </div>
   )
@@ -318,9 +393,10 @@ function Slide({ s: raw, hu }) {
 export function SlideDeck({ slides, start = 0, title = '', onClose }) {
   const [i, setI] = useState(Math.min(start, slides.length - 1))
   const [dir, setDir] = useState(1)
-  const [hu, setHu] = useState(() => localStorage.getItem('cr-slides-hu') !== '0')
+  // diák-nézetben (jegyzet nélkül) a magyar sor csak koppintásra jelenik meg
+  const [hu, setHu] = useState(() => slides.some((x) => x.note) && localStorage.getItem('cr-slides-hu') !== '0')
   const [notes, setNotes] = useState(false)
-  useEffect(() => { localStorage.setItem('cr-slides-hu', hu ? '1' : '0') }, [hu])
+  useEffect(() => { if (slides.some((x) => x.note)) localStorage.setItem('cr-slides-hu', hu ? '1' : '0') }, [hu, slides])
   const go = (d) => { setDir(d); setI((x) => Math.max(0, Math.min(slides.length - 1, x + d))) }
   useEffect(() => {
     const k = (e) => {
@@ -334,10 +410,12 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
   }, [slides.length])
   const s = slides[i]
   const sections = useMemo(() => slides.map((x) => x.section), [slides])
+  // diák-nézetben (a szerver jegyzet nélkül küldi) nincs Notes gomb
+  const hasNotes = slides.some((x) => x.note)
   if (!s) return null
   return (
     <FullScreen color="#FFF7EC" onClose={onClose} className="cr-slides">
-      <div className="cr-slides__stage" onClick={(e) => { if (e.target.closest('a, button')) return; go(e.clientX < window.innerWidth * 0.25 ? -1 : 1) }}>
+      <div className="cr-slides__stage" onClick={(e) => { if (e.target.closest('a, button, .cr-sl__timer')) return; go(e.clientX < window.innerWidth * 0.25 ? -1 : 1) }}>
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div key={i} className="cr-slides__frame" initial={{ opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * dir }} transition={{ duration: 0.22 }}>
             <Slide s={s} hu={hu} />
@@ -359,7 +437,7 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
         <span className="cr-slides__count">{i + 1} / {slides.length}</span>
         <button type="button" onClick={() => go(1)} disabled={i === slides.length - 1} aria-label="Next slide">›</button>
         <button type="button" className={`is-txt${hu ? ' is-on' : ''}`} onClick={() => setHu((x) => !x)} title="Show or hide the Hungarian line">{hu ? '✓ ' : ''}Hungarian</button>
-        <button type="button" className={`is-txt${notes ? ' is-on' : ''}`} onClick={() => setNotes((x) => !x)} title="Your note for this slide – not for the students">{notes ? '✓ ' : ''}Notes</button>
+        {hasNotes && <button type="button" className={`is-txt${notes ? ' is-on' : ''}`} onClick={() => setNotes((x) => !x)} title="Your note for this slide – not for the students">{notes ? '✓ ' : ''}Notes</button>}
       </div>
       {title && <p className="cr-slides__deck">{title}</p>}
     </FullScreen>

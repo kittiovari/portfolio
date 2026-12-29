@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot scratches its feet while looking at a world map on the wall; sparkles jump from its feet">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.wig{transform-box:fill-box;transform-origin:50% 100%;animation:wg .25s ease-in-out infinite alternate}@keyframes wg{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.sp{transform-box:fill-box;transform-origin:50% 50%;animation:jp 1.2s ease-out infinite}.sp2{animation-delay:-.4s}.sp3{animation-delay:-.8s}
+@keyframes jp{0%{transform:translateY(0) scale(.3);opacity:0}30%{opacity:1}100%{transform:translateY(-40px) scale(1);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF3FB"/>
+
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="190" y="34" width="180" height="120" rx="6" fill="#CFE8F5"/>
+<path d="M206 60q20 -10 38 4q8 18 -6 30q-20 4 -30 -10z" fill="#A9D18E"/><path d="M262 54q30 -8 48 6q10 16 -6 24q-30 8 -42 -10z" fill="#A9D18E"/><path d="M300 96q20 -2 30 12q-4 20 -22 22q-12 -14 -8 -34z" fill="#A9D18E"/><path d="M240 104q10 6 8 22q-10 8 -16 -4z" fill="#A9D18E"/></g>
+<g fill="#F28B82" stroke="#241422" stroke-width="1.6"><circle cx="226" cy="74" r="4"/><circle cx="284" cy="66" r="4"/><circle cx="318" cy="112" r="4"/></g>
+<rect x="0" y="244" width="400" height="56" fill="#E2DAF1"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g class="a wig"><g class="m " transform="translate(60 127.39999999999999) scale(1.1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 96 30 100"/><path d="M82 80C91 86 92 96 72 100"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+<g transform="translate(0 238)"><g transform="translate(66 0) scale(0.9)"><path class="sp sp1" d="M0 -9l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g transform="translate(150 -4) scale(0.8)"><path class="sp sp2" d="M0 -9l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g transform="translate(110 -14) scale(0.7)"><path class="sp sp3" d="M0 -9l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g></g>
+
+</g>
+</svg>

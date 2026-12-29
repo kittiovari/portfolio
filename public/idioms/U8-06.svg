@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student offers a coin to a thoughtful friend; a thought bubble appears">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.bub{transform-box:fill-box;transform-origin:20% 100%;animation:bp 3.5s ease-out infinite}@keyframes bp{0%,15%{transform:scale(0)}35%,90%{transform:scale(1)}100%{transform:scale(0)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF4E3"/>
+
+<rect x="0" y="246" width="400" height="54" fill="#F0E0C6"/><path d="M0 246H400" stroke="#241422" stroke-width="2.6"/>
+<g class="stu" data-slot="1"><g class="m " transform="translate(40 138) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#9FD3E8"/><path d="M55 100v5h9v-5" fill="#9FD3E8"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#9FD3E8"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C96 80 108 76 118 70"/><circle cx="27.9" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="38.3" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="50.0" cy="36.0" r="7.5" fill="#2F2430"/><circle cx="61.7" cy="38.7" r="6.8" fill="#2F2430"/><circle cx="72.1" cy="41.1" r="6.2" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="43.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="63.4" cy="58.4" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g>
+<g transform="translate(162 210)"><g class="a "><circle r="10" fill="#FFD25A" stroke="#241422" stroke-width="2.2"/><circle r="6.0" fill="none" stroke="#E0B33A" stroke-width="1.8"/></g></g>
+<g class="stu" data-slot="2"><g class="m " transform="translate(240 138) scale(1) translate(100 0) scale(-1 1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M36 100v5h9v-5" fill="#F4AFC4"/><path d="M55 100v5h9v-5" fill="#F4AFC4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F4AFC4"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 82C70 78 62 74 60 68"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M43 78Q50 81 57 78" fill="none"/></g></g></g>
+<g fill="#fff" stroke="#241422" stroke-width="2.4"><circle cx="268" cy="118" r="5"/><circle cx="256" cy="100" r="8"/></g>
+<g transform="translate(232 62)"><g class="a bub"><path d="M-50 10C-66 10 -66 -12 -50 -12C-50 -30 -20 -36 -10 -24C0 -40 34 -36 36 -18C54 -20 62 4 46 10Z" fill="#fff" stroke="#241422" stroke-width="2.4"/>
+<g stroke="#241422" stroke-width="2" fill="#FFD25A"><circle cx="-24" cy="-6" r="5"/></g><path d="M-10 -6h20M-10 2h30" stroke="#C3B0EA" stroke-width="3" stroke-linecap="round"/></g></g>
+
+</g>
+</svg>

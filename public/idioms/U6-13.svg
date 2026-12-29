@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Big hands lift a small plant towards the sun">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.lift{animation:lt 4s ease-in-out infinite}@keyframes lt{0%,100%{transform:translateY(20px)}50%{transform:translateY(-6px)}}
+.plant{transform-box:fill-box;transform-origin:50% 100%;animation:pl 4s ease-in-out infinite}@keyframes pl{0%,100%{transform:scale(.7)}50%{transform:scale(1.15)}}
+.rays{transform-box:fill-box;transform-origin:50% 50%;animation:spin 10s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FFF6E2"/>
+
+<circle cx="330" cy="56" r="30" fill="#FFD25A" stroke="#241422" stroke-width="2.6"/><g class="a rays" stroke="#E0B33A" stroke-width="3" stroke-linecap="round"><path d="M330 10v-8M330 110v-8M284 56h-8M384 56h-8M298 24l-6-6M362 88l6 6M362 24l6-6M298 88l-6 6"/></g>
+<g class="a lift">
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M170 214H230L224 250H176Z" fill="#E58F7B"/><rect x="164" y="206" width="72" height="12" rx="4" fill="#F2A283"/></g>
+<g class="a plant"><path d="M200 206V150" stroke="#3E7A3A" stroke-width="4" stroke-linecap="round"/>
+<path d="M200 176C184 160 168 164 164 170C172 180 188 182 200 176Z" fill="#9BCB7C" stroke="#241422" stroke-width="2.2"/><path d="M200 160C216 144 232 148 236 154C228 164 212 166 200 160Z" fill="#9BCB7C" stroke="#241422" stroke-width="2.2"/></g>
+<g transform=""><path d="M60 300C70 250 100 222 130 214C146 210 158 214 160 222C150 228 140 232 134 240L170 236C178 236 180 248 170 252" fill="#F4C8A6" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(400 0) scale(-1 1)"><path d="M60 300C70 250 100 222 130 214C146 210 158 214 160 222C150 228 140 232 134 240L170 236C178 236 180 248 170 252" fill="#F4C8A6" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+</g>
+
+</g>
+</svg>

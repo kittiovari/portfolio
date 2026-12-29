@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Students wave at a ship leaving the harbour; paper hats fly into the air">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.ship{animation:sh 7s linear infinite}@keyframes sh{0%{transform:translateX(0)}100%{transform:translateX(220px)}}
+.wave1,.wave2{transform-box:fill-box;transform-origin:50% 100%;animation:wv .6s ease-in-out infinite alternate}.wave2{animation-delay:-.3s}
+@keyframes wv{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.hat1,.hat2{transform-box:fill-box;transform-origin:50% 50%;animation:ht 2.4s ease-out infinite}.hat2{animation-delay:-1.2s}
+@keyframes ht{0%{transform:translateY(40px) rotate(0);opacity:0}20%{opacity:1}100%{transform:translateY(-60px) rotate(220deg);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E3F0FB"/>
+
+<g transform="translate(30 30) scale(0.7)"><g class="a "><path d="M6 40C-6 40 -8 24 6 22C6 6 28 2 36 14C42 0 66 2 68 18C82 14 94 26 88 38C86 42 10 44 6 40Z" fill="#FFFFFF" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/></g></g>
+<rect x="0" y="170" width="400" height="130" fill="#9FD3E8"/><path d="M0 170H400" stroke="#241422" stroke-width="2.6"/>
+<g class="a ship"><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M200 170L210 196H330L344 170Z" fill="#fff"/><rect x="226" y="144" width="80" height="26" fill="#F28B82"/><rect x="252" y="118" width="22" height="26" fill="#F7D774"/><circle cx="244" cy="157" r="4" fill="#CFE8F5"/><circle cx="264" cy="157" r="4" fill="#CFE8F5"/><circle cx="284" cy="157" r="4" fill="#CFE8F5"/></g></g>
+<path d="M0 230H170V300H0Z" fill="#C9A27E" stroke="#241422" stroke-width="2.6"/>
+<g class="a wave1"><g class="stu" data-slot="1"><g class="m " transform="translate(14 172.4) scale(0.6)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 76C92 64 96 52 94 40"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#2F2430"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g></g>
+<g class="a wave2"><g class="stu" data-slot="2"><g class="m " transform="translate(84 172.4) scale(0.6)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#D9774F"/><path d="M36 100v5h9v-5" fill="#A9D8C4"/><path d="M55 100v5h9v-5" fill="#A9D8C4"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#A9D8C4"/><path d="M18 76C8 64 4 52 6 40"/><path d="M82 80C91 86 91 92 84 96"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#D9774F"/><circle cx="50" cy="25" r="7.5" fill="#D9774F"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g></g></g>
+<g class="a hat1"><path d="M60 120L74 100L88 120Z" fill="#fff" stroke="#241422" stroke-width="2.2" stroke-linejoin="round"/></g>
+<g class="a hat2"><path d="M110 110L124 90L138 110Z" fill="#F4AFC4" stroke="#241422" stroke-width="2.2" stroke-linejoin="round"/></g>
+
+</g>
+</svg>

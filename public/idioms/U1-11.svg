@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A van covered in stickers drives along a long road at sunset">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.set{animation:st 8s ease-in-out infinite}@keyframes st{0%{transform:translateY(-30px)}100%{transform:translateY(40px)}}
+.bob{animation:bb .5s ease-in-out infinite alternate}@keyframes bb{to{transform:translateY(-2px)}}
+.wh{transform-box:fill-box;transform-origin:50% 50%;animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#FCE1C8"/>
+
+<rect width="400" height="300" fill="#FCE1C8"/><rect width="400" height="120" fill="#F9C9A6"/>
+<g class="a set"><circle cx="300" cy="150" r="40" fill="#FFB25A" stroke="#241422" stroke-width="2.6"/></g>
+<rect x="0" y="170" width="400" height="130" fill="#C99A7B"/><path d="M0 170H400" stroke="#241422" stroke-width="2.6"/>
+<path d="M150 300L196 170H204L250 300Z" fill="#7A6A78" stroke="#241422" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M200 180V196M200 214V236M200 256V290" stroke="#FFE27A" stroke-width="4"/>
+<g class="a bob"><g transform="translate(80 210)" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M0 40V0Q0 -12 12 -12H70L90 12Q96 18 96 26V40Z" fill="#8FC7B0"/><path d="M72 -6L88 14H72Z" fill="#CFE8F5"/>
+<circle cx="14" cy="6" r="6" fill="#F7D774" stroke="#241422" stroke-width="1.6"/><circle cx="32" cy="14" r="6" fill="#F28B82" stroke="#241422" stroke-width="1.6"/><circle cx="50" cy="4" r="6" fill="#C3B0EA" stroke="#241422" stroke-width="1.6"/><circle cx="22" cy="26" r="6" fill="#9FD3E8" stroke="#241422" stroke-width="1.6"/><circle cx="46" cy="26" r="6" fill="#F4AFC4" stroke="#241422" stroke-width="1.6"/><path d="M58 14l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#FFD25A" stroke-width="1.4"/></g>
+<g transform="translate(100 252)"><g class="a wh"><circle r="11" fill="#4A3F55" stroke="#241422" stroke-width="2.6"/><circle r="4.4" fill="#D9D3E0" stroke="#241422" stroke-width="2"/><path d="M0 -4.4V4.4" stroke="#241422" stroke-width="1.6"/></g></g><g transform="translate(162 252)"><g class="a wh"><circle r="11" fill="#4A3F55" stroke="#241422" stroke-width="2.6"/><circle r="4.4" fill="#D9D3E0" stroke="#241422" stroke-width="2"/><path d="M0 -4.4V4.4" stroke="#241422" stroke-width="1.6"/></g></g></g>
+
+</g>
+</svg>

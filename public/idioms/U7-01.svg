@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot on a ladder stretches towards a star">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.reach{animation:rc 4s ease-in-out infinite}@keyframes rc{0%,100%{transform:translate(0,0)}50%{transform:translate(-56px,8px)}}
+.tw path{transform-box:fill-box;transform-origin:50% 50%;animation:tw 1.8s ease-in-out infinite}@keyframes tw{0%,100%{transform:scale(.4)}50%{transform:scale(1.1)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E4DDF6"/>
+
+<g fill="#fff" opacity=".7"><circle cx="40" cy="50" r="2"/><circle cx="90" cy="90" r="2"/><circle cx="330" cy="40" r="2"/><circle cx="370" cy="120" r="2"/><circle cx="60" cy="160" r="2"/></g>
+<rect x="0" y="252" width="400" height="48" fill="#CFE3C3"/><path d="M0 252H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="3" stroke-linecap="round" fill="none"><path d="M148 252L158 110M192 252L182 110"/><path d="M150 240H190"/><path d="M150 216H190"/><path d="M150 192H190"/><path d="M150 168H190"/><path d="M150 144H190"/></g>
+<g class="m " transform="translate(120 46) scale(0.95)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 76C92 60 96 44 98 30"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.9" cy="58.8" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.9" cy="58.8" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g>
+<g class="a reach"><g transform="translate(300 46) scale(1.1)"><g class="a "><path d="M0 -20L6 -6L21 -6L9 3L13 18L0 9L-13 18L-9 3L-21 -6L-6 -6Z" fill="#FFD25A" stroke="#241422" stroke-width="2.4" stroke-linejoin="round"/></g></g></g>
+<g class="a tw" fill="#FFD25A" stroke="#241422" stroke-width="1.6"><path d="M330 100l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M262 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+
+</g>
+</svg>

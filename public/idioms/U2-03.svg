@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot puts its own photos on the wall of a new room; the room slowly gets warmer colours">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.warm{animation:wm 6s ease-in-out infinite}@keyframes wm{0%,10%{opacity:0}70%,100%{opacity:1}}
+.pic{transform-box:fill-box;transform-origin:50% 0;animation:pc 6s ease-in-out infinite}@keyframes pc{0%{transform:translateY(30px);opacity:0}20%,100%{transform:translateY(0);opacity:1}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#E7E9EE"/>
+
+<rect width="400" height="300" fill="#E7E9EE"/>
+<rect class="a warm" width="400" height="300" fill="#FFE2C2"/>
+<rect x="0" y="244" width="400" height="56" fill="#CDBBA8"/><path d="M0 244H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="210" y="60" width="44" height="36" rx="4" fill="#fff"/><rect x="216" y="66" width="32" height="24" fill="#A9D18E"/><circle cx="232" cy="76" r="5" fill="#FFF1D6" stroke-width="1.6"/></g><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="270" y="90" width="44" height="36" rx="4" fill="#fff"/><rect x="276" y="96" width="32" height="24" fill="#9FD3E8"/><circle cx="292" cy="106" r="5" fill="#FFF1D6" stroke-width="1.6"/></g><g class="a pic"><g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="220" y="130" width="44" height="36" rx="4" fill="#fff"/><rect x="226" y="136" width="32" height="24" fill="#F4AFC4"/><circle cx="242" cy="146" r="5" fill="#FFF1D6" stroke-width="1.6"/></g></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="300" y="180" width="60" height="64" fill="#C9A27E"/><path d="M300 200h60"/><circle cx="330" cy="168" r="12" fill="#A9D18E"/><path d="M330 180v-2"/></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="40" y="200" width="40" height="44" fill="#E6DCCB"/><rect x="88" y="214" width="34" height="30" fill="#E6DCCB"/><path d="M40 212h40M88 224h34" stroke-width="1.8"/></g>
+<g class="m " transform="translate(120 132.7) scale(1.05)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 78C94 64 100 50 100 38"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><path d="M40 75Q50 85 60 75" fill="none"/></g></g>
+
+</g>
+</svg>

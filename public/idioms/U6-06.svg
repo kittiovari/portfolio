@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot turns a giant green leaf; the new side shows a tidy desk">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.leaf{transform-box:fill-box;transform-origin:0% 50%;animation:lf 4.4s ease-in-out infinite}
+@keyframes lf{0%,20%{transform:scaleX(1)}55%,100%{transform:scaleX(0);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF6EA"/>
+
+<rect x="0" y="246" width="400" height="54" fill="#D3E6C9"/><path d="M0 246H400" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(250 140)">
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-60" y="20" width="120" height="12" rx="3" fill="#C9A27E"/><path d="M-50 32V100M50 32V100" stroke-width="4"/>
+<rect x="-44" y="-6" width="34" height="26" rx="3" fill="#6E9CCB"/><rect x="6" y="2" width="30" height="18" rx="2" fill="#F7D774"/><path d="M14 -6l18 -18" stroke="#F28B82" stroke-width="4"/>
+</g><path transform="translate(48 -30) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD25A" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g>
+<g class="a leaf"><g transform="translate(250 140)"><path d="M-90 100C-110 20 -40 -70 80 -80C92 20 40 100 -90 100Z" fill="#7DBB63" stroke="#241422" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M-90 100C-30 40 20 -10 80 -80M-40 50l-10 -40M0 18l-6 -40M-40 50l40 8M0 18l44 2" fill="none" stroke="#3E7A3A" stroke-width="2.2" stroke-linecap="round"/>
+<g fill="#5B4636" stroke="#241422" stroke-width="1.6"><circle cx="-20" cy="60" r="5"/><path d="M10 0l12 8-6 6z"/><circle cx="34" cy="-30" r="4"/></g></g></g>
+<g class="m " transform="translate(40 126) scale(1.05)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 76C100 70 112 70 124 74"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g>
+
+</g>
+</svg>

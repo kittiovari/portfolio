@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The mascot jumps over a smiling moon holding a licence card">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.jump{animation:jm 3s ease-in-out infinite}@keyframes jm{0%{transform:translate(-130px,120px)}50%{transform:translate(0,-10px)}100%{transform:translate(130px,120px)}}
+.tw path{transform-box:fill-box;transform-origin:50% 50%;animation:tw 1.8s ease-in-out infinite}.t1 path{animation-delay:.6s}.t2 path{animation-delay:1.2s}
+@keyframes tw{0%,100%{transform:scale(.4)}50%{transform:scale(1.1)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#2F3A6B"/>
+
+<g class="a tw t0"><path transform="translate(40 50) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFF4C2" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g class="a tw t1"><path transform="translate(110 30) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFF4C2" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g class="a tw t2"><path transform="translate(330 40) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFF4C2" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g class="a tw t0"><path transform="translate(370 120) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFF4C2" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g class="a tw t1"><path transform="translate(60 160) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFF4C2" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g class="a tw t2"><path transform="translate(300 200) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFF4C2" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g><g class="a tw t0"><path transform="translate(180 24) scale(0.8)" d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFF4C2" stroke="#241422" stroke-width="1.8" stroke-linejoin="round"/></g>
+<g transform="translate(200 210)"><path d="M-60 0A60 60 0 1 0 50 -34A46 46 0 1 1 -60 0Z" fill="#FFE27A" stroke="#241422" stroke-width="2.6"/>
+<path d="M-28 20q8 8 16 0" fill="none" stroke="#241422" stroke-width="2.4" stroke-linecap="round"/><circle cx="-34" cy="4" r="3" fill="#241422"/><circle cx="-12" cy="6" r="3" fill="#241422"/></g>
+<g class="a jump"><g class="m " transform="translate(150 40) scale(0.9)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 76C8 66 6 56 10 48"/><path d="M82 76C92 66 94 56 90 48"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/><g transform="translate(78 26) rotate(12)"><rect width="34" height="22" rx="3" fill="#fff" stroke="#241422" stroke-width="2"/><circle cx="9" cy="11" r="5" fill="#F7B6C6" stroke="#241422" stroke-width="1.4"/><path d="M18 8h11M18 14h8" stroke="#241422" stroke-width="1.6"/></g></g></g></g>
+
+</g>
+</svg>

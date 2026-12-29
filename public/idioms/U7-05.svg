@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A big light bulb lights up over the mascot">
+<style>
+.m,.body,.a{transform-box:fill-box}
+.bl .glass{animation:gl 2.4s ease-in-out infinite}.bl .halo{animation:ha 2.4s ease-in-out infinite}
+@keyframes gl{0%,30%{fill:#FFF6CF}45%,90%{fill:#FFD25A}100%{fill:#FFF6CF}}@keyframes ha{0%,30%{opacity:0}45%,90%{opacity:.8}100%{opacity:0}}
+.rays{animation:ra 2.4s ease-in-out infinite}@keyframes ra{0%,30%{opacity:0}45%,90%{opacity:1}100%{opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EEF3FB"/>
+
+<rect x="0" y="250" width="400" height="50" fill="#DCE6F2"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g transform="translate(0 0)"><g transform="translate(200 66) scale(1.25)"><g class="a bl" stroke="#241422" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<circle class="halo" r="40" fill="#FFF1A8" stroke="none" opacity=".0"/>
+<path class="glass" d="M0 -30C18 -30 26 -16 24 -4C22 6 14 10 12 20H-12C-14 10 -22 6 -24 -4C-26 -16 -18 -30 0 -30Z" fill="#FFF6CF"/>
+<path d="M-6 18V4L0 -4L6 4V18" fill="none" stroke-width="1.8"/>
+<rect x="-12" y="20" width="24" height="12" rx="3" fill="#B8BEC9"/><path d="M-8 36H8" stroke-width="3"/></g></g></g>
+<g class="a rays" stroke="#E0B33A" stroke-width="3.4" stroke-linecap="round"><path d="M200 8v-10M140 30l-8 -6M260 30l8 -6M128 72h-12M272 72h12"/></g>
+<g class="m " transform="translate(140 138) scale(1.06)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/>
+<g class="body"><path d="M36 96v8h9v-6" fill="#C3B0EA"/><path d="M55 98v6h9v-8" fill="#C3B0EA"/>
+<path d="M50 26C76 26 86 44 85 64C84 86 70 98 50 98C42 98 36 97 30 95L18 104L22 90C16 84 14 74 15 64C16 44 24 26 50 26Z" fill="#C3B0EA"/><path d="M50 26C48 17 54 12 59 15" /><circle cx="60" cy="15" r="3.2" fill="#FFD25A"/>
+<path d="M18 80C9 86 9 92 16 96"/><path d="M82 80C91 86 91 92 84 96"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/>
+<circle cx="40" cy="58" r="7.5" fill="#fff"/><circle cx="40.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="42.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><circle cx="60" cy="58" r="7.5" fill="#fff"/><circle cx="60.8" cy="55.0" r="3.4" fill="#241422" stroke="none"/><circle cx="62.2" cy="56.9" r="1.1" fill="#fff" stroke="none"/><ellipse cx="50" cy="80" rx="9" ry="8" fill="#241422"/><path d="M44 84q6 -4 12 0" fill="#F08A9B" stroke="none"/></g></g>
+
+</g>
+</svg>

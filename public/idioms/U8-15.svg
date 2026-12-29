@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A student sits at a desk with a sign: 'Boss: me'">
+<style>
+.m,.body,.a{transform-box:fill-box}
+
+.sp path{transform-box:fill-box;transform-origin:50% 50%;animation:tw 1.6s ease-in-out infinite}.sp path+path{animation-delay:.8s}@keyframes tw{0%,100%{transform:scale(.3)}50%{transform:scale(1.2)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<clipPath id="card"><rect width="400" height="300" rx="28"/></clipPath>
+<g clip-path="url(#card)">
+<rect width="400" height="300" fill="#EAF2FB"/>
+
+<rect x="0" y="250" width="400" height="50" fill="#DCE6F2"/><path d="M0 250H400" stroke="#241422" stroke-width="2.6"/>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><rect x="40" y="40" width="110" height="80" rx="6" fill="#fff"/><path d="M56 104L80 80L100 92L132 60" fill="none" stroke="#7FA88A" stroke-width="3"/></g>
+<g class="stu" data-slot="1"><g class="m " transform="translate(150 96) scale(1)" fill="none" stroke="#241422" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="106" rx="28" ry="3.5" fill="rgba(36,20,34,.12)" stroke="none"/><g class="body"><path d="M72 34C90 30 92 54 84 68C82 56 78 46 70 42Z" fill="#6B4A3A"/><path d="M36 100v5h9v-5" fill="#F7D774"/><path d="M55 100v5h9v-5" fill="#F7D774"/><path d="M50 32C78 32 87 56 85 77C83 97 69 102 50 102C31 102 17 97 15 77C13 56 22 32 50 32Z" fill="#F7D774"/><path d="M18 80C9 86 9 92 16 96"/><path d="M82 76C92 66 96 56 98 46"/><path d="M24 45C24 27 76 27 76 45C70 37 56 43 50 37C44 43 30 37 24 45Z" fill="#6B4A3A"/><circle cx="50" cy="25" r="7.5" fill="#6B4A3A"/><circle cx="31" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><circle cx="69" cy="73" r="4" fill="#F08A9B" stroke="none" opacity=".45"/><path d="M34 58Q40 52 46 58M54 58Q60 52 66 58" fill="none"/><path d="M38 75Q50 89 62 75Z" fill="#241422"/><path d="M45 75.5h4v4h-4z" fill="#fff" stroke="none"/></g></g></g>
+<g stroke="#241422" stroke-width="2.6" stroke-linejoin="round"><path d="M110 200H330V214H110Z" fill="#A97A44"/><path d="M124 214V250M316 214V250" stroke-width="5"/>
+<rect x="150" y="190" width="40" height="10" rx="2" fill="#fff"/></g>
+<g stroke="#241422" stroke-width="2.4" stroke-linejoin="round"><path d="M260 200L268 176H328L336 200Z" fill="#FFF6CF"/></g>
+<text x="298" y="194" text-anchor="middle" font-family="Arial Rounded MT Bold,Nunito,Arial,sans-serif" font-weight="800" font-size="14" fill="#241422">Boss: me</text>
+<g class="a sp" fill="#FFD25A" stroke="#241422" stroke-width="1.6"><path d="M342 168l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M262 166l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+
+</g>
+</svg>
