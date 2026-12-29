@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '../i18n/LanguageContext.jsx'
-import { profileArt, classArt } from '../components/AreaIllustrations.jsx'
-import { LANGUAGE_PROFILES, onSessionChange, loadClasses, classSlugOf } from '../lib/unlock.js'
+import { classArt } from '../components/AreaIllustrations.jsx'
+import { LANGUAGE_PROFILES, onSessionChange, loadClasses } from '../lib/unlock.js'
 import '../components/Hero.css'
 import './Landing.css'
 
@@ -21,7 +21,6 @@ function ClassPage({ id }) {
   useEffect(() => { const off = onSessionChange(() => rerender((n) => n + 1)); loadClasses(); return off }, [])
   const title = LANGUAGE_PROFILES.find((p) => p.id === id)?.label ?? t.topics.classes?.[id]?.title ?? id.toUpperCase()
   const Art = classArt(`language-${id}`)
-  const TeacherArt = profileArt.teacher
   // a böngészőfül címe a csoport neve (nem a portfólió címe)
   useEffect(() => {
     const prev = document.title
@@ -39,13 +38,6 @@ function ClassPage({ id }) {
               {Art && <span className={`class-title__badge pw-profile__circle--language-${id}`} aria-hidden="true"><Art /></span>}
               {title}
             </h1>
-          </div>
-          <div className="class-header__right">
-            {/* Tanári belépés: az Osztályterembe (külön tanári jelszó) */}
-            <Link to={`/classroom/${classSlugOf(id)}`} className="class-teacher-link" title="Teacher view (Classroom)">
-              {TeacherArt && <span className="class-teacher-link__icon pw-profile__circle--teacher" aria-hidden="true"><TeacherArt /></span>}
-              Teacher view
-            </Link>
           </div>
         </header>
         <Suspense fallback={<div className="cr-skeleton" />}>
