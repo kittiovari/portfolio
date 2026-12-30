@@ -48,11 +48,11 @@ export default function LessonCalendar({ doc, value, onPick, onClose }) {
   const cur = value ? splitKey(value).date : null
 
   return (
-    <div className="cr-lcal" ref={ref} role="dialog" aria-label="Pick a lesson">
+    <div className="cr-lcal" data-swipe ref={ref} role="dialog" aria-label="Pick a lesson">
       <div className="cr-lcal__head">
-        <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => { setMonth((m) => addMonth(m, -1)); setDay(null) }} aria-label="Previous month">‹</button>
+        <button type="button" className="cr-iconbtn cr-iconbtn--sm" data-swipe-prev onClick={() => { setMonth((m) => addMonth(m, -1)); setDay(null) }} aria-label="Previous month">‹</button>
         <b>{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b>
-        <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={() => { setMonth((m) => addMonth(m, 1)); setDay(null) }} aria-label="Next month">›</button>
+        <button type="button" className="cr-iconbtn cr-iconbtn--sm" data-swipe-next onClick={() => { setMonth((m) => addMonth(m, 1)); setDay(null) }} aria-label="Next month">›</button>
       </div>
       <div className="cr-lcal__grid">
         {WEEK.map((w) => <span key={w} className="cr-lcal__wd">{w}</span>)}

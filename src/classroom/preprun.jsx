@@ -22,23 +22,37 @@ const shuffle = (a) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--
 function Run({ items, title, onClose }) {
   const deck = useMemo(() => items.map((x) => ({ ...x, opts: x.game === 'explain' ? null : shuffle([x.ok, ...x.bad]) })), [items])
   const [i, setI] = useState(0)
-  const [pick, setPick] = useState(null)
-  const [text, setText] = useState('')
-  const [shown, setShown] = useState(false)
-  const [score, setScore] = useState(0)
+  // válaszok kérdésenként – vissza lehet lapozni, és a megoldás ott marad
+  const [ans, setAns] = useState({})
+  const cur = ans[i] || {}
+  const pick = cur.pick || null
+  const text = cur.text || ''
+  const shown = !!cur.shown
+  const setCur = (patch) => setAns((a) => ({ ...a, [i]: { ...(a[i] || {}), ...patch } }))
+  const score = deck.reduce((n, d, k) => n + (d.opts && ans[k]?.pick === d.ok ? 1 : 0), 0)
   const x = deck[i]
   const done = i >= deck.length
-  const next = () => { setI(i + 1); setPick(null); setText(''); setShown(false) }
-  const choose = (o) => { if (pick) return; setPick(o); if (o === x.ok) setScore((s) => s + 1) }
+  const answered = (k) => !!(ans[k]?.pick || ans[k]?.shown)
+  const next = () => setI((n) => Math.min(deck.length, n + 1))
+  const prev = () => setI((n) => Math.max(0, n - 1))
+  const choose = (o) => { if (pick) return; setCur({ pick: o }) }
   return (
     <Sheet title="Prep run" color="#5B4B8A" icon={<span className="cr-herotile"><Art name="prep" className="cr-art" /></span>} wide onClose={onClose}>
       <div className="cr-pr">
-        <p className="cr-pr__top"><b>{title}</b><span>{done ? 'Done' : `${i + 1} / ${deck.length}`}</span><span>Score {score}</span></p>
+        <p className="cr-pr__top">
+          <b>{title}</b>
+          <span className="cr-pr__nav">
+            <button type="button" data-swipe-prev onClick={prev} disabled={i === 0} aria-label="Previous task">‹</button>
+            <span>{done ? 'Done' : `${i + 1} / ${deck.length}`}</span>
+            <button type="button" data-swipe-next onClick={next} disabled={done || !answered(i)} aria-label="Next task">›</button>
+          </span>
+          <span>Score {score}</span>
+        </p>
         {done ? (
           <div className="cr-pr__end">
             <p className="cr-pr__big">{score} / {deck.filter((d) => d.opts).length}</p>
             <p className="cr-muted">The explain tasks are not scored – compare them with the model.</p>
-            <button type="button" className="cr-pr__go" onClick={() => { setI(0); setScore(0); setPick(null); setShown(false) }}>Again</button>
+            <button type="button" className="cr-pr__go" onClick={() => { setI(0); setAns({}) }}>Again</button>
           </div>
         ) : (
           <div className="cr-pr__card">
@@ -50,8 +64,8 @@ function Run({ items, title, onClose }) {
               </div>
             ) : (
               <>
-                <textarea className="cr-pr__text" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Say it or type it – as you would explain it to a 15-year-old…" />
-                {!shown && <button type="button" className="cr-pr__go" onClick={() => setShown(true)}>Show the model</button>}
+                <textarea className="cr-pr__text" rows={4} value={text} onChange={(e) => setCur({ text: e.target.value })} placeholder="Say it or type it – as you would explain it to a 15-year-old…" />
+                {!shown && <button type="button" className="cr-pr__go" onClick={() => setCur({ shown: true })}>Show the model</button>}
                 {shown && <div className="cr-pr__model"><b>Model</b><p>{x.ok}</p></div>}
               </>
             )}

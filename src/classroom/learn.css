@@ -260,3 +260,7 @@
   .cr-prrun > div { flex: 1 1 calc(100% - 60px); }
   .cr-prrun__go { margin-left: 52px; }
 }
+.cr-pr__top { align-items: center; flex-wrap: wrap; row-gap: 0.4rem; }
+.cr-pr__nav { display: inline-flex; align-items: center; gap: 0.35rem; font-variant-numeric: tabular-nums; }
+.cr-pr__nav button { width: 2.3rem; height: 2.3rem; border: 0; border-radius: 999px; background: #F1ECF7; color: #241422; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.cr-pr__nav button:disabled { opacity: 0.35; cursor: default; }

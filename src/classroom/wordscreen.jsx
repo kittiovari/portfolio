@@ -382,7 +382,7 @@ function Hangman({ word, guess, setGuess, hint, onHint, giveUp, onGiveUp, onNext
             <button key={t} className={scored === t ? 'cr-ws__go' : 'cr-ws__ghost'} disabled={scored != null} onClick={() => { ts.add(t, 1); setScored(t) }}>+1 {['Team A', 'Team B'][t]}</button>
           ))}
           {over
-            ? <button className="cr-ws__go" onClick={onNext}>Next word →</button>
+            ? <button className="cr-ws__go" data-swipe-next onClick={onNext}>Next word →</button>
             : <>
               {!hint && <button className="cr-ws__ghost" onClick={onHint}>Show hints</button>}
               <button className="cr-ws__ghost" onClick={() => { onGiveUp(); fire('oops', w) }}>Show answer</button>

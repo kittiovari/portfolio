@@ -449,7 +449,6 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
   const [land, toggleLand, landHint] = useLandscape()
   const [pen, setPen] = useState(false)
   const [menu, setMenu] = useState(false)
-  const swipe = useRef(null)
   const stage = useRef(null)
   const [i, setI] = useState(Math.min(start, slides.length - 1))
   const [dir, setDir] = useState(1)
@@ -480,13 +479,6 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
         ref={stage}
         className="cr-slides__stage"
         onClick={(e) => { if (small || e.target.closest('a, button, .cr-sl__timer')) return; go(e.clientX < window.innerWidth * 0.25 ? -1 : 1) }}
-        onPointerDown={(e) => { swipe.current = small && !pen ? { x: e.clientX, y: e.clientY } : null }}
-        onPointerUp={(e) => {
-          const s0 = swipe.current; swipe.current = null
-          if (!s0) return
-          const dx = e.clientX - s0.x, dy = e.clientY - s0.y
-          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1)
-        }}
       >
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div key={i} className="cr-slides__frame" initial={{ opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * dir }} transition={{ duration: 0.22 }}>
@@ -504,9 +496,9 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
       )}
       {small ? (
         <div className="cr-slides__bar is-small">
-          <button type="button" onClick={() => go(-1)} disabled={i === 0} aria-label="Previous slide">‹</button>
+          <button type="button" data-swipe-prev onClick={() => go(-1)} disabled={i === 0} aria-label="Previous slide">‹</button>
           <span className="cr-slides__count">{i + 1} / {slides.length}</span>
-          <button type="button" onClick={() => go(1)} disabled={i === slides.length - 1} aria-label="Next slide">›</button>
+          <button type="button" data-swipe-next onClick={() => go(1)} disabled={i === slides.length - 1} aria-label="Next slide">›</button>
           {slides.some((x) => x.hu) && <button type="button" className={`is-txt${hu ? ' is-on' : ''}`} onClick={() => setHu((x) => !x)} aria-pressed={hu} title="Show or hide the Hungarian line">HU</button>}
           <span className="cr-slides__morewrap">
             <button type="button" className={`is-ic${menu ? ' is-on' : ''}`} onClick={() => setMenu((x) => !x)} aria-expanded={menu} aria-label="More"><DotsIcon /></button>
@@ -521,12 +513,12 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
         </div>
       ) : (
         <div className="cr-slides__bar">
-          <button type="button" onClick={() => go(-1)} disabled={i === 0} aria-label="Previous slide">‹</button>
+          <button type="button" data-swipe-prev onClick={() => go(-1)} disabled={i === 0} aria-label="Previous slide">‹</button>
           <span className="cr-slides__dots" aria-label={`Slide ${i + 1} of ${slides.length}`}>
             {slides.map((x, k) => <button key={k} type="button" className={`${k === i ? 'is-on' : ''}${k && sections[k] !== sections[k - 1] ? ' is-gap' : ''}`} style={{ '--sc': secOf(x).c }} onClick={() => { setDir(k > i ? 1 : -1); setI(k) }} aria-label={`Slide ${k + 1}: ${x.title}`} />)}
           </span>
           <span className="cr-slides__count">{i + 1} / {slides.length}</span>
-          <button type="button" onClick={() => go(1)} disabled={i === slides.length - 1} aria-label="Next slide">›</button>
+          <button type="button" data-swipe-next onClick={() => go(1)} disabled={i === slides.length - 1} aria-label="Next slide">›</button>
           <button type="button" className={`is-txt${hu ? ' is-on' : ''}`} onClick={() => setHu((x) => !x)} title="Show or hide the Hungarian line">{hu ? '✓ ' : ''}Hungarian</button>
           {hasNotes && <button type="button" className={`is-txt${notes ? ' is-on' : ''}`} onClick={() => setNotes((x) => !x)} title="Your note for this slide – not for the students">{notes ? '✓ ' : ''}Notes</button>}
         </div>

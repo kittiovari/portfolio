@@ -290,13 +290,13 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
         </div>
       )}
       <div className="cr-controls">
-        <button className="cr-ctrl" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous step"><Icon.back /></button>
+        <button className="cr-ctrl" data-swipe-prev onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous step"><Icon.back /></button>
         {secs > 0 && <button className="cr-ctrl" onClick={() => c.restart(secs)} aria-label="Restart the timer" title="Restart the timer for this step"><Icon.reset /></button>}
         {secs > 0 && <button className="cr-ctrl cr-ctrl--main" onClick={c.toggle} aria-label={c.running ? 'Pause' : 'Resume'}>{c.running ? <Icon.pause /> : <Icon.play />}</button>}
         {/* időkorrigálás, mint a Timer & musicnál */}
         {secs > 0 && <button className="cr-ctrl cr-ctrl--text cr-stepsrun__add" onClick={() => c.add(60)} title="Add 1 minute">+1 min</button>}
         {secs > 0 && <button className="cr-ctrl cr-ctrl--text cr-stepsrun__add" onClick={() => c.add(300)} title="Add 5 minutes">+5 min</button>}
-        <button className={`cr-ctrl ${secs > 0 ? '' : 'cr-ctrl--main'}`} onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next step"><Icon.next /></button>
+        <button className={`cr-ctrl ${secs > 0 ? '' : 'cr-ctrl--main'}`} data-swipe-next onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next step"><Icon.next /></button>
       </div>
       {/* az utolsó lépésnél: tovább a lecke következő vetíthető feladatára */}
       {next && i === steps.length - 1 && (
