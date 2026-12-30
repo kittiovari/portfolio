@@ -236,6 +236,80 @@ function Block({ b, onStory }) {
 }
 
 // ── olvasónézet ──
+// ── Felolvasás (a böngésző magyar hangja; az angol felolvasandó szövegek angol hanggal) ──
+const plain = (t) => String(t || '').replace(/\\([.\\*_[\]()#-])/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`#>|]/g, ' ').replace(/\s+/g, ' ').trim()
+const blockText = (b) => {
+  if (b.t === 'h') return plain(b.text)
+  if (b.t === 'p') return plain(b.text)
+  if (b.t === 'quote') return plain(b.lines.join(' '))
+  if (b.t === 'list') return b.items.map((x) => plain([x.text, ...x.sub].join('. '))).join('. ')
+  if (b.t === 'table') return [b.head, ...b.rows].map((r) => (r || []).map(plain).join(', ')).join('. ')
+  return '' // kódblokk (óravázlat): nem olvassa fel
+}
+// hosszú szövegnél a böngésző elakadhat: mondatokra bontva
+const chunks = (t) => (t.match(/[^.!?…]+[.!?…]*\s*/g) || [t]).reduce((a, x) => { if (a.length && (a[a.length - 1] + x).length < 220) a[a.length - 1] += x; else a.push(x); return a }, []).map((x) => x.trim()).filter(Boolean)
+const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+const voiceFor = (lang) => { const vs = window.speechSynthesis.getVoices(); return vs.find((v) => v.lang?.toLowerCase().startsWith(lang)) || null }
+function useReader(blocks) {
+  const [state, setState] = useState({ k: null, playing: false, rate: 1 })
+  const run = useRef({ token: 0 })
+  const stop = () => { run.current.token++; window.speechSynthesis.cancel(); setState((x) => ({ ...x, k: null, playing: false })) }
+  useEffect(() => () => { if (canSpeak) window.speechSynthesis.cancel() }, [])
+  // a k. blokktól a fejezet végéig (a következő ## előtt)
+  const play = (from, rate = state.rate) => {
+    if (!canSpeak) return
+    window.speechSynthesis.cancel()
+    const token = ++run.current.token
+    const step = (k) => {
+      if (token !== run.current.token) return
+      const b = blocks[k]
+      if (!b || (k > from && b.t === 'h' && b.lv <= 2)) { setState((x) => ({ ...x, k: null, playing: false })); return }
+      const parts = chunks(blockText(b))
+      if (!parts.length) { step(k + 1); return }
+      setState((x) => ({ ...x, k, playing: true }))
+      document.querySelector(`[data-dk="${k}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const en = b.t === 'quote' && b.read
+      let n = 0
+      const say = () => {
+        if (token !== run.current.token) return
+        if (n >= parts.length) { step(k + 1); return }
+        const u = new SpeechSynthesisUtterance(parts[n++])
+        u.lang = en ? 'en-GB' : 'hu-HU'
+        const v = voiceFor(en ? 'en' : 'hu'); if (v) u.voice = v
+        u.rate = rate
+        u.onend = say
+        u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') say() }
+        window.speechSynthesis.speak(u)
+      }
+      say()
+    }
+    step(from)
+  }
+  const pause = () => { window.speechSynthesis.pause(); setState((x) => ({ ...x, playing: false })) }
+  const resume = () => { window.speechSynthesis.resume(); setState((x) => ({ ...x, playing: true })) }
+  const setRate = (rate) => { setState((x) => ({ ...x, rate })); if (state.k != null) play(state.k, rate) }
+  return { ...state, play, pause, resume, stop, setRate }
+}
+function ReaderBar({ r, blocks, on, toc }) {
+  if (!canSpeak) return null
+  const chapter = toc.find((h) => h.id === on)
+  const startK = () => Math.max(0, blocks.indexOf(chapter))
+  const now = r.k != null ? (blocks.slice(0, r.k + 1).reverse().find((b) => b.t === 'h' && b.lv === 2)?.text || '') : chapter?.text || ''
+  const hasHu = Boolean(voiceFor('hu'))
+  return (
+    <div className="cr-dos__reader" role="region" aria-label="Felolvasás">
+      <span className="cr-dos__readic"><Art name="headphones" className="cr-art" /></span>
+      <span className="cr-dos__readtxt"><small>{r.k != null ? 'Felolvasás' : 'Fejezet felolvasása'}{!hasHu && ' · nincs magyar hang a böngészőben'}</small><b><Inline text={now} /></b></span>
+      {r.k == null && <button type="button" className="cr-dos__readgo" onClick={() => r.play(startK())}>▶ Felolvasás</button>}
+      {r.k != null && (r.playing
+        ? <button type="button" className="cr-dos__readgo" onClick={r.pause}>❚❚ Szünet</button>
+        : <button type="button" className="cr-dos__readgo" onClick={r.resume}>▶ Tovább</button>)}
+      {r.k != null && <button type="button" className="cr-dos__readbtn" onClick={r.stop} aria-label="Leállítás">■</button>}
+      <span className="cr-dos__rates" aria-label="Sebesség">{[0.85, 1, 1.2].map((x) => <button key={x} type="button" className={r.rate === x ? 'is-on' : ''} onClick={() => r.setRate(x)}>{x === 1 ? '1×' : `${x}×`}</button>)}</span>
+    </div>
+  )
+}
+
 export function DossierReader({ unit, md, start = null, onClose, story = false }) {
   const storyMd = useDossier(story ? null : STORY)
   const [storyOpen, setStoryOpen] = useState(false)
@@ -275,6 +349,7 @@ export function DossierReader({ unit, md, start = null, onClose, story = false }
     if (!nav || !b || nav.scrollWidth <= nav.clientWidth) return
     nav.scrollTo({ left: b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' })
   }, [on])
+  const reader = useReader(blocks)
   const jump = (id) => { jumping.current = true; setOn(id); document.getElementById(`dos-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => { jumping.current = false }, 900) }
   return (
  <Sheet title={story ? 'Sztoribank' : 'Tanári dosszié'} color={story ? '#8A5B6E' : '#5B4B8A'} icon={<span className="cr-herotile"><Art name="file" className="cr-art" /></span>} wide onClose={onClose} className="cr-dos">
@@ -289,10 +364,11 @@ export function DossierReader({ unit, md, start = null, onClose, story = false }
         </nav>
         <article ref={body} className="cr-dos__doc">
           <h2 className="cr-dos__title"><Inline text={title} /></h2>
-          {blocks.filter((b) => !(b.t === 'h' && b.lv === 1)).map((b, i) => <Block key={i} b={b} onStory={!story && storyMd ? () => setStoryOpen(true) : null} />)}
+          {blocks.map((b, i) => (b.t === 'h' && b.lv === 1 ? null : <div key={i} data-dk={i} className={reader.k === i ? 'cr-dos__blk is-reading' : 'cr-dos__blk'}><Block b={b} onStory={!story && storyMd ? () => setStoryOpen(true) : null} /></div>))}
           {!story && storyMd === null && <p className="cr-muted cr-dos__nostory">A sztoribank (28_teacher_story_bank.md) még nincs feltöltve – a „Sztoribank feltöltése” gombbal teheted fel; egyszer kell, minden unitnál megjelenik.</p>}
         </article>
       </div>
+      <ReaderBar r={reader} blocks={blocks} on={on} toc={toc} />
       <AnimatePresence>{storyOpen && <DossierReader story unit={STORY} md={storyMd} start={storyStart(storyMd, unit)} onClose={() => setStoryOpen(false)} />}</AnimatePresence>
     </Sheet>
   )

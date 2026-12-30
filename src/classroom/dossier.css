@@ -138,3 +138,22 @@
   .cr-dos__table td[data-label] { display: grid; grid-template-columns: minmax(5.5em, 32%) minmax(0, 1fr); column-gap: 0.6rem; }
   .cr-dos__table td[data-label]::before { content: attr(data-label); font-size: 0.75em; font-weight: 800; color: #8E86A6; text-transform: uppercase; letter-spacing: 0.03em; padding-top: 0.2em; }
 }
+/* felolvasás: lebegő sáv a lap alján, a felolvasott bekezdés kiemelve */
+.cr-dos__blk { border-radius: 14px; transition: background 0.3s, box-shadow 0.3s; }
+.cr-dos__blk.is-reading { background: #FFF6D6; box-shadow: 0 0 0 8px #FFF6D6; }
+.cr-dos__reader { position: sticky; bottom: 0; z-index: 3; margin: 1rem auto 0; width: min(760px, 100%); display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem 0.5rem 0.5rem; border-radius: 999px; background: #fff; box-shadow: 0 14px 34px -14px rgba(60, 40, 90, 0.5), 0 0 0 1px rgba(36, 20, 34, 0.05); }
+.cr-dos__readic { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #EFEAFB; display: grid; place-items: center; }
+.cr-dos__readic .cr-art { width: 1.9rem; height: 1.9rem; }
+.cr-dos__readtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+.cr-dos__readtxt small { color: #6E6290; font-weight: 700; font-size: 0.74rem; }
+.cr-dos__readtxt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
+.cr-dos__readgo { flex: none; border: 0; border-radius: 999px; padding: 0.55rem 1rem; background: #FFD25A; color: #241422; font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.cr-dos__readbtn { flex: none; width: 2.3rem; height: 2.3rem; border: 0; border-radius: 50%; background: #F4F1EC; color: #241422; cursor: pointer; }
+.cr-dos__rates { flex: none; display: inline-flex; padding: 2px; border-radius: 999px; background: #F4F1EC; }
+.cr-dos__rates button { border: 0; border-radius: 999px; padding: 0.35rem 0.5rem; background: none; font: inherit; font-size: 0.78rem; font-weight: 800; color: #6E6290; cursor: pointer; }
+.cr-dos__rates button.is-on { background: #fff; color: #241422; box-shadow: 0 1px 4px rgba(36, 20, 34, 0.15); }
+@media (max-width: 560px) {
+  .cr-dos__reader { border-radius: 22px; flex-wrap: wrap; gap: 0.4rem; }
+  .cr-dos__readtxt { flex-basis: calc(100% - 3.4rem); }
+  .cr-dos__readgo { flex: 1; }
+}
