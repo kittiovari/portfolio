@@ -393,3 +393,37 @@
 /* Belépett diák: az osztálynév másodlagos (kicsi), a „Hi, …!” a fő cím */
 .landing .class-title--small { font-size: clamp(1.1rem, 1.8vw, 1.35rem); gap: 0.5rem; margin: 0; }
 .class-topbar__left { display: flex; align-items: center; gap: 0.6rem 1.4rem; flex-wrap: wrap; min-width: 0; }
+
+/* ── Telefon (≤ 560 px): fekvő, ujjbarát kártyák egymás alatt; az illusztráció a kártya bal oldalán
+      „kikukucskál”, a cím jól olvasható, a nyíl mutatja, hogy koppintható. Appok: két kis csempe. ── */
+@media (max-width: 560px) {
+  .home__main { padding: 1.7rem 0 2rem; gap: 2rem; }
+  .areas { grid-template-columns: 1fr; gap: 0.8rem; }
+  .area {
+    flex-direction: row;
+    align-items: stretch;
+    height: 132px;
+    padding: 0 1rem 0 0;
+    border-radius: 26px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .area:active { transform: scale(0.98); }
+  .area__art { flex: 0 0 46%; place-items: end center; overflow: hidden; }
+  .area__art svg { width: 106%; max-width: none; stroke-width: 2.4; transform: translateY(8%); }
+  .area:hover .area__art svg { transform: translateY(6%) scale(1.03); }
+  .area__foot { flex: 1; min-width: 0; justify-content: space-between; gap: 0.6rem; padding-left: 0.3rem; }
+  .area__title { font-size: 1.12rem; text-align: left; line-height: 1.2; }
+  .area__go { display: grid; width: 38px; height: 38px; background: rgba(255, 255, 255, 0.7); border-color: transparent; }
+  .area__lock { top: 0.6rem; right: 0.6rem; width: 24px; height: 24px; }
+  .area__lock svg { width: 12px; height: 12px; }
+  .area__lock + .area__art + .area__foot .area__go { margin-top: 1.4rem; }
+
+  .apps { gap: 0.7rem; }
+  .apps__row { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: none; gap: 0.6rem; }
+  .app { position: relative; flex-direction: column; align-items: flex-start; gap: 0.6rem; width: auto; padding: 0.85rem 0.85rem 0.9rem; border-radius: 22px; }
+  .app:active { transform: scale(0.97); }
+  .app__logo, .app__badge { width: 44px; height: 44px; }
+  .app__ext { position: absolute; top: 0.7rem; right: 0.7rem; width: 26px; height: 26px; }
+  .app__name { font-size: 1rem; }
+  .app__tagline { font-size: 0.78rem; line-height: 1.3; }
+}
