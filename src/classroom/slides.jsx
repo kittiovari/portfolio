@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { FullScreen } from './ui.jsx'
 import { Art } from './art.jsx'
 import './slides.css'
+import { PenLayer } from './pen.jsx'
 
 // Unit slides – kivetíthető diasor unitonként (26_unit_slides.tsv, a szerverről, csak tanári belépéssel).
 // A 'type' adja az elrendezést. A body sorai tömbben érkeznek (a ' / ' már szét van bontva).
@@ -422,6 +423,7 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
           </motion.div>
         </AnimatePresence>
       </div>
+      <PenLayer page={i} />
       {notes && (
         <aside className="cr-slides__notes" aria-label="Teacher note">
           <b>Teacher note <small>only you · hide before projecting</small></b>

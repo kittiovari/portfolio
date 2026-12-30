@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { FullScreen, Icon, play } from './ui.jsx'
 import { useCountdown } from './tools.jsx'
 import { getPlan, newItem, lessonLabel, ROLE_LABELS, withSkeleton } from './model.js'
+import { PenLayer } from './pen.jsx'
 
 /*
   Táblaíró: azonnal teljes képernyő, ahová közvetlenül írni lehet. A betűméret gépelés közben
@@ -152,6 +153,7 @@ export function BoardWriter({ onClose, doc = null, update = null, lessonKey = nu
         </div>
         {timer && <Timer key={timer.n} seconds={timer.secs} onRemove={() => setTimer(null)} />}
       </div>
+      <PenLayer />
 
       <div className="cr-bw__tools">
         <span className="cr-bw__menuwrap">
