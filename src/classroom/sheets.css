@@ -1,0 +1,208 @@
+/* ── Egységes panelek: kompakt egysoros fejléc mindenhol, telefonon drawer ── */
+.cr-sheet .cr-sheet__grip { display: none; }
+.cr-sheet .cr-sheet__hero {
+  flex-direction: row; justify-content: flex-start; align-items: center; gap: 0.75rem;
+  min-height: 64px; padding: 0.7rem 4rem 0.7rem 1.3rem; flex: none;
+}
+.cr-sheet .cr-sheet__back + .cr-sheet__heroicon, .cr-sheet .cr-sheet__back ~ h2:first-of-type { margin-left: 2.6rem; }
+.cr-sheet .cr-sheet__hero h2 { font-size: 1.35rem; line-height: 1.15; min-width: 0; }
+.cr-sheet .cr-sheet__heroicon { display: grid; place-items: center; flex: none; }
+.cr-sheet .cr-sheet__heroicon > svg { width: 28px; height: 28px; }
+.cr-sheet .cr-sheet__heroicon .cr-herotile { width: 42px; height: 42px; border-radius: 13px; box-shadow: 0 6px 14px -10px rgba(36, 20, 34, 0.6); }
+.cr-sheet .cr-sheet__heroicon .cr-herotile svg { width: 32px; height: 32px; }
+.cr-sheet .cr-sheet__back { top: 50%; translate: 0 -50%; left: 12px; }
+.cr-sheet .cr-sheet__hero ~ .cr-sheet__close, .cr-sheet .cr-sheet__close { top: 12px; right: 12px; }
+.cr-sheet .cr-sheet__head { padding: 1rem 4rem 0 1.3rem; flex: none; }
+.cr-sheet .cr-sheet__head h2 { font-size: 1.3rem; }
+
+@media (max-width: 760px) {
+  .cr-overlay.cr-overlay { place-items: end stretch; padding: 0; }
+  .cr-overlay > .cr-sheet {
+    width: 100%; max-height: calc(100dvh - 10px); border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* széles lapok (Prep, idióma, dosszié…): teljes képernyő */
+  .cr-overlay > .cr-sheet--wide { height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .cr-sheet .cr-sheet__grip {
+    display: block; position: absolute; z-index: 3; top: 0; left: 50%; translate: -50% 0;
+    width: 120px; height: 18px; touch-action: none; cursor: grab;
+  }
+  .cr-sheet .cr-sheet__grip::after { content: ''; position: absolute; left: 40px; right: 40px; top: 7px; height: 4px; border-radius: 4px; background: rgba(36, 20, 34, 0.22); }
+  .cr-sheet .cr-sheet__hero ~ .cr-sheet__grip::after, .cr-sheet .cr-sheet__grip:has(+ .cr-sheet__hero)::after { background: rgba(255, 255, 255, 0.55); }
+  .cr-sheet--darktext .cr-sheet__grip::after { background: rgba(36, 20, 34, 0.25); }
+  .cr-sheet--wide .cr-sheet__grip { display: none; }
+  .cr-sheet .cr-sheet__hero, .cr-sheet .cr-sheet__head { touch-action: none; }
+  .cr-sheet--wide .cr-sheet__hero, .cr-sheet--wide .cr-sheet__head { touch-action: auto; padding-top: max(0.55rem, env(safe-area-inset-top)); }
+  .cr-sheet .cr-sheet__hero { min-height: 56px; padding: 0.55rem 3.4rem 0.55rem 1rem; gap: 0.6rem; }
+  .cr-sheet .cr-sheet__hero h2 { font-size: 1.12rem; }
+  .cr-sheet .cr-sheet__heroicon .cr-herotile { width: 34px; height: 34px; border-radius: 11px; }
+  .cr-sheet .cr-sheet__heroicon .cr-herotile svg { width: 26px; height: 26px; }
+  .cr-sheet .cr-sheet__heroicon > svg { width: 22px; height: 22px; }
+  .cr-sheet .cr-sheet__head { padding: 1.1rem 3.4rem 0 1rem; }
+  .cr-sheet .cr-sheet__head h2 { font-size: 1.15rem; }
+  .cr-sheet .cr-sheet__back { left: 6px; }
+  .cr-sheet .cr-sheet__back + .cr-sheet__heroicon, .cr-sheet .cr-sheet__back ~ h2:first-of-type { margin-left: 2.4rem; }
+  .cr-sheet .cr-sheet__close, .cr-sheet .cr-sheet__hero ~ .cr-sheet__close { top: 8px; right: 8px; width: 40px; height: 40px; }
+  .cr-sheet--wide .cr-sheet__close { top: max(8px, env(safe-area-inset-top)); }
+  .cr-sheet .cr-sheet__body { padding: 1rem 1rem 1.4rem; overscroll-behavior: contain; }
+}
+
+/* Prep: a leckekódok asztalon a sorban folytatódnak, telefonon egy görgethető sor */
+.cr-prep__codes { display: contents; }
+@media (max-width: 760px) {
+  .cr-prep__pick { gap: 0.5rem; }
+  .cr-prep__pick > select { flex: 1 1 100%; width: 100%; min-width: 0; margin-right: 0; box-sizing: border-box; }
+  .cr-prep__codes {
+    display: flex; flex: 1 1 100%; gap: 0.4rem; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -1rem; padding: 0.15rem 1rem 0.3rem; scroll-snap-type: x proximity;
+  }
+  .cr-prep__codes::-webkit-scrollbar { display: none; }
+  .cr-prep__codes > * { flex: none; scroll-snap-align: start; min-height: 40px; }
+}
+
+
+/* Teljes képernyős nézetek telefonon: kisebb bezárógomb, kompakt fejléc */
+@media (max-width: 760px) {
+  .cr-full .cr-full__close { top: max(8px, env(safe-area-inset-top)); right: 8px; width: 40px; height: 40px; }
+  .cr-full .cr-full__close svg { width: 18px; height: 18px; }
+  .cr-full.cr-skg .cr-skg__wrap { gap: 0.9rem; padding: 0; }
+  .cr-full.cr-skg .cr-skg__head { gap: 0.65rem; padding-right: 3rem; min-height: 40px; }
+  .cr-full.cr-skg .cr-skg__art { width: 42px; height: 42px; border-radius: 13px; }
+  .cr-full.cr-skg .cr-skg__art svg.cr-art { width: 32px; height: 32px; }
+  .cr-full.cr-skg .cr-skg__head h2 { font-size: 1.25rem; }
+  .cr-full.cr-skg .cr-skg__head p { font-size: 0.85rem; margin-top: 0.05rem; }
+}
+
+/* Játékválasztó telefonon: kártyák helyett kompakt sorok (ikon · cím/alcím · darabszám) */
+@media (max-width: 760px) {
+  .cr-full.cr-skg { justify-content: flex-start; padding: max(0.8rem, env(safe-area-inset-top)) 0.8rem 5rem; gap: 0; }
+  .cr-full.cr-skg .cr-skg__grid { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .cr-full.cr-skg .cr-skg__grid button {
+    display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-areas: 'ic t n' 'ic s n';
+    align-items: center; column-gap: 0.75rem; row-gap: 0.1rem; padding: 0.65rem 0.8rem; border-radius: 18px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+  }
+  .cr-full.cr-skg .cr-skg__grid button:hover { transform: none; }
+  .cr-full.cr-skg .cr-games__top { display: contents; }
+  .cr-full.cr-skg .cr-skg__gart { grid-area: ic; width: 46px; height: 46px; border-radius: 14px; margin: 0; }
+  .cr-full.cr-skg .cr-skg__gart svg.cr-art { width: 34px; height: 34px; }
+  .cr-full.cr-skg .cr-skg__grid b { grid-area: t; font-size: 1.05rem; line-height: 1.2; align-self: end; }
+  .cr-full.cr-skg .cr-skg__grid small { grid-area: s; font-size: 0.85rem; line-height: 1.3; align-self: start; }
+  .cr-full.cr-skg .cr-games__count { grid-area: n; font-size: 0.75rem; padding: 0.2rem 0.55rem; }
+  .cr-full.cr-skg .cr-games__minis { display: none; }
+  .cr-full.cr-skg .cr-skg__soon { position: static; grid-area: n; font-size: 0.65rem; }
+  .cr-full.cr-skg .cr-skg__back { padding: 0.45rem 0.9rem; margin-bottom: 0.6rem; }
+  .cr-full.cr-skg .cr-skg__head { margin-bottom: 0.9rem; }
+}
+
+/* ── Játékok telefonon: felső sáv, alsó pontozó, szótárgomb ne takarjon ── */
+@media (max-width: 760px) {
+  /* a szótár gombja a felső sávba kerül, a bezáró X mellé */
+  body:has(.cr-full) .cr-dictbtn { top: max(8px, env(safe-area-inset-top)); bottom: auto; right: 54px; width: 40px; height: 40px; opacity: 1; }
+  body:has(.cr-full) .cr-dictbtn svg { width: 20px; height: 20px; }
+  .cr-gsave { right: 102px; top: max(8px, env(safe-area-inset-top)); }
+  .cr-gsave .cr-gsave__btn { height: 40px; padding: 0 0.75rem; font-size: 0.8rem; }
+  .cr-gsave .cr-gsave__back { max-width: 32vw; }
+  .cr-gsave__menu { width: calc(100vw - 24px); max-width: none; }
+  /* minden játéknál hely a felső sávnak és az alsó pontozónak */
+  body:has(.cr-gsave) .cr-full { padding-top: 3.6rem; }
+  body .cr-full:has(.cr-ts__open, .cr-ts__bar) { padding-bottom: 7rem; }
+  .cr-full .cr-ts__open { padding: 0.5rem 0.9rem; font-size: 0.85rem; background: rgba(0, 0, 0, 0.28); }
+  /* Anagrams: a hosszú szó is kiférjen a csempére */
+  .cr-full.cr-ws .cr-ws__grid button { padding-left: 0.35rem; padding-right: 0.35rem; }
+  .cr-full .cr-ws__grid b { font-size: clamp(0.74rem, 3.4vw, 1.4rem) !important; letter-spacing: 0; overflow-wrap: anywhere; }
+  .cr-full .cr-ws__gapword { flex-wrap: wrap; justify-content: center; }
+  .cr-full.cr-ws .cr-ws__gap .cr-ws__l { font-size: clamp(0.75rem, 3.4vw, 1.1rem); }
+  /* játékbeállító: kisebb fejléc (ikon, cím, leírás) */
+  .cr-full .cr-cm__setup > .cr-cm__head .cr-tx__art { width: 56px; height: 56px; }
+  .cr-full .cr-cm__setup > .cr-cm__head .cr-full__kicker { font-size: 1.6rem; }
+  .cr-full .cr-cm__setup > .cr-cm__head .cr-cm__lead { font-size: 0.95rem; }
+  .cr-full .cr-cm__setup:has(> .cr-cm__head) { padding-top: 0.6rem; }
+  .cr-full.cr-ws .cr-ws__grid button { padding-top: 1.5rem; }
+  .cr-full .cr-ws__grid i { top: 0.35rem; left: 0.55rem; font-size: 0.8rem; }
+  /* Word search: a rács a képernyő szélességéhez igazodik */
+  .cr-full .cr-wsr { --gs: calc(100vw - 1.8rem); }
+  /* Writing Challenge: a szintek egymás alatt */
+  .cr-full .cr-wc__levels { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+  .cr-full .cr-wc__levels button { padding: 0.65rem 0.9rem; }
+  .cr-full .cr-wc__levels button b { font-size: 1.15rem; }
+  .cr-full .cr-wc__levels button span { font-size: 0.85rem; }
+}
+
+/* ── Kártyák: soha színes keret – kijelölés / állapot háttérszínnel (dupla osztály: a betöltési sorrendtől függetlenül érvényes) ── */
+.cr-pick.cr-pick, .cr-pick.cr-pick.is-active, .cr-pick.cr-pick.is-yes, .cr-pick.cr-pick.is-no, .cr-pick.cr-pick.is-excused { border-color: transparent; }
+.cr-pick.cr-pick.is-active { background: #fff; box-shadow: 0 8px 16px -10px rgba(36, 20, 34, 0.45); }
+.cr-pick.cr-pick.is-yes { background: #E3F0E5; }
+.cr-pick.cr-pick.is-no { background: #F7E1DE; }
+.cr-xtpanel.cr-xtpanel { border: 0; }
+.cr-xtset.cr-xtset { border: 0; background: #F3EEFA; }
+.cr-xtshelf.cr-xtshelf { border-color: transparent; }
+.cr-lnotes__tile.cr-lnotes__tile { border: 0; background: #FFF1C2; }
+.cr-lnotes__tile.cr-lnotes__tile.is-open { outline: 0; background: #FFE59A; box-shadow: 0 10px 20px -14px rgba(140, 100, 0, 0.7); }
+.cr-xtshelf__add.cr-xtshelf__add { border: 0; background: color-mix(in srgb, var(--tg, #8A6BBE) 10%, #fff); }
+.cr-qb .cr-qb__kinds button.is-on.is-on { box-shadow: 0 10px 18px -12px rgba(36, 20, 34, 0.5); background: #FFF1C7; }
+.cr-qpj .cr-qpj__wingsbox ul button.is-on.is-on { box-shadow: none; }
+.cr-npanel.cr-npanel { box-shadow: 0 30px 60px -24px rgba(36, 20, 34, 0.55); }
+
+/* ── Főoldalak telefonon (tanár és diák) ── */
+@media (max-width: 760px) {
+  /* unit sáv: felül a címke és a „What we learn”, alatta a teljes szélességű szöveg */
+  .cr-unit .cr-unit__head { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'no . more' 'txt txt txt'; row-gap: 0.35rem; padding: 0.6rem 0.8rem; }
+  .cr-unit .cr-unit__no { grid-area: no; justify-self: start; }
+  .cr-unit .cr-unit__more { grid-area: more; }
+  .cr-unit .cr-unit__txt { grid-area: txt; display: block; }
+  .cr-unit .cr-unit__txt b { display: block; font-size: 1rem; }
+  .cr-unit .cr-unit__txt small { display: block; font-size: 0.78rem; line-height: 1.35; }
+  .cr-unit .cr-unit__sections { grid-template-columns: minmax(0, 1fr); }
+  .cr-unit .cr-unit__body { padding: 0 0.8rem 0.7rem; }
+  /* alsó eszközsor: kompakt, görgethető, ikon fölött felirat */
+  .cr-dock { left: 8px; right: 8px; translate: none; width: auto; max-width: none; bottom: max(8px, env(safe-area-inset-bottom)); gap: 0.3rem; padding: 0.3rem; border-radius: 22px; scrollbar-width: none; justify-content: flex-start; }
+  .cr-dock::-webkit-scrollbar { display: none; }
+  .cr-dock .cr-dockbtn { flex: none; flex-direction: column; gap: 0.15rem; padding: 0.4rem 0.55rem; min-width: 60px; font-size: 0.68rem; border-radius: 16px; }
+  .cr-dock .cr-dockbtn svg { width: 20px; height: 20px; }
+  /* teljes képernyős eszközök: hely a felső gomboknak (bezárás, szótár) */
+  .cr-full:not(.cr-slides):not(.cr-aloud):not(.cr-skg):not(.cr-stepsrun) { padding-top: 3.6rem; }
+  /* Classroom language és a többi illusztrált fejléc kompaktan */
+  .cr-full.cr-full .cr-skg__head { gap: 0.65rem; padding-right: 0; }
+  .cr-full.cr-full .cr-skg__head .cr-skg__art { width: 42px; height: 42px; border-radius: 13px; }
+  .cr-full.cr-full .cr-skg__head .cr-skg__art svg.cr-art { width: 32px; height: 32px; }
+  .cr-full.cr-full .cr-skg__head h2 { font-size: 1.25rem; }
+  .cr-full.cr-full .cr-skg__head p { font-size: 0.85rem; }
+}
+
+/* Board (kivetítős tábla) telefonon: az eszközök egy görgethető sorban, nem takarják egymást */
+@media (max-width: 760px) {
+  .cr-bw .cr-bw__tools { left: 8px; right: 100px; top: max(8px, env(safe-area-inset-top)); opacity: 1; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+  .cr-bw .cr-bw__tools > * { flex: none; }
+  .cr-bw .cr-bw__stage { padding-top: 4rem; }
+  .cr-bw .cr-full__close { opacity: 1; }
+  .cr-bw .cr-bw__menu { width: calc(100vw - 16px); }
+}
+
+/* ── Teljes képernyős nézetek asztalon / táblán: kompakt, egysoros illusztrált fejléc ── */
+@media (min-width: 761px) {
+  .cr-full.cr-full .cr-skg__head { gap: 0.9rem; min-height: 64px; }
+  .cr-full.cr-full .cr-skg__head .cr-skg__art { width: 60px; height: 60px; border-radius: 18px; }
+  .cr-full.cr-full .cr-skg__head .cr-skg__art svg.cr-art { width: 44px; height: 44px; }
+  .cr-full.cr-full .cr-skg__head h2 { font-size: clamp(1.7rem, 2.4vw, 2.3rem); line-height: 1.1; }
+  .cr-full.cr-full .cr-skg__head p { font-size: 1.05rem; margin-top: 0.1rem; }
+  .cr-full .cr-skg__wrap { gap: 1.1rem; }
+  .cr-full .cr-idscreen__head { gap: 0.9rem; }
+  .cr-full .cr-idscreen__icon { width: 60px; height: 60px; border-radius: 18px; }
+  .cr-full .cr-idscreen__icon svg.cr-art { width: 44px; height: 44px; }
+  .cr-full .cr-idscreen__title h1 { font-size: clamp(1.7rem, 2.6vw, 2.4rem); }
+  .cr-full .cr-idscreen__pills { margin-top: 0.3rem; }
+}
+
+/* Class settings telefonon: a 4 fül 2×2-es rácsban, mind látszik */
+@media (max-width: 760px) {
+  .cr-sheet .cr-settings__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 18px; gap: 0.2rem; }
+  .cr-sheet .cr-settings__tabs button { border-radius: 14px; padding: 0.55rem 0.4rem; white-space: nowrap; }
+}
+
+@media (max-width: 760px) {
+  /* űrlapsorok (pl. „Add earlier timetable”) tördelhetők */
+  .cr-sheet .cr-chiplist__add { flex-wrap: wrap; }
+  .cr-sheet .cr-chiplist__add > * { min-width: 0; max-width: 100%; }
+  /* teljes képernyős panelen a lebegő szótárgomb nem takar: a Prepben saját kereső van */
+  body:has(.cr-overlay > .cr-sheet--wide) .cr-dictbtn { display: none; }
+}

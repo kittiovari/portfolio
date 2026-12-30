@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { motion } from 'framer-motion'
+import { motion, useDragControls } from 'framer-motion'
 import { lockBody, unlockBody } from '../lib/bodylock.js'
 import './board.css'
+import './sheets.css'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -41,12 +42,37 @@ function useBodyLock(active = true) {
   }, [active])
 }
 
-// Középre nyíló, fehér panel (opcionálisan színes fejléccel)
+// Telefonon (≤760 px) a lapok alulról nyíló drawerek / teljes képernyős nézetek
+const PHONE_Q = '(max-width: 760px)'
+export function usePhone() {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(PHONE_Q).matches)
+  useEffect(() => {
+    const m = window.matchMedia?.(PHONE_Q)
+    if (!m) return undefined
+    const f = () => setOn(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return on
+}
+
+// Panel – asztalon középre nyílik, telefonon alulról (a széles lapok teljes képernyőn).
+// Fejléc: egy sor (kis ikon-csempe + cím), hogy a tartalomnak maradjon hely.
 export function Sheet({ title, color, icon, onClose, onBack, wide, children, className = '' }) {
   useEscape(onClose)
   useBodyLock()
   const ref = useRef(null)
+  const phone = usePhone()
+  const drag = useDragControls()
   useEffect(() => { ref.current?.focus() }, [])
+  const grab = (e) => { if (phone && !e.target.closest('button, a, input, select, textarea')) drag.start(e) }
+  const motionProps = phone
+    ? {
+        initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' }, transition: { duration: 0.32, ease },
+        drag: 'y', dragListener: false, dragControls: drag, dragConstraints: { top: 0, bottom: 0 }, dragElastic: { top: 0, bottom: 0.7 },
+        onDragEnd: (_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) onClose?.() },
+      }
+    : { initial: { opacity: 0, y: 18, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 10, scale: 0.98 }, transition: { duration: 0.3, ease } }
   return createPortal(
     <motion.div
       className="cr-overlay"
@@ -61,18 +87,18 @@ export function Sheet({ title, color, icon, onClose, onBack, wide, children, cla
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
         className={`cr-sheet ${wide ? 'cr-sheet--wide' : ''} ${className}`}
-        initial={{ opacity: 0, y: 18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.98 }}
-        transition={{ duration: 0.3, ease }}
+        {...motionProps}
       >
+        <span className="cr-sheet__grip" aria-hidden="true" onPointerDown={grab} />
         {color ? (
-          <header className="cr-sheet__hero" style={{ '--tool': color }}>
+          <header className="cr-sheet__hero" style={{ '--tool': color }} onPointerDown={grab}>
             {onBack && <button className="cr-iconbtn cr-sheet__back" onClick={onBack} aria-label="Back"><Icon.back /></button>}
             {icon && <span className="cr-sheet__heroicon">{icon}</span>}
             <h2>{title}</h2>
           </header>
         ) : (
           title && (
-            <header className="cr-sheet__head">
+            <header className="cr-sheet__head" onPointerDown={grab}>
               {onBack && <button className="cr-iconbtn" onClick={onBack} aria-label="Back"><Icon.back /></button>}
               <h2>{title}</h2>
             </header>

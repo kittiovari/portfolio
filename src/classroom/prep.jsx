@@ -181,11 +181,11 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
           {chipUnit && <UnitSlidesButton unit={chipUnit.n} />}
           {chipUnit && <DossierButton unit={chipUnit.n} />}
           {chipUnit && update && <SharePanelButton doc={doc} update={update} unit={chipUnit.n} />}
-          {chipUnit?.toc.map((t) => (
+          {chipUnit && <div className="cr-prep__codes">{chipUnit.toc.map((t) => (
             <button key={t.code} type="button" className={`cr-prep__chip${codes.includes(t.code) ? ' is-on' : ''}${planned.includes(t.code) ? ' is-plan' : ''}`}
               title={`${t.skill} – ${t.title}${planned.includes(t.code) ? ' (this lesson)' : ''}`}
               onClick={() => setPicked(planned.length === 1 && planned[0] === t.code ? null : t.code)}>{t.code}</button>
-          ))}
+          ))}</div>}
         </div>
       )}
       {!hits && units && !first && (

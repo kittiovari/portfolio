@@ -29,7 +29,7 @@
 @media (max-width: 760px) {
   .cr-syl__row { grid-template-columns: 2rem 6.5rem minmax(0, 1fr); }
   .cr-syl__unit { grid-column: 3; }
-  .cr-syl__t { grid-column: 2 / -1; }
+  .cr-syl__t, .cr-syl__cell { grid-column: 2 / -1; }
   .cr-syl__note { grid-column: 2 / -1; }
 }
 
