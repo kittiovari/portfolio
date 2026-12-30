@@ -177,3 +177,32 @@
   .cr-bw .cr-full__close { opacity: 1; }
   .cr-bw .cr-bw__menu { width: calc(100vw - 16px); }
 }
+
+/* ── Teljes képernyős nézetek asztalon / táblán: kompakt, egysoros illusztrált fejléc ── */
+@media (min-width: 761px) {
+  .cr-full.cr-full .cr-skg__head { gap: 0.9rem; min-height: 64px; }
+  .cr-full.cr-full .cr-skg__head .cr-skg__art { width: 60px; height: 60px; border-radius: 18px; }
+  .cr-full.cr-full .cr-skg__head .cr-skg__art svg.cr-art { width: 44px; height: 44px; }
+  .cr-full.cr-full .cr-skg__head h2 { font-size: clamp(1.7rem, 2.4vw, 2.3rem); line-height: 1.1; }
+  .cr-full.cr-full .cr-skg__head p { font-size: 1.05rem; margin-top: 0.1rem; }
+  .cr-full .cr-skg__wrap { gap: 1.1rem; }
+  .cr-full .cr-idscreen__head { gap: 0.9rem; }
+  .cr-full .cr-idscreen__icon { width: 60px; height: 60px; border-radius: 18px; }
+  .cr-full .cr-idscreen__icon svg.cr-art { width: 44px; height: 44px; }
+  .cr-full .cr-idscreen__title h1 { font-size: clamp(1.7rem, 2.6vw, 2.4rem); }
+  .cr-full .cr-idscreen__pills { margin-top: 0.3rem; }
+}
+
+/* Class settings telefonon: a 4 fül 2×2-es rácsban, mind látszik */
+@media (max-width: 760px) {
+  .cr-sheet .cr-settings__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 18px; gap: 0.2rem; }
+  .cr-sheet .cr-settings__tabs button { border-radius: 14px; padding: 0.55rem 0.4rem; white-space: nowrap; }
+}
+
+@media (max-width: 760px) {
+  /* űrlapsorok (pl. „Add earlier timetable”) tördelhetők */
+  .cr-sheet .cr-chiplist__add { flex-wrap: wrap; }
+  .cr-sheet .cr-chiplist__add > * { min-width: 0; max-width: 100%; }
+  /* teljes képernyős panelen a lebegő szótárgomb nem takar: a Prepben saját kereső van */
+  body:has(.cr-overlay > .cr-sheet--wide) .cr-dictbtn { display: none; }
+}
