@@ -6,7 +6,7 @@ import { unitOn } from './quizlet.js'
 import { UnitSlidesButton } from './slides.jsx'
 import { DossierButton, DossierSnips, StorySnips, StoryButton } from './dossier.jsx'
 import { LessonLearn, SharePanelButton } from './learn.jsx'
-import { PrepRun } from './preprun.jsx'
+import { PracticeCards } from './cards.jsx'
 import { LessonMethods } from './methodbank.jsx'
 import './prep.css'
 
@@ -195,6 +195,7 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
 
       {!hits && first && (
         <>
+          <PracticeCards codes={codes} unit={lessons[0]?.u?.n ?? chipUnit?.n ?? null} />
           {lessons.map((x) => x.t && (
             <div key={x.code} className="cr-prep__focus">
               <span className="cr-prep__code">{x.code}</span>
@@ -204,7 +205,6 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
           ))}
           {lessons[0]?.u && <DossierSnips unit={lessons[0].u.n} codes={codes} />}
           <StorySnips codes={codes} />
-          <PrepRun codes={codes} />
           {update && <LessonLearn doc={doc} update={update} codes={codes} />}
           {update && <LessonMethods doc={doc} update={update} lessonKey={lessonKey} codes={codes} />}
           {['pron', 'text', 'idiom', 'name', 'culture'].map((t) => {
