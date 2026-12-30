@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -106,6 +107,7 @@ export default function Classroom({ clsId = null }) {
   const [classesOpen, setClassesOpen] = useState(false)
   const moreRef = useRef(null)
   const classesRef = useRef(null)
+  useBackClose(() => { setMoreOpen(false); setClassesOpen(false) }, moreOpen || classesOpen)
   useEffect(() => {
     if (!moreOpen && !classesOpen) return undefined
     const close = (e) => {

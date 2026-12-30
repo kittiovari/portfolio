@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useDragControls } from 'framer-motion'
@@ -12,6 +13,7 @@ const ease = [0.22, 1, 0.36, 1]
 const escStack = []
 let escBound = false
 export function useEscape(onClose) {
+  useBackClose(onClose)
   const ref = useRef(onClose)
   ref.current = onClose
   useEffect(() => {
@@ -114,8 +116,9 @@ export function Sheet({ title, color, icon, onClose, onBack, wide, children, cla
 
 // Teljes képernyős eszköznézet (időzítő, véletlen választó stb.) – kivetítőre
 // compact: kis lebegő panel (a lap alatta görgethető, használható) – pl. az Instructions vetítés óra közben
-export function FullScreen({ color, onClose, children, className = '', compact = false }) {
-  useEscape(onClose)
+// back: ha van, az Esc / a vissza gomb egy szinttel feljebb visz (pl. játéklista → összes terület)
+export function FullScreen({ color, onClose, back, children, className = '', compact = false }) {
+  useEscape(back || onClose)
   useBodyLock(!compact)
   return createPortal(
     <motion.div

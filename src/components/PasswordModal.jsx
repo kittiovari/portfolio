@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useRef, useState } from 'react'
 import { lockBody, unlockBody } from '../lib/bodylock.js'
 import { createPortal } from 'react-dom'
@@ -21,6 +22,7 @@ const ease = [0.22, 1, 0.36, 1]
   onSuccess(area): a sikeresen feloldott terület azonosítójával hívódik.
 */
 function PasswordModal({ area, title, profiles = null, initialProfile = null, onSuccess, onClose, altArea = null }) {
+  useBackClose(onClose)
   const t = useTranslation()
   const [selected, setSelected] = useState(profiles ? initialProfile : area)
   const [value, setValue] = useState('')

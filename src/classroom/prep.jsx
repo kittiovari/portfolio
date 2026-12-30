@@ -4,7 +4,7 @@ import { Art } from './art.jsx'
 import { getPlan } from './model.js'
 import { unitOn } from './quizlet.js'
 import { UnitSlidesButton } from './slides.jsx'
-import { DossierButton, DossierSnips, StorySnips } from './dossier.jsx'
+import { DossierButton, DossierSnips, StorySnips, StoryButton } from './dossier.jsx'
 import { LessonLearn, SharePanelButton } from './learn.jsx'
 import { PrepRun } from './preprun.jsx'
 import { LessonMethods } from './methodbank.jsx'
@@ -180,6 +180,7 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
           </select>
           {chipUnit && <UnitSlidesButton unit={chipUnit.n} />}
           {chipUnit && <DossierButton unit={chipUnit.n} />}
+          {chipUnit && <StoryButton unit={chipUnit.n} />}
           {chipUnit && update && <SharePanelButton doc={doc} update={update} unit={chipUnit.n} />}
           {chipUnit && <div className="cr-prep__codes">{chipUnit.toc.map((t) => (
             <button key={t.code} type="button" className={`cr-prep__chip${codes.includes(t.code) ? ' is-on' : ''}${planned.includes(t.code) ? ' is-plan' : ''}`}

@@ -95,7 +95,7 @@ export function SkillGames({ skill, onPlay, onBack, onClose }) {
   const s = SKILLS.find((x) => x.id === skill) || SKILLS[0]
   const dark = mixHex(s.color, '#1B1424', 0.72)
   return (
-    <FullScreen color={dark} onClose={onClose} className="cr-skg">
+    <FullScreen color={dark} onClose={onClose} back={onBack} className="cr-skg">
       <div className="cr-skg__wrap">
         <button className="cr-skg__back" onClick={onBack}>‹ All skills</button>
         <header className="cr-skg__head">

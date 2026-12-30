@@ -192,3 +192,49 @@
   .cr-slides__bar { gap: 0.3rem; }
 }
 @media (max-width: 520px) { .cr-prep__focus { flex-wrap: wrap; } .cr-prep__focus > div { flex: 1 1 calc(100% - 50px); } .cr-prep__slides { margin-left: 0; } }
+
+/* ── Telefon: kompakt sáv (‹ 1/22 › HU ⋯), menü a tollnak / forgatásnak / jegyzetnek ── */
+.cr-slides__bar.is-small { height: 3.4rem; gap: 0.35rem; padding: 0 0.4rem; }
+.cr-slides__bar.is-small > button:not(.is-txt):not(.is-ic) { width: 2.7rem; height: 2.7rem; }
+.cr-slides__bar.is-small .is-txt { padding: 0.55rem 0.8rem; font-size: 0.85rem; }
+.cr-slides__bar.is-small .cr-slides__count { min-width: 3rem; font-size: 0.95rem; }
+.cr-slides__morewrap { position: relative; }
+.cr-slides__bar .is-ic { width: 2.7rem; height: 2.7rem; display: grid; place-items: center; }
+.cr-slides__bar .is-ic svg { width: 20px; height: 20px; }
+.cr-slides__bar .is-ic.is-on { background: #FFD25A; }
+.cr-slides__menu { position: absolute; right: -0.4rem; bottom: calc(100% + 0.7rem); z-index: 8; min-width: 210px; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.4rem; border-radius: 20px; background: #fff; box-shadow: 0 20px 40px -18px rgba(36, 20, 34, 0.55); }
+.cr-slides__bar .cr-slides__menu button { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.75rem 0.9rem; border-radius: 14px; background: transparent; font-size: 0.95rem; text-align: left; }
+.cr-slides__bar .cr-slides__menu button svg { width: 20px; height: 20px; flex: none; }
+.cr-slides__bar .cr-slides__menu button.is-on { background: #FFF1C7; }
+.cr-slides__hint { position: fixed; left: 50%; top: 40%; translate: -50% 0; z-index: 9; margin: 0; padding: 0.8rem 1.2rem; border-radius: 999px; background: #241422; color: #fff; font-weight: 700; }
+
+/* álló telefon: a dia egy oszlop, görgethető; húzással lapozunk */
+@media (max-width: 760px) and (orientation: portrait) {
+  .cr-slides__stage { overflow-y: auto; overscroll-behavior: contain; place-items: start center; padding: 3.8rem 0.6rem 1rem; cursor: default; touch-action: pan-y; }
+  .cr-slides__frame { height: auto; }
+  .cr-slides .cr-sl { height: auto; min-height: calc(100dvh - 10rem); overflow: visible; font-size: 16px; gap: 0.9em; border-radius: 24px; padding: 1.1em 1em 1.2em; }
+  .cr-sl__head { padding-right: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75em; row-gap: 0.5em; }
+  .cr-sl__head > div { min-width: 0; }
+  .cr-sl__badge { position: static; transform: none; order: -1; grid-column: 1 / -1; justify-self: start; }
+  .cr-sl__body { justify-content: flex-start; }
+  .cr-sl__cards { grid-template-columns: 1fr; gap: 0.6em; }
+  .cr-sl__card { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); column-gap: 0.8em; row-gap: 0.15em; align-items: start; padding: 0.85em 0.9em; }
+  .cr-sl__card .cr-sl__tile { grid-row: span 2; }
+  .cr-sl__card b { font-size: 1.1em; }
+  .cr-sl__card p { font-size: 0.98em; }
+  .cr-slides__deck { display: none; }
+  .cr-slides__bar { margin: 0.5rem 0 calc(0.6rem + env(safe-area-inset-bottom)); }
+}
+
+/* fekvő telefon: az egész dia kifér, kis margók, keskeny sáv */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cr-slides__stage { padding: 0.5rem 3.6rem 0 0.6rem; }
+  .cr-slides .cr-sl { height: calc(100dvh - 3.4rem - 0.5rem); font-size: calc(clamp(12px, 2vw, 19px) * var(--fit)); border-radius: 22px; padding: 0.9em 1.3em 1em; gap: 0.8em; }
+  .cr-slides__bar { height: 2.8rem; margin: 0.3rem 0 0.3rem; }
+  .cr-slides__bar.is-small > button:not(.is-txt):not(.is-ic), .cr-slides__bar .is-ic { width: 2.3rem; height: 2.3rem; }
+  .cr-slides__deck { display: none; }
+  .cr-full.cr-slides > .cr-full__close { top: 8px; right: 8px; width: 40px; height: 40px; }
+  .cr-pen { left: 6px; gap: 0.15rem; padding: 0.25rem; }
+  .cr-pen__toggle { width: 44px; padding: 0.35rem 0; }
+  .cr-pen__col, .cr-pen__act { width: 36px; height: 36px; }
+}

@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
@@ -470,6 +471,7 @@ export function SessionPlayer({ session, onMode, onClose }) {
   const music = useSdk ? sdk : embed
   const [done, setDone] = useState(false)
   const full = session.mode === 'full'
+  useBackClose(() => onMode('compact'), full)
 
   const timer = useCountdown(session.seconds || 0, () => {
     setDone(true)

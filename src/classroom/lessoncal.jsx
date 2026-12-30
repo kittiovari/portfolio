@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { lessonTimeline, lessonLabel, splitKey, dayKey, getPlan } from './model.js'
 
@@ -24,6 +25,7 @@ export default function LessonCalendar({ doc, value, onPick, onClose }) {
   // könyvelt napok (az új rendszer jelölései) és a megtervezett órák
   const marked = useMemo(() => new Set(doc.events.filter((e) => e.tr === 'fix' && e.l).map((e) => String(e.l).slice(0, 10))), [doc.events])
   const planned = (k) => (getPlan(doc, k)?.items || []).length > 0
+  useBackClose(onClose)
 
   useEffect(() => {
     const close = (e) => { if (!ref.current?.contains(e.target)) onClose() }

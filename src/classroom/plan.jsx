@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { currentUnit } from './teamscore.jsx'
 import { useEffect, useRef, useState } from 'react'
 import LessonCalendar from './lessoncal.jsx'
@@ -96,6 +97,7 @@ const fmtSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math
 
 // Nagyítás: kép vagy PDF teljes méretben (a PDF-et a böngésző beépített nézegetője mutatja); Esc / háttér / X zár
 function Lightbox({ url, mime, name, onClose }) {
+  useBackClose(onClose)
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
     document.addEventListener('keydown', esc, true)
@@ -483,6 +485,7 @@ export function LessonPicker({ value, options: given, nextKey, planned, onChange
   const options = [...new Set(given)].sort()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
+  useBackClose(() => setOpen(false), open)
   useEffect(() => {
     if (!open) return
     const close = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }

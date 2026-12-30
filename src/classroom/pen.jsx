@@ -22,8 +22,11 @@ const TrashIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9L17.5 7" /></svg>
 )
 
-export function PenLayer({ page = 0, className = '' }) {
-  const [on, setOn] = useState(false)
+// active / onActive: kívülről vezérelhető (telefonon a diasor menüjéből indul); bare: kikapcsolva nincs saját gombja
+export function PenLayer({ page = 0, className = '', active, onActive, bare = false }) {
+  const [onSelf, setOnSelf] = useState(false)
+  const on = active ?? onSelf
+  const setOn = onActive ?? setOnSelf
   const [tool, setTool] = useState('ink')
   const [, force] = useState(0)
   const pages = useRef(new Map())
@@ -80,7 +83,7 @@ export function PenLayer({ page = 0, className = '' }) {
         onClick={(e) => on && e.stopPropagation()}
         aria-hidden="true"
       />
-      <div className={`cr-pen ${on ? 'is-on' : ''} ${className}`} role="toolbar" aria-label="Pen">
+      {(!bare || on) && <div className={`cr-pen ${on ? 'is-on' : ''} ${className}`} role="toolbar" aria-label="Pen">
         <button type="button" className={`cr-pen__toggle${on ? ' is-on' : ''}`} onClick={() => setOn((x) => !x)} aria-pressed={on} title={on ? 'Stop drawing' : 'Draw on the screen'}>
           <PenIcon /><span>{on ? 'Done' : 'Pen'}</span>
         </button>
@@ -93,7 +96,7 @@ export function PenLayer({ page = 0, className = '' }) {
             <button type="button" className="cr-pen__act" onClick={clear} disabled={!count} aria-label="Clear the drawing" title="Clear"><TrashIcon /></button>
           </>
         )}
-      </div>
+      </div>}
     </>
   )
 }

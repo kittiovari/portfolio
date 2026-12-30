@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
@@ -46,6 +47,7 @@ export default function ExcelChoice({ queue, metro, onPick, onClose }) {
   const cur = queue[0]
   const close = useRef(onClose)
   close.current = onClose
+  useBackClose(() => close.current())
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close.current() } }
     window.addEventListener('keydown', esc, true)

@@ -48,7 +48,10 @@ function useFit(ref, deps) {
     const fit = () => {
       let k = 1
       el.style.setProperty('--fit', k)
-      while (k > 0.45 && el.scrollHeight > el.clientHeight + 1) { k = Math.round((k - 0.03) * 100) / 100; el.style.setProperty('--fit', k) }
+      // a törzs (flex: 1) túlcsordulását a dia scrollHeight-je nem mindig mutatja – azt is nézzük
+      const body = el.querySelector('.cr-sl__body')
+      const over = () => el.scrollHeight > el.clientHeight + 1 || (body && body.scrollHeight > body.clientHeight + 1)
+      while (k > 0.45 && over()) { k = Math.round((k - 0.03) * 100) / 100; el.style.setProperty('--fit', k) }
     }
     fit()
     document.fonts?.ready?.then(fit)
@@ -391,7 +394,63 @@ function Slide({ s: raw, hu }) {
   )
 }
 
+// telefon (álló vagy fekvő): kompakt vezérlés, húzással lapozás
+const SMALL_Q = '(max-width: 760px), (max-height: 520px)'
+function useSmall() {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(SMALL_Q).matches)
+  useEffect(() => {
+    const m = window.matchMedia?.(SMALL_Q)
+    if (!m) return undefined
+    const f = () => setOn(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return on
+}
+
+// fekvő nézet: teljes képernyő + tájolás rögzítése (Androidon működik; ahol nem, ott tipp jelenik meg)
+function useLandscape() {
+  const [on, setOn] = useState(false)
+  const [hint, setHint] = useState(false)
+  useEffect(() => {
+    const f = () => { if (!document.fullscreenElement) { setOn(false); try { window.screen.orientation?.unlock?.() } catch { /* */ } } }
+    document.addEventListener('fullscreenchange', f)
+    return () => {
+      document.removeEventListener('fullscreenchange', f)
+      // a diasor bezárásakor visszaáll az álló nézet
+      if (document.fullscreenElement) { try { window.screen.orientation?.unlock?.() } catch { /* */ } document.exitFullscreen?.().catch(() => {}) }
+    }
+  }, [])
+  const toggle = async () => {
+    if (on) { try { window.screen.orientation?.unlock?.() } catch { /* */ } await document.exitFullscreen?.().catch(() => {}); setOn(false); return }
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+      await window.screen.orientation.lock('landscape')
+      setOn(true)
+    } catch {
+      setHint(true); setTimeout(() => setHint(false), 2600)
+    }
+  }
+  return [on, toggle, hint]
+}
+
+const RotateIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="11" rx="2.5" /><path d="M8 4.5h5a4 4 0 0 1 4 4" /><path d="M15 6.5l2 2 2-2" /></svg>
+)
+const PenSmall = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2.1 2.1 0 0 1 3 3L8.2 18.4z" /><path d="M13.5 7l3.4 3.4" /></svg>
+)
+const DotsIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+)
+
 export function SlideDeck({ slides, start = 0, title = '', onClose }) {
+  const small = useSmall()
+  const [land, toggleLand, landHint] = useLandscape()
+  const [pen, setPen] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const swipe = useRef(null)
+  const stage = useRef(null)
   const [i, setI] = useState(Math.min(start, slides.length - 1))
   const [dir, setDir] = useState(1)
   // diák-nézetben (jegyzet nélkül) a magyar sor csak koppintásra jelenik meg
@@ -409,6 +468,7 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
     return () => window.removeEventListener('keydown', k)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slides.length])
+  useEffect(() => { stage.current?.scrollTo?.(0, 0) }, [i])
   const s = slides[i]
   const sections = useMemo(() => slides.map((x) => x.section), [slides])
   // diák-nézetben (a szerver jegyzet nélkül küldi) nincs Notes gomb
@@ -416,14 +476,25 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
   if (!s) return null
   return (
     <FullScreen color="#FFF7EC" onClose={onClose} className="cr-slides">
-      <div className="cr-slides__stage" onClick={(e) => { if (e.target.closest('a, button, .cr-sl__timer')) return; go(e.clientX < window.innerWidth * 0.25 ? -1 : 1) }}>
+      <div
+        ref={stage}
+        className="cr-slides__stage"
+        onClick={(e) => { if (small || e.target.closest('a, button, .cr-sl__timer')) return; go(e.clientX < window.innerWidth * 0.25 ? -1 : 1) }}
+        onPointerDown={(e) => { swipe.current = small && !pen ? { x: e.clientX, y: e.clientY } : null }}
+        onPointerUp={(e) => {
+          const s0 = swipe.current; swipe.current = null
+          if (!s0) return
+          const dx = e.clientX - s0.x, dy = e.clientY - s0.y
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1)
+        }}
+      >
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div key={i} className="cr-slides__frame" initial={{ opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * dir }} transition={{ duration: 0.22 }}>
             <Slide s={s} hu={hu} />
           </motion.div>
         </AnimatePresence>
       </div>
-      <PenLayer page={i} />
+      <PenLayer page={i} bare={small} active={small ? pen : undefined} onActive={small ? setPen : undefined} />
       {notes && (
         <aside className="cr-slides__notes" aria-label="Teacher note">
           <b>Teacher note <small>only you · hide before projecting</small></b>
@@ -431,17 +502,37 @@ export function SlideDeck({ slides, start = 0, title = '', onClose }) {
           {s.lesson && <small>Lesson {s.lesson}</small>}
         </aside>
       )}
-      <div className="cr-slides__bar">
-        <button type="button" onClick={() => go(-1)} disabled={i === 0} aria-label="Previous slide">‹</button>
-        <span className="cr-slides__dots" aria-label={`Slide ${i + 1} of ${slides.length}`}>
-          {slides.map((x, k) => <button key={k} type="button" className={`${k === i ? 'is-on' : ''}${k && sections[k] !== sections[k - 1] ? ' is-gap' : ''}`} style={{ '--sc': secOf(x).c }} onClick={() => { setDir(k > i ? 1 : -1); setI(k) }} aria-label={`Slide ${k + 1}: ${x.title}`} />)}
-        </span>
-        <span className="cr-slides__count">{i + 1} / {slides.length}</span>
-        <button type="button" onClick={() => go(1)} disabled={i === slides.length - 1} aria-label="Next slide">›</button>
-        <button type="button" className={`is-txt${hu ? ' is-on' : ''}`} onClick={() => setHu((x) => !x)} title="Show or hide the Hungarian line">{hu ? '✓ ' : ''}Hungarian</button>
-        {hasNotes && <button type="button" className={`is-txt${notes ? ' is-on' : ''}`} onClick={() => setNotes((x) => !x)} title="Your note for this slide – not for the students">{notes ? '✓ ' : ''}Notes</button>}
-      </div>
+      {small ? (
+        <div className="cr-slides__bar is-small">
+          <button type="button" onClick={() => go(-1)} disabled={i === 0} aria-label="Previous slide">‹</button>
+          <span className="cr-slides__count">{i + 1} / {slides.length}</span>
+          <button type="button" onClick={() => go(1)} disabled={i === slides.length - 1} aria-label="Next slide">›</button>
+          {slides.some((x) => x.hu) && <button type="button" className={`is-txt${hu ? ' is-on' : ''}`} onClick={() => setHu((x) => !x)} aria-pressed={hu} title="Show or hide the Hungarian line">HU</button>}
+          <span className="cr-slides__morewrap">
+            <button type="button" className={`is-ic${menu ? ' is-on' : ''}`} onClick={() => setMenu((x) => !x)} aria-expanded={menu} aria-label="More"><DotsIcon /></button>
+            {menu && (
+              <div className="cr-slides__menu" role="menu">
+                <button type="button" role="menuitem" onClick={() => { setPen(true); setMenu(false) }}><PenSmall />Draw on the slide</button>
+                <button type="button" role="menuitem" onClick={() => { toggleLand(); setMenu(false) }}><RotateIcon />{land ? 'Back to upright' : 'Turn sideways'}</button>
+                {hasNotes && <button type="button" role="menuitem" className={notes ? 'is-on' : ''} onClick={() => { setNotes((x) => !x); setMenu(false) }}>{notes ? '✓ ' : ''}Teacher notes</button>}
+              </div>
+            )}
+          </span>
+        </div>
+      ) : (
+        <div className="cr-slides__bar">
+          <button type="button" onClick={() => go(-1)} disabled={i === 0} aria-label="Previous slide">‹</button>
+          <span className="cr-slides__dots" aria-label={`Slide ${i + 1} of ${slides.length}`}>
+            {slides.map((x, k) => <button key={k} type="button" className={`${k === i ? 'is-on' : ''}${k && sections[k] !== sections[k - 1] ? ' is-gap' : ''}`} style={{ '--sc': secOf(x).c }} onClick={() => { setDir(k > i ? 1 : -1); setI(k) }} aria-label={`Slide ${k + 1}: ${x.title}`} />)}
+          </span>
+          <span className="cr-slides__count">{i + 1} / {slides.length}</span>
+          <button type="button" onClick={() => go(1)} disabled={i === slides.length - 1} aria-label="Next slide">›</button>
+          <button type="button" className={`is-txt${hu ? ' is-on' : ''}`} onClick={() => setHu((x) => !x)} title="Show or hide the Hungarian line">{hu ? '✓ ' : ''}Hungarian</button>
+          {hasNotes && <button type="button" className={`is-txt${notes ? ' is-on' : ''}`} onClick={() => setNotes((x) => !x)} title="Your note for this slide – not for the students">{notes ? '✓ ' : ''}Notes</button>}
+        </div>
+      )}
       {title && <p className="cr-slides__deck">{title}</p>}
+      {landHint && <p className="cr-slides__hint" role="status">Turn your phone sideways</p>}
     </FullScreen>
   )
 }
