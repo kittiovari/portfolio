@@ -20,6 +20,8 @@ function row(x, key) {
     return r
   }
   if (x.w && x.up != null) return { q: s(x.w) }
+  if (x.odd && x.why) return { q: (x.words || []).join(' · '), a: s(x.odd), note: s(x.why) }
+  if (x.w && Array.isArray(x.ban)) return { q: s(x.w), a: `Don’t say: ${x.ban.join(', ')}`, note: s(x.d || '') }
   if (x.q && x.a != null) return { q: s(x.q), a: s(x.a), note: x.cat ? `${x.cat}${x.pts ? ` · ${x.pts}` : ''}` : '' }
   if (x.bad && x.ok) return key === 'race' ? { q: s(x.ok), note: s(x.pt || '') } : { q: s(x.bad), a: s(x.ok), note: s(x.pt || x.why || x.rule || '') }
   if (x.v && (x.ps || x.pp)) return { q: s(x.v), a: [x.ps, x.pp].filter(Boolean).join(' · '), note: s(x.hu || '') }

@@ -33,6 +33,11 @@ export const GAMES = [
   { id: 'act', label: 'Act it out', note: 'A secret scene, no words – guess it in a full sentence', art: 'act', tool: 'act', mode: 'act', skills: ['speaking', 'grammar'] },
   { id: 'chain', label: 'Chain story', note: 'One sentence each – keep the tense, use the words', art: 'creative', tool: 'text', mode: 'chain', skills: ['speaking', 'grammar'] },
   { id: 'writing', label: 'Writing Challenge', note: 'Draw a card: genre, topic, must-use words – write against the clock, then check with the rubric', art: 'writing', tool: 'text', mode: 'writing', skills: ['writing'] },
+  { id: 'tabu', label: 'Taboo', note: 'Explain the word – without the forbidden words', art: 'act', tool: 'board', mode: 'taboo', skills: ['vocabulary', 'speaking'] },
+  { id: 'swat', label: 'Board swatting', note: 'Words on the board – hear the clue, touch it first', art: 'fastest', tool: 'board', mode: 'swat', skills: ['vocabulary', 'listening'] },
+  { id: 'odd', label: 'Odd one out', note: 'Four words – which one doesn’t belong, and why?', art: 'question', tool: 'board', mode: 'odd', skills: ['vocabulary', 'grammar'] },
+  { id: 'quizdeck', label: 'Quiz deck', note: 'Questions, sentences to correct, words – for mini whiteboards or a snowball', art: 'quiz', tool: 'board', mode: 'quiz', skills: ['vocabulary', 'grammar'] },
+  { id: 'snake', label: 'Board snake', note: 'Roll the dice, move along the snake, do the task on the square', art: 'directions', tool: 'board', mode: 'snake', skills: ['vocabulary', 'grammar', 'speaking'] },
   { id: 'story3', label: '3-minute story', note: 'Three words, three minutes – write in pairs', art: 'writing', tool: 'text', mode: 'story3', skills: ['writing', 'vocabulary'] },
 ]
 // a játék neve (a mentett tervlépéshez)
