@@ -93,3 +93,87 @@
   .cr-full.cr-skg .cr-skg__back { padding: 0.45rem 0.9rem; margin-bottom: 0.6rem; }
   .cr-full.cr-skg .cr-skg__head { margin-bottom: 0.9rem; }
 }
+
+/* ── Játékok telefonon: felső sáv, alsó pontozó, szótárgomb ne takarjon ── */
+@media (max-width: 760px) {
+  /* a szótár gombja a felső sávba kerül, a bezáró X mellé */
+  body:has(.cr-full) .cr-dictbtn { top: max(8px, env(safe-area-inset-top)); bottom: auto; right: 54px; width: 40px; height: 40px; opacity: 1; }
+  body:has(.cr-full) .cr-dictbtn svg { width: 20px; height: 20px; }
+  .cr-gsave { right: 102px; top: max(8px, env(safe-area-inset-top)); }
+  .cr-gsave .cr-gsave__btn { height: 40px; padding: 0 0.75rem; font-size: 0.8rem; }
+  .cr-gsave .cr-gsave__back { max-width: 32vw; }
+  .cr-gsave__menu { width: calc(100vw - 24px); max-width: none; }
+  /* minden játéknál hely a felső sávnak és az alsó pontozónak */
+  body:has(.cr-gsave) .cr-full { padding-top: 3.6rem; }
+  body .cr-full:has(.cr-ts__open, .cr-ts__bar) { padding-bottom: 7rem; }
+  .cr-full .cr-ts__open { padding: 0.5rem 0.9rem; font-size: 0.85rem; background: rgba(0, 0, 0, 0.28); }
+  /* Anagrams: a hosszú szó is kiférjen a csempére */
+  .cr-full.cr-ws .cr-ws__grid button { padding-left: 0.35rem; padding-right: 0.35rem; }
+  .cr-full .cr-ws__grid b { font-size: clamp(0.74rem, 3.4vw, 1.4rem) !important; letter-spacing: 0; overflow-wrap: anywhere; }
+  .cr-full .cr-ws__gapword { flex-wrap: wrap; justify-content: center; }
+  .cr-full.cr-ws .cr-ws__gap .cr-ws__l { font-size: clamp(0.75rem, 3.4vw, 1.1rem); }
+  /* játékbeállító: kisebb fejléc (ikon, cím, leírás) */
+  .cr-full .cr-cm__setup > .cr-cm__head .cr-tx__art { width: 56px; height: 56px; }
+  .cr-full .cr-cm__setup > .cr-cm__head .cr-full__kicker { font-size: 1.6rem; }
+  .cr-full .cr-cm__setup > .cr-cm__head .cr-cm__lead { font-size: 0.95rem; }
+  .cr-full .cr-cm__setup:has(> .cr-cm__head) { padding-top: 0.6rem; }
+  .cr-full.cr-ws .cr-ws__grid button { padding-top: 1.5rem; }
+  .cr-full .cr-ws__grid i { top: 0.35rem; left: 0.55rem; font-size: 0.8rem; }
+  /* Word search: a rács a képernyő szélességéhez igazodik */
+  .cr-full .cr-wsr { --gs: calc(100vw - 1.8rem); }
+  /* Writing Challenge: a szintek egymás alatt */
+  .cr-full .cr-wc__levels { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+  .cr-full .cr-wc__levels button { padding: 0.65rem 0.9rem; }
+  .cr-full .cr-wc__levels button b { font-size: 1.15rem; }
+  .cr-full .cr-wc__levels button span { font-size: 0.85rem; }
+}
+
+/* ── Kártyák: soha színes keret – kijelölés / állapot háttérszínnel (dupla osztály: a betöltési sorrendtől függetlenül érvényes) ── */
+.cr-pick.cr-pick, .cr-pick.cr-pick.is-active, .cr-pick.cr-pick.is-yes, .cr-pick.cr-pick.is-no, .cr-pick.cr-pick.is-excused { border-color: transparent; }
+.cr-pick.cr-pick.is-active { background: #fff; box-shadow: 0 8px 16px -10px rgba(36, 20, 34, 0.45); }
+.cr-pick.cr-pick.is-yes { background: #E3F0E5; }
+.cr-pick.cr-pick.is-no { background: #F7E1DE; }
+.cr-xtpanel.cr-xtpanel { border: 0; }
+.cr-xtset.cr-xtset { border: 0; background: #F3EEFA; }
+.cr-xtshelf.cr-xtshelf { border-color: transparent; }
+.cr-lnotes__tile.cr-lnotes__tile { border: 0; background: #FFF1C2; }
+.cr-lnotes__tile.cr-lnotes__tile.is-open { outline: 0; background: #FFE59A; box-shadow: 0 10px 20px -14px rgba(140, 100, 0, 0.7); }
+.cr-xtshelf__add.cr-xtshelf__add { border: 0; background: color-mix(in srgb, var(--tg, #8A6BBE) 10%, #fff); }
+.cr-qb .cr-qb__kinds button.is-on.is-on { box-shadow: 0 10px 18px -12px rgba(36, 20, 34, 0.5); background: #FFF1C7; }
+.cr-qpj .cr-qpj__wingsbox ul button.is-on.is-on { box-shadow: none; }
+.cr-npanel.cr-npanel { box-shadow: 0 30px 60px -24px rgba(36, 20, 34, 0.55); }
+
+/* ── Főoldalak telefonon (tanár és diák) ── */
+@media (max-width: 760px) {
+  /* unit sáv: felül a címke és a „What we learn”, alatta a teljes szélességű szöveg */
+  .cr-unit .cr-unit__head { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'no . more' 'txt txt txt'; row-gap: 0.35rem; padding: 0.6rem 0.8rem; }
+  .cr-unit .cr-unit__no { grid-area: no; justify-self: start; }
+  .cr-unit .cr-unit__more { grid-area: more; }
+  .cr-unit .cr-unit__txt { grid-area: txt; display: block; }
+  .cr-unit .cr-unit__txt b { display: block; font-size: 1rem; }
+  .cr-unit .cr-unit__txt small { display: block; font-size: 0.78rem; line-height: 1.35; }
+  .cr-unit .cr-unit__sections { grid-template-columns: minmax(0, 1fr); }
+  .cr-unit .cr-unit__body { padding: 0 0.8rem 0.7rem; }
+  /* alsó eszközsor: kompakt, görgethető, ikon fölött felirat */
+  .cr-dock { left: 8px; right: 8px; translate: none; width: auto; max-width: none; bottom: max(8px, env(safe-area-inset-bottom)); gap: 0.3rem; padding: 0.3rem; border-radius: 22px; scrollbar-width: none; justify-content: flex-start; }
+  .cr-dock::-webkit-scrollbar { display: none; }
+  .cr-dock .cr-dockbtn { flex: none; flex-direction: column; gap: 0.15rem; padding: 0.4rem 0.55rem; min-width: 60px; font-size: 0.68rem; border-radius: 16px; }
+  .cr-dock .cr-dockbtn svg { width: 20px; height: 20px; }
+  /* teljes képernyős eszközök: hely a felső gomboknak (bezárás, szótár) */
+  .cr-full:not(.cr-slides):not(.cr-aloud):not(.cr-skg):not(.cr-stepsrun) { padding-top: 3.6rem; }
+  /* Classroom language és a többi illusztrált fejléc kompaktan */
+  .cr-full.cr-full .cr-skg__head { gap: 0.65rem; padding-right: 0; }
+  .cr-full.cr-full .cr-skg__head .cr-skg__art { width: 42px; height: 42px; border-radius: 13px; }
+  .cr-full.cr-full .cr-skg__head .cr-skg__art svg.cr-art { width: 32px; height: 32px; }
+  .cr-full.cr-full .cr-skg__head h2 { font-size: 1.25rem; }
+  .cr-full.cr-full .cr-skg__head p { font-size: 0.85rem; }
+}
+
+/* Board (kivetítős tábla) telefonon: az eszközök egy görgethető sorban, nem takarják egymást */
+@media (max-width: 760px) {
+  .cr-bw .cr-bw__tools { left: 8px; right: 100px; top: max(8px, env(safe-area-inset-top)); opacity: 1; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+  .cr-bw .cr-bw__tools > * { flex: none; }
+  .cr-bw .cr-bw__stage { padding-top: 4rem; }
+  .cr-bw .cr-full__close { opacity: 1; }
+  .cr-bw .cr-bw__menu { width: calc(100vw - 16px); }
+}

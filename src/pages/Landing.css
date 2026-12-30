@@ -383,7 +383,7 @@
 /* Osztályoldal: vissza (bal) és kijelentkezés (jobb) egy sorban */
 .class-topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .class-topbar .bento-back { margin-bottom: 0; }
-.class-logout { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.95rem; border: 0; border-radius: 999px; background: #fff; color: #241422; font: inherit; font-size: 0.85rem; font-weight: 600; box-shadow: 0 2px 10px rgba(36, 20, 34, 0.1); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.class-logout { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.95rem; border: 0; border-radius: 999px; background: #fff; color: #241422; font: inherit; font-size: 0.85rem; font-weight: 600; box-shadow: 0 2px 10px rgba(36, 20, 34, 0.1); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
 .class-logout svg { width: 16px; height: 16px; }
 .class-logout:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(36, 20, 34, 0.16); }
 .class-logout:focus-visible { outline: 2px solid #241422; outline-offset: 2px; }

@@ -25,7 +25,7 @@
 .cr-full .cr-cm__setup:has(> .cr-cm__head) > .cr-cm__go { justify-self: stretch; margin-top: 0.7rem; padding: 1rem 2rem; font-size: 1.35rem; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18); }
 
 @media (max-width: 900px) {
-  .cr-full .cr-cm__setup:has(> .cr-cm__head) { grid-template-columns: 1fr; }
+  .cr-full .cr-cm__setup:has(> .cr-cm__head) { grid-template-columns: minmax(0, 1fr); }
   .cr-cm__setup > .cr-cm__head { grid-row: auto; position: static; align-items: center; text-align: center; }
   .cr-cm__setup:has(> .cr-cm__head) > :not(.cr-cm__head) { grid-column: 1; }
   .cr-cm__setup:has(> .cr-cm__head) > .cr-cm__row { padding-left: 0.9rem; padding-top: 2.2rem; }
