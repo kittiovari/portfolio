@@ -121,3 +121,6 @@
 }
 .cr-dice__drop { display: grid; place-items: center; }
 .cr-dice__drop b { font-family: var(--font-heading); font-weight: 900; font-size: 1.6rem; line-height: 1; color: #241422; }
+/* a jobb alsó sarokban lebegő táblaíró gomb ne takarja a Roll gombot */
+.cr-dice__foot { padding-right: 4.2rem; }
+@media (max-width: 760px) { .cr-dice__foot { padding-right: 0; padding-bottom: 3.6rem; } }

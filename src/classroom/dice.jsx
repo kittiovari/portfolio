@@ -125,7 +125,7 @@ function WhoTable({ people, turn, students, onLand }) {
         setTimeout(() => setHit((h) => (h === hops[k].id && !last ? null : h)), 180)
       }
       if (stop) return
-      animate(rot, Math.round(rot.get() / 90) * 90, { duration: 0.2 })
+      animate(rot, Math.round(rot.get() / 360) * 360, { duration: 0.25 }) // a „?” álljon egyenesen
       setChosen(win.id); play('pick'); onLand?.(win)
     }
     run()
