@@ -438,7 +438,7 @@ export default function Classroom({ clsId = null }) {
       <div className="cr-main cr-main--board">
         {(
           <LessonBoard key={cls} doc={doc} update={update} cls={cls}
-            onMakeGroups={(size, date) => setModal({ kind: 'tool', id: 'groups', size, date, fromBoard: true })}
+            onMakeGroups={(size, date, key) => setModal({ kind: 'tool', id: 'groups', size, date, key, fromBoard: true })}
             onCheckHomework={() => { setView('students'); setSelected(new Set(doc.students.filter((s) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[s.id] !== 'absent').map((s) => s.id))) }}
             onLessonChange={setBoardLesson} onRunBoard={({ text, secs, key, itemId }) => setModal({ kind: 'tool', id: 'board', init: { text, secs }, key, itemId })}
             onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key) })}
@@ -600,7 +600,7 @@ export default function Classroom({ clsId = null }) {
             }} />
         )}
         {modal?.kind === 'steps' && (
-          <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} title={modal.title} onClose={closeModal}
+          <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} lessonKey={modal.key || markLesson} title={modal.title} onClose={closeModal}
             next={(() => {
               // a lecke következő feladata, amelynek van instrukciója
               if (!modal.key) return null
@@ -650,7 +650,7 @@ export default function Classroom({ clsId = null }) {
           </GameEnv.Provider>
           </GameSave>
         )}
-        {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}
+        {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date} lessonKey={modal.key || (String(markLesson).startsWith(modal.date || '~') ? markLesson : null)}
           onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} initialOpen={modal.open || null} onClose={closeModal} onOpenSettings={() => setModal({ kind: 'settings' })} />}
         {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} initialTab={modal.tab || 'calendar'} />}

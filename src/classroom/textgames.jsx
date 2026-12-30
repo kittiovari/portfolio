@@ -528,27 +528,22 @@ const TEAM_COLORS = [['Team A', '#D2483E'], ['Team B', '#3D6FC4'], ['Team C', '#
 function useTeams(doc, day, n) {
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
   const byId = useMemo(() => Object.fromEntries(present.map((s) => [s.id, s])), [present])
-  const [saved, save] = useLessonTeams(day)
-  const fresh = (k) => {
-    if (k === 2 && saved) {
-      const out = saved.slice(0, 2).map((t) => t.filter((id) => byId[id]))
-      present.forEach((s) => { if (!out.some((t) => t.includes(s.id))) (out[0].length <= out[1].length ? out[0] : out[1]).push(s.id) })
-      return out
-    }
-    return makeGroupsByCount(present.map((s) => s.id), k)
-  }
+  const lt = useLessonTeams(day)
+  // az óra legutóbbi beosztásából (bármilyen volt), különben sorsolás
+  const fresh = (k) => lt.fit(k, present.map((s) => s.id)) || makeGroupsByCount(present.map((s) => s.id), k)
   const [split, setSplit] = useKept('split', () => fresh(n))
   useEffect(() => { if (split.length !== n) setSplit(fresh(n)) }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
   return {
-    byId, split, saved: n === 2 && !!saved,
-    draw: () => { const x = makeGroupsByCount(present.map((s) => s.id), n); setSplit(x); if (n === 2) save(x) },
-    keep: () => { if (n === 2 && !saved) save(split) },
+    byId, split, saved: !!lt.arr,
+    draw: () => { const x = makeGroupsByCount(present.map((s) => s.id), n); setSplit(x); lt.save(x) },
+    // a játék indulásakor ez lesz az óra legutóbbi beosztása
+    keep: () => lt.save(split),
   }
 }
 function TeamsBox({ split, byId, doc, onShuffle, saved }) {
   return (
     <div className="cr-tx__teams">
-      {saved && <p className="cr-tx__kept">Today’s teams</p>}
+      {saved && <p className="cr-tx__kept">Last teams of this lesson</p>}
       {split.map((ids, t) => (
         <div key={t} style={{ '--tc': TEAM_COLORS[t][1] }}>
           <b>{TEAM_COLORS[t][0]}</b>

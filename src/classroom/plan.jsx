@@ -1483,7 +1483,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                   )}
                   {!it.moved && (it.org === 'pairs' || it.org === 'groups') && it.role !== 'attendance' && (
                     <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" onClick={() => {
-                      onMakeGroups(it.org === 'pairs' ? 2 : null, splitKey(key).date)
+                      onMakeGroups(it.org === 'pairs' ? 2 : null, splitKey(key).date, key)
                     }}>
                       ✦ {it.org === 'pairs' ? 'Make pairs' : 'Make groups'}
                     </button>

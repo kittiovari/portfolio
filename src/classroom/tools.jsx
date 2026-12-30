@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { Sheet, FullScreen, Icon, play } from './ui.jsx'
-import { dayKey, isAbsent, makeGroups, makeGroupsByCount, projName, shortName, sortStudents, uid, nameOf } from './model.js'
+import { dayKey, isAbsent, makeGroups, makeGroupsByCount, projName, shortName, sortStudents, uid, nameOf, withArrange } from './model.js'
 
 export const TOOLS = [
   { id: 'session', label: 'Timer & music', color: '#6A4BC4', icon: Icon.timer },
@@ -104,7 +104,7 @@ export function RandomTool({ doc, day, onClose, onGive }) {
 }
 
 // ── Csoportkészítő ──
-export function GroupMakerTool({ doc, update, onClose: close, onBack, initialSize = null, date = undefined }) {
+export function GroupMakerTool({ doc, update, onClose: close, onBack, initialSize = null, date = undefined, lessonKey = null }) {
   const t = tool('groups')
   // bezárás mentés nélkül: az oldal maradjon ott, ahol volt (csak mentés után vált a Csoportok nézetre)
   const onClose = (o) => close(o?.saved ? o : undefined)
@@ -129,7 +129,8 @@ export function GroupMakerTool({ doc, update, onClose: close, onBack, initialSiz
   const pairs = split.by === 'size' && split.n === 2
   // mentés: a Csoportok nézet beosztását felülírja (és csak erre a napra érvényes)
   const saveAsGroups = () => {
-    update((d) => ({ ...d, groupsDate: date || dayKey(), groups: groups.map((ids, i) => ({ id: uid(), name: `${pairs ? 'Pair' : 'Group'} ${i + 1}`, ids })) }))
+    // egyben ez lesz az óra legutóbbi beosztása: a következő játék / páros feladat ebből indul
+    update((d) => withArrange({ ...d, groupsDate: date || dayKey(), groups: groups.map((ids, i) => ({ id: uid(), name: `${pairs ? 'Pair' : 'Group'} ${i + 1}`, ids })) }, lessonKey || date || dayKey(), pairs ? 'pairs' : 'groups', groups))
     onClose({ saved: true })
   }
   // áthelyezés: target = csoport sorszáma vagy 'new' (új csoport)
