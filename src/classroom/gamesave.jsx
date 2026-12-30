@@ -9,10 +9,11 @@ import './gamesave.css'
 // A játékok a megőrzendő állapotukat useKept-tel tartják (mint a useState), a provider ebből készít pillanatképet.
 const Ctx = createContext(null)
 
-export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, tool, mode, label, onBack, backLabel = 'Games', children }) {
+export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, tool, mode, label, onBack, backLabel = 'Games', fix = false, practice = false, children }) {
   const bag = useRef({})
   const value = useRef(null)
   if (!value.current) value.current = { bag, saved }
+  useAutoFix({ on: fix && !saved && doc && update && lessonKey && itemId, bag, update, lessonKey, itemId, tool, mode, label })
   return (
     <Ctx.Provider value={value.current}>
       {children}
@@ -24,12 +25,45 @@ export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, 
               {backLabel}
             </button>
           )}
+          {practice && <span className="cr-gsave__practice" title="Before the lesson starts: no points are given and nothing is marked as used">Practice run · no points</span>}
           {doc && update && lessonKey && <SaveButton doc={doc} update={update} lessonKey={lessonKey} itemId={itemId} tool={tool} mode={mode} label={label} bag={bag} />}
         </div>,
         document.body,
       )}
     </Ctx.Provider>
   )
+}
+
+// Rögzített tartalom: a tervkártyáról (▶ Play) először megnyitott játék a tartalmát (szavak, kérdések, mondatok)
+// magától a kártyára menti, abban a pillanatban, amikor elkészül (egy kulcs üresből tartalmasra vált) – így
+// óra előtt és óra közben is pontosan ugyanazzal, az elejéről indul. A haladás (hol tartunk) nem kerül bele.
+const isEmpty = (v) => v == null || v === '' || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)
+function useAutoFix({ on, bag, update, lessonKey, itemId, tool, mode, label }) {
+  const args = useRef(null); args.current = { update, lessonKey, itemId, tool, mode, label }
+  useEffect(() => {
+    if (!on) return undefined
+    let base = null
+    const id = setInterval(() => {
+      const cur = bag.current
+      const has = Object.values(cur).some((v) => v && typeof v === 'object' && !isEmpty(v))
+      if (!base) { base = JSON.parse(JSON.stringify(cur)); if (!has) return }
+      const grew = Object.keys(cur).filter((k) => cur[k] && typeof cur[k] === 'object' && !isEmpty(cur[k]) && isEmpty(base[k]))
+      if (!grew.length && !(has && !base.__fixed)) return
+      const st = JSON.parse(JSON.stringify(cur))
+      base = { ...st, __fixed: true }
+      // csak a tartalom rögzül: a csapatokat és a soron lévőt élesben mindig az aznap jelen lévőkből állítja össze
+      for (const k of Object.keys(st)) if (/^ts-/.test(k) || ['split', 'drawn', 'who', 'spoke', 'actors', 'team', 'vol'].includes(k)) delete st[k]
+      const a = args.current
+      const m = (st.mode && typeof st.mode === 'object' ? st.mode.id : null) || a.mode || null
+      const name = (typeof a.label === 'function' ? a.label(m, st) : a.label) || 'Game'
+      a.update((d) => {
+        const cur2 = getPlan(d, a.lessonKey)
+        const items = withSkeleton(cur2).items.map((it) => (it.id === a.itemId ? { ...it, game: { tool: a.tool, mode: m, label: name, state: st, at: Date.now(), fixed: true } } : it))
+        return { ...d, plans: { ...(d.plans || {}), [a.lessonKey]: { ...cur2, items } } }
+      })
+    }, 600)
+    return () => clearInterval(id)
+  }, [on, bag])
 }
 
 // mint a useState, de a mentett állapotból indul, és bekerül a mentésbe

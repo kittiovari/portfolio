@@ -1,9 +1,10 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { Sheet, Icon, play, lockBody, unlockBody } from './ui.jsx'
 import { useCountdown } from './tools.jsx'
-import { fmtTime, dayKey, nameOf } from './model.js'
+import { fmtTime } from './model.js'
 import { api, autoConnect, connect, disconnect, finishLogin, getToken, isConfigured, isConnected, isMobile, loadSdk } from './spotify.js'
 
 /*
@@ -67,15 +68,12 @@ export function ChannelArt({ id, className = 'cr-chart' }) {
 
 // ── Beállító panel: időzítő (alapból be) és zene (alapból ki) kapcsolóval ──
 export function SessionSetup({ doc, onStart, onClose, onBack }) {
-  // DJ-kiváltság: ha ma valaki beváltotta, az ő választása az alapértelmezett zene
-  const dj = [...(doc.events || [])].filter((e) => e.redeem && e.dj && dayKey(new Date(e.t)) === dayKey()).sort((a, b) => b.t - a.t)[0]
-  const djName = dj ? nameOf(doc.students?.find((s) => s.id === dj.s)) || null : null
   const [timerOn, setTimerOn] = useState(true)
   const [secs, setSecs] = useState(300)
   const [customOpen, setCustomOpen] = useState(false)
   const [custom, setCustom] = useState({ m: 3, s: 0 })
-  const [musicOn, setMusicOn] = useState(Boolean(dj))
-  const [music, setMusic] = useState(dj?.dj === 'active' ? 'active' : 'relax')
+  const [musicOn, setMusicOn] = useState(false)
+  const [music, setMusic] = useState('relax')
 
   const seconds = timerOn ? (customOpen ? custom.m * 60 + custom.s : secs) : null
   const canStart = Boolean((timerOn && seconds > 0) || musicOn)
@@ -112,7 +110,6 @@ export function SessionSetup({ doc, onStart, onClose, onBack }) {
         </label>
         {musicOn && (
           <>
-            {dj && <p className="cr-djnote"><Icon.music /><span>DJ today: <b>{djName || 'a student'}</b> picked <b>{dj.dj === 'active' ? 'Active' : 'Relax'}</b></span></p>}
             <div className="cr-chans">
               {MUSIC_CHANNELS.map((c) => (
                 <button key={c.id} className={`cr-chan ${music === c.id ? 'is-active' : ''}`} onClick={() => setMusic(c.id)} style={{ '--ch': c.color }}>
@@ -470,6 +467,7 @@ export function SessionPlayer({ session, onMode, onClose }) {
   const music = useSdk ? sdk : embed
   const [done, setDone] = useState(false)
   const full = session.mode === 'full'
+  useBackClose(() => onMode('compact'), full)
 
   const timer = useCountdown(session.seconds || 0, () => {
     setDone(true)

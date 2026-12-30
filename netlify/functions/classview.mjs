@@ -8,7 +8,6 @@ import { hasSession, json } from '../lib/security.mjs'
 import { learnTitle, sharedKeys } from '../lib/learn.mjs'
 import { isClass, loadClass, withSchool, loadAvatars, mergeAvatars, loadRegistry } from '../lib/classroomStore.mjs'
 import { taskMeta, publicExtra, isPersonal } from '../lib/studentWork.mjs'
-import { privilegesOf } from '../lib/privileges.mjs'
 import { unitInfo } from '../lib/curriculum.mjs'
 import { quizletOn, unitOn, unitEnd, helpersOn, newestSet, upcomingTests, testLesson } from '../../src/classroom/quizlet.js'
 
@@ -134,7 +133,6 @@ export default async (req, context) => {
       // az egyénileg kiosztott szorgalmi NEM megy ki a közös jelszóval – csak a címzett saját (kódos) nézetébe
       extraTasks: (doc.extras || []).filter((e) => ((e.aim || '').trim() || e.xt) && !isPersonal(e)).map((e) => publicExtra(e)),
       // a kiváltság-menü (nem személyes adat): név, ár, ikon
-      privileges: privilegesOf(doc),
       // Quizlet: link, az aktuális felelős(ök) és a legújabb szókészlet dátuma; dolgozatok és szódolgozat-rend
       ...(quizletOn(doc) ? (() => {
         const q = doc.quizlet

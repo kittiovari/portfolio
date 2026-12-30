@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useKept, useOnChange } from './gamesave.jsx'
+import { useLessonTeams } from './teamscore.jsx'
 import Avatar from './Avatar.jsx'
 import { FullScreen } from './ui.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
@@ -59,12 +60,16 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
   const [unit, setUnit] = useKept('unit', now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
   const [data, err] = useGameData(unit)
   // csapatok: a mentett csoportok (ha 2–6 van), különben sorsolás
-  const saved = (doc.groups || []).filter((g) => (g.ids || []).length)
-  const [source, setSource] = useKept('source', saved.length >= 2 && saved.length <= 6 ? 'saved' : 'draw')
+  // az óra legutóbbi beosztása (csapatok / csoportok; párokból 4 csapat, a párok egyben)
+  const lt = useLessonTeams(day)
+  const presentIds = present.map((s) => s.id)
+  const lastN = lt.arr ? Math.min(6, Math.max(2, lt.arr.kind === 'pairs' ? 4 : lt.arr.groups.length)) : 0
+  const saved = (lt.arr && lt.fit(lastN, presentIds)) || []
+  const [source, setSource] = useKept('source', saved.length >= 2 ? 'saved' : 'draw')
   const [count, setCount] = useKept('count', Math.min(4, Math.max(2, Math.round(present.length / 5))))
   const [drawn, setDrawn] = useKept('drawn', () => makeGroupsByCount(present.map((s) => s.id), count))
   useOnChange(count, () => setDrawn(makeGroupsByCount(present.map((s) => s.id), count)))
-  const teamsNow = (source === 'saved' ? saved.map((g) => g.ids) : drawn).slice(0, 6)
+  const teamsNow = (source === 'saved' && saved.length >= 2 ? saved : drawn).slice(0, 6)
     .map((ids, i) => ({ id: i, name: `Team ${COLORS[i][0]}`, color: COLORS[i][1], ids: ids.filter((id) => byId[id] && !isAbsent(doc, id, day)), score: 0 }))
 
   const [set, setSet] = useKept('set', 'mix') // book: a könyvi Jeopardy-sor · mix: minden játékra új tábla
@@ -91,7 +96,7 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
               : `${data.title} · ${[...new Set(data.jeopardy.map((q) => q.cat))].length} categories · ${data.jeopardy.length} questions`)}</p>
           <div className="cr-tg__row">
             <span className="cr-tg__lbl">Teams</span>
-            {saved.length >= 2 && <button className={`cr-tg__chip${source === 'saved' ? ' is-on' : ''}`} onClick={() => setSource('saved')}>Today’s groups ({saved.length})</button>}
+            {saved.length >= 2 && <button className={`cr-tg__chip${source === 'saved' ? ' is-on' : ''}`} onClick={() => setSource('saved')}>Last teams of this lesson ({saved.length})</button>}
             {[2, 3, 4].map((n) => (
               <button key={n} className={`cr-tg__chip${source === 'draw' && count === n ? ' is-on' : ''}`} onClick={() => { setSource('draw'); setCount(n) }}>{n} teams</button>
             ))}
@@ -106,16 +111,18 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
             ))}
           </div>
           <button className="cr-tg__go" disabled={!data?.jeopardy.length || teamsNow.length < 2}
-            onClick={() => setGame({ teams: teamsNow, qs: set === 'mix' ? mixBoard(data) : data.jeopardy, turn: 0, done: {}, q: null, ended: false })}>Start the game</button>
+            onClick={() => { lt.save(teamsNow.map((t) => t.ids)); setGame({ teams: teamsNow, qs: set === 'mix' ? mixBoard(data) : data.jeopardy, turn: 0, done: {}, q: null, ended: false }) }}>Start the game</button>
         </div>
       </FullScreen>
     )
   }
-  return <Board data={data || { n: unit, title: '' }} game={game} setGame={setGame} byId={byId} students={doc.students} onWin={onWin} onClose={onClose} />
+  return <Board data={data || { n: unit, title: '' }} game={game} setGame={setGame} byId={byId} here={(id) => !isAbsent(doc, id, day)} students={doc.students} onWin={onWin} onClose={onClose} />
 }
 
-function Board({ data, game, setGame, byId, students, onWin, onClose }) {
-  const { teams, turn, done, q, qs } = game
+function Board({ data, game, setGame, byId, here, students, onWin, onClose }) {
+  const { turn, done, q, qs } = game
+  // mentett/rögzített játéknál is csak a ma jelen lévők számítanak a csapatokban
+  const teams = game.teams.map((t) => ({ ...t, ids: t.ids.filter((id) => byId[id] && here(id)) }))
   const cats = [...new Set(qs.map((x) => x.cat))]
   const pts = [...new Set(qs.map((x) => x.pts))].sort((a, b) => a - b)
   const find = (c, p) => qs.find((x) => x.cat === c && x.pts === p)

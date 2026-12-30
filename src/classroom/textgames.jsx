@@ -511,7 +511,7 @@ function SentenceRace({ doc, day, onClose, onWin }) {
             <button key={t} className={scored === t ? 'cr-cm__go' : 'cr-tx__soft'} disabled={scored != null} onClick={() => { ts.add(t, 1); setScored(t) }}>+1 {['Team A', 'Team B'][t]}</button>
           ))}
           {(check === 2 || (check === 1 && good)) && (i < deck.length - 1
-            ? <button className="cr-cm__go" onClick={next}>Next sentence <Kbd /></button>
+            ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next sentence <Kbd /></button>
             : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={() => setDeck(null)}>Finish</button>)}
           <button className="cr-cm__ghost" onClick={() => setDeck(null)}>Settings</button>
         </div>
@@ -528,27 +528,22 @@ const TEAM_COLORS = [['Team A', '#D2483E'], ['Team B', '#3D6FC4'], ['Team C', '#
 function useTeams(doc, day, n) {
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
   const byId = useMemo(() => Object.fromEntries(present.map((s) => [s.id, s])), [present])
-  const [saved, save] = useLessonTeams(day)
-  const fresh = (k) => {
-    if (k === 2 && saved) {
-      const out = saved.slice(0, 2).map((t) => t.filter((id) => byId[id]))
-      present.forEach((s) => { if (!out.some((t) => t.includes(s.id))) (out[0].length <= out[1].length ? out[0] : out[1]).push(s.id) })
-      return out
-    }
-    return makeGroupsByCount(present.map((s) => s.id), k)
-  }
+  const lt = useLessonTeams(day)
+  // az óra legutóbbi beosztásából (bármilyen volt), különben sorsolás
+  const fresh = (k) => lt.fit(k, present.map((s) => s.id)) || makeGroupsByCount(present.map((s) => s.id), k)
   const [split, setSplit] = useKept('split', () => fresh(n))
   useEffect(() => { if (split.length !== n) setSplit(fresh(n)) }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
   return {
-    byId, split, saved: n === 2 && !!saved,
-    draw: () => { const x = makeGroupsByCount(present.map((s) => s.id), n); setSplit(x); if (n === 2) save(x) },
-    keep: () => { if (n === 2 && !saved) save(split) },
+    byId, split, saved: !!lt.arr,
+    draw: () => { const x = makeGroupsByCount(present.map((s) => s.id), n); setSplit(x); lt.save(x) },
+    // a játék indulásakor ez lesz az óra legutóbbi beosztása
+    keep: () => lt.save(split),
   }
 }
 function TeamsBox({ split, byId, doc, onShuffle, saved }) {
   return (
     <div className="cr-tx__teams">
-      {saved && <p className="cr-tx__kept">Today’s teams</p>}
+      {saved && <p className="cr-tx__kept">Last teams of this lesson</p>}
       {split.map((ids, t) => (
         <div key={t} style={{ '--tc': TEAM_COLORS[t][1] }}>
           <b>{TEAM_COLORS[t][0]}</b>
@@ -740,7 +735,7 @@ function VerbTennis({ doc, day, onClose, onWin }) {
         <div className="cr-cm__btns">
           {stage === 'ready' && <button className="cr-cm__go" onClick={go}>Serve · {TEAM_COLORS[serve][0]} <Kbd /></button>}
           {stage === 'rally' && <><button className="cr-cm__go" onClick={() => { clock.pause(); point(serve, 'Ace!') }}>✓ Right</button><button className="cr-tx__soft" onClick={() => { clock.pause(); point(1 - serve, 'Out!') }}>✗ Out</button></>}
-          {stage === 'point' && <button className="cr-cm__go" onClick={next}>Next verb <Kbd /></button>}
+          {stage === 'point' && <button className="cr-cm__go" data-swipe-next onClick={next}>Next verb <Kbd /></button>}
           <button className="cr-cm__ghost" onClick={() => { clock.pause(); setStage('end') }}>Finish</button>
         </div>
       </div>
@@ -831,7 +826,7 @@ function StressPatterns({ doc, day, onClose, onWin }) {
           {!shown
             ? <><span className="cr-tx__tip">{ts.on ? `${['Team A', 'Team B'][ts.turn]}: click the pattern they say` : 'Click the pattern the class says'}</span><button className="cr-tx__soft" onClick={step}>Show answer</button></>
             : i < deck.length - 1
-              ? <button className="cr-cm__go" onClick={step}>Next word{ts.on ? ` · ${['Team A', 'Team B'][ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0]}` : ''} <Kbd /></button>
+              ? <button className="cr-cm__go" data-swipe-next onClick={step}>Next word{ts.on ? ` · ${['Team A', 'Team B'][ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0]}` : ''} <Kbd /></button>
               : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={start}>↻ New words</button>}
           <button className="cr-cm__ghost" onClick={() => setDeck(null)}>Settings</button>
         </div>
@@ -944,7 +939,7 @@ function ChainStory({ doc, day, onClose, onWin }) {
           <Clock left={clock.left} total={secs} size="lg" />
         </div>
         <div className="cr-cm__btns">
-          <button className="cr-cm__go" onClick={nextSpeaker}>Next speaker! <Kbd /></button>
+          <button className="cr-cm__go" data-swipe-next onClick={nextSpeaker}>Next speaker! <Kbd /></button>
           {clock.run ? <button className="cr-tx__soft" onClick={clock.pause}>Pause</button> : who && clock.left > 0 && <button className="cr-tx__soft" onClick={clock.start}>Go on</button>}
           <button className="cr-tx__soft" onClick={() => { setWords(pickWords(data.words, 5)); setUsed([]); setLinks(pickLinkers(data, unit, tense)); setUsedL([]) }}>↻ New words</button>
           <button className={`cr-tx__soft cr-tx__hubtn${hu ? ' is-on' : ''}`} onClick={() => setHu((h) => !h)}>HU {hu ? 'on' : 'off'}</button>
@@ -1182,15 +1177,15 @@ function SoundCode({ doc, day, onClose, onWin }) {
         </AnimatePresence>
         <div className="cr-cm__btns">
           {mode === 'symbols' && <>
-            {i > 0 && <button className="cr-tx__soft" onClick={() => setI(i - 1)}>‹ Back</button>}
-            {!last ? <button className="cr-cm__go" onClick={next}>Next sound <Kbd /></button> : <button className="cr-cm__go" onClick={() => setDeck(null)}>Done</button>}
+            {i > 0 && <button className="cr-tx__soft" data-swipe-prev onClick={() => setI(i - 1)}>‹ Back</button>}
+            {!last ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next sound <Kbd /></button> : <button className="cr-cm__go" onClick={() => setDeck(null)}>Done</button>}
             {voice.on && cur.ex && <button className="cr-tx__soft" onClick={() => speak(cur.ex.w, { ...voice, rate: 0.75 })}>🔊 Say it</button>}
           </>}
           {(mode === 'decode' || mode === 'pick') && <>
             {!shown && mode === 'pick' && <span className="cr-tx__tip">{ts.on ? `${T()}: click their answer` : 'Click the answer'}</span>}
             {!shown ? <button className={mode === 'pick' ? 'cr-tx__soft' : 'cr-cm__go'} onClick={reveal}>Reveal <Kbd /></button>
               : mode === 'decode' && ts.on && judged == null ? <><button className="cr-cm__go" onClick={() => judge(true)}>✓ {T()} got it</button><button className="cr-tx__soft" onClick={() => judge(false)}>✗ Missed</button></>
-                : !last ? <button className="cr-cm__go" onClick={next}>Next word{ts.on ? ` · ${T(ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0)}` : ''} <Kbd /></button>
+                : !last ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next word{ts.on ? ` · ${T(ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0)}` : ''} <Kbd /></button>
                   : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={start}>↻ New words</button>}
             {voice.on && shown && <button className="cr-tx__soft" onClick={() => speak(cur.w, { ...voice, rate: 0.75 })}>🔊 Say it</button>}
           </>}
@@ -1204,7 +1199,7 @@ function SoundCode({ doc, day, onClose, onWin }) {
               : !shown && (chose
                 ? <><span className="cr-sc__teach">{ts.on ? T() : 'They'} said {chose.toUpperCase()} –</span><button className="cr-cm__go" onClick={() => judge(true)}>✓ Right</button><button className="cr-tx__soft" onClick={() => judge(false)}>✗ Wrong</button></>
                 : <span className="cr-sc__teach">You say one – then click the team’s answer</span>)}
-            {shown && (!last ? <button className="cr-cm__go" onClick={next}>Next pair{ts.on ? ` · ${T(ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0)}` : ''} <Kbd /></button>
+            {shown && (!last ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next pair{ts.on ? ` · ${T(ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0)}` : ''} <Kbd /></button>
               : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={start}>↻ New pairs</button>)}
           </>}
           <button className="cr-cm__ghost" onClick={() => { synth?.cancel(); setDeck(null) }}>Settings</button>
@@ -1596,7 +1591,7 @@ function TrueFalseRace({ doc, day, onClose, onWin }) {
                   <button className="cr-tf__btn is-false" onClick={() => vote(false)}>✗ False</button>
                 </>
                 : i < game.items.length - 1
-                  ? <button className="cr-cm__go" onClick={next}>Next statement{ts.on ? ` · ${['Team A', 'Team B'][ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(game.items.length / 2) ? 1 : 0]}` : ''} <Kbd /></button>
+                  ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next statement{ts.on ? ` · ${['Team A', 'Team B'][ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(game.items.length / 2) ? 1 : 0]}` : ''} <Kbd /></button>
                   : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={start}>↻ Again</button>}
               <button className="cr-tx__soft" onClick={() => setKeep((k) => !k)}>{keep ? 'Hide the text' : 'Show the text'}</button>
               <button className="cr-cm__ghost" onClick={() => setGame(null)}>Settings</button>
@@ -1692,7 +1687,7 @@ function ScanIt({ doc, day, onClose, onWin }) {
                 <button key={t} className={scored === t ? 'cr-cm__go' : 'cr-tx__soft'} disabled={scored != null} onClick={() => { ts.add(t, 1); setScored(t) }}>+1 {['Team A', 'Team B'][t]}</button>
               ))}
               {i < game.items.length - 1
-                ? <button className="cr-cm__go" onClick={next}>Next clue <Kbd /></button>
+                ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next clue <Kbd /></button>
                 : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={start}>↻ Again</button>}
             </>}
           <button className="cr-cm__ghost" onClick={() => { clock.pause(); setGame(null) }}>Settings</button>

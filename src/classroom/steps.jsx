@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FullScreen, Icon, play } from './ui.jsx'
-import { fmtTime, isAbsent, pickName, shuffle, uid } from './model.js'
+import { fitGroups, fmtTime, getArrange, isAbsent, pairsFrom, pickName, shuffle, uid } from './model.js'
 import { useCountdown } from './tools.jsx'
 import { MUSIC_CHANNELS, InlineMusic } from './session.jsx'
 import { RichText } from './richtext.jsx'
@@ -137,7 +137,7 @@ export function stageColor(hex) {
 const FOCUS_KEY = 'cr-steps-focus'
 const focusPref = () => { try { return localStorage.getItem(FOCUS_KEY) !== '0' } catch { return true } }
 
-export function StepsRun({ doc, item, title, onClose, withMusic = true, next = null }) {
+export function StepsRun({ doc, item, title, onClose, withMusic = true, next = null, lessonKey = null }) {
   // a nem aktuális lépések elmosva (kikapcsolható, a böngésző megjegyzi)
   const [focus, setFocus] = useState(focusPref)
   // kompakt nézet: kis lebegő panel, közben az óraterv / idővonal látszik és használható
@@ -147,11 +147,14 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
   const steps = (item.steps || []).filter((s) => (s.text || '').trim())
   const [i, setI] = useState(0)
   const cur = steps[i]
-  const present = useMemo(() => shuffle(doc.students.filter((s) => !isAbsent(doc, s.id))), [doc])
+  const present = useMemo(() => shuffle(doc.students.filter((s) => !isAbsent(doc, s.id, String(lessonKey || '').slice(0, 10) || undefined))), [doc, lessonKey])
   // párok: a „Make pairs”-szel készített (elmentett) párok (a hiányzók nélkül); ha nincsenek, véletlen párok
   const pairs = useMemo(() => {
     const here = new Set(present.map((s) => s.id))
     const byId = Object.fromEntries(present.map((s) => [s.id, s]))
+    // az óra legutóbbi beosztásából (párok → ugyanazok; csapatok / csoportok → párok a csoportokon belül)
+    const last = getArrange(doc, lessonKey)
+    if (last) return pairsFrom(last, present.map((s) => s.id)).map((p) => p.map((id) => byId[id]))
     // a teljes (legalább kétfős) elmentett párok maradnak; aki egyedül maradt vagy nincs párban, véletlen párt kap
     const saved = (doc.groups || []).length && doc.groups.every((g) => /^pair/i.test(g.name || '') || (g.ids || []).length <= 2) ? doc.groups.map((g) => g.ids || []) : []
     const kept = saved.map((ids) => ids.filter((id) => here.has(id)).map((id) => byId[id])).filter((p) => p.length >= 2)
@@ -162,11 +165,17 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
     // egyetlen kimaradó diák az utolsó párhoz csatlakozik (hármas)
     if (out.length > 1 && out[out.length - 1].length === 1) out[out.length - 2] = [...out[out.length - 2], out.pop()[0]]
     return out
-  }, [present, doc.groups])
+  }, [present, doc.groups, doc.arrange, lessonKey]) // eslint-disable-line react-hooks/exhaustive-deps
   // csoportok: az osztály aktuális csoportjai (Group maker), a hiányzók nélkül; ha nincsenek, véletlen 4 fős csoportok
   const groups = useMemo(() => {
     const here = new Set(present.map((s) => s.id))
     const byId = Object.fromEntries(present.map((s) => [s.id, s]))
+    // az óra legutóbbi csoportjai / csapatai (ha nem párok voltak)
+    const last = getArrange(doc, lessonKey)
+    if (last && last.kind !== 'pairs' && last.groups.length > 1) {
+      const gs = fitGroups(last.groups, last.groups.length, present.map((s) => s.id)).filter((g) => g.length)
+      if (gs.length > 1) return gs.map((g, k) => ({ name: `${last.kind === 'teams' ? 'Team' : 'Group'} ${k + 1}`, members: g.map((id) => byId[id]) }))
+    }
     const saved = (doc.groups || []).map((g) => ({ name: g.name, members: (g.ids || []).filter((id) => here.has(id)).map((id) => byId[id]) })).filter((g) => g.members.length)
     if (saved.length > 1) return saved
     const out = []
@@ -174,7 +183,7 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
     for (let k = 0; k < present.length; k += size) out.push({ name: `Group ${out.length + 1}`, members: present.slice(k, k + size) })
     if (out.length > 1 && out[out.length - 1].members.length === 1) out[out.length - 2].members.push(out.pop().members[0])
     return out
-  }, [present, doc.groups])
+  }, [present, doc.groups, doc.arrange, lessonKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const secs = Math.round((cur?.min || 0) * 60)
   const go = (n) => { if (n >= 0 && n < steps.length) { setI(n); play('phase') } }
   const c = useCountdown(secs, () => { if (i < steps.length - 1) go(i + 1); else play('alarm') })
@@ -290,13 +299,13 @@ export function StepsRun({ doc, item, title, onClose, withMusic = true, next = n
         </div>
       )}
       <div className="cr-controls">
-        <button className="cr-ctrl" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous step"><Icon.back /></button>
+        <button className="cr-ctrl" data-swipe-prev onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous step"><Icon.back /></button>
         {secs > 0 && <button className="cr-ctrl" onClick={() => c.restart(secs)} aria-label="Restart the timer" title="Restart the timer for this step"><Icon.reset /></button>}
         {secs > 0 && <button className="cr-ctrl cr-ctrl--main" onClick={c.toggle} aria-label={c.running ? 'Pause' : 'Resume'}>{c.running ? <Icon.pause /> : <Icon.play />}</button>}
         {/* időkorrigálás, mint a Timer & musicnál */}
         {secs > 0 && <button className="cr-ctrl cr-ctrl--text cr-stepsrun__add" onClick={() => c.add(60)} title="Add 1 minute">+1 min</button>}
         {secs > 0 && <button className="cr-ctrl cr-ctrl--text cr-stepsrun__add" onClick={() => c.add(300)} title="Add 5 minutes">+5 min</button>}
-        <button className={`cr-ctrl ${secs > 0 ? '' : 'cr-ctrl--main'}`} onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next step"><Icon.next /></button>
+        <button className={`cr-ctrl ${secs > 0 ? '' : 'cr-ctrl--main'}`} data-swipe-next onClick={() => go(i + 1)} disabled={i === steps.length - 1} aria-label="Next step"><Icon.next /></button>
       </div>
       {/* az utolsó lépésnél: tovább a lecke következő vetíthető feladatára */}
       {next && i === steps.length - 1 && (

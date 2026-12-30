@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { STEPS, JOKER_CAP, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, paceOf, lessonsLeftOf, EXCEL_STEP, GAME_STEP, fmtSteps } from './track.js'
@@ -111,6 +112,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
   const ref = useRef(null)
   const perWeek = doc?.schedule?.length || 5
   const left = leftIn ?? (doc ? lessonsLeftOf(doc) : null)
+  useBackClose(onClose)
   useEffect(() => {
     ref.current?.focus()
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
@@ -188,7 +190,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
           </li>
           <li>
             <span className="cr-rules__ic">{metro ? <Stamp city={cityOf(2)} small /> : <MedalIcon race={raceOf(2)} className="cr-rules__medal cr-rules__medal--sm" />}</span>
-            <span><b>After {metro ? STATIONS[STEPS] : 'the finish'}</b><small>Extra {steps} carry over into your next {trip}. Every {metro ? 'stamp' : 'medal'} is a new level: new avatar items and privileges unlock.</small></span>
+            <span><b>After {metro ? STATIONS[STEPS] : 'the finish'}</b><small>Extra {steps} carry over into your next {trip}. Every {metro ? 'stamp' : 'medal'} is a new level: new avatar items unlock.</small></span>
           </li>
         </ul>
         </details>

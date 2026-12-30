@@ -140,7 +140,7 @@ export function CorrectMeTool({ doc, day, onClose, onWin }) {
           </>}
           {shown === 1 && cur.wrong && !(said === 'down' && ts.on) && <button className="cr-cm__go" onClick={step}>Show the correction <kbd>Space</kbd></button>}
           {(shown === 2 || (shown === 1 && !cur.wrong)) && (i < deck.length - 1
-            ? <button className="cr-cm__go" onClick={nextOne}>Next sentence{ts.on ? ` · ${['Team A', 'Team B'][ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0]}` : ''} <kbd>Space</kbd></button>
+            ? <button className="cr-cm__go" data-swipe-next onClick={nextOne}>Next sentence{ts.on ? ` · ${['Team A', 'Team B'][ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0]}` : ''} <kbd>Space</kbd></button>
             : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={() => setDeck(null)}>Finish</button>)}
           <button className="cr-cm__ghost" onClick={() => setDeck(null)}>Settings</button>
         </div>

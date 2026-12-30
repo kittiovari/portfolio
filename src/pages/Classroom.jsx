@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -10,6 +11,7 @@ import { RandomTool, GroupMakerTool } from '../classroom/tools.jsx'
 import { TeamGameTool } from '../classroom/teamgame.jsx'
 import { SpeakingTool } from '../classroom/speaking.jsx'
 import { CorrectMeTool } from '../classroom/correctme.jsx'
+import { BoardGameTool } from '../classroom/boardgames.jsx'
 import { GamesMenu, SkillGames, gameLabel, gameSkill, skillLabel } from '../classroom/games.jsx'
 import { GameSave } from '../classroom/gamesave.jsx'
 import { GameEnv } from '../classroom/teamscore.jsx'
@@ -26,8 +28,8 @@ import { useClassroom } from '../classroom/useClassroom.js'
 import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.jsx'
 import { classArt } from '../components/AreaIllustrations.jsx'
 import SeasonScene from '../classroom/SeasonScene.jsx'
+import { DiceTool } from '../classroom/dice.jsx'
 import { useStudentWork } from '../classroom/extratask.jsx'
-import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackLanes from '../classroom/tracklanes.jsx'
 import CardFlash from '../classroom/cardflash.jsx'
@@ -38,8 +40,7 @@ import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
 import { themeOf as trackTheme, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, EXCEL_STEP, GAME_STEP, CARDS_MAX, CARDS_TO_FREE_HW, CARDS_TO_FREEZE } from '../classroom/track.js'
-import { Art } from '../classroom/art.jsx'
-import { nameOf, dayKey, pickName, getPlan, withSkeleton } from '../classroom/model.js'
+import { nameOf, dayKey, pickName, getPlan, withSkeleton, beforeLesson } from '../classroom/model.js'
 import { unitOn } from '../classroom/quizlet.js'
 import '../components/PasswordModal.css'
 import '../classroom/Classroom.css'
@@ -106,6 +107,7 @@ export default function Classroom({ clsId = null }) {
   const [classesOpen, setClassesOpen] = useState(false)
   const moreRef = useRef(null)
   const classesRef = useRef(null)
+  useBackClose(() => { setMoreOpen(false); setClassesOpen(false) }, moreOpen || classesOpen)
   useEffect(() => {
     if (!moreOpen && !classesOpen) return undefined
     const close = (e) => {
@@ -339,7 +341,12 @@ export default function Classroom({ clsId = null }) {
   const groupsToday = doc?.groups || []
 
   const closeModal = () => setModal(null)
-  const GAME_TOOLS = ['words', 'text', 'correct', 'speak', 'game', 'act']
+  const GAME_TOOLS = ['words', 'text', 'correct', 'speak', 'game', 'act', 'board']
+  // óra előtti próbaüzemben (▶ Play a tervkártyáról, az óra kezdete előtt) a győzelem nem ad pontot
+  const gameWin = (ids, note) => {
+    if (modal?.practice) { setNotice('Practice run – no points were given'); return }
+    markTrack('game', ids, { note })
+  }
   const pairsSaved = groupsToday.length > 0 && groupsToday.every((g) => /^pair\b/i.test(g.name || '') || (g.ids || []).length <= 2)
 
   const header = (
@@ -371,15 +378,9 @@ export default function Classroom({ clsId = null }) {
         <div className={`cr-more ${moreOpen ? 'is-open' : ''}`} ref={moreRef}>
           <button type="button" className="cr-iconbtn cr-more__btn" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} aria-haspopup="menu" aria-label="More">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18.5" cy="12" r="1.7" /></svg>
-            {(() => { const n = pendingRequests(studentWork.work); return n > 0 ? <i className="cr-more__count" aria-label={`${n} new`}>{n}</i> : (status !== 'ready' && status !== 'saved' ? <i className="cr-more__dot" aria-hidden="true" /> : null) })()}
+            {status !== 'ready' && status !== 'saved' && <i className="cr-more__dot" aria-hidden="true" />}
           </button>
           <div className="cr-more__menu" role="menu" onClick={() => setMoreOpen(false)}>
-          {doc && (
-            <button className="cr-iconbtn cr-inboxbtn" onClick={() => { studentWork.reload(); setModal({ kind: 'privreq' }) }} aria-label="Privilege requests" title="Privilege requests">
-              <Art name="ticket" className="cr-art cr-art--sm" /><span className="cr-more__label">Privilege requests</span>
-              {pendingRequests(studentWork.work) > 0 && <i className="cr-inboxbtn__n">{pendingRequests(studentWork.work)}</i>}
-            </button>
-          )}
           {doc && (
             <a className="cr-iconbtn" href={`/ivbela/${classSlugOf(cls)}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
               <Icon.eye /><span className="cr-more__label">Student view</span>
@@ -438,10 +439,10 @@ export default function Classroom({ clsId = null }) {
       <div className="cr-main cr-main--board">
         {(
           <LessonBoard key={cls} doc={doc} update={update} cls={cls}
-            onMakeGroups={(size, date) => setModal({ kind: 'tool', id: 'groups', size, date, fromBoard: true })}
+            onMakeGroups={(size, date, key) => setModal({ kind: 'tool', id: 'groups', size, date, key, fromBoard: true })}
             onCheckHomework={() => { setView('students'); setSelected(new Set(doc.students.filter((s) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[s.id] !== 'absent').map((s) => s.id))) }}
             onLessonChange={setBoardLesson} onRunBoard={({ text, secs, key, itemId }) => setModal({ kind: 'tool', id: 'board', init: { text, secs }, key, itemId })}
-            onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state, key, itemId })}
+            onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key) })}
             onTakeAttendance={(date, key, itemId) => setModal({ kind: 'attendance', date, key, itemId })}
             // a diáknézet csak a munkaforma átállításakor vált – különben megmarad
             onOrgChange={(org) => setView(org === 'pairs' || org === 'groups' ? 'groups' : 'students')}
@@ -574,6 +575,7 @@ export default function Classroom({ clsId = null }) {
           <>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'games' })} title="Class games – team game, speaking time, word screen, Correct me!"><Icon.trophy />Games</button>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'dice' })} title="Dice – numbers, speaking topics, irregular verbs, unit words, question words, quiz questions"><Icon.dice />Dice</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'idiom' })} title="Idiom of the day – approve the card and show it on the board"><Icon.bubbles />Idiom</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'lang' })} title="Classroom language – show it on the board, choose the phrases of the week"><Icon.bubbles />Phrases</button>
             <button className="cr-dockbtn" onClick={() => setDictOpen((o) => !o)} title="Instant dictionary – look up a word in English or Hungarian"><Icon.list />Dictionary</button>
@@ -598,11 +600,8 @@ export default function Classroom({ clsId = null }) {
               closeModal()
             }} />
         )}
-        {modal?.kind === 'privreq' && studentWork.work && (
-          <PrivilegeRequests key="privreq" doc={doc} work={studentWork.work} post={studentWork.post} onClose={closeModal} />
-        )}
         {modal?.kind === 'steps' && (
-          <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} title={modal.title} onClose={closeModal}
+          <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} lessonKey={modal.key || markLesson} title={modal.title} onClose={closeModal}
             next={(() => {
               // a lecke következő feladata, amelynek van instrukciója
               if (!modal.key) return null
@@ -620,8 +619,9 @@ export default function Classroom({ clsId = null }) {
             onStart={(s) => { setSession(s); closeModal() }} />
         )}
         {modal?.kind === 'tool' && modal.id === 'board' && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
+        {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
-          <RandomTool key="random" doc={doc} onClose={closeModal}
+          <RandomTool key="random" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
             onGive={(id) => { closeModal(); setView('students'); setSelected(new Set([id])) }} />
         )}
         {modal?.kind === 'tool' && modal.id === 'lang' && (
@@ -636,22 +636,23 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'skill' && <SkillGames key={`skill-${modal.skill}`} skill={modal.skill} onClose={closeModal} onBack={() => setModal({ kind: 'games' })} onPlay={(g) => setModal({ kind: 'tool', id: g.tool, mode: g.mode, skill: modal.skill })} />}
         {modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && (
           <GameSave key={`save-${modal.id}-${modal.mode || ''}-${modal.itemId || ''}`} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)}
-            itemId={modal.itemId || null} saved={modal.saved || null} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}
+            itemId={modal.itemId || null} saved={modal.saved || null} fix={Boolean(modal.fix)} practice={Boolean(modal.practice)} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}
             onBack={() => setModal({ kind: 'skill', skill: modal.skill || gameSkill(modal.id, modal.mode) })} backLabel={skillLabel(modal.skill || gameSkill(modal.id, modal.mode))}>
-          <GameEnv.Provider value={{ doc, update, lesson: markLesson }}>
-          {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-          {modal?.kind === 'tool' && modal.id === 'act' && <ActItOut doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-          {modal?.kind === 'tool' && modal.id === 'text' && <TextGameTool key={`text-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-          {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-          {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key={`speak-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} braveDone={(doc.students || []).filter((x) => trackFor(trackMap, x.id).history.some((h) => h.kind === 'game' && h.l === markLesson && String(h.why || '').startsWith('Be brave'))).map((x) => x.id)} onWin={(ids, note) => markTrack('game', ids, { note })} />}
+          <GameEnv.Provider value={{ doc, update: modal.practice ? () => {} : update, lesson: markLesson }}>
+          {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'board' && <BoardGameTool key={`board-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'act' && <ActItOut doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'text' && <TextGameTool key={`text-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key={`speak-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} braveDone={(doc.students || []).filter((x) => trackFor(trackMap, x.id).history.some((h) => h.kind === 'game' && h.l === markLesson && String(h.why || '').startsWith('Be brave'))).map((x) => x.id)} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'game' && (
             <TeamGameTool key="game" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
-              onWin={(ids, note) => markTrack('game', ids, { note })} />
+              onWin={gameWin} />
           )}
           </GameEnv.Provider>
           </GameSave>
         )}
-        {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date}
+        {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date} lessonKey={modal.key || (String(markLesson).startsWith(modal.date || '~') ? markLesson : null)}
           onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} initialOpen={modal.open || null} onClose={closeModal} onOpenSettings={() => setModal({ kind: 'settings' })} />}
         {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} initialTab={modal.tab || 'calendar'} />}

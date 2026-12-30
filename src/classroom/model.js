@@ -359,6 +359,81 @@ export function lessonStart(doc, key) {
   const p = periodOfTime(time)
   return p >= 0 && isShortDay(doc, date) ? BELLS.short[p][0] : time
 }
+// ── Az óra legutóbbi beosztása (csapatok / csoportok / párok) ──
+// doc.arrange[lessonKey] = { kind: 'teams' | 'groups' | 'pairs', groups: [[id…]…], at }
+// Mindig a legutóbbi az érvényes: bármelyik játék vagy a csoportkészítő felülírja, a következő ebből indul.
+const ARRANGE_KEEP_DAYS = 30
+export function getArrange(doc, key) {
+  if (!key) return null
+  const all = doc?.arrange || {}
+  if (all[key]) return all[key]
+  // csak dátum (vagy az órához még nincs): az aznapi legutóbbi; régi adat: a kétcsapatos doc.teams[nap]
+  const d = String(key).slice(0, 10)
+  const same = Object.entries(all).filter(([k]) => k.slice(0, 10) === d).map(([, v]) => v).sort((a, b) => b.at - a.at)[0]
+  if (same) return same
+  return doc?.teams?.[d] ? { kind: 'teams', groups: doc.teams[d], at: 0 } : null
+}
+export function withArrange(doc, key, kind, groups) {
+  if (!key || !groups?.length) return doc
+  const cut = new Date(); cut.setDate(cut.getDate() - ARRANGE_KEEP_DAYS)
+  const keep = Object.fromEntries(Object.entries(doc.arrange || {}).filter(([k]) => k.slice(0, 10) >= cut.toISOString().slice(0, 10)))
+  return { ...doc, arrange: { ...keep, [key]: { kind, groups: groups.map((g) => [...g]).filter((g) => g.length), at: Date.now() } } }
+}
+// a beosztás n csoportra igazítva, csak a jelen lévőkkel; az újonnan érkezők a legkisebb csoportba kerülnek.
+// Több csoportból kevesebb: a csoportok egyben maradnak (mindig a legkisebbhez kerül a következő);
+// kevesebből több: a legnagyobb csoport kettéválik.
+export function fitGroups(groups, n, presentIds) {
+  const here = new Set(presentIds)
+  let gs = (groups || []).map((g) => g.filter((id) => here.has(id))).filter((g) => g.length)
+  if (!gs.length) return null
+  if (gs.length > n) {
+    const out = Array.from({ length: n }, () => [])
+    ;[...gs].sort((a, b) => b.length - a.length).forEach((g) => { out.reduce((m, x) => (x.length < m.length ? x : m), out[0]).push(...g) })
+    gs = out    // ha így nagyon egyenlőtlen (pl. 3 csoportból 2 csapat: 11 : 6), a legnagyobbtól a legkisebbhez kerülnek át diákok
+    for (;;) {
+      const big = gs.reduce((m, x) => (x.length > m.length ? x : m), gs[0]), small = gs.reduce((m, x) => (x.length < m.length ? x : m), gs[0])
+      if (big.length - small.length <= 1) break
+      small.push(big.pop())
+    }
+  }
+  while (gs.length < n) {
+    const big = gs.reduce((m, x, i) => (x.length > gs[m].length ? i : m), 0)
+    if (gs[big].length < 2) break
+    const g = gs[big], h = Math.ceil(g.length / 2)
+    gs = [...gs.slice(0, big), g.slice(0, h), g.slice(h), ...gs.slice(big + 1)]
+  }
+  while (gs.length < n) gs.push([])
+  const placed = new Set(gs.flat())
+  presentIds.forEach((id) => { if (!placed.has(id)) gs.reduce((m, x) => (x.length < m.length ? x : m), gs[0]).push(id) })
+  return gs
+}
+// párok a legutóbbi beosztásból: párok → ugyanazok; csapatok / csoportok → párok a csoportokon belül.
+// Aki egyedül marad, véletlen párt kap; egyetlen kimaradó a hármashoz csatlakozik.
+export function pairsFrom(arr, presentIds) {
+  const here = new Set(presentIds)
+  const out = []
+  for (const g of arr?.groups || []) {
+    const ids = g.filter((id) => here.has(id))
+    if (arr.kind === 'pairs') { if (ids.length) out.push(ids); continue }
+    for (let k = 0; k < ids.length; k += 2) out.push(ids.slice(k, k + 2))
+  }
+  const placed = new Set(out.flat())
+  const single = out.filter((p) => p.length === 1).flat()
+  const rest = shuffle([...single, ...presentIds.filter((id) => !placed.has(id))])
+  const pairs = out.filter((p) => p.length >= 2)
+  for (let k = 0; k < rest.length; k += 2) pairs.push(rest.slice(k, k + 2))
+  if (pairs.length > 1 && pairs[pairs.length - 1].length === 1) pairs[pairs.length - 2] = [...pairs[pairs.length - 2], pairs.pop()[0]]
+  return pairs
+}
+
+// az óra még nem kezdődött el (a tervkártyáról indított játék ilyenkor próbaüzemben fut)
+export function beforeLesson(doc, key) {
+  const { date } = splitKey(key)
+  const t = lessonStart(doc, key)
+  if (!date || !t) return false
+  const [y, m, d] = date.split('-').map(Number), [h, mi] = t.split(':').map(Number)
+  return Date.now() < new Date(y, m - 1, d, h, mi).getTime()
+}
 export const lessonLength = (doc, key) => (isShortDay(doc, splitKey(key).date) ? SHORT_MIN : doc.lessonLength || LESSON_MIN)
 export const periodOfKey = (key) => { const t = splitKey(key).time; return t ? periodOfTime(t) : -1 }
 

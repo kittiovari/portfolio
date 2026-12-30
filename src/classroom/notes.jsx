@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -82,6 +83,7 @@ function NotesPanel({ doc, update, lessonKey, label, kreta, onClose }) {
   // a más órákhoz írt, még nyitott teendők is látszanak – egy helyen minden, ami nincs kész
   const others = all.filter((n) => n.l !== lessonKey && !n.done).sort((a, b) => a.at - b.at)
   const [text, setText] = useState('')
+  useBackClose(onClose)
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)

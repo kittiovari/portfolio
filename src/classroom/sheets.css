@@ -206,3 +206,10 @@
   /* teljes képernyős panelen a lebegő szótárgomb nem takar: a Prepben saját kereső van */
   body:has(.cr-overlay > .cr-sheet--wide) .cr-dictbtn { display: none; }
 }
+
+/* húzásos lapozás visszajelzése: a nézet egy picit a húzás irányába billen */
+@keyframes cr-swipe-next { 0% { transform: translateX(0); } 40% { transform: translateX(-10px); } 100% { transform: translateX(0); } }
+@keyframes cr-swipe-prev { 0% { transform: translateX(0); } 40% { transform: translateX(10px); } 100% { transform: translateX(0); } }
+.is-swiped-next > .cr-sheet, .cr-full.is-swiped-next > :not(.cr-full__close), [data-swipe].is-swiped-next { animation: cr-swipe-next 0.3s ease-out; }
+.is-swiped-prev > .cr-sheet, .cr-full.is-swiped-prev > :not(.cr-full__close), [data-swipe].is-swiped-prev { animation: cr-swipe-prev 0.3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .is-swiped-next *, .is-swiped-prev *, .is-swiped-next, .is-swiped-prev { animation: none !important; } }

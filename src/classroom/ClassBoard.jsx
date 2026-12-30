@@ -10,7 +10,6 @@ import { testKindLabel, unitOn } from './quizlet.js'
 import { Art } from './art.jsx'
 import SeasonScene from './SeasonScene.jsx'
 import { ExtraTaskView, taskIdOf } from './extratask.jsx'
-import { PrivilegeShop } from './privmenu.jsx'
 import { levelIndex, positiveTotal } from './levels.js'
 import { ErrorState } from './ErrorState.jsx'
 import { MyJourney, MyCollection } from './mytrack.jsx'
@@ -55,7 +54,7 @@ export default function ClassBoard({ cls, onSignedIn }) {
   const [asking, setAsking] = useState(null) // annak a diáknak az adatai, akinek a kódját kérjük
   const [task, setTask] = useState(null) // a megnyitott szorgalmi feladat { item, taskId }
   const [sheet, setSheet] = useState(null) // az „Up next” sáv egy elemének részletei: hw | lesson | tests | quizlet | extras | free
-  const [meTab, setMeTab] = useState(null) // alul: passport | tasks | privileges | messages
+  const [meTab, setMeTab] = useState(null) // alul: passport | tasks
   const [rules, setRules] = useState(false)
 
   const [tick, setTick] = useState(0) // „Try again” → újratöltés
@@ -230,14 +229,13 @@ export default function ClassBoard({ cls, onSignedIn }) {
         <LessonLog st={st} />
         {(me.results || []).length > 0 && <TestResults results={me.results || []} extras={[...myExtras, ...openExtras].filter(notDone)} onOpen={(x) => setTask({ item: x.item, taskId: x.taskId })} />}
         <nav className="cr-seg cr-seg--mine" aria-label="More">
-          {[['passport', metro ? 'Passport' : 'Medals'], ...(myExtras.length ? [['tasks', 'My extra tasks']] : []), ['privileges', 'Privileges']].map(([id, label]) => (
+          {[['passport', metro ? 'Passport' : 'Medals'], ...(myExtras.length ? [['tasks', 'My extra tasks']] : [])].map(([id, label]) => (
             <button key={id} type="button" aria-pressed={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab((t) => (t === id ? null : id))}>{label}
             </button>
           ))}
         </nav>
         {meTab === 'passport' && <MyCollection doc={myDoc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} />}
         {meTab === 'tasks' && <ul className="cr-xgrid">{myExtras.map((x, n) => <XCard key={x.taskId} x={x} n={n} me={me} cls={cls} openTask={setTask} />)}</ul>}
-        {meTab === 'privileges' && <PrivilegeShop cls={cls} code={ssGet(codeKey(cls))} me={me} privileges={data.privileges || []} onChange={(patch) => setMe((m) => ({ ...m, ...patch }))} />}
       </div>
 
       <SeasonScene />

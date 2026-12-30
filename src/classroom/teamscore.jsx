@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
-import { getPlan, isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
+import { fitGroups, getArrange, getPlan, isAbsent, makeGroupsByCount, projName, sortStudents, withArrange } from './model.js'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { Finale, useBurst } from './celebrate.jsx'
 import { useKept } from './gamesave.jsx'
@@ -53,37 +53,28 @@ export function useUsed(game) {
   return [used, mark]
 }
 
-const KEEP_DAYS = 40
-// az aznapi csapatok: [split, mentés]
+// az óra legutóbbi beosztása (csapatok / csoportok / párok – model.js: getArrange):
+// { arr, fit(n, jelenlévők) → n csapat belőle (vagy null), save(csapatok, fajta) – felülírja }
 export function useLessonTeams(day) {
   const env = useGameEnv()
-  const d = String(day || '').slice(0, 10)
-  const saved = env?.doc?.teams?.[d] || null
-  const save = (split) => {
-    if (!env?.update || !d) return
-    env.update((doc) => {
-      const cut = new Date(`${d}T12:00`); cut.setDate(cut.getDate() - KEEP_DAYS)
-      const old = Object.fromEntries(Object.entries(doc.teams || {}).filter(([k]) => k >= cut.toISOString().slice(0, 10)))
-      return { ...doc, teams: { ...old, [d]: split } }
-    })
+  const key = env?.lesson || day
+  const arr = getArrange(env?.doc, key)
+  return {
+    arr,
+    fit: (n, ids) => (arr ? fitGroups(arr.groups, n, ids) : null),
+    save: (groups, kind = 'teams') => { if (env?.update && key) env.update((doc) => withArrange(doc, key, kind, groups)) },
   }
-  return [saved, save]
 }
 
 // a pontozó állapota (a játék kezeli, ha körökben kell pontot adni)
 export function useTeamScore(doc, day) {
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
   const byId = useMemo(() => Object.fromEntries(present.map((s) => [s.id, s])), [present])
-  const [saved, save] = useLessonTeams(day)
-  // a mentett csapatból csak a ma jelen lévők; az újonnan érkezők a kisebb csapatba kerülnek
-  const fromSaved = () => {
-    if (!saved) return null
-    const ids = new Set(present.map((s) => s.id))
-    const out = saved.slice(0, 2).map((t) => t.filter((id) => ids.has(id)))
-    while (out.length < 2) out.push([])
-    present.forEach((s) => { if (!out.some((t) => t.includes(s.id))) (out[0].length <= out[1].length ? out[0] : out[1]).push(s.id) })
-    return out
-  }
+  const lt = useLessonTeams(day)
+  const saved = lt.arr
+  const save = (split) => lt.save(split, 'teams')
+  // az óra legutóbbi beosztásából két csapat, csak a jelen lévőkkel (csoportok egyben maradnak; az újonnan érkezők a kisebbe)
+  const fromSaved = () => lt.fit(2, present.map((s) => s.id))
   const [stage, setStage] = useKept('ts-stage', () => (saved ? 'on' : 'off')) // off | setup | on | end
   const [split, setSplit] = useKept('ts-split', fromSaved)
   const [score, setScore] = useKept('ts-score', [0, 0])
@@ -184,7 +175,7 @@ function ScoreView({ doc, game, onWin, ts, turns = false }) {
   if (stage === 'setup') {
     return (
       <div className="cr-ts__sheet" role="dialog" aria-label="Teams">
-        <p className="cr-ts__title">Two teams <small>{ts.hasSaved ? 'today’s teams · click a student to move them' : 'click a student to move them'}</small></p>
+        <p className="cr-ts__title">Two teams <small>{ts.hasSaved ? 'last teams of this lesson · click a student to move them' : 'click a student to move them'}</small></p>
         <div className="cr-ts__cols">
           {TEAMS.map(([name, color], t) => (
             <div key={name} style={{ '--tc': color }}>

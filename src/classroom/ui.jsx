@@ -1,3 +1,4 @@
+import { useBackClose } from '../backstack.js'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useDragControls } from 'framer-motion'
@@ -12,6 +13,7 @@ const ease = [0.22, 1, 0.36, 1]
 const escStack = []
 let escBound = false
 export function useEscape(onClose) {
+  useBackClose(onClose)
   const ref = useRef(onClose)
   ref.current = onClose
   useEffect(() => {
@@ -114,8 +116,9 @@ export function Sheet({ title, color, icon, onClose, onBack, wide, children, cla
 
 // Teljes képernyős eszköznézet (időzítő, véletlen választó stb.) – kivetítőre
 // compact: kis lebegő panel (a lap alatta görgethető, használható) – pl. az Instructions vetítés óra közben
-export function FullScreen({ color, onClose, children, className = '', compact = false }) {
-  useEscape(onClose)
+// back: ha van, az Esc / a vissza gomb egy szinttel feljebb visz (pl. játéklista → összes terület)
+export function FullScreen({ color, onClose, back, children, className = '', compact = false }) {
+  useEscape(back || onClose)
   useBodyLock(!compact)
   return createPortal(
     <motion.div
@@ -174,6 +177,7 @@ export const Icon = {
   gear: svg(<><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>),
   music: svg(<><path d="M9 18V5.5l11-2V16" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="17.5" cy="16" r="2.5" /></>),
   trophy: svg('M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z'),
+  dice: svg('M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'),
 }
 
 // ── Hangok (WebAudio, nincs külső fájl) ──

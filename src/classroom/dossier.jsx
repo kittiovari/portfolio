@@ -32,8 +32,8 @@ export function useDossier(unit) {
 // feltöltés: a fájlnévből (27_teacher_dossier_U3.md) veszi a unitot, különben az épp nyitott unitot
 // a sztoribank (28_teacher_story_bank.md) a 0. „unit” helyére kerül
 export const STORY = 0
-export async function uploadDossier(file, fallbackUnit) {
-  const n = /story_bank/i.test(file.name) ? STORY : Number(file.name.match(/_U(\d+)\.md$/i)?.[1] ?? fallbackUnit)
+export async function uploadDossier(file, fallbackUnit, forceStory = false) {
+  const n = forceStory || /story_bank/i.test(file.name) ? STORY : Number(file.name.match(/_U(\d+)\.md$/i)?.[1] ?? fallbackUnit)
   const text = await file.text()
   const r = await fetch(`/api/dossier?unit=${n}`, { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'text/markdown; charset=utf-8' }, body: text })
   if (!r.ok) throw new Error(r.status === 400 ? 'Ez nem markdown dosszié.' : r.status === 413 ? 'Túl nagy fájl.' : 'Nem sikerült feltölteni.')
@@ -41,7 +41,8 @@ export async function uploadDossier(file, fallbackUnit) {
   return n
 }
 
-function UploadButton({ unit, label, className = '' }) {
+// story: a kiválasztott fájl mindenképp a (közös) sztoribank lesz
+function UploadButton({ unit, label, className = '', story = false }) {
   const ref = useRef(null)
   const [msg, setMsg] = useState('')
   // több fájl egyszerre is: a 8 unit dossziéja és a sztoribank egy mozdulattal
@@ -49,14 +50,14 @@ function UploadButton({ unit, label, className = '' }) {
     const fs = [...(e.target.files || [])]; e.target.value = ''
     if (!fs.length) return
     const ok = []; let bad = ''
-    for (const f of fs) { try { ok.push(await uploadDossier(f, unit)) } catch (err) { bad = `${f.name}: ${err.message}` } }
+    for (const f of fs) { try { ok.push(await uploadDossier(f, unit, story && fs.length === 1)) } catch (err) { bad = `${f.name}: ${err.message}` } }
     const names = ok.map((n) => (n === STORY ? 'sztoribank' : `U${n}`))
     setMsg(bad || (ok.length === 1 && ok[0] === unit ? 'Feltöltve ✓' : `Feltöltve: ${names.join(', ')} ✓`))
     setTimeout(() => setMsg(''), 4000)
   }
   return (
     <>
-      <button type="button" className={className} onClick={() => ref.current?.click()} title="27_teacher_dossier_U1–U8.md és 28_teacher_story_bank.md – egyszerre több is kijelölhető; a régit lecseréli">{msg || label}</button>
+      <button type="button" className={className} onClick={() => ref.current?.click()} title={story ? 'A sztoribank egy közös fájl (28_teacher_story_bank.md) – egyszer kell feltölteni, minden unitnál megjelenik' : '27_teacher_dossier_U1–U8.md és 28_teacher_story_bank.md – egyszerre több is kijelölhető; a régit lecseréli'}>{msg || label}</button>
       <input ref={ref} type="file" accept=".md,text/markdown,text/plain" multiple hidden onChange={pick} />
     </>
   )
@@ -226,7 +227,7 @@ function Block({ b, onStory }) {
       <div className="cr-dos__tablewrap">
         <table className="cr-dos__table">
           {b.head && <thead><tr>{b.head.map((c, i) => <th key={i}><Inline text={c} /></th>)}</tr></thead>}
-          <tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k}><Inline text={c} /></td>)}</tr>)}</tbody>
+          <tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k} data-label={b.head?.[k] ? b.head[k].replace(/[*_`]/g, '') : undefined}><Inline text={c} /></td>)}</tr>)}</tbody>
         </table>
       </div>
     )
@@ -235,6 +236,80 @@ function Block({ b, onStory }) {
 }
 
 // ── olvasónézet ──
+// ── Felolvasás (a böngésző magyar hangja; az angol felolvasandó szövegek angol hanggal) ──
+const plain = (t) => String(t || '').replace(/\\([.\\*_[\]()#-])/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`#>|]/g, ' ').replace(/\s+/g, ' ').trim()
+const blockText = (b) => {
+  if (b.t === 'h') return plain(b.text)
+  if (b.t === 'p') return plain(b.text)
+  if (b.t === 'quote') return plain(b.lines.join(' '))
+  if (b.t === 'list') return b.items.map((x) => plain([x.text, ...x.sub].join('. '))).join('. ')
+  if (b.t === 'table') return [b.head, ...b.rows].map((r) => (r || []).map(plain).join(', ')).join('. ')
+  return '' // kódblokk (óravázlat): nem olvassa fel
+}
+// hosszú szövegnél a böngésző elakadhat: mondatokra bontva
+const chunks = (t) => (t.match(/[^.!?…]+[.!?…]*\s*/g) || [t]).reduce((a, x) => { if (a.length && (a[a.length - 1] + x).length < 220) a[a.length - 1] += x; else a.push(x); return a }, []).map((x) => x.trim()).filter(Boolean)
+const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+const voiceFor = (lang) => { const vs = window.speechSynthesis.getVoices(); return vs.find((v) => v.lang?.toLowerCase().startsWith(lang)) || null }
+function useReader(blocks) {
+  const [state, setState] = useState({ k: null, playing: false, rate: 1 })
+  const run = useRef({ token: 0 })
+  const stop = () => { run.current.token++; window.speechSynthesis.cancel(); setState((x) => ({ ...x, k: null, playing: false })) }
+  useEffect(() => () => { if (canSpeak) window.speechSynthesis.cancel() }, [])
+  // a k. blokktól a fejezet végéig (a következő ## előtt)
+  const play = (from, rate = state.rate) => {
+    if (!canSpeak) return
+    window.speechSynthesis.cancel()
+    const token = ++run.current.token
+    const step = (k) => {
+      if (token !== run.current.token) return
+      const b = blocks[k]
+      if (!b || (k > from && b.t === 'h' && b.lv <= 2)) { setState((x) => ({ ...x, k: null, playing: false })); return }
+      const parts = chunks(blockText(b))
+      if (!parts.length) { step(k + 1); return }
+      setState((x) => ({ ...x, k, playing: true }))
+      document.querySelector(`[data-dk="${k}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const en = b.t === 'quote' && b.read
+      let n = 0
+      const say = () => {
+        if (token !== run.current.token) return
+        if (n >= parts.length) { step(k + 1); return }
+        const u = new SpeechSynthesisUtterance(parts[n++])
+        u.lang = en ? 'en-GB' : 'hu-HU'
+        const v = voiceFor(en ? 'en' : 'hu'); if (v) u.voice = v
+        u.rate = rate
+        u.onend = say
+        u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') say() }
+        window.speechSynthesis.speak(u)
+      }
+      say()
+    }
+    step(from)
+  }
+  const pause = () => { window.speechSynthesis.pause(); setState((x) => ({ ...x, playing: false })) }
+  const resume = () => { window.speechSynthesis.resume(); setState((x) => ({ ...x, playing: true })) }
+  const setRate = (rate) => { setState((x) => ({ ...x, rate })); if (state.k != null) play(state.k, rate) }
+  return { ...state, play, pause, resume, stop, setRate }
+}
+function ReaderBar({ r, blocks, on, toc }) {
+  if (!canSpeak) return null
+  const chapter = toc.find((h) => h.id === on)
+  const startK = () => Math.max(0, blocks.indexOf(chapter))
+  const now = r.k != null ? (blocks.slice(0, r.k + 1).reverse().find((b) => b.t === 'h' && b.lv === 2)?.text || '') : chapter?.text || ''
+  const hasHu = Boolean(voiceFor('hu'))
+  return (
+    <div className="cr-dos__reader" role="region" aria-label="Felolvasás">
+      <span className="cr-dos__readic"><Art name="headphones" className="cr-art" /></span>
+      <span className="cr-dos__readtxt"><small>{r.k != null ? 'Felolvasás' : 'Fejezet felolvasása'}{!hasHu && ' · nincs magyar hang a böngészőben'}</small><b><Inline text={now} /></b></span>
+      {r.k == null && <button type="button" className="cr-dos__readgo" onClick={() => r.play(startK())}>▶ Felolvasás</button>}
+      {r.k != null && (r.playing
+        ? <button type="button" className="cr-dos__readgo" onClick={r.pause}>❚❚ Szünet</button>
+        : <button type="button" className="cr-dos__readgo" onClick={r.resume}>▶ Tovább</button>)}
+      {r.k != null && <button type="button" className="cr-dos__readbtn" onClick={r.stop} aria-label="Leállítás">■</button>}
+      <span className="cr-dos__rates" aria-label="Sebesség">{[0.85, 1, 1.2].map((x) => <button key={x} type="button" className={r.rate === x ? 'is-on' : ''} onClick={() => r.setRate(x)}>{x === 1 ? '1×' : `${x}×`}</button>)}</span>
+    </div>
+  )
+}
+
 export function DossierReader({ unit, md, start = null, onClose, story = false }) {
   const storyMd = useDossier(story ? null : STORY)
   const [storyOpen, setStoryOpen] = useState(false)
@@ -251,7 +326,10 @@ export function DossierReader({ unit, md, start = null, onClose, story = false }
       if (jumping.current) return
       let cur = toc[0]?.id
       const top = el.getBoundingClientRect().top
-      for (const h of toc) { const t = document.getElementById(`dos-${h.id}`); if (t && t.getBoundingClientRect().top - top < 90) cur = h.id }
+      // telefonon a rögzített fejezetsáv alatt kezdődik a látható rész
+      const nav = el.querySelector('.cr-dos__toc')
+      const off = 90 + (nav && window.innerWidth <= 760 ? nav.offsetHeight : 0)
+      for (const h of toc) { const t = document.getElementById(`dos-${h.id}`); if (t && t.getBoundingClientRect().top - top < off) cur = h.id }
       if (el.scrollTop + el.clientHeight >= el.scrollHeight - 4 ) {
         // a lap alja: a legalsó, már látható fejezet legyen kijelölve
         const vis = toc.filter((h) => { const t = document.getElementById(`dos-${h.id}`); return t && t.getBoundingClientRect().top < el.getBoundingClientRect().bottom })
@@ -263,22 +341,34 @@ export function DossierReader({ unit, md, start = null, onClose, story = false }
     return () => el.removeEventListener('scroll', spy)
   }, [toc])
   useEffect(() => { if (start) setTimeout(() => { jumping.current = true; document.getElementById(`dos-${start}`)?.scrollIntoView({ block: 'start' }); setOn(start); setTimeout(() => { jumping.current = false }, 600) }, 350) }, [start])
+  // telefonon a fejezetsáv vízszintesen görgethető: az aktuális fejezet mindig látszik benne
+  const tocRef = useRef(null)
+  useEffect(() => {
+    const nav = tocRef.current
+    const b = nav?.querySelector('button.is-on')
+    if (!nav || !b || nav.scrollWidth <= nav.clientWidth) return
+    nav.scrollTo({ left: b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' })
+  }, [on])
+  const reader = useReader(blocks)
   const jump = (id) => { jumping.current = true; setOn(id); document.getElementById(`dos-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => { jumping.current = false }, 900) }
   return (
  <Sheet title={story ? 'Sztoribank' : 'Tanári dosszié'} color={story ? '#8A5B6E' : '#5B4B8A'} icon={<span className="cr-herotile"><Art name="file" className="cr-art" /></span>} wide onClose={onClose} className="cr-dos">
       <div className="cr-dos__layout">
-        <nav className="cr-dos__toc" aria-label="Tartalom">
+        <nav ref={tocRef} className="cr-dos__toc" aria-label="Tartalom">
           <b>{story ? 'Sztoribank' : `Unit ${unit}`}</b>
           {toc.map((h) => <button key={h.id} type="button" className={on === h.id ? 'is-on' : ''} onClick={() => jump(h.id)}>{h.text}</button>)}
           <small>Csak te látod · a forrás a Claude-projekt dokumentuma</small>
-          <UploadButton unit={unit} label="Új verzió feltöltése (.md)" className="cr-dos__upload" />
+          <UploadButton story={story} unit={unit} label={story ? 'Új sztoribank feltöltése (.md)' : 'Új verzió feltöltése (.md)'} className="cr-dos__upload" />
+          {!story && storyMd && <button type="button" className="cr-dos__upload" onClick={() => setStoryOpen(true)}>Sztoribank ›</button>}
+          {!story && storyMd === null && <UploadButton story unit={unit} label="Sztoribank feltöltése" className="cr-dos__upload" />}
         </nav>
         <article ref={body} className="cr-dos__doc">
           <h2 className="cr-dos__title"><Inline text={title} /></h2>
-          {blocks.filter((b) => !(b.t === 'h' && b.lv === 1)).map((b, i) => <Block key={i} b={b} onStory={!story && storyMd ? () => setStoryOpen(true) : null} />)}
-          {!story && storyMd === null && <p className="cr-muted cr-dos__nostory">A sztoribank (28_teacher_story_bank.md) még nincs feltöltve – a bal oldali feltöltés gombbal teheted fel.</p>}
+          {blocks.map((b, i) => (b.t === 'h' && b.lv === 1 ? null : <div key={i} data-dk={i} className={reader.k === i ? 'cr-dos__blk is-reading' : 'cr-dos__blk'}><Block b={b} onStory={!story && storyMd ? () => setStoryOpen(true) : null} /></div>))}
+          {!story && storyMd === null && <p className="cr-muted cr-dos__nostory">A sztoribank (28_teacher_story_bank.md) még nincs feltöltve – a „Sztoribank feltöltése” gombbal teheted fel; egyszer kell, minden unitnál megjelenik.</p>}
         </article>
       </div>
+      <ReaderBar r={reader} blocks={blocks} on={on} toc={toc} />
       <AnimatePresence>{storyOpen && <DossierReader story unit={STORY} md={storyMd} start={storyStart(storyMd, unit)} onClose={() => setStoryOpen(false)} />}</AnimatePresence>
     </Sheet>
   )
@@ -301,6 +391,22 @@ export function DossierButton({ unit, className = '' }) {
         <Art name="file" className="cr-art" />Tanári dosszié
       </button>
       <AnimatePresence>{open && <DossierReader unit={unit} md={md} onClose={() => setOpen(false)} />}</AnimatePresence>
+    </>
+  )
+}
+
+// Sztoribank gomb a Prep lapon: egy közös fájl minden unithoz – megnyitáskor az adott unit részéhez ugrik
+export function StoryButton({ unit, className = '' }) {
+  const md = useDossier(STORY)
+  const [open, setOpen] = useState(false)
+  if (md === undefined) return null
+  if (!md) return <UploadButton story unit={unit} label="Sztoribank feltöltése" className={`cr-slbtn cr-dosbtn is-empty ${className}`} />
+  return (
+    <>
+      <button type="button" className={`cr-slbtn cr-dosbtn ${className}`} onClick={() => setOpen(true)} title="Csak te látod · egy közös fájl minden unithoz">
+        <Art name="file" className="cr-art" />Sztoribank
+      </button>
+      <AnimatePresence>{open && <DossierReader story unit={STORY} md={md} start={storyStart(md, unit)} onClose={() => setOpen(false)} />}</AnimatePresence>
     </>
   )
 }
