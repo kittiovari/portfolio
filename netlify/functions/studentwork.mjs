@@ -1,17 +1,15 @@
-// A diákok saját munkái – szorgalmi feladat beadása (+ fotók) és kiváltság-kérés
+// A diákok saját munkái – szorgalmi feladat beadása (+ fotók)
 //   POST /api/studentwork/:cls  { code, id, action, … }        – diák, személyes kóddal
 //        action: submit { task, answers[], open } | photo { task, data(base64 JPEG) }
 //                delphoto { task, photo } | getphoto { task, photo }
-//                request { pid, choice? } | cancel { req }
 //   GET  /api/studentwork/:cls                                 – tanár: minden beadás és kérés
 //   GET  /api/studentwork/:cls?photo=<id>                      – tanár: egy beadott fotó
 //   POST /api/studentwork/:cls  { action: 'mark', sid, task, subOk?, flaw?, marks?, checked? } – tanár
-//   POST /api/studentwork/:cls  { action: 'decide', sid, req, approve }                         – tanár
 //   POST /api/studentwork/:cls  { action: 'purge', sid, task }   – tanár: a beadás végleges törlése (fotókkal, lépésekkel)
 //   POST /api/studentwork/:cls  { code, id, action: 'msg', text } | { action: 'msgread' }       – diák: privát üzenet a tanárnak / a válaszok olvasottra
 //   POST /api/studentwork/:cls  { action: 'reply', sid, text } | { action: 'tread', sid } | { action: 'mdel', sid, mid } – tanár: válasz / olvasottra / törlés
 // Minden diákadat titkosítva, diákonként külön blobban (classroomStore: work-<cls>-<id>).
-// Pont csak a beadásért / hibátlanért / beváltásért keletkezik, és csak az adott diák látja.
+// Pont csak a beadásért / hibátlanért keletkezik, és csak az adott diák látja.
 // MI-alapú javítás nincs: a zárt kérdéseket egyszerű szövegegyezés ellenőrzi.
 import crypto from 'node:crypto'
 import { hasSession, json, sameOrigin } from '../lib/security.mjs'
@@ -19,7 +17,6 @@ import { isClass, loadClass, loadWork, saveWork, savePhoto, loadPhoto, deletePho
 import { allowHit } from '../lib/rateLimit.mjs'
 import { notifyTeacher, notifyStudent } from '../lib/mail.mjs'
 import { loadRegistry } from '../lib/classroomStore.mjs'
-import { privilegesOf, levelOf } from '../lib/privileges.mjs'
 import { cleanMsg, pushMsg, authStudent, findTask, checkAnswers, pastDue, allWorkEvents, workEvents, publicSub, TASK_ID, loadAllWorkFast, canSee } from '../lib/studentWork.mjs'
 
 // új beadás (vagy fotós piszkozat) a feladat jelenlegi beállításai szerint
@@ -65,7 +62,7 @@ export default async (req, context) => {
     try { body = JSON.parse(raw.toString('utf8')) } catch { return json(400, { error: 'body' }) }
 
     // ── tanár: javítás / jóváhagyás ──
-    if (['mark', 'decide', 'reply', 'tread', 'mdel', 'paper', 'accept', 'reject', 'purge'].includes(body?.action)) {
+    if (['mark', 'reply', 'tread', 'mdel', 'paper', 'accept', 'reject', 'purge'].includes(body?.action)) {
       if (!teacher) return json(401, { error: 'locked' })
       const sid = String(body.sid || '')
       if (!STUDENT_ID.test(sid)) return json(400, { error: 'student' })
@@ -119,12 +116,7 @@ export default async (req, context) => {
         w.msgs = (w.msgs || []).map((m) => (m.from === 's' && !m.read ? { ...m, read: true } : m))
       } else if (body.action === 'mdel') {
         w.msgs = (w.msgs || []).filter((m) => m.id !== body.mid)
-      } else {
-        const r = w.reqs.find((x) => x.id === body.req)
-        if (!r || r.status !== 'pending') return json(404, { error: 'request' })
-        r.status = body.approve ? 'approved' : 'declined'
-        r.dt = Date.now()
-      }
+      } else return json(400, { error: 'action' })
       await saveWork(cls, sid, w)
       return json(200, { ok: true, work: w, events: workEvents(doc, sid, w) })
     }
@@ -246,25 +238,6 @@ export default async (req, context) => {
       return json(200, { ok: true, msgs: w.msgs })
     }
 
-    // ── kiváltság-kérés ──
-    if (action === 'request') {
-      const p = privilegesOf(doc).find((x) => x.id === body.pid)
-      if (!p) return json(404, { error: 'privilege' })
-      if (w.reqs.filter((r) => r.status === 'pending').length >= 3) return json(409, { error: 'too-many' })
-      const level = await levelOf(cls, doc, s.id, w)
-      if (level < p.level) return json(409, { error: 'level', need: p.level })
-      const choice = p.dj && ['relax', 'active'].includes(body.choice) ? body.choice : undefined
-      w.reqs = [...w.reqs.slice(-40), { id: crypto.randomBytes(8).toString('base64url'), pid: p.id, name: p.name, level: p.level, at: Date.now(), status: 'pending', ...(choice ? { choice } : {}) }]
-      await saveWork(cls, s.id, w)
-      return json(200, { ok: true, reqs: w.reqs })
-    }
-    if (action === 'cancel') {
-      const r = w.reqs.find((x) => x.id === body.req && x.status === 'pending')
-      if (!r) return json(404, { error: 'request' })
-      w.reqs = w.reqs.filter((x) => x !== r)
-      await saveWork(cls, s.id, w)
-      return json(200, { ok: true, reqs: w.reqs })
-    }
     return json(400, { error: 'action' })
   } catch (err) {
     console.error('studentwork failed', cls, err?.message)

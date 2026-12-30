@@ -28,7 +28,6 @@ import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.js
 import { classArt } from '../components/AreaIllustrations.jsx'
 import SeasonScene from '../classroom/SeasonScene.jsx'
 import { useStudentWork } from '../classroom/extratask.jsx'
-import { PrivilegeRequests, pendingRequests } from '../classroom/privmenu.jsx'
 import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackLanes from '../classroom/tracklanes.jsx'
 import CardFlash from '../classroom/cardflash.jsx'
@@ -39,7 +38,6 @@ import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
 import { themeOf as trackTheme, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, EXCEL_STEP, GAME_STEP, CARDS_MAX, CARDS_TO_FREE_HW, CARDS_TO_FREEZE } from '../classroom/track.js'
-import { Art } from '../classroom/art.jsx'
 import { nameOf, dayKey, pickName, getPlan, withSkeleton } from '../classroom/model.js'
 import { unitOn } from '../classroom/quizlet.js'
 import '../components/PasswordModal.css'
@@ -373,15 +371,9 @@ export default function Classroom({ clsId = null }) {
         <div className={`cr-more ${moreOpen ? 'is-open' : ''}`} ref={moreRef}>
           <button type="button" className="cr-iconbtn cr-more__btn" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} aria-haspopup="menu" aria-label="More">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18.5" cy="12" r="1.7" /></svg>
-            {(() => { const n = pendingRequests(studentWork.work); return n > 0 ? <i className="cr-more__count" aria-label={`${n} new`}>{n}</i> : (status !== 'ready' && status !== 'saved' ? <i className="cr-more__dot" aria-hidden="true" /> : null) })()}
+            {status !== 'ready' && status !== 'saved' && <i className="cr-more__dot" aria-hidden="true" />}
           </button>
           <div className="cr-more__menu" role="menu" onClick={() => setMoreOpen(false)}>
-          {doc && (
-            <button className="cr-iconbtn cr-inboxbtn" onClick={() => { studentWork.reload(); setModal({ kind: 'privreq' }) }} aria-label="Privilege requests" title="Privilege requests">
-              <Art name="ticket" className="cr-art cr-art--sm" /><span className="cr-more__label">Privilege requests</span>
-              {pendingRequests(studentWork.work) > 0 && <i className="cr-inboxbtn__n">{pendingRequests(studentWork.work)}</i>}
-            </button>
-          )}
           {doc && (
             <a className="cr-iconbtn" href={`/ivbela/${classSlugOf(cls)}`} target="_blank" rel="noopener noreferrer" aria-label="Open the student view in a new tab" title="Student view (new tab) – what students see">
               <Icon.eye /><span className="cr-more__label">Student view</span>
@@ -599,9 +591,6 @@ export default function Classroom({ clsId = null }) {
               update((d) => ({ ...d, attendance: { ...d.attendance, [modal.date]: map } }))
               closeModal()
             }} />
-        )}
-        {modal?.kind === 'privreq' && studentWork.work && (
-          <PrivilegeRequests key="privreq" doc={doc} work={studentWork.work} post={studentWork.post} onClose={closeModal} />
         )}
         {modal?.kind === 'steps' && (
           <StepsRun key={`steps-${modal.item.id}`} doc={doc} item={modal.item} title={modal.title} onClose={closeModal}

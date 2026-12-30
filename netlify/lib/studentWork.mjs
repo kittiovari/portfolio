@@ -120,10 +120,6 @@ export function workEvents(doc, sid, w) {
     if (sub.subOk !== false) out.push({ ...base, id: `xs-${h10(taskId)}-${sid}`, k: kx, n: 'Extra task submitted', i: 'art:extra_hw', v: sub.px ?? 1, sp: sub.sp ?? 1, t: sub.at })
     if (sub.flaw) out.push({ ...base, id: `xf-${h10(taskId)}-${sid}`, k: kp, n: 'Flawless extra task', i: 'art:perfect_hw', v: sub.py ?? 1, t: sub.ft || sub.at })
   }
-  for (const r of w?.reqs || []) {
-    if (r.status !== 'approved') continue
-    out.push({ id: `pr-${r.id}`, s: sid, n: `Privilege: ${r.name}`, i: 'art:ticket', v: -Math.abs(Number(r.cost) || 0) || 0, t: r.dt || r.at, src: 'x', redeem: true, ...(r.choice ? { dj: r.choice } : {}) })
-  }
   return out
 }
 export function allWorkEvents(doc, map) {

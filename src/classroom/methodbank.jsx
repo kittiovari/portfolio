@@ -4,6 +4,7 @@ import { Art } from './art.jsx'
 import { tagOf, ORG_FORMS, getPlan, lessonTimeline, lessonLabel, newItem, withSkeleton } from './model.js'
 import { unitOn } from './quizlet.js'
 import { useBook } from './syllabus.jsx'
+import { GAMES } from './games.jsx'
 import './methodbank.css'
 
 // Módszertár: warmer / filler / review / cooler ötletek az óratervhez, a lecke kódja (pl. 4.2) szerint rangsorolva.
@@ -69,6 +70,19 @@ export function rankMethods(list, { code = '', skill = '', used = {} }) {
 }
 
 const ORG_LABEL = Object.fromEntries(ORG_FORMS.map((o) => [o.id, o.label]))
+// azonnal játszható: a módszerhez van kész játék a Games menüben (a unit anyagából, előkészület nélkül)
+const READY = {
+  'correct-me': 'correct', 'anagrams': 'anagram', 'kim-s-game-projected': 'kim', 'backs-to-the-board-hot-seat': 'taboo',
+  'notebook-bingo': 'bingo', 'jeopardy-on-the-board': 'jeopardy', '4-3-2-fluency': 'fluency', 'conversation-circles': 'circles',
+  'dictogloss': 'dictogloss', 'sentence-race': 'race', 'sentence-auction': 'auction', 'stress-patterns-sort': 'stress',
+  'chain-story-tense': 'chain', 'gapped-text-points-race': 'gaptext', 'charades': 'act', 'one-minute-please-topic-cards': 'volunteer', 'just-a-minute': 'volunteer',
+}
+export const readyGame = (m) => GAMES.find((g) => g.id === READY[m?.id]) || null
+function ReadyBadge({ m }) {
+  const g = readyGame(m)
+  if (!g) return null
+  return <span className="cr-mb__ready"><Art name={g.art} className="cr-art" />Ready to play · Games › {g.label}</span>
+}
 const MAX_MIN = [null, 5, 10, 15]
 
 // a lépés mezői a kiválasztott módszerből (a warmer kártya saját címkéje megmarad)
@@ -87,15 +101,16 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
   const [max, setMax] = useState(null)
   const [still, setStill] = useState(false)
   const [noPrep, setNoPrep] = useState(false)
+  const [ready, setReady] = useState(false)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(null)
   const used = useMemo(() => (list ? recentUse(doc, lessonKey, list) : {}), [doc, lessonKey, list])
   const ranked = useMemo(() => {
     if (!list) return []
     const s = q.trim().toLowerCase()
-    return rankMethods(list, { code, skill, used }).filter(({ m }) => (!type || m.type === type) && (!max || m.min <= max) && (!still || m.mv === 'low') && (!noPrep || !needsPrep(m))
+    return rankMethods(list, { code, skill, used }).filter(({ m }) => (!type || m.type === type) && (!max || m.min <= max) && (!still || m.mv === 'low') && (!noPrep || !needsPrep(m)) && (!ready || READY[m.id])
       && (!s || `${m.n} ${m.fit} ${m.how}`.toLowerCase().includes(s)))
-  }, [list, code, skill, used, type, max, still, noPrep, q])
+  }, [list, code, skill, used, type, max, still, noPrep, ready, q])
   const unit = unitOn(doc, lessonKey.slice(0, 10))
   const title = `${type ? METHOD_TYPES.find((t) => t.id === type).label + 's' : 'Ideas'}${code ? ` for ${code}` : ''}`
 
@@ -110,6 +125,7 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
         {MAX_MIN.slice(1).map((n) => <button key={n} type="button" className={`cr-mb__f ${max === n ? 'is-on' : ''}`} aria-pressed={max === n} onClick={() => setMax(max === n ? null : n)}>≤ {n} min</button>)}
         <button type="button" className={`cr-mb__f ${still ? 'is-on' : ''}`} aria-pressed={still} onClick={() => setStill(!still)}>Seated</button>
         <button type="button" className={`cr-mb__f ${noPrep ? 'is-on' : ''}`} aria-pressed={noPrep} onClick={() => setNoPrep(!noPrep)}>Nothing to prepare</button>
+        <button type="button" className={`cr-mb__f ${ready ? 'is-on' : ''}`} aria-pressed={ready} onClick={() => setReady(!ready)}>▶ Ready to play</button>
         <input className="cr-mb__q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" aria-label="Search the method bank" />
       </div>
       {!list ? <p className="cr-hint">Loading…</p> : !ranked.length ? <p className="cr-hint">Nothing matches these filters.</p> : (
@@ -121,6 +137,7 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
                 <b>{m.n}</b>
                 {ago === 1 ? <em className="cr-mb__badge is-muted">used last lesson</em> : ago ? <em className="cr-mb__badge is-muted">{ago} lessons ago</em> : why && <em className={`cr-mb__badge ${score >= 6 ? 'is-best' : ''}`}>{why}</em>}
               </div>
+              <ReadyBadge m={m} />
               <p className="cr-mb__how">{m.how}</p>
               <div className="cr-mb__meta">
                 <span>{m.min}'</span>
@@ -163,6 +180,7 @@ export function MethodCard({ m, variant, onClose }) {
       {variant && <p className="cr-mb__sub">In this lesson: <b>{variant}</b></p>}
       <div className="cr-mb__card is-single">
         <MethodPic m={m} />
+        <ReadyBadge m={m} />
         <p className="cr-mb__how">{m.how}</p>
         <p lang="hu" className="cr-mb__hu">{m.hu}</p>
         <div className="cr-mb__meta">
@@ -246,6 +264,7 @@ export function LessonMethods({ doc, update, lessonKey, codes }) {
                   return (
                     <li key={text}>
                       <button type="button" className="cr-lm__name" onClick={() => setOpen({ m, variant })} title="Open the method card">{m.n}{variant && <small>{variant}</small>}</button>
+                      {readyGame(m) && <span className="cr-mb__ready is-mini" title={`Games › ${readyGame(m).label}`}>▶ Ready to play</span>}
                       {ago && ago <= 2 && <em className="cr-lm__recent" title={ago === 1 ? 'Used in the last lesson' : 'Used two lessons ago'}>used recently</em>}
                       <button type="button" className={`cr-lm__add${done ? ' is-done' : ''}`} disabled={done}
                         onClick={() => { update((d) => insertMethod(d, lessonKey, slot, m, text)); setAdded((a) => ({ ...a, [k]: true })) }}>{done ? '✓ In the plan' : 'Add to plan'}</button>

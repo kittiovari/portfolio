@@ -190,7 +190,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
           </li>
           <li>
             <span className="cr-rules__ic">{metro ? <Stamp city={cityOf(2)} small /> : <MedalIcon race={raceOf(2)} className="cr-rules__medal cr-rules__medal--sm" />}</span>
-            <span><b>After {metro ? STATIONS[STEPS] : 'the finish'}</b><small>Extra {steps} carry over into your next {trip}. Every {metro ? 'stamp' : 'medal'} is a new level: new avatar items and privileges unlock.</small></span>
+            <span><b>After {metro ? STATIONS[STEPS] : 'the finish'}</b><small>Extra {steps} carry over into your next {trip}. Every {metro ? 'stamp' : 'medal'} is a new level: new avatar items unlock.</small></span>
           </li>
         </ul>
         </details>
