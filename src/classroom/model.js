@@ -359,6 +359,14 @@ export function lessonStart(doc, key) {
   const p = periodOfTime(time)
   return p >= 0 && isShortDay(doc, date) ? BELLS.short[p][0] : time
 }
+// az óra még nem kezdődött el (a tervkártyáról indított játék ilyenkor próbaüzemben fut)
+export function beforeLesson(doc, key) {
+  const { date } = splitKey(key)
+  const t = lessonStart(doc, key)
+  if (!date || !t) return false
+  const [y, m, d] = date.split('-').map(Number), [h, mi] = t.split(':').map(Number)
+  return Date.now() < new Date(y, m - 1, d, h, mi).getTime()
+}
 export const lessonLength = (doc, key) => (isShortDay(doc, splitKey(key).date) ? SHORT_MIN : doc.lessonLength || LESSON_MIN)
 export const periodOfKey = (key) => { const t = splitKey(key).time; return t ? periodOfTime(t) : -1 }
 

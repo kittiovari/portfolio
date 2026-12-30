@@ -8,6 +8,7 @@ import Avatar, { AvatarThemeContext } from './Avatar.jsx'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FullScreen, Sheet } from './ui.jsx'
 import { Art } from './art.jsx'
+import { isAbsent } from './model.js'
 import './idiom.css'
 
 let cache = null
@@ -84,7 +85,7 @@ const setLesson = (update, key, val) => update((d) => {
 export const avatarsOn = (doc) => !!doc?.idioms?.avatars
 export function castFor(doc, x, seed = '') {
   if (!avatarsOn(doc) || !x?.cast?.includes('students-ok')) return null
-  const pool = (doc.students || []).filter((s) => s.avatar && !s.left)
+  const pool = (doc.students || []).filter((s) => s.avatar && !s.left && !isAbsent(doc, s.id))
   if (!pool.length) return null
   let h = 0; for (const c of `${seed}${x.id}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
   const out = []; const p = [...pool]

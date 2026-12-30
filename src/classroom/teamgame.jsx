@@ -111,11 +111,13 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
       </FullScreen>
     )
   }
-  return <Board data={data || { n: unit, title: '' }} game={game} setGame={setGame} byId={byId} students={doc.students} onWin={onWin} onClose={onClose} />
+  return <Board data={data || { n: unit, title: '' }} game={game} setGame={setGame} byId={byId} here={(id) => !isAbsent(doc, id, day)} students={doc.students} onWin={onWin} onClose={onClose} />
 }
 
-function Board({ data, game, setGame, byId, students, onWin, onClose }) {
-  const { teams, turn, done, q, qs } = game
+function Board({ data, game, setGame, byId, here, students, onWin, onClose }) {
+  const { turn, done, q, qs } = game
+  // mentett/rögzített játéknál is csak a ma jelen lévők számítanak a csapatokban
+  const teams = game.teams.map((t) => ({ ...t, ids: t.ids.filter((id) => byId[id] && here(id)) }))
   const cats = [...new Set(qs.map((x) => x.cat))]
   const pts = [...new Set(qs.map((x) => x.pts))].sort((a, b) => a - b)
   const find = (c, p) => qs.find((x) => x.cat === c && x.pts === p)

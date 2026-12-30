@@ -28,7 +28,8 @@ import { QuizBuilder } from './quizbuilder.jsx'
 import { gameArt } from './games.jsx'
 import { GameSave } from './gamesave.jsx'
 import { useGameData } from './teamgame.jsx'
-import { MethodBank, itemFromMethod } from './methodbank.jsx'
+import { MethodBank, itemFromMethod, readyGame } from './methodbank.jsx'
+import { AnswersSheet, hasAnswers } from './answers.jsx'
 import { ORG_FORMS, sortedHist, WEEKDAYS, addMinutes, dayKey, getPlan, lessonLabel, lessonTimeline, newItem, nextLessonKey, splitKey, tagOf, uid, previousHomework, withSkeleton, ROLE_LABELS, isHomeworkItem, newHomeworkItem, homeworkNumbers, TASK_TAGS, plannedKeys, BELLS, isShortDay, lessonStart, lessonLength, breakOn, moveToNext, undoMove, nextKeyAfter, parkItem, unparkLast, ruleHas, projName } from './model.js'
 import { LessonNotes } from './notes.jsx'
 
@@ -1210,6 +1211,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
   const setBoardPlan = (fn) => update((d) => ({ ...d, plans: { ...(d.plans || {}), [key]: withSkeleton(fn(withSkeleton(getPlan(d, key)))) } }))
   const [undo, setUndo] = useState(null) // { key, itemId, title, to | bank } – az imént áttolt / gyűjteménybe tett feladat
   const [bankOpen, setBankOpen] = useState(false)
+  const [answers, setAnswers] = useState(null) // a rögzített játék tartalma a megoldásokkal
   const [quizOpen, setQuizOpen] = useState(false) // Quiz builder (true, vagy a tervből: { saved, itemId }): szódolgozat / nyelvtani röpdolgozat
   const [prepOpen, setPrepOpen] = useState(false) // felkészülés: a lecke szavai, tipikus hibák, kereső
   const [mbOpen, setMbOpen] = useState(null) // módszertár: { mode: 'fill', id } a warmer kártyáról, { mode: 'add' } az eszköztárról
@@ -1345,6 +1347,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
         }}><Icon.plus /></button>
       </div>
       {bankOpen && <BankSheet doc={doc} update={update} lessonKey={key} onClose={() => setBankOpen(false)} />}
+      {answers && <AnswersSheet item={answers} onClose={() => setAnswers(null)} />}
       {quizOpen && (
         <GameSave key={`quiz-${quizOpen.itemId || ''}`} doc={doc} update={update} lessonKey={key} itemId={quizOpen.itemId || null} saved={quizOpen.saved || null} tool="quiz" label={(m, st) => st.quiz?.name || `${st.kind || 'Vocabulary'} quiz`}>
           <QuizBuilder doc={doc} update={update} lessonKey={key} unitNow={currentUnit(doc, String(key || '').slice(0, 10), key)} onClose={() => setQuizOpen(false)} />
@@ -1452,6 +1455,17 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                   {!it.moved && it.game && (
                     <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light cr-lcard__board" onClick={() => (it.game.tool === 'quiz' ? setQuizOpen({ saved: it.game.state, itemId: it.id }) : onRunGame?.({ game: it.game, key, itemId: it.id }))} title={`Open ${it.game.label} as saved`}>
                       <Art name={gameArt(it.game.tool, it.game.mode)} className="cr-art cr-art--xs" />{it.game.label}
+                    </button>
+                  )}
+                  {/* a módszertárból felvett, azonnal játszható ötlet: ▶ Play – az első megnyitáskor rögzül a tartalma */}
+                  {!it.moved && !it.game && readyGame({ id: it.mb }) && (
+                    <button className="cr-btn cr-btn--sm cr-btn--primary cr-lcard__action cr-lcard__play" onClick={() => { const g = readyGame({ id: it.mb }); onRunGame?.({ game: { tool: g.tool, mode: g.mode || null, label: g.label, state: null }, key, itemId: it.id }) }} title="Opens the game; its words / questions are fixed on this card the first time">
+                      ▶ Play · {readyGame({ id: it.mb }).label}
+                    </button>
+                  )}
+                  {!it.moved && it.game?.state && hasAnswers(it.game) && (
+                    <button className="cr-btn cr-btn--sm cr-lcard__action cr-lcard__action--light" onClick={() => setAnswers(it)} title="The fixed content of this game with the answers">
+                      <Art name="search" className="cr-art cr-art--xs" />Answers
                     </button>
                   )}
                   {!it.moved && it.game?.wings?.length > 0 && (

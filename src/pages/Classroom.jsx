@@ -39,7 +39,7 @@ import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
 import { themeOf as trackTheme, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, EXCEL_STEP, GAME_STEP, CARDS_MAX, CARDS_TO_FREE_HW, CARDS_TO_FREEZE } from '../classroom/track.js'
-import { nameOf, dayKey, pickName, getPlan, withSkeleton } from '../classroom/model.js'
+import { nameOf, dayKey, pickName, getPlan, withSkeleton, beforeLesson } from '../classroom/model.js'
 import { unitOn } from '../classroom/quizlet.js'
 import '../components/PasswordModal.css'
 import '../classroom/Classroom.css'
@@ -341,6 +341,11 @@ export default function Classroom({ clsId = null }) {
 
   const closeModal = () => setModal(null)
   const GAME_TOOLS = ['words', 'text', 'correct', 'speak', 'game', 'act']
+  // óra előtti próbaüzemben (▶ Play a tervkártyáról, az óra kezdete előtt) a győzelem nem ad pontot
+  const gameWin = (ids, note) => {
+    if (modal?.practice) { setNotice('Practice run – no points were given'); return }
+    markTrack('game', ids, { note })
+  }
   const pairsSaved = groupsToday.length > 0 && groupsToday.every((g) => /^pair\b/i.test(g.name || '') || (g.ids || []).length <= 2)
 
   const header = (
@@ -436,7 +441,7 @@ export default function Classroom({ clsId = null }) {
             onMakeGroups={(size, date) => setModal({ kind: 'tool', id: 'groups', size, date, fromBoard: true })}
             onCheckHomework={() => { setView('students'); setSelected(new Set(doc.students.filter((s) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[s.id] !== 'absent').map((s) => s.id))) }}
             onLessonChange={setBoardLesson} onRunBoard={({ text, secs, key, itemId }) => setModal({ kind: 'tool', id: 'board', init: { text, secs }, key, itemId })}
-            onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state, key, itemId })}
+            onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key) })}
             onTakeAttendance={(date, key, itemId) => setModal({ kind: 'attendance', date, key, itemId })}
             // a diáknézet csak a munkaforma átállításakor vált – különben megmarad
             onOrgChange={(org) => setView(org === 'pairs' || org === 'groups' ? 'groups' : 'students')}
@@ -615,7 +620,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'tool' && modal.id === 'board' && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
         {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
-          <RandomTool key="random" doc={doc} onClose={closeModal}
+          <RandomTool key="random" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
             onGive={(id) => { closeModal(); setView('students'); setSelected(new Set([id])) }} />
         )}
         {modal?.kind === 'tool' && modal.id === 'lang' && (
@@ -630,17 +635,17 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'skill' && <SkillGames key={`skill-${modal.skill}`} skill={modal.skill} onClose={closeModal} onBack={() => setModal({ kind: 'games' })} onPlay={(g) => setModal({ kind: 'tool', id: g.tool, mode: g.mode, skill: modal.skill })} />}
         {modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && (
           <GameSave key={`save-${modal.id}-${modal.mode || ''}-${modal.itemId || ''}`} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)}
-            itemId={modal.itemId || null} saved={modal.saved || null} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}
+            itemId={modal.itemId || null} saved={modal.saved || null} fix={Boolean(modal.fix)} practice={Boolean(modal.practice)} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}
             onBack={() => setModal({ kind: 'skill', skill: modal.skill || gameSkill(modal.id, modal.mode) })} backLabel={skillLabel(modal.skill || gameSkill(modal.id, modal.mode))}>
-          <GameEnv.Provider value={{ doc, update, lesson: markLesson }}>
-          {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-          {modal?.kind === 'tool' && modal.id === 'act' && <ActItOut doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-          {modal?.kind === 'tool' && modal.id === 'text' && <TextGameTool key={`text-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-          {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={(ids, note) => markTrack('game', ids, { note })} />}
-          {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key={`speak-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} braveDone={(doc.students || []).filter((x) => trackFor(trackMap, x.id).history.some((h) => h.kind === 'game' && h.l === markLesson && String(h.why || '').startsWith('Be brave'))).map((x) => x.id)} onWin={(ids, note) => markTrack('game', ids, { note })} />}
+          <GameEnv.Provider value={{ doc, update: modal.practice ? () => {} : update, lesson: markLesson }}>
+          {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'act' && <ActItOut doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'text' && <TextGameTool key={`text-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'speak' && <SpeakingTool key={`speak-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} braveDone={(doc.students || []).filter((x) => trackFor(trackMap, x.id).history.some((h) => h.kind === 'game' && h.l === markLesson && String(h.why || '').startsWith('Be brave'))).map((x) => x.id)} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'game' && (
             <TeamGameTool key="game" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
-              onWin={(ids, note) => markTrack('game', ids, { note })} />
+              onWin={gameWin} />
           )}
           </GameEnv.Provider>
           </GameSave>

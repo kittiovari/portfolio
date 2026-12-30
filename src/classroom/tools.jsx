@@ -51,9 +51,9 @@ export function useCountdown(initial, onDone) {
 }
 
 // ── Véletlen diák ──
-export function RandomTool({ doc, onClose, onGive }) {
+export function RandomTool({ doc, day, onClose, onGive }) {
   const t = tool('random')
-  const pool = doc.students.filter((s) => !isAbsent(doc, s.id))
+  const pool = doc.students.filter((s) => !isAbsent(doc, s.id, day || undefined))
   const noRepeat = true // ismétlés nélkül, amíg mindenki sorra nem kerül
   const [used, setUsed] = useState(() => new Set())
   const [shown, setShown] = useState(null)

@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
+import { AnimatePresence, animate, motion, useAnimationControls, useMotionValue } from 'framer-motion'
 import { FullScreen, play } from './ui.jsx'
 import { useGameData } from './teamgame.jsx'
 import { useCurrentUnit } from './teamscore.jsx'
+import { Art } from './art.jsx'
+import Avatar from './Avatar.jsx'
+import { isAbsent, projName } from './model.js'
 import './dice.css'
 
 // Dobókocka a dockról – élethű 3D kocka a filcasztalon. Sima számkocka (1–3 db) vagy „tartalmas” kocka
@@ -10,12 +13,13 @@ import './dice.css'
 // Semmi kitalált tartalom: a hat oldal a meglévő unit-adatból sorsolódik, és a kockán mind a hat ott van.
 
 const TYPES = [
-  { id: 'number', label: 'Numbers', mini: '⚂' },
-  { id: 'topic', label: 'Topics', mini: '💬' },
-  { id: 'verb', label: 'Verbs', mini: 'go' },
-  { id: 'word', label: 'Words', mini: 'Aa' },
-  { id: 'wh', label: 'Questions', mini: '?' },
-  { id: 'quiz', label: 'Quiz', mini: '★' },
+  { id: 'who', label: 'Who?', art: 'attendance' },
+  { id: 'number', label: 'Numbers' },
+  { id: 'topic', label: 'Topics', art: 'speaking' },
+  { id: 'verb', label: 'Verbs', art: 'grammar' },
+  { id: 'word', label: 'Words', art: 'vocabulary' },
+  { id: 'wh', label: 'Questions', art: 'question' },
+  { id: 'quiz', label: 'Quiz', art: 'quiz' },
 ]
 const WH = ['Who', 'What', 'Where', 'When', 'Why', 'How']
 const SECS = ['30 s', '45 s', '60 s', '30 s', '45 s', '60 s']
@@ -79,6 +83,73 @@ function Cube({ faces, roll, tint, idx, onLand }) {
   )
 }
 
+// „Who?” – a ma jelen lévő diákok avatarjai sorban; a kocka végigpattog a fejeken, és akinek a fején megáll,
+// az a kiválasztott. Ismétlés nélkül, amíg mindenki sorra nem került (mint a Random).
+function WhoTable({ people, turn, students, onLand }) {
+  const box = useRef(null)
+  const heads = useRef({})
+  const x = useMotionValue(0), y = useMotionValue(-400), rot = useMotionValue(0)
+  const [hit, setHit] = useState(null) // akinek épp a fején van
+  const [chosen, setChosen] = useState(null)
+  const used = useRef(new Set())
+  const pos = (id) => {
+    const el = heads.current[id], b = box.current
+    if (!el || !b) return [0, 0]
+    const r = el.getBoundingClientRect(), o = b.getBoundingClientRect()
+    return [r.left - o.left + r.width / 2, r.top - o.top]
+  }
+  useEffect(() => {
+    if (!turn || !people.length) return undefined
+    let left = people.filter((p) => !used.current.has(p.id))
+    if (!left.length) { used.current = new Set(); left = people }
+    const win = left[Math.floor(Math.random() * left.length)]
+    used.current.add(win.id)
+    // 3–5 pattanás véletlen fejeken, az utolsó a kiválasztotté
+    const hops = [...shuffle(people.filter((p) => p.id !== win.id)).slice(0, Math.min(4, people.length - 1)), win]
+    setChosen(null)
+    let stop = false
+    const run = async () => {
+      const [sx] = pos(hops[0].id)
+      x.set(sx); y.set(-140); rot.set(0)
+      for (let k = 0; k < hops.length && !stop; k++) {
+        const [hx, hy] = pos(hops[k].id)
+        const last = k === hops.length - 1
+        const dur = last ? 0.55 : 0.42
+        const ty = hy - 22 // a kocka a fej tetején ül
+        animate(rot, rot.get() + (last ? 200 : 260), { duration: dur, ease: 'linear' })
+        animate(x, hx, { duration: dur, ease: 'easeOut' })
+        // ív: fel, majd le a fejre
+        await animate(y, [y.get(), Math.min(y.get(), ty) - (k ? 90 : 0), ty], { duration: dur, times: [0, 0.4, 1], ease: ['easeOut', 'easeIn'] })
+        if (stop) return
+        setHit(hops[k].id); play('tick')
+        setTimeout(() => setHit((h) => (h === hops[k].id && !last ? null : h)), 180)
+      }
+      if (stop) return
+      animate(rot, Math.round(rot.get() / 90) * 90, { duration: 0.2 })
+      setChosen(win.id); play('pick'); onLand?.(win)
+    }
+    run()
+    return () => { stop = true }
+  }, [turn]) // eslint-disable-line react-hooks/exhaustive-deps
+  const big = people.length <= 12
+  return (
+    <div ref={box} className={`cr-dice__who${big ? ' is-big' : ''}`}>
+      {people.map((p) => (
+        <span key={p.id} className={`cr-dice__kid${hit === p.id ? ' is-hit' : ''}${chosen === p.id ? ' is-chosen' : ''}${chosen && chosen !== p.id ? ' is-dim' : ''}`}>
+          <i ref={(el) => { heads.current[p.id] = el }} className="cr-dice__head" />
+          <Avatar a={p.avatar} />
+          <small>{projName(p, students)}</small>
+        </span>
+      ))}
+      {turn > 0 && (
+        <motion.span className="cr-dice__drop" style={{ x, y, rotate: rot }} aria-hidden>
+          <span className="cr-dice__pips">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => <i key={k} className={PIPS[5].includes(k) ? 'is-on' : ''} />)}</span>
+        </motion.span>
+      )}
+    </div>
+  )
+}
+
 export function DiceTool({ doc, day, onClose }) {
   const cur = useCurrentUnit(doc, day)
   const [unit, setUnit] = useState(cur >= 1 && cur <= 8 ? cur : 1)
@@ -86,11 +157,14 @@ export function DiceTool({ doc, day, onClose }) {
   const [kind, setKind] = useState('number')
   const [count, setCount] = useState(2)
   const [extra, setExtra] = useState(true) // téma + időkocka · kérdőszó + szókocka
-  const needsData = kind !== 'number' && (kind !== 'wh' || extra)
+  const people = useMemo(() => (doc.students || []).filter((p) => !p.left && !isAbsent(doc, p.id, day || undefined)), [doc, day])
+  const [who, setWho] = useState(null) // a „Who?” kocka eredménye
+  const needsData = kind !== 'number' && kind !== 'who' && (kind !== 'wh' || extra)
   const [data] = useGameData(needsData ? unit : null)
   const [seed, setSeed] = useState(0)
   const dice = useMemo(() => {
     void seed
+    if (kind === 'who') return []
     if (kind === 'number') return Array.from({ length: count }, () => facesFor('number'))
     const main = facesFor(kind, data)
     if (kind === 'topic' && extra) return [main, facesFor('time')]
@@ -100,15 +174,15 @@ export function DiceTool({ doc, day, onClose }) {
   const [roll, setRoll] = useState(null) // { vals, turn }
   const [landed, setLanded] = useState(0)
   const [shown, setShown] = useState(false)
-  const ready = dice.length > 0 && dice.every((d) => d.length === 6)
+  const ready = kind === 'who' ? people.length > 0 : dice.length > 0 && dice.every((d) => d.length === 6)
   const sig = `${kind}-${unit}-${seed}-${count}-${extra}`
   const live = roll && roll.sig === sig ? roll : null // a beállítás váltása után a régi dobás már nem érvényes
-  const rolling = live && landed < dice.length
-  useEffect(() => { setRoll(null); setShown(false) }, [kind, unit, seed, count, extra])
+  const rolling = live && landed < (kind === 'who' ? 1 : dice.length)
+  useEffect(() => { setRoll(null); setShown(false); setWho(null) }, [kind, unit, seed, count, extra])
 
   const go = () => {
     if (!ready || rolling) return
-    setShown(false); setLanded(0)
+    setShown(false); setLanded(0); setWho(null)
     setRoll((r) => ({ vals: dice.map(() => Math.floor(Math.random() * 6)), turn: (r?.turn || 0) + 1, sig }))
     play('tick'); setTimeout(() => play('tick'), 260); setTimeout(() => play('tick'), 520)
   }
@@ -167,10 +241,13 @@ export function DiceTool({ doc, day, onClose }) {
 
         {/* az asztal */}
         <button type="button" className="cr-dice__table" onClick={go} disabled={!ready} aria-label="Roll the dice">
-          {ready
+          {kind === 'who' && (people.length
+            ? <WhoTable people={people} students={doc.students} turn={live?.turn || 0} onLand={(p) => { setWho(p); setLanded(1) }} />
+            : <span className="cr-dice__wait">Everybody is marked absent today.</span>)}
+          {kind !== 'who' && (ready
             ? dice.map((faces, k) => <Cube key={`${kind}-${k}-${seed}-${count}`} idx={k} faces={faces} tint={tints[k]} roll={live ? { v: live.vals[k], turn: live.turn } : null} onLand={land} />)
-            : <span className="cr-dice__wait">Loading Unit {unit}…</span>}
-          {!live && ready && <span className="cr-dice__hint">Tap the table{typeof window !== 'undefined' && 'ondevicemotion' in window ? ' or shake your phone' : ''}</span>}
+            : <span className="cr-dice__wait">Loading Unit {unit}…</span>)}
+          {!live && ready && <span className="cr-dice__hint">{kind === 'who' ? `${people.length} here today · ` : ''}Tap the table{typeof window !== 'undefined' && 'ondevicemotion' in window ? ' or shake your phone' : ''}</span>}
         </button>
 
         {/* eredmény – nagyban, hogy a hosszú téma is olvasható legyen */}
@@ -178,6 +255,7 @@ export function DiceTool({ doc, day, onClose }) {
           <AnimatePresence mode="wait">
             {done && (
               <motion.div key={live.turn} className="cr-dice__card" initial={{ opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }}>
+                {kind === 'who' && who && <p className="cr-dice__big is-row cr-dice__whoname"><Avatar a={who.avatar} /><b>{projName(who, doc.students)}</b></p>}
                 {sum != null && (count > 1 ? <p className="cr-dice__big is-row">{live.vals.map((x) => x + 1).join(' + ')} = <b>{sum}</b></p> : <p className="cr-dice__big is-row"><b>{sum}</b></p>)}
                 {kind === 'wh' && extra && <p className="cr-dice__big">Make a question: <b>{v(0).t} … {v(1).t}?</b></p>}
                 {kind === 'wh' && !extra && <p className="cr-dice__big">Ask a <b>{v(0).t}</b> question</p>}
@@ -196,7 +274,7 @@ export function DiceTool({ doc, day, onClose }) {
           <nav className="cr-dice__tray" aria-label="Dice type">
             {TYPES.map((t) => (
               <button key={t.id} type="button" className={kind === t.id ? 'is-on' : ''} aria-pressed={kind === t.id} onClick={() => setKind(t.id)}>
-                <span className="cr-dice__mini">{t.id === 'number' ? <span className="cr-dice__pips is-mini">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => <i key={k} className={PIPS[5].includes(k) ? 'is-on' : ''} />)}</span> : t.mini}</span><small>{t.label}</small>
+                <span className="cr-dice__mini">{t.id === 'number' ? <span className="cr-dice__pips is-mini">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => <i key={k} className={PIPS[5].includes(k) ? 'is-on' : ''} />)}</span> : <Art name={t.art} className="cr-art" />}</span><small>{t.label}</small>
               </button>
             ))}
           </nav>
