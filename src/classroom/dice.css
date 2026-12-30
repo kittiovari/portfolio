@@ -119,3 +119,5 @@
   .cr-dice__who.is-big .cr-dice__kid .cr-avatar { width: 5rem; height: 5.6rem; }
   .cr-dice__drop, .cr-dice__who.is-big .cr-dice__drop { width: 2.4rem; height: 2.4rem; margin: -1.2rem 0 0 -1.2rem; }
 }
+.cr-dice__drop { display: grid; place-items: center; }
+.cr-dice__drop b { font-family: var(--font-heading); font-weight: 900; font-size: 1.6rem; line-height: 1; color: #241422; }

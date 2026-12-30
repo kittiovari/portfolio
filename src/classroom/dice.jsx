@@ -143,7 +143,7 @@ function WhoTable({ people, turn, students, onLand }) {
       ))}
       {turn > 0 && (
         <motion.span className="cr-dice__drop" style={{ x, y, rotate: rot }} aria-hidden>
-          <span className="cr-dice__pips">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => <i key={k} className={PIPS[5].includes(k) ? 'is-on' : ''} />)}</span>
+          <b>?</b>
         </motion.span>
       )}
     </div>
