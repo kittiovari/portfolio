@@ -27,6 +27,7 @@ import { useClassroom } from '../classroom/useClassroom.js'
 import { useArchives, useClassList, AddClassSheet } from '../classroom/upkeep.jsx'
 import { classArt } from '../components/AreaIllustrations.jsx'
 import SeasonScene from '../classroom/SeasonScene.jsx'
+import { DiceTool } from '../classroom/dice.jsx'
 import { useStudentWork } from '../classroom/extratask.jsx'
 import TrackMarkBar from '../classroom/trackmark.jsx'
 import TrackLanes from '../classroom/tracklanes.jsx'
@@ -568,6 +569,7 @@ export default function Classroom({ clsId = null }) {
           <>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'games' })} title="Class games – team game, speaking time, word screen, Correct me!"><Icon.trophy />Games</button>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'dice' })} title="Dice – numbers, speaking topics, irregular verbs, unit words, question words, quiz questions"><Icon.dice />Dice</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'idiom' })} title="Idiom of the day – approve the card and show it on the board"><Icon.bubbles />Idiom</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'lang' })} title="Classroom language – show it on the board, choose the phrases of the week"><Icon.bubbles />Phrases</button>
             <button className="cr-dockbtn" onClick={() => setDictOpen((o) => !o)} title="Instant dictionary – look up a word in English or Hungarian"><Icon.list />Dictionary</button>
@@ -611,6 +613,7 @@ export default function Classroom({ clsId = null }) {
             onStart={(s) => { setSession(s); closeModal() }} />
         )}
         {modal?.kind === 'tool' && modal.id === 'board' && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
+        {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} onClose={closeModal}
             onGive={(id) => { closeModal(); setView('students'); setSelected(new Set([id])) }} />
