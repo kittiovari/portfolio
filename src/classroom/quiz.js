@@ -103,3 +103,23 @@ export function mixQuiz(pool, group, n, withB) {
   }
   return withB ? { A, B } : { A }
 }
+
+// Ponthatárok (a házirend témazáró-táblázata; a szódolgozatra is ez érvényes). A százalék egészre LEFELÉ kerekítve.
+// Átírható: { grade, min } – min: az a legkisebb százalék, amitől a jegy jár.
+export const GRADE_BANDS = [
+  { grade: 1, min: 0, name: 'elégtelen', color: '#E8574A' },
+  { grade: 2, min: 41, name: 'elégséges', color: '#F08A3C' },
+  { grade: 3, min: 55, name: 'közepes', color: '#F2C230', ink: '#2B2F4A' },
+  { grade: 4, min: 75, name: 'jó', color: '#7CC36B' },
+  { grade: 5, min: 90, name: 'jeles', color: '#2E9A5B' },
+]
+export const QUIZ_WEIGHT = 50 // a szódolgozat jegyének súlya a naplóban (%)
+export const pctOf = (pts, max) => (max > 0 ? Math.floor((pts * 100) / max) : 0)
+export const gradeOf = (pts, max) => [...GRADE_BANDS].reverse().find((b) => pctOf(pts, max) >= b.min)?.grade ?? 1
+// sávonként a pontintervallum: [{ grade, color, from, to }] – üres sáv kimarad
+export function bandsFor(max) {
+  return GRADE_BANDS.map((b) => {
+    const pts = Array.from({ length: max + 1 }, (_, p) => p).filter((p) => gradeOf(p, max) === b.grade)
+    return pts.length ? { ...b, from: pts[0], to: pts[pts.length - 1] } : null
+  }).filter(Boolean)
+}

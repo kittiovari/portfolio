@@ -174,18 +174,19 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
         {data && pool.length > 0 && (mode.id === 'anagram' || mode.id === 'gap') && (
           <>
             <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />{mode.id === 'anagram' ? 'Unscramble the letters!' : 'Fill in the missing letters!'}</p>
+            {/* a soron lévő csapat és a döntés a rács fölött, hogy kivetítőn is mindig látsszon */}
+            {ts.on && cur >= 0 && <div className="cr-ws__turn"><TurnBadge ts={ts} /><Judge ts={ts} shown={false} onShow={() => reveal(cur)} /></div>}
             <ol className="cr-ws__grid">
               {words.map((w, k) => (
                 <li key={w.w + k} className={cur === k ? 'is-cur' : ''} style={cur === k ? { '--tc': ts.color(ts.who) } : undefined}>
                   <button onClick={() => (ts.on ? null : reveal(k))}>
                     <i>{k + 1}</i>
                     {mode.id === 'anagram' ? <b style={{ fontSize: `min(2.8rem, ${(24 / clean(w.w).length).toFixed(2)}vw)` }}>{scramble(w.w)}</b> : <Gapped w={w.w} />}
-                    <span className={open[k] ? 'is-open' : ''}>{open[k] ? clean(w.w) : ts.on ? (cur === k ? `${ts.name(ts.who)}?` : '…') : 'Show answer'}</span><LvTag w={w} />
+                    <span className={open[k] ? 'is-open' : cur === k ? 'is-who' : ''}>{open[k] ? clean(w.w) : ts.on ? (cur === k ? `${ts.name(ts.who)}’s word` : '…') : 'Show answer'}</span><LvTag w={w} />
                   </button>
                 </li>
               ))}
             </ol>
-            {ts.on && cur >= 0 && <><TurnBadge ts={ts} /><Judge ts={ts} shown={false} onShow={() => reveal(cur)} /></>}
             {ts.on && cur < 0 && ts.q.done && ts.canConvince && <Judge ts={ts} shown />}
             <div className="cr-ws__btns">
               {ts.on && ts.q.done && cur >= 0 && <button className="cr-ws__go" onClick={nextTeam}>Next word · {ts.name((ts.turn + 1) % ts.n)}</button>}

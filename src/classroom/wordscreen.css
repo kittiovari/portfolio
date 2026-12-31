@@ -187,5 +187,14 @@
 .cr-wsr__tip { margin: 0; opacity: 0.8; font-size: 0.9rem; }
 @media (max-width: 760px) { .cr-wsr { --gs: min(92vw, 560px); } .cr-wsr__main { flex-wrap: wrap; } .cr-wsr__grid { padding: 6px; gap: 2px; } .cr-wsr__side { max-width: none; max-height: none; width: 100%; } }
 /* csapatoknál a soron lévő szó kiemelve a csapat színével */
-.cr-ws__grid li.is-cur button { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--tc); }
+.cr-ws__grid li.is-cur button { transform: translateY(-6px) scale(1.04); box-shadow: 0 18px 34px rgba(0, 0, 0, 0.28); background: #FFF8E1; }
+.cr-ws__grid li.is-cur button > span.is-who { background: var(--tc); color: #fff; border-radius: 999px; padding: 0.15rem 0.8rem; font-weight: 800; opacity: 1; }
+.cr-ws__turn { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; margin: 0 0 0.8rem; }
+.cr-ws__turn > * { margin: 0; }
 .cr-full .cr-ws__wrap > .cr-ts__playas { align-self: center; }
+@media (max-width: 600px) {
+  .cr-ws__turn { gap: 0.4rem; }
+  .cr-full .cr-ws__turn .cr-ts__judge { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+  .cr-full .cr-ws__turn .cr-ts__judge button { font-size: 1rem; padding: 0.55rem 1rem; margin: 0; }
+  .cr-full .cr-ws__turn .cr-ts__turn { font-size: 0.95rem; }
+}
