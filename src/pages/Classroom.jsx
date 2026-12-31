@@ -12,6 +12,7 @@ import { TeamGameTool } from '../classroom/teamgame.jsx'
 import { SpeakingTool } from '../classroom/speaking.jsx'
 import { CorrectMeTool } from '../classroom/correctme.jsx'
 import { BoardGameTool } from '../classroom/boardgames.jsx'
+import { QuickTool } from '../classroom/quickgames.jsx'
 import { GamesMenu, SkillGames, gameLabel, gameSkill, skillLabel } from '../classroom/games.jsx'
 import { GameSave } from '../classroom/gamesave.jsx'
 import { GameEnv } from '../classroom/teamscore.jsx'
@@ -341,7 +342,7 @@ export default function Classroom({ clsId = null }) {
   const groupsToday = doc?.groups || []
 
   const closeModal = () => setModal(null)
-  const GAME_TOOLS = ['words', 'text', 'correct', 'speak', 'game', 'act', 'board']
+  const GAME_TOOLS = ['words', 'text', 'correct', 'speak', 'game', 'act', 'board', 'quick']
   // óra előtti próbaüzemben (▶ Play a tervkártyáról, az óra kezdete előtt) a győzelem nem ad pontot
   const gameWin = (ids, note) => {
     if (modal?.practice) { setNotice('Practice run – no points were given'); return }
@@ -618,7 +619,7 @@ export default function Classroom({ clsId = null }) {
           <SessionSetup key="session" doc={doc} update={update} onClose={closeModal}
             onStart={(s) => { setSession(s); closeModal() }} />
         )}
-        {modal?.kind === 'tool' && modal.id === 'board' && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
+        {modal?.kind === 'tool' && modal.id === 'board' && !modal.mode && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
         {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
@@ -641,6 +642,7 @@ export default function Classroom({ clsId = null }) {
           <GameEnv.Provider value={{ doc, update: modal.practice ? () => {} : update, lesson: markLesson }}>
           {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'board' && <BoardGameTool key={`board-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
+          {modal?.kind === 'tool' && modal.id === 'quick' && <QuickTool key={`quick-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
           {modal?.kind === 'tool' && modal.id === 'act' && <ActItOut doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'text' && <TextGameTool key={`text-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}

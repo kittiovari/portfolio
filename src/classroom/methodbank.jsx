@@ -77,6 +77,8 @@ const READY = {
   'dictogloss': 'dictogloss', 'sentence-race': 'race', 'sentence-auction': 'auction', 'stress-patterns-sort': 'stress',
   'chain-story-tense': 'chain', 'gapped-text-points-race': 'gaptext', 'charades': 'act', 'one-minute-please-topic-cards': 'volunteer', 'just-a-minute': 'volunteer',
   'don-t-say-it-taboo': 'tabu', 'board-swatting': 'swat', 'odd-one-out': 'odd', 'mini-whiteboard-quiz': 'quizdeck', 'snowball-quiz': 'quizdeck', 'board-snake-review': 'snake',
+  'alphabet-mystery-word': 'q-alpha', 'word-from-the-last-unit': 'q-lastunit', 'brain-dump': 'q-braindump', 'catchphrase-screen': 'q-catch', 'gapped-title': 'q-gaptitle',
+  'word-cloud-prediction': 'q-cloud', 'prediction-from-key-words': 'q-keywords', 'human-sentences': 'q-human',
 }
 export const readyGame = (m) => GAMES.find((g) => g.id === READY[m?.id]) || null
 function ReadyBadge({ m }) {

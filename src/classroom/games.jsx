@@ -38,6 +38,14 @@ export const GAMES = [
   { id: 'odd', label: 'Odd one out', note: 'Four words – which one doesn’t belong, and why?', art: 'question', tool: 'board', mode: 'odd', skills: ['vocabulary', 'grammar'] },
   { id: 'quizdeck', label: 'Quiz deck', note: 'Questions, sentences to correct, words – for mini whiteboards or a snowball', art: 'quiz', tool: 'board', mode: 'quiz', skills: ['vocabulary', 'grammar'] },
   { id: 'snake', label: 'Board snake', note: 'Roll the dice, move along the snake, do the task on the square', art: 'directions', tool: 'board', mode: 'snake', skills: ['vocabulary', 'grammar', 'speaking'] },
+  { id: 'q-alpha', label: 'Alphabet mystery word', note: 'A secret unit word – before or after in the alphabet?', art: 'question', tool: 'quick', mode: 'alpha', skills: ['vocabulary'] },
+  { id: 'q-lastunit', label: 'Words from the last unit', note: 'Five words from the last unit – link them to today', art: 'vocabulary', tool: 'quick', mode: 'lastunit', skills: ['vocabulary', 'speaking'] },
+  { id: 'q-braindump', label: 'Brain dump', note: 'Two minutes: write all you remember, then check', art: 'writing', tool: 'quick', mode: 'braindump', skills: ['vocabulary', 'writing'] },
+  { id: 'q-catch', label: 'Catchphrase screen', note: 'An idiom on the screen – guess the meaning', art: 'speaking', tool: 'quick', mode: 'catch', skills: ['vocabulary', 'speaking'] },
+  { id: 'q-gaptitle', label: 'Gapped title', note: 'Guess the text title from the missing letters', art: 'reading', tool: 'quick', mode: 'gaptitle', skills: ['reading'] },
+  { id: 'q-cloud', label: 'Word cloud prediction', note: 'A word cloud from the text – predict, then read', art: 'creative', tool: 'quick', mode: 'cloud', skills: ['reading'] },
+  { id: 'q-keywords', label: 'Prediction from key words', note: 'Six key words – predict the story, then read', art: 'directions', tool: 'quick', mode: 'keywords', skills: ['reading', 'speaking'] },
+  { id: 'q-human', label: 'Human sentences', note: 'One word each – stand in the right order', art: 'act', tool: 'quick', mode: 'human', skills: ['grammar'] },
   { id: 'story3', label: '3-minute story', note: 'Three words, three minutes – write in pairs', art: 'writing', tool: 'text', mode: 'story3', skills: ['writing', 'vocabulary'] },
 ]
 // a játék neve (a mentett tervlépéshez)
