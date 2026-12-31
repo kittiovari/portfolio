@@ -5,12 +5,12 @@ import { Art } from './art.jsx'
 import { useBurst } from './celebrate.jsx'
 import { FullScreen, play } from './ui.jsx'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
-import { Convince, Judge, PlayAs, TeamScore, TurnBadge, useCurrentUnit, useTeamScore } from './teamscore.jsx'
+import { Convince, Judge, PlayAs, TeamScore, TurnBadge, unitLabel, useCurrentUnit, useTeamScore, useUnits } from './teamscore.jsx'
 import { WordSearch, WS_LEVELS, letters } from './wordsearch.jsx'
 import './wordscreen.css'
 
 // Szóképernyő a kivetítőre a unit szólistájából: Anagrams, Gapped words, Kim's game, Mystery word, Hot seat, Notebook bingo.
-// Szűrhető leckékre, a booster szavak bekapcsolhatók, és az előző unit szavai bekeverhetők (ismétlés).
+// Bármelyik unitok szavai együtt; szűrhető leckékre, a booster szavak bekapcsolhatók.
 const MODES = [
   // minden játéknak saját háttérszíne és illusztrációja
   { id: 'anagram', label: 'Anagrams', n: 8, color: '#5B3A8C', art: 'creative' },
@@ -57,25 +57,21 @@ function Gapped({ w }) {
 }
 
 export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
-  const [unit, setUnit] = useKept('unit', useCurrentUnit(doc, day))
+  const [unit, setUnit] = useUnits(useCurrentUnit(doc, day))
   const [src, setSrc] = useKept('src', 'both') // Book / B1–B2 / Both
   const [data] = useWordData(unit, src)
-  const [prev] = useWordData(unit > 0 ? unit - 1 : null, src)
   const [mode, setMode] = useKept('mode', () => MODES.find((m) => m.id === initialMode) || MODES[0])
   const ts = useTeamScore(doc, day, RULES[mode.id])
   const [booster, setBooster] = useKept('booster', false)
-  const [mix, setMix] = useKept('mix', false)
-  const lessons = [...new Set((data?.words || []).map((w) => w.l))]
+  const lessons = [...new Set((data?.words || []).map((w) => w.l))].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }))
   const [off, setOff] = useKept('off', [])
   // tematikus szócsomag (pl. „Glucose Goddess” a 3.3-hoz): csak ezek a szavak
   const sets = [...new Set((data?.words || []).map((w) => w.set).filter(Boolean))]
   const [set, setSet] = useKept('set', 'all')
   useOnChange(unit, () => { setOff([]); setSet('all') })
   const pool = useMemo(() => {
-    const mine = (data?.words || []).filter((w) => !off.includes(w.l) && (booster || !w.x) && (set === 'all' || w.set === set))
-    const old = mix ? (prev?.words || []).filter((w) => !w.x) : []
-    return [...mine, ...shuffle(old).slice(0, Math.ceil(mine.length / 3))]
-  }, [data, prev, off, booster, mix, set])
+    return (data?.words || []).filter((w) => !off.includes(w.l) && (booster || !w.x) && (set === 'all' || w.set === set))
+  }, [data, off, booster, set])
 
   const [wsLevel, setWsLevel] = useKept('wsLevel', 'medium') // Word search nehézsége
   const [wsClue, setWsClue] = useKept('wsClue', 'def')
@@ -112,7 +108,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
     const sig = `${mode.id}|${count}|${usable.map((w) => w.w).join(',')}`
     if (dealt.current === sig) return
     dealt.current = sig
-    if (restoring.current) { if (data && (unit === 0 || prev)) restoring.current = false; return }
+    if (restoring.current) { if (data) restoring.current = false; return }
     setWords(shuffle(usable).slice(0, count)); setOpen({}); setStage('show'); setGone([]); setRound(1); setCalled([]); setGuess([]); setCovered(mode.id === 'taboo')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usable, mode.id, count])
@@ -141,12 +137,12 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
         <PlayAs ts={ts} doc={doc} />
         <div className="cr-ws__src">
           <button className={`cr-ws__srcbtn${srcOpen ? ' is-open' : ''}`} onClick={() => setSrcOpen((o) => !o)} aria-expanded={srcOpen}>
-            <b>{unit ? `Unit ${unit}` : 'Intro'}</b>{data?.title && <span>{data.title}</span>}<i>{usable.length} {mode.id === 'kim' ? 'nouns' : 'words'}</i><em aria-hidden>▾</em>
+            <b>{unitLabel(unit)}</b>{data?.title && <span>{data.title}</span>}<i>{usable.length} {mode.id === 'kim' ? 'nouns' : 'words'}</i><em aria-hidden>▾</em>
           </button>
           {srcOpen && (
             <div className="cr-ws__panel">
               <div className="cr-ws__units">
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} className={unit === n ? 'is-on' : ''} onClick={() => setUnit(n)}>{n || 'Intro'}</button>)}
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} className={unit.includes(n) ? 'is-on' : ''} onClick={() => setUnit(n)}>{n || 'Intro'}</button>)}
               </div>
               <div className="cr-ws__panelrow">
                 <span>Words</span>
@@ -165,7 +161,6 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
               <div className="cr-ws__panelrow">
                 <span>Extra</span>
                 <button className={`cr-ws__chip${booster ? ' is-on' : ''}`} onClick={() => setBooster((b) => !b)}>+ booster words</button>
-                {unit > 1 && <button className={`cr-ws__chip${mix ? ' is-on' : ''}`} onClick={() => setMix((b) => !b)}>Mix in Unit {unit - 1}</button>}
               </div>
               <button className="cr-ws__paneldone" onClick={() => setSrcOpen(false)}>Done</button>
             </div>

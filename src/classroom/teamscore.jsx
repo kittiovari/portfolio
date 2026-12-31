@@ -36,6 +36,15 @@ export function currentUnit(doc, day, lesson) {
   const past = unitsSorted(doc).filter((u) => u.from && u.from <= d).map((u) => unitNo(u.name)).filter((x) => x != null && x <= 8)
   return past.length ? past[past.length - 1] : 1
 }
+// több unit együtt: [unitok, egy unit ki/be (legalább egy marad), beállítás]
+export function useUnits(init) {
+  const [units, setUnits] = useKept('units', () => [init])
+  const list = useMemo(() => { const l = (Array.isArray(units) ? units : [units]).filter((u) => u != null); return l.length ? l : [init] }, [units]) // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = (u) => setUnits((l0) => { const l = Array.isArray(l0) ? l0 : [l0]; return l.includes(u) ? (l.length > 1 ? l.filter((x) => x !== u) : l) : [...l, u].sort((a, b) => a - b) })
+  return [list, toggle, setUnits]
+}
+// „Unit 5” · „Units 4 + 5” · „Intro”
+export const unitLabel = (u) => { const l = (Array.isArray(u) ? u : [u]).map((x) => (x === 0 ? 'Intro' : x)); return l.length > 1 ? `Units ${l.join(' + ')}` : l[0] === 'Intro' ? 'Intro' : `Unit ${l[0]}` }
 export function useCurrentUnit(doc, day) {
   const env = useGameEnv()
   return currentUnit(doc, day, env?.lesson)

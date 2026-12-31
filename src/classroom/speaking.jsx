@@ -8,7 +8,7 @@ import { isAbsent, projName, sortStudents } from './model.js'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
 import { langPick } from './classlangui.jsx'
 import { LANG_CATS } from './classlang.js'
-import { PlayAs, TeamScore, useTeamScore } from './teamscore.jsx'
+import { PlayAs, TeamScore, useTeamScore, useUnits } from './teamscore.jsx'
 import './speaking.css'
 
 // Beszédidő a kivetítőre, a téma a unit beszédtémáiból (pörgetés vagy választás).
@@ -36,7 +36,7 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
   const giveBrave = () => { if (!vol || brave.has(vol)) return; onWin?.([vol], 'Be brave · Volunteer speaking'); setBrave((b) => new Set([...b, vol])); play('positive') }
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
-  const [unit, setUnit] = useKept('unit', now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
+  const [unit, setUnit] = useUnits(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
   const [wsrc, setWsrc] = useKept('wsrc', 'both') // „Try to use” szavai: Book / B1–B2 / Both
   const [lcat, setLcat] = useKept('lcat', 'Giving opinions') // „Try to use” órai nyelvből: a kategória
   const [data] = useWordData(unit, wsrc === 'lang' ? 'book' : wsrc)
@@ -127,9 +127,10 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
           </div>
           <PlayAs ts={ts} doc={doc} />
           <label className="cr-sp__unit">
-            <select value={unit} onChange={(e) => setUnit(Number(e.target.value))} aria-label="Unit">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>Unit {n}</option>)}
-            </select>
+            <span className="cr-sp__units" role="group" aria-label="Units">
+              <small>Units</small>
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} type="button" className={unit.includes(n) ? 'is-on' : ''} onClick={() => setUnit(n)}>{n}</button>)}
+            </span>
             {data?.title && <span>{data.title}</span>}
           </label>
         </div>

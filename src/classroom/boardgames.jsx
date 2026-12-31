@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { FullScreen } from './ui.jsx'
 import { useGameData } from './teamgame.jsx'
-import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, useCurrentUnit, useTeamScore } from './teamscore.jsx'
+import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits } from './teamscore.jsx'
 import { useBurst } from './celebrate.jsx'
 import { Art } from './art.jsx'
 import './correctme.css'
@@ -83,7 +83,7 @@ const RULES = {
 
 export function BoardGameTool({ mode = 'taboo', doc, day, onClose, onWin }) {
   const m = BOARD_MODES.find((x) => x.id === mode) || BOARD_MODES[0]
-  const [unit, setUnit] = useKept('unit', Math.max(1, useCurrentUnit(doc, day)))
+  const [unit, setUnit] = useUnits(Math.max(1, useCurrentUnit(doc, day)))
   const [data] = useGameData(unit)
   const [count, setCount] = useKept('count', mode === 'swat' ? 12 : 10)
   const [deck, setDeck] = useKept('deck', null)
@@ -103,8 +103,8 @@ export function BoardGameTool({ mode = 'taboo', doc, day, onClose, onWin }) {
             <p className="cr-cm__lead">{m.lead}</p>
           </header>
           <div className="cr-cm__row">
-            <span className="cr-cm__lbl">Unit</span>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit === u ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
+            <span className="cr-cm__lbl">Units</span>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit.includes(u) ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
           </div>
           <div className="cr-cm__row">
             <span className="cr-cm__lbl">{mode === 'swat' ? 'Words on the board' : 'Cards'}</span>
@@ -153,7 +153,7 @@ function Taboo({ deck, setDeck, ts, unit, label, round }) {
   const c = deck[s.i]
   return (
     <div className="cr-cm__play">
-      <div className="cr-cm__top"><span>Unit {unit} · {label}</span><Dots deck={deck} i={s.i} /></div>
+      <div className="cr-cm__top"><span>{unitLabel(unit)} · {label}</span><Dots deck={deck} i={s.i} /></div>
       <TurnBadge ts={ts} />
       <div className="cr-bg__card">
         <b className="cr-bg__word">{c.w}</b>
@@ -181,7 +181,7 @@ function Odd({ deck, setDeck, ts, unit, label, round }) {
   const go = () => { setPick(null); s.next() }
   return (
     <div className="cr-cm__play">
-      <div className="cr-cm__top"><span>Unit {unit} · {label}</span><Dots deck={deck} i={s.i} /></div>
+      <div className="cr-cm__top"><span>{unitLabel(unit)} · {label}</span><Dots deck={deck} i={s.i} /></div>
       <TurnBadge ts={ts} />
       <p className="cr-cm__ask">Which one is the odd one out – and why?</p>
       <div className="cr-bg__four">
@@ -204,7 +204,7 @@ function Quiz({ deck, setDeck, ts, unit, label, round }) {
   const c = deck[s.i]
   return (
     <div className="cr-cm__play">
-      <div className="cr-cm__top"><span>Unit {unit} · {label} · {c.tag}</span><Dots deck={deck} i={s.i} /></div>
+      <div className="cr-cm__top"><span>{unitLabel(unit)} · {label} · {c.tag}</span><Dots deck={deck} i={s.i} /></div>
       <TurnBadge ts={ts} />
       <p className={`cr-cm__sent cr-bg__q${c.q.length > 70 ? ' is-long' : ''}`}>{c.q}</p>
       {c.kind === 'G' && !s.open && <p className="cr-cm__ask">Say it correctly!</p>}
@@ -235,7 +235,7 @@ function Swat({ deck, setDeck, ts, unit, label, round }) {
   const first = (t) => { if (t != null) ts.add(t, 1, `+1 ${ts.name(t)}`); setGone((g) => [...g, who]); setWho(null); setK(k + 1) }
   return (
     <div className="cr-cm__play cr-bg__swatplay">
-      <div className="cr-cm__top"><span>Unit {unit} · {label} · {gone.length}/{order.length}</span></div>
+      <div className="cr-cm__top"><span>{unitLabel(unit)} · {label} · {gone.length}/{order.length}</span></div>
       <div className="cr-bg__clue">
         {done ? <b>All the words are gone!</b> : <><small>{clue === 'hu' ? 'Hungarian' : 'Meaning'}</small><b>{clue === 'hu' ? target.hu : target.d}</b></>}
       </div>
@@ -289,8 +289,8 @@ function Snake({ m, unit, setUnit, data, doc, day, onClose, onWin, ts }) {
             <p className="cr-cm__lead">{m.lead}</p>
           </header>
           <div className="cr-cm__row">
-            <span className="cr-cm__lbl">Unit</span>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit === u ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
+            <span className="cr-cm__lbl">Units</span>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit.includes(u) ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
           </div>
           <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!data || ts.present.length < 2} onClick={start}>{data ? 'Start' : 'Loading…'}</button>

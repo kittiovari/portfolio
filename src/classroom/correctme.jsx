@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { FullScreen } from './ui.jsx'
 import { useGameData } from './teamgame.jsx'
-import { GameStart, Judge, TeamScore, TurnBadge, nextLabel, useCurrentUnit, useTeamScore } from './teamscore.jsx'
+import { GameStart, Judge, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits } from './teamscore.jsx'
 import { diff } from './textdiff.js'
 import { Art } from './art.jsx'
 import './correctme.css'
@@ -14,7 +14,7 @@ const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
 
 // szószintű eltérés (LCS): a javított mondat szavai – maradt / új (add) / törölt (del)
 export function CorrectMeTool({ doc, day, onClose, onWin }) {
-  const [unit, setUnit] = useKept('unit', Math.max(1, useCurrentUnit(doc, day)))
+  const [unit, setUnit] = useUnits(Math.max(1, useCurrentUnit(doc, day)))
   const ts = useTeamScore(doc, day, { forms: ['class', 'teams'], steal: true, convince: true })
   const [data] = useGameData(unit)
   const bank = useMemo(() => data?.grammar || [], [data])
@@ -59,8 +59,8 @@ export function CorrectMeTool({ doc, day, onClose, onWin }) {
             <p className="cr-cm__lead">A sentence comes up. Right or wrong? If it’s wrong, correct it. With teams: the teams take turns; a wrong answer – the next team can steal.</p>
           </header>
           <div className="cr-cm__row">
-            <span className="cr-cm__lbl">Unit</span>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit === u ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
+            <span className="cr-cm__lbl">Units</span>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit.includes(u) ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
           </div>
           {lessons.length > 0 && (
             <div className="cr-cm__row">
@@ -89,7 +89,7 @@ export function CorrectMeTool({ doc, day, onClose, onWin }) {
     <FullScreen color={open ? (cur.wrong ? '#A63A32' : '#2E7D4F') : ts.on ? ts.color(ts.who) : '#1F5E54'} onClose={onClose} className="cr-cm">
       <div className="cr-cm__play">
         <div className="cr-cm__top">
-          <span>Unit {unit} · {cur.g.pt}</span>
+          <span>{unitLabel(unit)} · {cur.g.pt}</span>
           <span className="cr-cm__dots">{deck.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span>
         </div>
         <TurnBadge ts={ts} />

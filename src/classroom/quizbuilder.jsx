@@ -135,7 +135,7 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
             </p>
           </section>
 
-          <button className="cr-qb__project" disabled={!chosen.length} onClick={go}>Project</button>
+          <button className="cr-qb__project" disabled={!chosen.length} onClick={go}>{mins ? `Project · the ${mins}-min timer starts` : 'Project'}</button>
         </div>
       )}
     </Sheet>
@@ -222,9 +222,14 @@ function Sheetlet({ items, label, showKey, hu, onSwap }) {
   )
 }
 
+// a dolgozat ideje: kivetítéskor magától indul; nagy gyűrűs óra + csík a képernyő tetején; koppintás: szünet / folytatás;
+// „+1 min” bármikor; lejáratkor csengő és „Pens down!”
 function Countdown({ mins }) {
-  const [left, setLeft] = useState(mins * 60)
-  const [run, setRun] = useState(false)
+  const total = mins * 60
+  const [left, setLeft] = useState(total)
+  const [run, setRun] = useState(true)
+  const [up, setUp] = useState(false)
+  const [max, setMax] = useState(total)
   const end = useRef(0)
   useEffect(() => {
     if (!run) return
@@ -232,16 +237,31 @@ function Countdown({ mins }) {
     const id = setInterval(() => {
       const s = Math.max(0, Math.ceil((end.current - Date.now()) / 1000))
       setLeft(s)
-      if (!s) { setRun(false); play('alarm') }
+      if (!s) { setRun(false); play('alarm'); setUp(true); setTimeout(() => setUp(false), 2600) }
     }, 250)
     return () => clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run])
+  const more = () => {
+    if (!left) { setLeft(60); setMax(60); setRun(true); return }
+    if (run) end.current += 60000
+    setLeft((l) => l + 60); setMax((m) => Math.max(m, left + 60))
+  }
+  const r = 46, c = 2 * Math.PI * r, frac = max ? left / max : 0
+  const low = left > 0 && left <= Math.min(60, total * 0.2)
   return (
-    <button className={`cr-qpj__clock${left <= 30 && run ? ' is-low' : ''}${!left ? ' is-done' : ''}`} onClick={() => (left ? setRun((r) => !r) : (setLeft(mins * 60), setRun(false)))} title={run ? 'Pause' : left ? 'Start' : 'Reset'}>
-      {left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Time’s up'}
-      {!run && left > 0 && <small>{left === mins * 60 ? 'start' : 'paused'}</small>}
-    </button>
+    <>
+      <div className={`cr-qpj__strip${low ? ' is-low' : ''}`} aria-hidden><i style={{ width: `${frac * 100}%` }} /></div>
+      <div className="cr-qpj__timer">
+        <button className={`cr-qpj__clock${low ? ' is-low' : ''}${!left ? ' is-done' : ''}${!run && left ? ' is-paused' : ''}`} onClick={() => left && setRun((x) => !x)} title={run ? 'Pause' : 'Go on'} aria-label={run ? 'Pause the timer' : 'Start the timer'}>
+          <svg viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r={r} className="bg" /><circle cx="50" cy="50" r={r} className="fg" style={{ strokeDasharray: c, strokeDashoffset: c * (1 - frac) }} /></svg>
+          <b>{left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Time’s up'}</b>
+          {left > 0 && <small>{run ? '❚❚' : '▶'}</small>}
+        </button>
+        <button className="cr-qpj__more" onClick={more}>+1 min</button>
+      </div>
+      {up && createPortal(<div className="cr-qpj__up" role="status"><span>Pens down! ✏️</span></div>, document.body)}
+    </>
   )
 }
 

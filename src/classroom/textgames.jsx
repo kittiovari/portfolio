@@ -5,7 +5,7 @@ import { Art } from './art.jsx'
 import Avatar from './Avatar.jsx'
 import { useGameData } from './teamgame.jsx'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
-import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, useCurrentUnit, useTeamScore, useUsed } from './teamscore.jsx'
+import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, useUsed } from './teamscore.jsx'
 import { Finale, useBurst } from './celebrate.jsx'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { isAbsent, projName, sortStudents } from './model.js'
@@ -140,8 +140,9 @@ export function Clock({ left, total, size = 'md' }) {
   )
 }
 
+// a játék unitjai: bármelyik unitok együtt (alapból a mostani)
 function useUnit(doc, day) {
-  return useKept('unit', useCurrentUnit(doc, day))
+  return useUnits(useCurrentUnit(doc, day))
 }
 export function Chips({ label, items, on, set, wide, how }) {
   return (
@@ -233,7 +234,7 @@ function GappedText({ doc, day, onClose, onWin }) {
       <FullScreen color="#24557F" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="reading" title="Gapped text" lead="A short text with missing words. Teams fill in the gaps – then we check them one by one." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
           <Chips label="Gaps" items={[[5, '5'], [8, '8'], [10, '10']]} on={n} set={setN} />
           <GameStart ts={ts} doc={doc} />
@@ -324,7 +325,7 @@ function SentenceOrder({ doc, day, onClose, onWin }) {
       <FullScreen color="#2C4C70" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="reading" title="Sentence order" lead="The sentences of a text are mixed up. The team says the order (e.g. C – A – D…), you click the cards in that order, then check. Right order = a point. Wrong order: the next team can steal. Then the next team gets a new text." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
           <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!texts.length} onClick={start}>{data ? 'Start' : 'Loading…'}</button>
@@ -398,7 +399,7 @@ function Dictogloss({ doc, day, onClose, onWin }) {
       <FullScreen color="#4E3A82" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="headphones" title="Dictogloss" lead="Listen twice. First just listen, then write key words. In groups, rebuild the text as well as you can." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
           <VoicePick v={voice} sample={texts[sel] ? sentencesOf(texts[sel].text)[0] : 'Hello! This is how I sound when I read the text.'} />
           <GameStart ts={ts} doc={doc} />
@@ -484,7 +485,7 @@ function SentenceRace({ doc, day, onClose, onWin }) {
       <FullScreen color="#7E2E57" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="fastest" title="Sentence race" lead="The words of a sentence are mixed up. The first team to say it puts it together – click the words in their order, then check. Right sentence = a point!" />
-          <Chips label="Unit" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
           <Chips label="Sentences" items={[[5, '5'], [10, '10'], [15, '15']]} on={count} set={setCount} />
           <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!bank.length} onClick={start}>{data ? (bank.length ? 'Start' : 'No sentences for this unit') : 'Loading…'}</button>
@@ -499,7 +500,7 @@ function SentenceRace({ doc, day, onClose, onWin }) {
   return (
     <FullScreen color="#7E2E57" onClose={onClose} className="cr-cm cr-tx">
       <div className="cr-tx__play">
-        <div className="cr-cm__top"><span>Unit {unit} · {cur.g.pt}</span><span className="cr-cm__dots">{deck.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span></div>
+        <div className="cr-cm__top"><span>{unitLabel(unit)} · {cur.g.pt}</span><span className="cr-cm__dots">{deck.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span></div>
         <div className={`cr-tx__line${check === 2 || (check === 1 && good) ? ' is-shown' : ''}`} key={`l${i}`}>
           {line.map((k, pos) => (
             <motion.button key={k} layoutId={`sr-${i}-${k}`} transition={{ type: 'spring', stiffness: 320, damping: 26 }}
@@ -599,7 +600,7 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
       <FullScreen color="#6E4314" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="ticket" title="Sentence auction" lead="Every team has 100 points to spend. Buy the sentences you think are correct! The team with the most correct sentences wins." />
-          <Chips label="Unit" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
           <Chips label="Sentences" items={[[6, '6'], [8, '8'], [10, '10']]} on={count} set={setCount} />
           <GameStart ts={teams.ts} doc={doc} />
           <button className="cr-cm__go" disabled={!bank.length} onClick={start}>{data ? 'Start the auction' : 'Loading…'}</button>
@@ -791,7 +792,7 @@ function StressPatterns({ doc, day, onClose, onWin }) {
       <FullScreen color="#6E2A62" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="pronunciation" title="Stress patterns" lead="Say the word. Where is the stress? Show the pattern with your fingers or on the board – then the word jumps into its box." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           <Chips label="Syllables" items={[[2, '2 syllables'], [3, '3 syllables']]} on={syl} set={(v) => setSyl((s) => (s.includes(v) ? (s.length > 1 ? s.filter((x) => x !== v) : s) : [...s, v]))} />
           <Chips label="How many" items={[[8, '8'], [12, '12'], [16, '16'], [20, '20']]} on={count} set={setCount} />
@@ -861,9 +862,9 @@ const TENSE_KIND = ['past', 'past', 'perfect', 'future', 'cond', 'cond', 'past']
 const STORY_LABELS = ['Linkers', 'Sequencing', 'Time', 'Adding', 'Contrast']
 function pickLinkers(data, unit, tense) {
   const kind = CHAIN_LINKERS[TENSE_KIND[tense]] || CHAIN_LINKERS.past
-  const book = (data?.writing || []).filter((g) => g.unit <= Math.max(1, unit)).flatMap((g) => g.linkers.filter((l) => STORY_LABELS.includes(l.label)).flatMap((l) => l.items))
+  const book = (data?.writing || []).filter((g) => g.unit <= Math.max(1, ...unit)).flatMap((g) => g.linkers.filter((l) => STORY_LABELS.includes(l.label)).flatMap((l) => l.items))
   const base = kind === CHAIN_LINKERS.past || kind === CHAIN_LINKERS.future ? [...kind.base, ...book] : [...kind.base, ...book.filter((x) => /however|although|also|what’s more|because|so\b/i.test(x))]
-  const nUp = unit >= 3 ? 2 : 1
+  const nUp = Math.max(...unit) >= 3 ? 2 : 1
   const up = shuffle(kind.up).slice(0, nUp).map((w) => ({ w, up: true }))
   const plain = shuffle([...new Set(base)].filter((x) => !up.some((u) => u.w.toLowerCase() === x.toLowerCase()))).slice(0, 3 - nUp).map((w) => ({ w, up: false }))
   return shuffle([...plain, ...up])
@@ -907,7 +908,7 @@ function ChainStory({ doc, day, onClose, onWin }) {
       <FullScreen color="#9A4426" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="speaking" title="Chain story" lead="One story, one sentence each. Keep the tense and try to use the words and the linkers – the next speaker continues the story!" />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           <Chips label="Tense" wide items={TENSES.map(([t], k) => [k, t])} on={tense} set={setTense} />
           <Chips label="Seconds" items={[[20, '20'], [30, '30'], [45, '45'], [60, '60']]} on={secs} set={setSecs} />
@@ -984,7 +985,7 @@ function ThreeMinuteStory({ doc, day, onClose }) {
       <FullScreen color="#2C6A3E" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="writing" title="3-minute story" lead="Three words, three minutes. Write a short story on paper – use all three words!" />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           {lessons.length > 0 && <Chips label="Lesson" wide items={[['all', 'All'], ...lessons.map((l) => [l, l]), ...sets.map((x) => [x, `★ ${x}`])]} on={lesson} set={setLesson} />}
           <GameStart ts={ts} doc={doc} />
@@ -1261,7 +1262,7 @@ const pickOne = (list, not = []) => { const pool = list.filter((x) => !not.inclu
 function WritingChallenge({ doc, day, onClose }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [src, setSrc] = useKept('src', 'both') // a kötelező szavak forrása
-  const [data] = useWordData(Math.max(1, unit), src)
+  const [data] = useWordData(unit.map((u) => Math.max(1, u)), src)
   const all = useMemo(() => data?.writing || [], [data])
   const rub = data?.rubric
   const ts = useTeamScore(doc, day, { forms: ['alone', 'pairs', 'groups'] })
@@ -1277,8 +1278,8 @@ function WritingChallenge({ doc, day, onClose }) {
   const toggleHu = () => setHu((v) => { localStorage.setItem('cr-wc-hu2', v ? 'off' : 'on'); return !v })
   const huOf = (x) => linkerHu(data, x)
   const [burst, fire] = useBurst()
-  const N = Math.max(1, unit)
-  const open = all.filter((g) => (only ? g.unit === N : g.unit <= N))
+  const N = Math.max(1, ...unit)
+  const open = all.filter((g) => (only ? unit.includes(g.unit) : g.unit <= N))
   useOnChange(only, () => { setGenre('random'); setTopic('random') })
   useOnChange(N, () => { setGenre('random'); setTopic('random') })
   useOnChange(genre, () => setTopic('random'))
@@ -1330,7 +1331,7 @@ function WritingChallenge({ doc, day, onClose }) {
       <FullScreen color="#24603A" onClose={onClose} className="cr-cm cr-tx cr-wc">
         <div className="cr-cm__setup">
           <Head art="writing" title="Writing Challenge" lead="Draw a writing card, write on paper against the clock – then check your text with the rubric." />
-          <Chips label="Unit" items={unitItems.filter(([u]) => u > 0)} on={N} set={setUnit} />
+          <Chips label="Units" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
           <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           <div className="cr-wc__levels">
             {(rub?.levels || []).map((x) => (
@@ -1345,7 +1346,7 @@ function WritingChallenge({ doc, day, onClose }) {
               <option value="random">🎲 Random ({open.length} unlocked)</option>
               {open.map((g) => <option key={g.unit} value={g.unit}>Unit {g.unit} · {g.genre}</option>)}
             </select>
-            <button className={`cr-cm__chip${only ? ' is-on' : ''}`} onClick={() => setOnly((o) => !o)}>Only this unit</button>
+            <button className={`cr-cm__chip${only ? ' is-on' : ''}`} onClick={() => setOnly((o) => !o)}>{unit.length > 1 ? 'Only these units' : 'Only this unit'}</button>
           </div>
           {gsel && (
             <div className="cr-cm__row">
@@ -1556,7 +1557,7 @@ function TrueFalseRace({ doc, day, onClose, onWin }) {
       <FullScreen color="#1E5A7A" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="fastest" title="True / False race" lead="Read the text fast – then the text goes away. Statements come one by one: true or false? The teams take turns, a right answer scores a point." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
           <Chips label="Reading" items={[[30, '30 s'], [60, '1 min'], [90, '1½ min'], [0, 'No timer']]} on={secs} set={setSecs} />
           <Chips label="Statements" items={[[6, '6'], [8, '8'], [10, '10']]} on={n} set={setN} />
@@ -1652,7 +1653,7 @@ function ScanIt({ doc, day, onClose, onWin }) {
       <FullScreen color="#5A3E8C" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="question" title="Scan it!" lead="The text stays on the board. A clue comes up – a definition or a meaning. Find the word in the text! The first team to say it gets the point." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
           <Chips label="Clues" items={[[5, '5'], [8, '8'], [10, '10']]} on={n} set={setN} />
           <Chips label="Seconds" items={[[10, '10'], [20, '20'], [30, '30'], [0, 'No timer']]} on={secs} set={setSecs} />

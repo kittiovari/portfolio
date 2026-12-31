@@ -56,3 +56,11 @@
 .cr-sp__vol small { font-size: 0.75rem; font-weight: 700; }
 .cr-sp .cr-sp__flash button.is-ghost { background: none; color: #5A2140; text-decoration: underline; text-underline-offset: 3px; }
 .cr-sp .cr-sp__cat { border: 0; border-radius: 999px; padding: 0.35rem 0.8rem; background: #fff; color: #241422; font: inherit; font-weight: 700; }
+.cr-sp__units { display: inline-flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
+.cr-sp__units small { opacity: 0.75; margin-right: 0.3rem; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; }
+.cr-full .cr-sp__units button { border: 0; width: 2rem; height: 2rem; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 800; cursor: pointer; }
+.cr-full .cr-sp__units button.is-on { background: #FFD25A; color: #241422; }
+@media (max-width: 600px) {
+  .cr-sp__unit { flex-wrap: wrap; row-gap: 0.3rem; }
+  .cr-sp__unit > span:not(.cr-sp__units) { flex-basis: 100%; font-size: 0.9rem; opacity: 0.85; }
+}

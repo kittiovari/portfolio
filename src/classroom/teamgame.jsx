@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useKept, useOnChange } from './gamesave.jsx'
-import { TEAMS, useLessonTeams } from './teamscore.jsx'
+import { TEAMS, unitLabel, useLessonTeams, useUnits } from './teamscore.jsx'
 import Avatar from './Avatar.jsx'
 import { FullScreen } from './ui.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
@@ -16,6 +16,13 @@ const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || n
 
 const pick = (arr, n) => [...arr].sort(() => Math.random() - 0.5).slice(0, n)
 // „New mix”: a könyvi kategóriákból 3 véletlen + szókérdések (magyar → angol) + „Correct it!” a nyelvtani mondatbankból – minden játék más
+// a könyvi kérdések; több unitnál legfeljebb 6 véletlen kategória, hogy elférjen a táblán
+function bookBoard(data) {
+  const cats = [...new Set(data.jeopardy.map((q) => q.cat))]
+  if (cats.length <= 6) return data.jeopardy
+  const keep = pick(cats, 6)
+  return data.jeopardy.filter((q) => keep.includes(q.cat))
+}
 export function mixBoard(data) {
   const book = pick([...new Set(data.jeopardy.map((q) => q.cat))], 3)
   const out = data.jeopardy.filter((q) => book.includes(q.cat))
@@ -34,20 +41,39 @@ export function mixBoard(data) {
 }
 
 const cache = {}
+// egy vagy több unit adata (n: szám vagy unitok tömbje). Több unitnál a listák összefűzve; a közös anyagok
+// (rendhagyó igék, hangok, írásfeladatok) az elsőből. A Jeopardy azonos nevű kategóriái unit-jelet kapnak.
+const SHARED = ['irregular', 'phonemic', 'pairs', 'writing', 'rubric', 'linkerHu']
+function mergeUnits(list) {
+  if (list.length === 1) return list[0]
+  const out = { ...list[0], n: list[0].n, units: list.map((d) => d.n), title: list.map((d) => d.title).join(' + ') }
+  const cats = {}
+  list.forEach((d) => (d.jeopardy || []).forEach((q) => { (cats[q.cat] = cats[q.cat] || new Set()).add(d.n) }))
+  for (const k of Object.keys(list[0])) {
+    if (SHARED.includes(k) || !Array.isArray(list[0][k])) continue
+    out[k] = list.flatMap((d) => (k === 'jeopardy' ? (d.jeopardy || []).map((q) => (cats[q.cat].size > 1 ? { ...q, cat: `${q.cat} · U${d.n}` } : q)) : d[k] || []))
+  }
+  return out
+}
 export function useGameData(n) {
-  const [data, setData] = useState(() => (n != null ? cache[n] : null) || null)
+  const list = n == null ? [] : (Array.isArray(n) ? n : [n]).filter((x) => x != null)
+  const key = list.join(',')
+  const ready = () => (list.length && list.every((u) => cache[u]) ? mergeUnits(list.map((u) => cache[u])) : null)
+  const [data, setData] = useState(ready)
   const [err, setErr] = useState('')
   useEffect(() => {
-    if (n == null) return
-    if (cache[n]) { setData(cache[n]); return }
+    if (!list.length) return
+    const now = ready()
+    if (now) { setData(now); return }
     let off = false
     setData(null); setErr('')
-    fetch(`/api/curriculum?games=${n}`, { credentials: 'same-origin' })
+    Promise.all(list.map((u) => (cache[u] ? Promise.resolve(cache[u]) : fetch(`/api/curriculum?games=${u}`, { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j) => { if (!off) { cache[n] = j.games; setData(j.games) } })
+      .then((j) => { cache[u] = j.games; return j.games }))))
+      .then((all) => { if (!off) setData(all.every(Boolean) ? mergeUnits(all) : null) })
       .catch(() => { if (!off) setErr('Could not load the questions.') })
     return () => { off = true }
-  }, [n])
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return [data, err]
 }
 
@@ -57,7 +83,7 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
   // a unit: a mai unit, ha van; különben a legutóbb elkezdett
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
-  const [unit, setUnit] = useKept('unit', now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
+  const [unit, setUnit] = useUnits(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
   const [data, err] = useGameData(unit)
   // csapatok: a mentett csoportok (ha 2–6 van), különben sorsolás
   // az óra legutóbbi beosztása (csapatok / csoportok; párokból 4 csapat, a párok egyben)
@@ -81,15 +107,15 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
         <div className="cr-tg__setup">
           <p className="cr-full__kicker">Team game · Jeopardy</p>
           <div className="cr-tg__row">
-            <span className="cr-tg__lbl">Unit</span>
+            <span className="cr-tg__lbl">Units</span>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <button key={n} className={`cr-tg__chip${unit === n ? ' is-on' : ''}${units.includes(n) ? '' : ' is-dim'}`} onClick={() => setUnit(n)}>{n}</button>
+              <button key={n} className={`cr-tg__chip${unit.includes(n) ? ' is-on' : ''}${units.includes(n) ? '' : ' is-dim'}`} onClick={() => setUnit(n)}>{n}</button>
             ))}
           </div>
           <div className="cr-tg__row">
             <span className="cr-tg__lbl">Questions</span>
             <button className={`cr-tg__chip${set === 'mix' ? ' is-on' : ''}`} onClick={() => setSet('mix')}>New mix every game</button>
-            <button className={`cr-tg__chip${set === 'book' ? ' is-on' : ''}`} onClick={() => setSet('book')}>Unit questions only</button>
+            <button className={`cr-tg__chip${set === 'book' ? ' is-on' : ''}`} onClick={() => setSet('book')}>{(data?.units || []).length > 1 ? 'Book questions only' : 'Unit questions only'}</button>
           </div>
           <p className="cr-tg__meta">{err || (!data ? 'Loading questions…' : !data.jeopardy.length ? 'No questions for this unit yet.'
             : set === 'mix' ? `${data.title} · 3 random categories + “Say it in English” (${data.words.length} words) + “Correct it!” (${(data.grammar || []).length} sentences)`
@@ -111,12 +137,12 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
             ))}
           </div>
           <button className="cr-tg__go" disabled={!data?.jeopardy.length || teamsNow.length < 2}
-            onClick={() => { lt.save(teamsNow.map((t) => t.ids)); setGame({ teams: teamsNow, qs: set === 'mix' ? mixBoard(data) : data.jeopardy, turn: 0, done: {}, q: null, ended: false }) }}>Start the game</button>
+            onClick={() => { lt.save(teamsNow.map((t) => t.ids)); setGame({ teams: teamsNow, qs: set === 'mix' ? mixBoard(data) : bookBoard(data), turn: 0, done: {}, q: null, ended: false }) }}>Start the game</button>
         </div>
       </FullScreen>
     )
   }
-  return <Board data={data || { n: unit, title: '' }} game={game} setGame={setGame} byId={byId} here={(id) => !isAbsent(doc, id, day)} students={doc.students} onWin={onWin} onClose={onClose} />
+  return <Board data={data || { n: unit[0], units: unit, title: '' }} game={game} setGame={setGame} byId={byId} here={(id) => !isAbsent(doc, id, day)} students={doc.students} onWin={onWin} onClose={onClose} />
 }
 
 function Board({ data, game, setGame, byId, here, students, onWin, onClose }) {
@@ -132,8 +158,8 @@ function Board({ data, game, setGame, byId, here, students, onWin, onClose }) {
 
   if (game.ended) {
     return (
-      <Finale title={`Unit ${data.n} · Jeopardy`} teams={teams} byId={byId} nameOf={(st) => projName(st, students)}
-        given={given} onGive={(ids) => { onWin(ids, `Jeopardy · Unit ${data.n}`); setGiven(true) }}
+      <Finale title={`${unitLabel(data.units || data.n)} · Jeopardy`} teams={teams} byId={byId} nameOf={(st) => projName(st, students)}
+        given={given} onGive={(ids) => { onWin(ids, `Jeopardy · ${unitLabel(data.units || data.n)}`); setGiven(true) }}
         onBack={() => setGame({ ...game, ended: false })} onClose={onClose} />
     )
   }
@@ -143,7 +169,7 @@ function Board({ data, game, setGame, byId, here, students, onWin, onClose }) {
       <div className="cr-tg__board">
         <header className="cr-tg__head">
           <div>
-            <p className="cr-tg__kick">Unit {data.n} · {data.title}</p>
+            <p className="cr-tg__kick">{unitLabel(data.units || data.n)} · {data.title}</p>
             <p className="cr-tg__turn" style={{ '--tc': teams[turn].color }}>{left ? <>Pick a square, <b>{teams[turn].name}</b>!</> : 'All questions done'}</p>
           </div>
           <div className="cr-tg__acts">
