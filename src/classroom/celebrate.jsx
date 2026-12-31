@@ -1,3 +1,4 @@
+import { Mascot } from './mascot.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
@@ -101,6 +102,7 @@ export function Finale({ title, teams, byId, nameOf = (s) => s.first, onGive, gi
             <div className={`cr-cel__winners${win.length > 1 ? ' is-tied' : ''}`}>
               {win.map((t) => (
                 <div key={t.name} className="cr-cel__team is-win" style={{ '--tc': t.color }}>
+                  <motion.span className="cr-cel__masc" initial={{ scale: 0 }} animate={{ scale: 1, rotate: [0, -8, 8, 0] }} transition={{ delay: 0.5, rotate: { duration: 1.2, repeat: Infinity, repeatDelay: 0.8 } }}><Mascot name={t.name} color={t.color} size={70} /></motion.span>
                   <b>{t.score}</b>
                   <ul>{t.ids.filter((id) => byId[id]).map((id, i) => (
                     <motion.li key={id} animate={{ y: [0, -14, 0] }} transition={{ duration: 0.7, repeat: Infinity, delay: (i % 6) * 0.1, repeatDelay: 0.6 }}>

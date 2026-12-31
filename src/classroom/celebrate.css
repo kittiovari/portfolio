@@ -54,3 +54,6 @@
 .cr-cel__necktie svg { width: 100%; height: auto; display: block; }
 .cr-cel__tie em { font-style: normal; display: inline-block; background: #FFD25A; color: #241422; border-radius: 0.3em; padding: 0 0.2em; transform: rotate(-4deg); }
 .cr-cel__tiesub { margin: 0.2rem 0 0.8rem; font-weight: 700; opacity: 0.85; }
+
+.cr-cel__masc { position: absolute; top: -46px; left: -18px; display: block; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.25)); }
+.cr-cel__team { position: relative; }

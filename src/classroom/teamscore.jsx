@@ -1,3 +1,4 @@
+import { Mascot } from './mascot.jsx'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
@@ -277,7 +278,7 @@ function TeamCols({ ts, doc }) {
     <div className="cr-ts__cols is-how" style={{ '--n': ts.split.length }}>
       {ts.split.map((g, t) => (
         <div key={t} style={{ '--tc': ts.color(t) }}>
-          <b>{ts.name(t)} <small>{g.filter((id) => ts.byId[id]).length}</small></b>
+          <b><Mascot name={ts.name(t)} color={ts.color(t)} size={34} /> {ts.name(t)} <small>{g.filter((id) => ts.byId[id]).length}</small></b>
           <ul>{g.filter((id) => ts.byId[id]).map((id) => <li key={id}><button type="button" onClick={() => ts.move(id)} title="Move to the next team"><Avatar a={ts.byId[id].avatar} /><span>{projName(ts.byId[id], doc.students)}</span></button></li>)}</ul>
         </div>
       ))}
@@ -462,7 +463,7 @@ function ScoreView({ doc, game, onWin, ts, turns = false }) {
         <span key={t} data-team={t} className={`cr-ts__team${turns && ts.who === t ? ' is-turn' : ''}${edit === t ? ' is-edit' : ''}`} style={{ '--tc': ts.color(t) }}>
           {edit === t && <button onClick={() => add(t, -1)} aria-label={`${ts.name(t)} minus one`}>−</button>}
           <b role="button" tabIndex={0} onClick={() => setEdit((e) => (e === t ? null : t))} onKeyDown={(e) => e.key === 'Enter' && setEdit((x) => (x === t ? null : t))}
-            title={`${g.map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')} · tap to change the score`}>{(([adj, ...rest]) => rest.length ? <><span className="cr-ts__adj"><span>{adj}&nbsp;</span></span><span className="cr-ts__noun"><span>{rest.join(' ')}</span></span></> : adj)(ts.name(t).split(' '))} <em>{score[t] || 0}</em></b>
+            title={`${g.map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')} · tap to change the score`}><Mascot name={ts.name(t)} color={ts.color(t)} className="cr-ts__masc" />{(([adj, ...rest]) => rest.length ? <><span className="cr-ts__adj"><span>{adj}&nbsp;</span></span><span className="cr-ts__noun"><span>{rest.join(' ')}</span></span></> : adj)(ts.name(t).split(' '))} <em>{score[t] || 0}</em></b>
           {edit === t && <button onClick={() => add(t, 1)} aria-label={`${ts.name(t)} plus one`}>+</button>}
         </span>
       ))}
