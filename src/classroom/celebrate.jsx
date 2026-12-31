@@ -54,6 +54,25 @@ export function useBurst() {
 }
 
 // a játékot záró örömképernyő: teams = [{ name, color, score, ids }], byId = { id: diák }
+// döntetlen: „It’s a tie!” – egy nyakkendő (tie) hull le és leng, a csíkjai a holtversenyes csapatok színei
+function Necktie({ colors }) {
+  const id = 'tie' + colors.join('').replace(/#/g, '')
+  const stripes = []
+  for (let k = 0; k < 9; k++) stripes.push(<rect key={k} x="-20" y={20 + k * 14} width="140" height="7" fill={colors[k % colors.length]} transform="rotate(-30 50 80)" />)
+  return (
+    <motion.div className="cr-cel__necktie" initial={{ y: -260, rotate: 0 }} animate={{ y: 0, rotate: [0, 14, -10, 6, -3, 0] }} transition={{ y: { type: 'spring', stiffness: 140, damping: 11 }, rotate: { duration: 2.2, delay: 0.4, ease: 'easeInOut' } }}>
+      <svg viewBox="0 0 100 160" aria-hidden>
+        <defs><clipPath id={id}><path d="M38 22 L62 22 L56 36 L70 128 L50 154 L30 128 L44 36 Z" /></clipPath></defs>
+        <path d="M30 4 L70 4 L64 22 L36 22 Z" fill={colors[0]} stroke="#241422" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M38 22 L62 22 L56 36 L70 128 L50 154 L30 128 L44 36 Z" fill="#fff" />
+        <g clipPath={`url(#${id})`}>{stripes}</g>
+        <path d="M38 22 L62 22 L56 36 L70 128 L50 154 L30 128 L44 36 Z" fill="none" stroke="#241422" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M44 36 L56 36" stroke="#241422" strokeWidth="2.5" />
+      </svg>
+    </motion.div>
+  )
+}
+
 export function Finale({ title, teams, byId, nameOf = (s) => s.first, onGive, given, onBack, onNew, onClose }) {
   const sorted = [...teams].sort((a, b) => b.score - a.score)
   const top = sorted[0]?.score || 0
@@ -70,13 +89,16 @@ export function Finale({ title, teams, byId, nameOf = (s) => s.first, onGive, gi
         <p className="cr-cel__kick">{title}</p>
         {win.length ? (
           <>
-            <motion.div className="cr-cel__trophy" initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 12 }}>
-              <Art name="trophy" className="cr-art" />
-            </motion.div>
+            {win.length > 1 ? <Necktie colors={win.map((t) => t.color)} /> : (
+              <motion.div className="cr-cel__trophy" initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 12 }}>
+                <Art name="trophy" className="cr-art" />
+              </motion.div>
+            )}
             <motion.h2 initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}>
-              {win.length > 1 ? 'It’s a tie! ' : 'Congratulations, '}{win.map((t) => <span key={t.name} style={{ '--tc': t.color }}>{t.name}</span>).reduce((a, x, i) => (i ? [...a, ' & ', x] : [x]), [])}!
+              {win.length > 1 ? <span className="cr-cel__tie">It’s a <em>tie</em>!</span> : 'Congratulations, '}{win.length > 1 && <br />}{win.map((t) => <span key={t.name} style={{ '--tc': t.color }}>{t.name}</span>).reduce((a, x, i) => (i ? [...a, ' & ', x] : [x]), [])}!
             </motion.h2>
-            <div className="cr-cel__winners">
+            {win.length > 1 && <motion.p className="cr-cel__tiesub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>Tied on {top} point{top === 1 ? '' : 's'} – everybody in {win.length === 2 ? 'both teams' : 'these teams'} gets +½.</motion.p>}
+            <div className={`cr-cel__winners${win.length > 1 ? ' is-tied' : ''}`}>
               {win.map((t) => (
                 <div key={t.name} className="cr-cel__team is-win" style={{ '--tc': t.color }}>
                   <b>{t.score}</b>

@@ -48,3 +48,9 @@
   .cr-cel__pilestage { transform: scale(0.9); }
   .cr-cel__pileword { top: 18vh; font-size: 2rem; }
 }
+
+/* döntetlen: nyakkendő */
+.cr-cel__necktie { width: clamp(80px, 11vw, 140px); margin: 0 auto 0.4rem; transform-origin: 50% 0; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.25)); }
+.cr-cel__necktie svg { width: 100%; height: auto; display: block; }
+.cr-cel__tie em { font-style: normal; display: inline-block; background: #FFD25A; color: #241422; border-radius: 0.3em; padding: 0 0.2em; transform: rotate(-4deg); }
+.cr-cel__tiesub { margin: 0.2rem 0 0.8rem; font-weight: 700; opacity: 0.85; }
