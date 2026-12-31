@@ -5,10 +5,10 @@ import { Art } from './art.jsx'
 import Avatar from './Avatar.jsx'
 import { useGameData } from './teamgame.jsx'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
-import { TeamScore, TeamsSetup, TurnBadge, useCurrentUnit, useLessonTeams, useTeamScore, useUsed } from './teamscore.jsx'
+import { GameStart, Judge, TEAMS, TeamScore, PhaseClock, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, useUsed, wordHints } from './teamscore.jsx'
 import { Finale, useBurst } from './celebrate.jsx'
 import { useKept, useOnChange } from './gamesave.jsx'
-import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
+import { isAbsent, projName, sortStudents } from './model.js'
 import './textgames.css'
 import './gamesetup.css'
 
@@ -140,8 +140,9 @@ export function Clock({ left, total, size = 'md' }) {
   )
 }
 
+// a játék unitjai: bármelyik unitok együtt (alapból a mostani)
 function useUnit(doc, day) {
-  return useKept('unit', useCurrentUnit(doc, day))
+  return useUnits(useCurrentUnit(doc, day))
 }
 export function Chips({ label, items, on, set, wide, how }) {
   return (
@@ -215,24 +216,28 @@ function GappedText({ doc, day, onClose, onWin }) {
   const [hints, setHints] = useKept('hints', false)
   const [bank, setBank] = useKept('bank', [])
   const [burst, fire] = useBurst()
+  const ts = useTeamScore(doc, day, { forms: ['class', 'teams', 'pairs', 'alone'], steal: true, convince: true })
   const start = () => {
     const t = texts[sel]; const g = makeGaps(t.text, data.words, n)
-    setGame({ t, ...g }); setBank(shuffle(g.answers)); setShown(0); setHints(false); markUsed(t)
+    setGame({ t, ...g }); setBank(shuffle(g.answers)); setShown(0); setHints(false); markUsed(t); ts.start()
   }
+  // csapatoknál résenként: a soron lévő csapat mondja a szót, a tanár dönt (rossznál lophat a következő), aztán felfedjük
+  useEffect(() => { if (ts.on && ts.q.done && game && shown < game.answers.length) setShown((k) => k + 1) }, [ts.q.done]) // eslint-disable-line react-hooks/exhaustive-deps
   const next = () => {
     if (!game || shown >= game.answers.length) return
     const k = shown + 1; setShown(k)
     if (k === game.answers.length) fire('yes', 'All done!')
   }
-  useSpace(next, !!game)
+  useSpace(next, !!game && !ts.on)
   if (!game) {
     return (
       <FullScreen color="#24557F" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="reading" title="Gapped text" lead="A short text with missing words. Teams fill in the gaps – then we check them one by one." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
           <Chips label="Gaps" items={[[5, '5'], [8, '8'], [10, '10']]} on={n} set={setN} />
+          <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!texts.length} onClick={start}>{data ? 'Start' : 'Loading…'}</button>
         </div>
       </FullScreen>
@@ -261,14 +266,19 @@ function GappedText({ doc, day, onClose, onWin }) {
             )))}
         </div>
         <div className="cr-cm__btns">
-          {!all && <button className="cr-cm__go" onClick={next}>Show answer {shown + 1} <Kbd /></button>}
-          {!all && <button className="cr-tx__soft" onClick={() => { setShown(game.answers.length); fire('yes', 'All answers') }}>Show all answers</button>}
+          {ts.on && !all && !ts.q.done && <><TurnBadge ts={ts} /><span className="cr-cm__ask">Gap {shown + 1}?</span></>}
+          {ts.on && !all && !ts.q.done && <Judge ts={ts} shown={false} onShow={() => {}} showLabel={`Show answer ${shown + 1}`} hints={wordHints(game.parts.find((p) => p.gap === shown)?.w, game.parts.find((p) => p.gap === shown)?.hu)} hintKey={shown} />}
+          {ts.on && ts.q.done && ts.canConvince && <Judge ts={ts} shown />}
+          {ts.on && ts.q.done && !all && <button className="cr-cm__go" onClick={() => ts.next(ts.turn + 1)}>Gap {shown + 1}{nextLabel(ts, ts.turn + 1)}</button>}
+          {ts.on && all && <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button>}
+          {!ts.on && !all && <button className="cr-cm__go" onClick={next}>Show answer {shown + 1} <Kbd /></button>}
+          {!ts.on && !all && <button className="cr-tx__soft" onClick={() => { setShown(game.answers.length); fire('yes', 'All answers') }}>Show all answers</button>}
           <button className="cr-tx__soft" onClick={() => setHints((h) => !h)}>{hints ? 'Hide hints' : 'Show hints'}</button>
           {all && <button className="cr-cm__go" onClick={start}>↻ New gaps</button>}
           <button className="cr-cm__ghost" onClick={() => setGame(null)}>Settings</button>
         </div>
       </div>
-      <TeamScore doc={doc} day={day} game="Gapped text" onWin={onWin} />
+      <TeamScore ts={ts} turns doc={doc} day={day} game="Gapped text" onWin={onWin} />
       {burst}
     </FullScreen>
   )
@@ -279,7 +289,7 @@ function GappedText({ doc, day, onClose, onWin }) {
 function SentenceOrder({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data, texts, sel, setSel, used, markUsed] = useTexts(unit, 'order')
-  const ts = useTeamScore(doc, day)
+  const ts = useTeamScore(doc, day, { forms: ['class', 'teams', 'pairs', 'alone'], steal: true })
   const [game, setGame] = useKept('game', null) // { t, sents: [{ k, s }], mixed: [{ k, s, letter }] }
   const [built, setBuilt] = useKept('built', []) // a kirakott mondatok (k) sorban
   const [check, setCheck] = useKept('check', 0) // 0: rakják · 1: ellenőrizve · 2: a jó sorrend
@@ -290,30 +300,34 @@ function SentenceOrder({ doc, day, onClose, onWin }) {
     if (sents.length > 1) while (mixed.every((x, i) => x.k === i)) mixed = shuffle(sents)
     setGame({ t, sents, mixed: mixed.map((x, i) => ({ ...x, letter: String.fromCharCode(65 + i) })) }); setBuilt([]); setCheck(0); markUsed(t)
   }
-  const start = () => { begin(texts[sel]); ts.next(0, 2) }
+  const start = () => { begin(texts[sel]); ts.start() }
   const nextText = () => {
     const at = texts.findIndex((t) => textId(t) === textId(game.t))
     const order = [...texts.slice(at + 1), ...texts.slice(0, at)]
     const t = order.find((x) => !used[textId(x)]) || order[0] || game.t
-    begin(t); ts.pass()
+    begin(t); ts.next(ts.turn + 1)
   }
   const all = game && built.length === game.sents.length
   const good = all && built.every((k, i) => k === i)
   const doCheck = () => {
     if (!all) return
     setCheck(1)
-    if (good) { fire('yes', ts.on ? `+1 ${['Team A', 'Team B'][ts.turn]}` : 'Perfect order!'); if (ts.on) ts.answer(true) }
-    else fire('oops', `${built.filter((k, i) => k === i).length} / ${built.length} in place`)
+    if (good) { if (ts.on) ts.answer(true); else fire('yes', 'Perfect order!') }
+    else if (ts.on) {
+      // rossz sorrend: a következő csapat lophat – a kártyák visszakerülnek, ők mondják a sorrendet
+      const closed = ts.judge(false)
+      if (!closed) { setBuilt([]); setCheck(0) } else setCheck(2)
+    } else fire('oops', `${built.filter((k, i) => k === i).length} / ${built.length} in place`)
   }
   useSpace(() => (check === 0 ? doCheck() : check === 1 && !good ? setCheck(2) : null), !!game)
   if (!game) {
     return (
       <FullScreen color="#2C4C70" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
-          <Head art="reading" title="Sentence order" lead="The sentences of a text are mixed up. The team says the order (e.g. C – A – D…), you click the cards in that order, then check. Right order = a point, then the other team gets a new text." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Head art="reading" title="Sentence order" lead="The sentences of a text are mixed up. The team says the order (e.g. C – A – D…), you click the cards in that order, then check. Right order = a point. Wrong order: the next team can steal. Then the next team gets a new text." />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
-          <TeamsSetup ts={ts} turns={false} />
+          <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!texts.length} onClick={start}>{data ? 'Start' : 'Loading…'}</button>
         </div>
         <TeamScore ts={ts} turns doc={doc} day={day} game="Sentence order" onWin={onWin} />
@@ -350,9 +364,9 @@ function SentenceOrder({ doc, day, onClose, onWin }) {
           {check === 0 && <button className="cr-cm__go" disabled={!all} onClick={doCheck}>{all ? 'Check' : `${built.length} / ${game.sents.length} placed`} {all && <Kbd />}</button>}
           {check === 0 && built.length > 0 && <button className="cr-tx__soft" onClick={() => setBuilt([])}>Clear</button>}
           {check === 1 && !good && <button className="cr-cm__go" onClick={() => setCheck(2)}>Show the right order <Kbd /></button>}
-          {check === 1 && !good && <button className="cr-tx__soft" onClick={() => { setCheck(0) }}>Try again</button>}
+          {check === 1 && !good && !ts.on && <button className="cr-tx__soft" onClick={() => { setCheck(0) }}>Try again</button>}
           {check > 0 && (good || check === 2) && <p className="cr-tx__key">{game.sents.map((x) => byK[x.k].letter).join(' – ')}</p>}
-          {check > 0 && (good || check === 2) && <button className={good || check === 2 ? 'cr-cm__go' : 'cr-tx__soft'} onClick={nextText}>Next text{ts.on ? ` · ${['Team A', 'Team B'][1 - ts.turn]}` : ''} →</button>}
+          {check > 0 && (good || check === 2) && <button className={good || check === 2 ? 'cr-cm__go' : 'cr-tx__soft'} onClick={nextText}>Next text{nextLabel(ts, ts.turn + 1)} →</button>}
           <button className="cr-cm__ghost" onClick={() => setGame(null)}>Settings</button>
         </div>
       </div>
@@ -372,6 +386,7 @@ function Dictogloss({ doc, day, onClose, onWin }) {
   const [talking, setTalking] = useState(false)
   const [keys, setKeys] = useKept('keys', false)
   const [open, setOpen] = useKept('open', false)
+  const ts = useTeamScore(doc, day, { forms: ['groups', 'pairs', 'alone'] })
   useEffect(() => () => synth?.cancel(), [])
   const read = () => {
     if (!voice.on) { setReads((r) => r + 1); return }
@@ -384,15 +399,16 @@ function Dictogloss({ doc, day, onClose, onWin }) {
       <FullScreen color="#4E3A82" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="headphones" title="Dictogloss" lead="Listen twice. First just listen, then write key words. In groups, rebuild the text as well as you can." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
           <VoicePick v={voice} sample={texts[sel] ? sentencesOf(texts[sel].text)[0] : 'Hello! This is how I sound when I read the text.'} />
-          <button className="cr-cm__go" disabled={!texts.length} onClick={() => { setT(texts[sel]); setReads(0); setKeys(false); setOpen(false); markUsed(texts[sel]) }}>{data ? 'Start' : 'Loading…'}</button>
+          <GameStart ts={ts} doc={doc} />
+          <button className="cr-cm__go" disabled={!texts.length} onClick={() => { ts.start(); setT(texts[sel]); setReads(0); setKeys(false); setOpen(false); markUsed(texts[sel]) }}>{data ? 'Start' : 'Loading…'}</button>
         </div>
       </FullScreen>
     )
   }
-  const steps = ['Just listen – no pens!', 'Listen again – write key words.', 'In groups: rebuild the text.']
+  const steps = ['Just listen – no pens!', 'Listen again – write key words.', `${{ groups: 'In groups', pairs: 'In pairs', alone: 'On your own' }[ts.form]}: rebuild the text.`]
   const kw = vocabIn(t.text, data?.words || [])
   return (
     <FullScreen color="#4E3A82" onClose={onClose} className="cr-cm cr-tx">
@@ -408,6 +424,7 @@ function Dictogloss({ doc, day, onClose, onWin }) {
             <ol className="cr-tx__steps">{steps.map((s, k) => <li key={k} className={Math.min(reads, 2) === k ? 'is-now' : Math.min(reads, 2) > k ? 'is-done' : ''}>{s}</li>)}</ol>
           </>
         )}
+        {reads >= 2 && !talking && !open && <PhaseClock key={`dg-${t?.id || t?.title || ''}`} secs={300} label="Rebuild" />}
         {keys && !open && <div className="cr-tx__bank">{[...new Map(kw.map((h) => [h.w.toLowerCase(), h])).values()].map((h) => <span key={h.w}>{h.w}{h.hu && <small>{h.hu}</small>}</span>)}</div>}
         {open && (
           <motion.div className="cr-tx__paper" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
@@ -423,7 +440,6 @@ function Dictogloss({ doc, day, onClose, onWin }) {
           <button className="cr-cm__ghost" onClick={() => { synth?.cancel(); setTalking(false); setT(null) }}>Settings</button>
         </div>
       </div>
-      <TeamScore doc={doc} day={day} game="Dictogloss" onWin={onWin} />
     </FullScreen>
   )
 }
@@ -442,7 +458,7 @@ function scramble(sent) {
 function SentenceRace({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data] = useGameData(unit)
-  const ts = useTeamScore(doc, day)
+  const ts = useTeamScore(doc, day, { forms: ['class', 'teams'] })
   const bank = useMemo(() => data?.grammar || [], [data])
   const [count, setCount] = useKept('count', 10)
   const [deck, setDeck] = useKept('deck', null)
@@ -451,7 +467,7 @@ function SentenceRace({ doc, day, onClose, onWin }) {
   const [check, setCheck] = useKept('check', 0) // 0: rakják · 1: ellenőrizve · 2: megoldás
   const [scored, setScored] = useKept('scored', null)
   const [burst, fire] = useBurst()
-  const start = () => { setDeck(shuffle(bank).slice(0, count).map((g) => ({ g, ...scramble(g.ok) }))); setI(0); setBuilt([]); setCheck(0); setScored(null) }
+  const start = () => { setDeck(shuffle(bank).slice(0, count).map((g) => ({ g, ...scramble(g.ok) }))); setI(0); setBuilt([]); setCheck(0); setScored(null); ts.start() }
   const cur = deck?.[i]
   const all = cur && built.length === cur.toks.length
   const norm = (x) => x.real.toLowerCase()
@@ -470,9 +486,9 @@ function SentenceRace({ doc, day, onClose, onWin }) {
       <FullScreen color="#7E2E57" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="fastest" title="Sentence race" lead="The words of a sentence are mixed up. The first team to say it puts it together – click the words in their order, then check. Right sentence = a point!" />
-          <Chips label="Unit" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
           <Chips label="Sentences" items={[[5, '5'], [10, '10'], [15, '15']]} on={count} set={setCount} />
-          <TeamsSetup ts={ts} turns={false} />
+          <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!bank.length} onClick={start}>{data ? (bank.length ? 'Start' : 'No sentences for this unit') : 'Loading…'}</button>
         </div>
         <TeamScore ts={ts} doc={doc} day={day} game="Sentence race" onWin={onWin} />
@@ -485,7 +501,7 @@ function SentenceRace({ doc, day, onClose, onWin }) {
   return (
     <FullScreen color="#7E2E57" onClose={onClose} className="cr-cm cr-tx">
       <div className="cr-tx__play">
-        <div className="cr-cm__top"><span>Unit {unit} · {cur.g.pt}</span><span className="cr-cm__dots">{deck.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span></div>
+        <div className="cr-cm__top"><span>{unitLabel(unit)} · {cur.g.pt}</span><span className="cr-cm__dots">{deck.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span></div>
         <div className={`cr-tx__line${check === 2 || (check === 1 && good) ? ' is-shown' : ''}`} key={`l${i}`}>
           {line.map((k, pos) => (
             <motion.button key={k} layoutId={`sr-${i}-${k}`} transition={{ type: 'spring', stiffness: 320, damping: 26 }}
@@ -507,8 +523,9 @@ function SentenceRace({ doc, day, onClose, onWin }) {
           {check === 0 && built.length > 0 && <button className="cr-tx__soft" onClick={() => setBuilt([])}>Clear</button>}
           {check === 0 && <button className="cr-tx__soft" onClick={() => setCheck(2)}>Show answer</button>}
           {check === 1 && !good && <><button className="cr-tx__soft" onClick={() => setCheck(0)}>Try again</button><button className="cr-cm__go" onClick={() => setCheck(2)}>Show answer <Kbd /></button></>}
-          {ts.on && check === 1 && good && [0, 1].map((t) => (
-            <button key={t} className={scored === t ? 'cr-cm__go' : 'cr-tx__soft'} disabled={scored != null} onClick={() => { ts.add(t, 1); setScored(t) }}>+1 {['Team A', 'Team B'][t]}</button>
+          {ts.on && check === 1 && good && <span className="cr-cm__ask">Who was first?</span>}
+          {ts.on && check === 1 && good && ts.split.map((_, t) => (
+            <button key={t} className={`cr-tx__teamb${scored === t ? ' is-on' : ''}`} style={{ '--tc': ts.color(t) }} disabled={scored != null} onClick={() => { ts.add(t, 1); setScored(t) }}>+1 {ts.name(t)}</button>
           ))}
           {(check === 2 || (check === 1 && good)) && (i < deck.length - 1
             ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next sentence <Kbd /></button>
@@ -523,36 +540,11 @@ function SentenceRace({ doc, day, onClose, onWin }) {
 }
 
 // ───────────── csapatok (aukció, igetenisz) ─────────────
-const TEAM_COLORS = [['Team A', '#D2483E'], ['Team B', '#3D6FC4'], ['Team C', '#2E9A5B'], ['Team D', '#C98A12']]
-// két csapatnál az óra mentett csapatai (ha még nincs, a sorsolás el is mentődik az órához)
-function useTeams(doc, day, n) {
-  const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
-  const byId = useMemo(() => Object.fromEntries(present.map((s) => [s.id, s])), [present])
-  const lt = useLessonTeams(day)
-  // az óra legutóbbi beosztásából (bármilyen volt), különben sorsolás
-  const fresh = (k) => lt.fit(k, present.map((s) => s.id)) || makeGroupsByCount(present.map((s) => s.id), k)
-  const [split, setSplit] = useKept('split', () => fresh(n))
-  useEffect(() => { if (split.length !== n) setSplit(fresh(n)) }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
-  return {
-    byId, split, saved: !!lt.arr,
-    draw: () => { const x = makeGroupsByCount(present.map((s) => s.id), n); setSplit(x); lt.save(x) },
-    // a játék indulásakor ez lesz az óra legutóbbi beosztása
-    keep: () => lt.save(split),
-  }
-}
-function TeamsBox({ split, byId, doc, onShuffle, saved }) {
-  return (
-    <div className="cr-tx__teams">
-      {saved && <p className="cr-tx__kept">Last teams of this lesson</p>}
-      {split.map((ids, t) => (
-        <div key={t} style={{ '--tc': TEAM_COLORS[t][1] }}>
-          <b>{TEAM_COLORS[t][0]}</b>
-          <span>{ids.filter((id) => byId[id]).map((id) => <span key={id} title={projName(byId[id], doc.students)}><Avatar a={byId[id].avatar} /></span>)}</span>
-        </div>
-      ))}
-      <button className="cr-cm__ghost" onClick={onShuffle}>↻ Shuffle teams</button>
-    </div>
-  )
+const TEAM_COLORS = TEAMS
+// saját pontozású csapatjátékok (aukció, igetenisz): a közös csapatkezelő (2–6 csapat, az óra legutóbbi beosztásából)
+function useTeams(doc, day) {
+  const ts = useTeamScore(doc, day, { forms: ['teams'] })
+  return { ts, byId: ts.byId, split: ts.split || [], keep: ts.save }
 }
 function useFinale(doc, byId, split, game, onWin, onClose) {
   const [given, setGiven] = useState(false)
@@ -574,10 +566,9 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data] = useGameData(unit)
   const bank = useMemo(() => data?.grammar || [], [data])
-  const [nTeams, setNTeams] = useKept('nTeams', 2)
   const [count, setCount] = useKept('count', 8)
-  const teams = useTeams(doc, day, nTeams)
-  const { byId, split, draw } = teams
+  const teams = useTeams(doc, day)
+  const { byId, split } = teams
   const [deck, setDeck] = useKept('deck', null) // [{ g, wrong, buyer, price }]
   const [i, setI] = useKept('i', 0)
   const [team, setTeam] = useKept('team', null)
@@ -610,10 +601,9 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
       <FullScreen color="#6E4314" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="ticket" title="Sentence auction" lead="Every team has 100 points to spend. Buy the sentences you think are correct! The team with the most correct sentences wins." />
-          <Chips label="Unit" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
-          <Chips label="Teams" items={[[2, '2'], [3, '3'], [4, '4']]} on={nTeams} set={setNTeams} />
+          <Chips label="Units" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
           <Chips label="Sentences" items={[[6, '6'], [8, '8'], [10, '10']]} on={count} set={setCount} />
-          <TeamsBox split={split} byId={byId} doc={doc} onShuffle={draw} saved={teams.saved} />
+          <GameStart ts={teams.ts} doc={doc} />
           <button className="cr-cm__go" disabled={!bank.length} onClick={start}>{data ? 'Start the auction' : 'Loading…'}</button>
         </div>
       </FullScreen>
@@ -641,7 +631,7 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
               <li key={k} className={k < shown ? (d.wrong ? 'is-bad' : 'is-ok') : ''}>
                 <span className="mark">{k < shown ? (d.wrong ? '✗' : '✓') : k + 1}</span>
                 <span className="txt">{d.wrong ? d.g.bad : d.g.ok}{k < shown && d.wrong && <small>{d.g.ok}</small>}</span>
-                {d.buyer != null ? <span className="who" style={{ '--tc': TEAM_COLORS[d.buyer][1] }}>{TEAM_COLORS[d.buyer][0].replace('Team ', '')} · {d.price}</span> : <span className="who is-none">not sold</span>}
+                {d.buyer != null ? <span className="who" style={{ '--tc': TEAM_COLORS[d.buyer][1] }}>{TEAM_COLORS[d.buyer][0]} · {d.price}</span> : <span className="who is-none">not sold</span>}
               </li>
             ))}
           </ul>
@@ -682,64 +672,77 @@ function VerbTennis({ doc, day, onClose, onWin }) {
   const [data] = useGameData(1)
   const verbs = useMemo(() => data?.irregular || [], [data])
   const [secs, setSecs] = useKept('secs', 5)
-  const teams = useTeams(doc, day, 2)
-  const { byId, split, draw } = teams
+  const teams = useTeams(doc, day)
+  const { byId, split } = teams
+  const N = Math.max(2, split.length)
   const [deck, setDeck] = useKept('deck', null)
   const [i, setI] = useKept('i', 0)
   const [serve, setServe] = useKept('serve', 0)
   const [score, setScore] = useKept('score', [0, 0])
-  const [stage, setStage] = useKept('stage', 'ready') // ready | rally | point | end
+  const [stage, setStage] = useKept('stage', 'ready') // ready | rally | steal | point | end
+  const [hit, setHit] = useKept('hit', 0) // a labda most kinél van (adogató, aztán a lopó csapatok)
+  const [conv, setConv] = useKept('conv', null) // „You got me!”: a csapatválasztó nyitva / már kiosztva ('done')
   const [burst, fire] = useBurst()
   const finale = useFinale(doc, byId, split, 'Verb tennis', onWin, onClose)
   const point = (t, why) => {
-    setScore((s) => s.map((v, k) => (k === t ? v + 1 : v)))
+    setScore((s) => { const x = [...s]; while (x.length < N) x.push(0); x[t] += 1; return x })
     setStage('point')
-    fire(t === serve ? 'yes' : 'oops', why || `Point ${TEAM_COLORS[t][0]}!`)
+    fire('yes', why || `Point ${TEAM_COLORS[t][0]}!`)
   }
-  const clock = useCountdown(secs, () => point(1 - serve, 'Time!'))
-  const go = () => { setStage('rally'); clock.restart() }
-  const next = () => { setI((k) => (k + 1) % deck.length); setServe((s) => 1 - s); setStage('ready'); clock.reset() }
+  // kihagyta / lejárt az idő: a következő csapat lophat; ha körbeért, senki nem kap pontot
+  const miss = () => {
+    const t = (hit + 1) % N
+    if (t === serve) { setStage('point'); fire('oops', 'Nobody got it!'); return }
+    setHit(t); setStage('steal'); fire('oops', `${TEAM_COLORS[t][0]} can steal!`); clock.restart()
+  }
+  const clock = useCountdown(secs, () => miss('Time!'))
+  const go = () => { setHit(serve); setStage('rally'); clock.restart() }
+  const next = () => { setI((k) => (k + 1) % deck.length); setServe((s) => (s + 1) % N); setStage('ready'); setConv(null); clock.reset() }
   useSpace(() => (stage === 'ready' ? go() : stage === 'point' ? next() : null), !!deck && stage !== 'end')
   if (!deck) {
     return (
       <FullScreen color="#1C6848" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
-          <Head art="fastest" title="Verb tennis" lead="A verb comes up. The serving team says the past simple and the past participle before the time runs out. Miss it – the point goes to the other team!" />
+          <Head art="fastest" title="Verb tennis" lead="A verb comes up. The serving team says the past simple and the past participle before the time runs out. Miss it – the next team can steal the point!" />
           <Chips label="Seconds" items={[[3, '3'], [5, '5'], [8, '8'], [10, '10']]} on={secs} set={setSecs} />
-          <TeamsBox split={split} byId={byId} doc={doc} onShuffle={draw} saved={teams.saved} />
-          <button className="cr-cm__go" disabled={!verbs.length} onClick={() => { setDeck(shuffle(verbs)); setI(0); setServe(0); setScore([0, 0]); setStage('ready'); teams.keep() }}>{data ? 'Play!' : 'Loading…'}</button>
+          <GameStart ts={teams.ts} doc={doc} />
+          <button className="cr-cm__go" disabled={!verbs.length} onClick={() => { setDeck(shuffle(verbs)); setI(0); setServe(0); setScore(split.map(() => 0)); setStage('ready'); teams.keep() }}>{data ? 'Play!' : 'Loading…'}</button>
         </div>
       </FullScreen>
     )
   }
-  if (stage === 'end') return finale(score, { onBack: () => setStage('ready'), onNew: () => setDeck(null) })
+  if (stage === 'end') return finale(split.map((_, t) => score[t] || 0), { onBack: () => setStage('ready'), onNew: () => setDeck(null) })
   const v = deck[i]
   return (
     <FullScreen color="#1C6848" onClose={onClose} className="cr-cm cr-tx">
       <div className="cr-tx__play">
-        <div className="cr-tx__court">
-          {[0, 1].map((t) => (
-            <div key={t} className={serve === t ? 'is-serve' : ''} style={{ '--tc': TEAM_COLORS[t][1] }}>
-              <b>{TEAM_COLORS[t][0]}</b><em>{score[t]}</em>
-              {serve === t && <motion.span className="ball" layoutId="ball" transition={{ type: 'spring', stiffness: 200, damping: 14 }} />}
+        <div className="cr-tx__court" style={{ '--n': N }}>
+          {split.map((_, t) => (
+            <div key={t} className={(stage === 'steal' ? hit : serve) === t ? 'is-serve' : ''} style={{ '--tc': TEAM_COLORS[t][1] }}>
+              <b>{TEAM_COLORS[t][0]}</b><em>{score[t] || 0}</em>
+              {(stage === 'steal' ? hit : serve) === t && <motion.span className="ball" layoutId="ball" transition={{ type: 'spring', stiffness: 200, damping: 14 }} />}
             </div>
           ))}
         </div>
         <AnimatePresence mode="wait">
-          <motion.div key={i} className="cr-tx__verb" initial={{ x: serve ? 120 : -120, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div key={i} className="cr-tx__verb" initial={{ x: serve % 2 ? 120 : -120, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ opacity: 0 }}>
             <b>{v.v}</b>
             {stage === 'point' && <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{v.ps} <span>·</span> {v.pp}</motion.p>}
           </motion.div>
         </AnimatePresence>
-        {stage === 'rally' && <Clock left={clock.left} total={secs} />}
+        {(stage === 'rally' || stage === 'steal') && <Clock left={clock.left} total={secs} />}
+        {stage === 'steal' && <p className="cr-ts__turn is-steal" style={{ '--tc': TEAM_COLORS[hit][1] }}>{TEAM_COLORS[hit][0]} – steal it!</p>}
         <div className="cr-cm__btns">
           {stage === 'ready' && <button className="cr-cm__go" onClick={go}>Serve · {TEAM_COLORS[serve][0]} <Kbd /></button>}
-          {stage === 'rally' && <><button className="cr-cm__go" onClick={() => { clock.pause(); point(serve, 'Ace!') }}>✓ Right</button><button className="cr-tx__soft" onClick={() => { clock.pause(); point(1 - serve, 'Out!') }}>✗ Out</button></>}
-          {stage === 'point' && <button className="cr-cm__go" data-swipe-next onClick={next}>Next verb <Kbd /></button>}
+          {(stage === 'rally' || stage === 'steal') && <><button className="cr-cm__go" onClick={() => { clock.pause(); point(hit, stage === 'rally' ? 'Ace!' : `Stolen! +1 ${TEAM_COLORS[hit][0]}`) }}>✓ Right</button><button className="cr-tx__soft" onClick={() => { clock.pause(); miss('Out!') }}>✗ Out</button></>}
+          {stage === 'point' && <button className="cr-cm__go" data-swipe-next onClick={next}>Next verb · {TEAM_COLORS[(serve + 1) % N][0]} serves <Kbd /></button>}
+          {stage === 'point' && conv !== 'done' && (conv === 'open'
+            ? <span className="cr-ts__convpick is-inline">{split.map((_, t) => <button key={t} style={{ '--tc': TEAM_COLORS[t][1] }} onClick={() => { setConv('done'); setScore((s) => { const x = [...s]; while (x.length < N) x.push(0); x[t] += 1; return x }); teams.ts.pileOn(t, `Fair point! +1 ${TEAM_COLORS[t][0]}`) }}>{TEAM_COLORS[t][0]}</button>)}</span>
+            : <button className="cr-ts__conv" onClick={() => setConv('open')} title="Another form is fine too (learnt / learned)">You got me! +1 🙈</button>)}
           <button className="cr-cm__ghost" onClick={() => { clock.pause(); setStage('end') }}>Finish</button>
         </div>
       </div>
-      {burst}
+      {burst}{teams.ts.burst}
     </FullScreen>
   )
 }
@@ -758,7 +761,7 @@ function StressPatterns({ doc, day, onClose, onWin }) {
   const [i, setI] = useKept('i', 0)
   const [shown, setShown] = useKept('shown', false)
   const [picked, setPicked] = useKept('picked', null) // a csapat választott mintája
-  const ts = useTeamScore(doc, day)
+  const ts = useTeamScore(doc, day, { forms: ['class', 'teams'], steal: true })
   const [burst, fire] = useBurst()
   const pool = words.filter((w) => syl.includes(w.s.length))
   const start = () => {
@@ -766,21 +769,23 @@ function StressPatterns({ doc, day, onClose, onWin }) {
     const by = {}; shuffle(pool).forEach((w) => { (by[w.s] = by[w.s] || []).push(w) })
     const out = []; const keys = Object.keys(by)
     while (out.length < Math.min(count, pool.length)) for (const k of keys) { const w = by[k].shift(); if (w && out.length < count) out.push(w) }
-    setDeck(shuffle(out)); setI(0); setShown(false); setPicked(null); ts.next(0, out.length)
+    setDeck(shuffle(out)); setI(0); setShown(false); setPicked(null); ts.start()
   }
   const dots = (p) => p.replace(/O/g, '●').replace(/o/g, '○')
   // a csapat választása: jó → pont, rossz → a szó a helyes oszlopba ugrik
+  // csapatoknál rossz minta → a következő csapat lophat (a rossz oszlop pirosan marad)
   const choose = (p) => {
     if (!deck || shown) return
     const ok = p === deck[i].s
-    setPicked(p); setShown(true)
-    if (ts.on) ts.answer(ok)
-    fire(ok ? 'yes' : 'oops', ok ? (ts.on ? `+1 ${['Team A', 'Team B'][ts.turn]}` : dots(p)) : `It’s ${dots(deck[i].s)}`)
+    setPicked(p)
+    if (ts.on) { if (ok) { ts.answer(true); setShown(true) } else if (ts.judge(false)) setShown(true); return }
+    setShown(true)
+    fire(ok ? 'yes' : 'oops', ok ? dots(p) : `It’s ${dots(deck[i].s)}`)
   }
   const step = () => {
     if (!deck) return
-    if (!shown) { setShown(true); fire('yes', dots(deck[i].s)); return }
-    if (i < deck.length - 1) { setI(i + 1); setShown(false); setPicked(null); ts.next(i + 1, deck.length) }
+    if (!shown) { setShown(true); ts.reveal(); fire('yes', dots(deck[i].s)); return }
+    if (i < deck.length - 1) { setI(i + 1); setShown(false); setPicked(null); ts.next(i + 1) }
   }
   useSpace(step, !!deck)
   if (!deck) {
@@ -788,12 +793,12 @@ function StressPatterns({ doc, day, onClose, onWin }) {
       <FullScreen color="#6E2A62" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="pronunciation" title="Stress patterns" lead="Say the word. Where is the stress? Show the pattern with your fingers or on the board – then the word jumps into its box." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           <Chips label="Syllables" items={[[2, '2 syllables'], [3, '3 syllables']]} on={syl} set={(v) => setSyl((s) => (s.includes(v) ? (s.length > 1 ? s.filter((x) => x !== v) : s) : [...s, v]))} />
           <Chips label="How many" items={[[8, '8'], [12, '12'], [16, '16'], [20, '20']]} on={count} set={setCount} />
           <VoicePick v={voice} sample="canteen, pottery, computer" />
-          <TeamsSetup ts={ts} n={Math.min(count, pool.length)} />
+          <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!pool.length} onClick={start}>{data ? (pool.length ? `Start · ${Math.min(count, pool.length)} words` : 'No words with stress marks') : 'Loading…'}</button>
         </div>
         <TeamScore ts={ts} turns doc={doc} day={day} game="Stress patterns" onWin={onWin} />
@@ -816,7 +821,7 @@ function StressPatterns({ doc, day, onClose, onWin }) {
         )}
         <div className="cr-tx__cols" style={{ '--n': pats.length }}>
           {pats.map((p) => (
-            <div key={p} className={shown && picked === p ? (p === cur.s ? 'is-ok' : 'is-bad') : ''}>
+            <div key={p} className={picked === p ? (p === cur.s ? 'is-ok' : 'is-bad') : ''}>
               <button className="cr-tx__pat" onClick={() => choose(p)} disabled={shown} aria-label={`Pattern ${dots(p)}`}><Dots p={p} /></button>
               <ul>{done.map((w, k) => (w.s === p ? <motion.li key={k} layoutId={`st-${k}`} transition={{ type: 'spring', stiffness: 260, damping: 22 }}>{w.w}<small>{w.hu}</small></motion.li> : null))}</ul>
             </div>
@@ -824,9 +829,9 @@ function StressPatterns({ doc, day, onClose, onWin }) {
         </div>
         <div className="cr-cm__btns">
           {!shown
-            ? <><span className="cr-tx__tip">{ts.on ? `${['Team A', 'Team B'][ts.turn]}: click the pattern they say` : 'Click the pattern the class says'}</span><button className="cr-tx__soft" onClick={step}>Show answer</button></>
+            ? <><span className="cr-tx__tip">{ts.on ? `${ts.name(ts.who)}: click the pattern they say` : 'Click the pattern the class says'}</span><button className="cr-tx__soft" onClick={step}>Show answer</button></>
             : i < deck.length - 1
-              ? <button className="cr-cm__go" data-swipe-next onClick={step}>Next word{ts.on ? ` · ${['Team A', 'Team B'][ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0]}` : ''} <Kbd /></button>
+              ? <button className="cr-cm__go" data-swipe-next onClick={step}>Next word{ts.on ? ` · ${ts.name(ts.turnFor(i + 1))}` : ''} <Kbd /></button>
               : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={start}>↻ New words</button>}
           <button className="cr-cm__ghost" onClick={() => setDeck(null)}>Settings</button>
         </div>
@@ -858,9 +863,9 @@ const TENSE_KIND = ['past', 'past', 'perfect', 'future', 'cond', 'cond', 'past']
 const STORY_LABELS = ['Linkers', 'Sequencing', 'Time', 'Adding', 'Contrast']
 function pickLinkers(data, unit, tense) {
   const kind = CHAIN_LINKERS[TENSE_KIND[tense]] || CHAIN_LINKERS.past
-  const book = (data?.writing || []).filter((g) => g.unit <= Math.max(1, unit)).flatMap((g) => g.linkers.filter((l) => STORY_LABELS.includes(l.label)).flatMap((l) => l.items))
+  const book = (data?.writing || []).filter((g) => g.unit <= Math.max(1, ...unit)).flatMap((g) => g.linkers.filter((l) => STORY_LABELS.includes(l.label)).flatMap((l) => l.items))
   const base = kind === CHAIN_LINKERS.past || kind === CHAIN_LINKERS.future ? [...kind.base, ...book] : [...kind.base, ...book.filter((x) => /however|although|also|what’s more|because|so\b/i.test(x))]
-  const nUp = unit >= 3 ? 2 : 1
+  const nUp = Math.max(...unit) >= 3 ? 2 : 1
   const up = shuffle(kind.up).slice(0, nUp).map((w) => ({ w, up: true }))
   const plain = shuffle([...new Set(base)].filter((x) => !up.some((u) => u.w.toLowerCase() === x.toLowerCase()))).slice(0, 3 - nUp).map((w) => ({ w, up: false }))
   return shuffle([...plain, ...up])
@@ -882,10 +887,18 @@ function ChainStory({ doc, day, onClose, onWin }) {
   const [spoke, setSpoke] = useKept('spoke', [])
   const [who, setWho] = useKept('who', null)
   const [burst, fire] = useBurst()
+  // csapatoknál a csapatok sorban jönnek, a beszélő a soron lévő csapatból; minden felhasznált szó / kötőszó +1 a csapatnak
+  const ts = useTeamScore(doc, day, { forms: ['class', 'teams'], convince: true })
   const clock = useCountdown(secs, () => { play('alarm'); fire('oops', 'Time’s up!') })
   const nextSpeaker = () => {
-    let pool = present.filter((s) => !spoke.includes(s.id))
-    if (!pool.length) { pool = present; setSpoke([]) }
+    let from = present
+    if (ts.on) {
+      const t = who ? (ts.turn + 1) % ts.n : 0
+      ts.setTurn(t)
+      from = present.filter((s) => ts.split[t]?.includes(s.id))
+    }
+    let pool = from.filter((s) => !spoke.includes(s.id))
+    if (!pool.length) { pool = from; setSpoke((x) => x.filter((id) => !from.some((s) => s.id === id))) }
     const s = pool[Math.floor(Math.random() * pool.length)]
     if (s) { setWho(s); setSpoke((x) => [...x, s.id]); play('pick') }
     clock.restart()
@@ -896,11 +909,12 @@ function ChainStory({ doc, day, onClose, onWin }) {
       <FullScreen color="#9A4426" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="speaking" title="Chain story" lead="One story, one sentence each. Keep the tense and try to use the words and the linkers – the next speaker continues the story!" />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           <Chips label="Tense" wide items={TENSES.map(([t], k) => [k, t])} on={tense} set={setTense} />
           <Chips label="Seconds" items={[[20, '20'], [30, '30'], [45, '45'], [60, '60']]} on={secs} set={setSecs} />
-          <button className="cr-cm__go" disabled={!data} onClick={() => { setWords(pickWords(data.words, 5)); setUsed([]); setLinks(pickLinkers(data, unit, tense)); setUsedL([]); setSpoke([]); setWho(null); setOn(true); clock.reset() }}>{data ? 'Start the story' : 'Loading…'}</button>
+          <GameStart ts={ts} doc={doc} />
+          <button className="cr-cm__go" disabled={!data} onClick={() => { ts.start(); setWords(pickWords(data.words, 5)); setUsed([]); setLinks(pickLinkers(data, unit, tense)); setUsedL([]); setSpoke([]); setWho(null); setOn(true); clock.reset() }}>{data ? 'Start the story' : 'Loading…'}</button>
         </div>
       </FullScreen>
     )
@@ -914,7 +928,7 @@ function ChainStory({ doc, day, onClose, onWin }) {
           <span className="cr-cm__lbl">Try to use</span>
           {words.map((w, k) => (
             <motion.button key={w.w} className={used.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={used.includes(k) ? { scale: [1, 1.18, 1], opacity: 1 } : { scale: 1, opacity: 1 }} transition={{ delay: k * 0.06 }}
-              onClick={() => { const was = used.includes(k); setUsed((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) play('pick') }}>
+              onClick={() => { const was = used.includes(k); setUsed((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) { if (ts.on && who) ts.add(ts.turn, 1); else play('pick') } }}>
               {w.w}<LvTag w={w} />{hu && <small>{w.hu}</small>}
             </motion.button>
           ))}
@@ -924,7 +938,7 @@ function ChainStory({ doc, day, onClose, onWin }) {
             <span className="cr-cm__lbl">Linkers</span>
             {links.map((l, k) => (
               <motion.button key={l.w} className={usedL.includes(k) ? 'is-used' : ''} initial={{ scale: 0.6, opacity: 0 }} animate={usedL.includes(k) ? { scale: [1, 1.18, 1], opacity: 1 } : { scale: 1, opacity: 1 }} transition={{ delay: 0.3 + k * 0.06 }}
-                onClick={() => { const was = usedL.includes(k); setUsedL((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) play('pick') }}>
+                onClick={() => { const was = usedL.includes(k); setUsedL((u) => (was ? u.filter((x) => x !== k) : [...u, k])); if (!was) { if (ts.on && who) ts.add(ts.turn, 1); else play('pick') } }}>
                 {l.up && <em>level up</em>}{l.w}{hu && linkerHu(data, l.w) && <small>{linkerHu(data, l.w)}</small>}
               </motion.button>
             ))}
@@ -933,7 +947,7 @@ function ChainStory({ doc, day, onClose, onWin }) {
         <div className="cr-tx__turn">
           <AnimatePresence mode="wait">
             {who
-              ? <motion.span key={who.id} className="cr-tx__who" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }}><Avatar a={who.avatar} /><b>{projName(who, doc.students)}</b></motion.span>
+              ? <motion.span key={who.id} className="cr-tx__who" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }}><Avatar a={who.avatar} /><b>{projName(who, doc.students)}</b>{ts.on && <em className="cr-tx__whoteam" style={{ '--tc': ts.color(ts.turn) }}>{ts.name(ts.turn)}</em>}</motion.span>
               : <span className="cr-tx__who is-empty">Who starts?</span>}
           </AnimatePresence>
           <Clock left={clock.left} total={secs} size="lg" />
@@ -946,7 +960,7 @@ function ChainStory({ doc, day, onClose, onWin }) {
           <button className="cr-cm__ghost" onClick={() => { clock.pause(); setOn(false) }}>Settings</button>
         </div>
       </div>
-      <TeamScore doc={doc} day={day} game="Chain story" onWin={onWin} />
+      <TeamScore ts={ts} turns doc={doc} day={day} game="Chain story" onWin={onWin} />
       {burst}
     </FullScreen>
   )
@@ -962,6 +976,7 @@ function ThreeMinuteStory({ doc, day, onClose }) {
   const [lesson, setLesson] = useKept('lesson', 'all')
   useOnChange(unit, () => setLesson('all'))
   const [words, setWords] = useKept('words', null)
+  const ts = useTeamScore(doc, day, { forms: ['pairs', 'groups', 'alone'] })
   const [hu, setHu] = useKept('hu', false) // magyar jelentések: alapból kikapcsolva
   const [burst, fire] = useBurst()
   const clock = useCountdown(180, () => { play('alarm'); fire('yes', 'Pens down!') })
@@ -970,11 +985,12 @@ function ThreeMinuteStory({ doc, day, onClose }) {
     return (
       <FullScreen color="#2C6A3E" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
-          <Head art="writing" title="3-minute story" lead="Three words, three minutes. Write a short story in pairs on paper – use all three words!" />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Head art="writing" title="3-minute story" lead="Three words, three minutes. Write a short story on paper – use all three words!" />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           {lessons.length > 0 && <Chips label="Lesson" wide items={[['all', 'All'], ...lessons.map((l) => [l, l]), ...sets.map((x) => [x, `★ ${x}`])]} on={lesson} set={setLesson} />}
-          <button className="cr-cm__go" disabled={!data} onClick={() => { draw(); clock.reset() }}>{data ? 'Give us three words!' : 'Loading…'}</button>
+          <GameStart ts={ts} doc={doc} />
+          <button className="cr-cm__go" disabled={!data} onClick={() => { ts.start(); draw(); clock.reset() }}>{data ? 'Give us three words!' : 'Loading…'}</button>
         </div>
       </FullScreen>
     )
@@ -1047,7 +1063,7 @@ function SoundCode({ doc, day, onClose, onWin }) {
   const [said, setSaid] = useKept('said', null) // Which one did you hear?: 'a' | 'b'
   const [chose, setChose] = useKept('chose', null) // a csapat válasza (Pick: index, Hear: 'a' | 'b')
   const [judged, setJudged] = useKept('judged', null) // Decode / gépi hang nélkül: a tanár ítélete
-  const ts = useTeamScore(doc, day)
+  const ts = useTeamScore(doc, day, { forms: ['class', 'teams'] })
   const [burst, fire] = useBurst()
   const lvl = levels.find((x) => x.lv === lv)
   const hearPool = pairs.filter((x) => x.lv <= lv)
@@ -1062,9 +1078,9 @@ function SoundCode({ doc, day, onClose, onWin }) {
       d = levelDeck(all, lv, count)
       if (mode === 'pick') d = d.map((w) => ({ ...w, opts: shuffle([{ ipa: w.ipa, ok: true }, ...w.x.filter(Boolean).map((ipa) => ({ ipa, ok: false }))]) }))
     }
-    setDeck(d); setI(0); setShown(false); setSaid(null); setChose(null); setJudged(null); ts.next(0, d.length)
+    setDeck(d); setI(0); setShown(false); setSaid(null); setChose(null); setJudged(null); ts.start()
   }
-  const T = (t = ts.turn) => ['Team A', 'Team B'][t]
+  const T = (t = ts.who) => ts.name(t)
   // a csapat válasza: jó → pont (+ ünneplés), rossz → a helyes megoldás
   const answer = (ok, label) => {
     if (ts.on) ts.answer(ok)
@@ -1119,7 +1135,7 @@ function SoundCode({ doc, day, onClose, onWin }) {
           <p className="cr-tx__none">{SC_MODES.find((m) => m[0] === mode)[2]}</p>
           {mode !== 'symbols' && <Chips label={mode === 'hear' ? 'Pairs' : 'Words'} items={[[8, '8'], [10, '10'], [16, '16'], [20, '20']]} on={count} set={setCount} />}
           {mode === 'hear' && <VoicePick v={voice} sample="ship, sheep" />}
-          {mode !== 'symbols' && <TeamsSetup ts={ts} n={mode === 'hear' ? Math.min(count, hearPool.length) : count} />}
+          {mode !== 'symbols' && <GameStart ts={ts} doc={doc} />}
           <button className="cr-cm__go" disabled={!data || (mode === 'hear' && !hearPool.length)} onClick={start}>
             {!data ? 'Loading…' : mode === 'hear' && !hearPool.length ? 'Pairs start at level 2' : 'Start'}
           </button>
@@ -1185,7 +1201,7 @@ function SoundCode({ doc, day, onClose, onWin }) {
             {!shown && mode === 'pick' && <span className="cr-tx__tip">{ts.on ? `${T()}: click their answer` : 'Click the answer'}</span>}
             {!shown ? <button className={mode === 'pick' ? 'cr-tx__soft' : 'cr-cm__go'} onClick={reveal}>Reveal <Kbd /></button>
               : mode === 'decode' && ts.on && judged == null ? <><button className="cr-cm__go" onClick={() => judge(true)}>✓ {T()} got it</button><button className="cr-tx__soft" onClick={() => judge(false)}>✗ Missed</button></>
-                : !last ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next word{ts.on ? ` · ${T(ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0)}` : ''} <Kbd /></button>
+                : !last ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next word{ts.on ? ` · ${ts.name(ts.turnFor(i + 1))}` : ''} <Kbd /></button>
                   : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={start}>↻ New words</button>}
             {voice.on && shown && <button className="cr-tx__soft" onClick={() => speak(cur.w, { ...voice, rate: 0.75 })}>🔊 Say it</button>}
           </>}
@@ -1199,7 +1215,7 @@ function SoundCode({ doc, day, onClose, onWin }) {
               : !shown && (chose
                 ? <><span className="cr-sc__teach">{ts.on ? T() : 'They'} said {chose.toUpperCase()} –</span><button className="cr-cm__go" onClick={() => judge(true)}>✓ Right</button><button className="cr-tx__soft" onClick={() => judge(false)}>✗ Wrong</button></>
                 : <span className="cr-sc__teach">You say one – then click the team’s answer</span>)}
-            {shown && (!last ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next pair{ts.on ? ` · ${T(ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0)}` : ''} <Kbd /></button>
+            {shown && (!last ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next pair{ts.on ? ` · ${ts.name(ts.turnFor(i + 1))}` : ''} <Kbd /></button>
               : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={start}>↻ New pairs</button>)}
           </>}
           <button className="cr-cm__ghost" onClick={() => { synth?.cancel(); setDeck(null) }}>Settings</button>
@@ -1247,9 +1263,10 @@ const pickOne = (list, not = []) => { const pool = list.filter((x) => !not.inclu
 function WritingChallenge({ doc, day, onClose }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [src, setSrc] = useKept('src', 'both') // a kötelező szavak forrása
-  const [data] = useWordData(Math.max(1, unit), src)
+  const [data] = useWordData(unit.map((u) => Math.max(1, u)), src)
   const all = useMemo(() => data?.writing || [], [data])
   const rub = data?.rubric
+  const ts = useTeamScore(doc, day, { forms: ['alone', 'pairs', 'groups'] })
   const [level, setLevel] = useKept('level', 'Silver')
   const [only, setOnly] = useKept('only', false)
   const [genre, setGenre] = useKept('genre', 'random') // a műfaj egysége (unit), vagy random
@@ -1262,8 +1279,8 @@ function WritingChallenge({ doc, day, onClose }) {
   const toggleHu = () => setHu((v) => { localStorage.setItem('cr-wc-hu2', v ? 'off' : 'on'); return !v })
   const huOf = (x) => linkerHu(data, x)
   const [burst, fire] = useBurst()
-  const N = Math.max(1, unit)
-  const open = all.filter((g) => (only ? g.unit === N : g.unit <= N))
+  const N = Math.max(1, ...unit)
+  const open = all.filter((g) => (only ? unit.includes(g.unit) : g.unit <= N))
   useOnChange(only, () => { setGenre('random'); setTopic('random') })
   useOnChange(N, () => { setGenre('random'); setTopic('random') })
   useOnChange(genre, () => setTopic('random'))
@@ -1315,7 +1332,7 @@ function WritingChallenge({ doc, day, onClose }) {
       <FullScreen color="#24603A" onClose={onClose} className="cr-cm cr-tx cr-wc">
         <div className="cr-cm__setup">
           <Head art="writing" title="Writing Challenge" lead="Draw a writing card, write on paper against the clock – then check your text with the rubric." />
-          <Chips label="Unit" items={unitItems.filter(([u]) => u > 0)} on={N} set={setUnit} />
+          <Chips label="Units" items={unitItems.filter(([u]) => u > 0)} on={unit} set={setUnit} />
           <Chips label="Words" items={WORD_SRC} on={src} set={setSrc} />
           <div className="cr-wc__levels">
             {(rub?.levels || []).map((x) => (
@@ -1330,7 +1347,7 @@ function WritingChallenge({ doc, day, onClose }) {
               <option value="random">🎲 Random ({open.length} unlocked)</option>
               {open.map((g) => <option key={g.unit} value={g.unit}>Unit {g.unit} · {g.genre}</option>)}
             </select>
-            <button className={`cr-cm__chip${only ? ' is-on' : ''}`} onClick={() => setOnly((o) => !o)}>Only this unit</button>
+            <button className={`cr-cm__chip${only ? ' is-on' : ''}`} onClick={() => setOnly((o) => !o)}>{unit.length > 1 ? 'Only these units' : 'Only this unit'}</button>
           </div>
           {gsel && (
             <div className="cr-cm__row">
@@ -1341,7 +1358,8 @@ function WritingChallenge({ doc, day, onClose }) {
               </select>
             </div>
           )}
-          <button className="cr-cm__go" disabled={!open.length || !rub} onClick={draw}>{data ? '🎴 Draw challenge' : 'Loading…'}</button>
+          <GameStart ts={ts} doc={doc} />
+          <button className="cr-cm__go" disabled={!open.length || !rub} onClick={() => { ts.start(); draw() }}>{data ? '🎴 Draw challenge' : 'Loading…'}</button>
         </div>
       </FullScreen>
     )
@@ -1511,7 +1529,7 @@ const Marked = ({ src, was }) => {
 function TrueFalseRace({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data, texts, sel, setSel, used, markUsed] = useTexts(unit, 'tfrace')
-  const ts = useTeamScore(doc, day)
+  const ts = useTeamScore(doc, day, { forms: ['class', 'teams'] })
   const [n, setN] = useKept('n', 8)
   const [secs, setSecs] = useKept('secs', 60)
   const [keep, setKeep] = useKept('keep', false) // a szöveg látható marad az állításoknál
@@ -1524,14 +1542,14 @@ function TrueFalseRace({ doc, day, onClose, onWin }) {
   const start = () => {
     const t = texts[sel]
     setGame({ t, items: makeStatements(t.text, data.words, n) }); setStage('read'); setI(0); setSaid(null); markUsed(t); clock.reset()
-    ts.next(0, n)
+    ts.start()
   }
   const vote = (v) => {
     if (said != null || stage !== 'play') return
     const ok = v === game.items[i].ok
     setSaid(v)
     if (ts.on) ts.answer(ok)
-    fire(ok ? 'yes' : 'oops', ok ? (ts.on ? `+1 ${['Team A', 'Team B'][ts.turn]}` : 'Correct!') : (game.items[i].ok ? 'It was TRUE' : 'It was FALSE'))
+    fire(ok ? 'yes' : 'oops', ok ? (ts.on ? `+1 ${ts.name(ts.who)}` : 'Correct!') : (game.items[i].ok ? 'It was TRUE' : 'It was FALSE'))
   }
   const next = () => { if (i < game.items.length - 1) { setI(i + 1); setSaid(null); ts.next(i + 1, game.items.length) } }
   useSpace(() => (stage === 'read' ? (clock.run ? null : secs ? clock.start() : setStage('play')) : said != null ? next() : null), !!game)
@@ -1540,12 +1558,12 @@ function TrueFalseRace({ doc, day, onClose, onWin }) {
       <FullScreen color="#1E5A7A" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="fastest" title="True / False race" lead="Read the text fast – then the text goes away. Statements come one by one: true or false? The teams take turns, a right answer scores a point." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
           <Chips label="Reading" items={[[30, '30 s'], [60, '1 min'], [90, '1½ min'], [0, 'No timer']]} on={secs} set={setSecs} />
           <Chips label="Statements" items={[[6, '6'], [8, '8'], [10, '10']]} on={n} set={setN} />
           <Chips label="Text" items={[[false, 'Hide it'], [true, 'Keep it visible']]} on={keep} set={setKeep} />
-          <TeamsSetup ts={ts} n={n} />
+          <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!texts.length || !data} onClick={start}>{data ? 'Start' : 'Loading…'}</button>
         </div>
         <TeamScore ts={ts} turns doc={doc} day={day} game="True / False race" onWin={onWin} />
@@ -1591,7 +1609,7 @@ function TrueFalseRace({ doc, day, onClose, onWin }) {
                   <button className="cr-tf__btn is-false" onClick={() => vote(false)}>✗ False</button>
                 </>
                 : i < game.items.length - 1
-                  ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next statement{ts.on ? ` · ${['Team A', 'Team B'][ts.rhythm === 'alt' ? (i + 1) % 2 : i + 1 >= Math.ceil(game.items.length / 2) ? 1 : 0]}` : ''} <Kbd /></button>
+                  ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next statement{ts.on ? ` · ${ts.name(ts.turnFor(i + 1))}` : ''} <Kbd /></button>
                   : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={start}>↻ Again</button>}
               <button className="cr-tx__soft" onClick={() => setKeep((k) => !k)}>{keep ? 'Hide the text' : 'Show the text'}</button>
               <button className="cr-cm__ghost" onClick={() => setGame(null)}>Settings</button>
@@ -1610,7 +1628,7 @@ function TrueFalseRace({ doc, day, onClose, onWin }) {
 function ScanIt({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnit(doc, day)
   const [data, texts, sel, setSel, used, markUsed] = useTexts(unit, 'scan')
-  const ts = useTeamScore(doc, day)
+  const ts = useTeamScore(doc, day, { forms: ['class', 'teams'] })
   const [n, setN] = useKept('n', 8)
   const [secs, setSecs] = useKept('secs', 20)
   const [game, setGame] = useKept('game', null) // { t, hits, items: [hit index] }
@@ -1625,7 +1643,7 @@ function ScanIt({ doc, day, onClose, onWin }) {
     const seen = new Set()
     const hits = vocabIn(t.text, data.words).filter((h) => { if (seen.has(h.key)) return false; seen.add(h.key); return true })
       .map((h) => ({ ...h, d: byKey[h.key]?.d || '' }))
-    setGame({ t, hits, items: shuffle(hits.map((_, k) => k)).slice(0, n) }); setI(0); setFound(false); setScored(null); markUsed(t)
+    setGame({ t, hits, items: shuffle(hits.map((_, k) => k)).slice(0, n) }); setI(0); setFound(false); setScored(null); markUsed(t); ts.start()
     if (secs) clock.restart(); else clock.reset()
   }
   const next = () => { if (i < game.items.length - 1) { setI(i + 1); setFound(false); setScored(null); if (secs) clock.restart() } }
@@ -1636,11 +1654,11 @@ function ScanIt({ doc, day, onClose, onWin }) {
       <FullScreen color="#5A3E8C" onClose={onClose} className="cr-cm cr-tx">
         <div className="cr-cm__setup">
           <Head art="question" title="Scan it!" lead="The text stays on the board. A clue comes up – a definition or a meaning. Find the word in the text! The first team to say it gets the point." />
-          <Chips label="Unit" items={unitItems} on={unit} set={setUnit} />
+          <Chips label="Units" items={unitItems} on={unit} set={setUnit} />
           <TextPick texts={texts} sel={sel} set={setSel} used={used} />
           <Chips label="Clues" items={[[5, '5'], [8, '8'], [10, '10']]} on={n} set={setN} />
           <Chips label="Seconds" items={[[10, '10'], [20, '20'], [30, '30'], [0, 'No timer']]} on={secs} set={setSecs} />
-          <TeamsSetup ts={ts} turns={false} />
+          <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!texts.length || !data} onClick={start}>{data ? 'Start' : 'Loading…'}</button>
         </div>
         <TeamScore ts={ts} doc={doc} day={day} game="Scan it!" onWin={onWin} />
@@ -1683,8 +1701,9 @@ function ScanIt({ doc, day, onClose, onWin }) {
           {!found
             ? <button className="cr-cm__go" onClick={show}>Show the word <Kbd /></button>
             : <>
-              {ts.on && [0, 1].map((t) => (
-                <button key={t} className={scored === t ? 'cr-cm__go' : 'cr-tx__soft'} disabled={scored != null} onClick={() => { ts.add(t, 1); setScored(t) }}>+1 {['Team A', 'Team B'][t]}</button>
+              {ts.on && <span className="cr-cm__ask">Who was first?</span>}
+              {ts.on && ts.split.map((_, t) => (
+                <button key={t} className={`cr-tx__teamb${scored === t ? ' is-on' : ''}`} style={{ '--tc': ts.color(t) }} disabled={scored != null} onClick={() => { ts.add(t, 1); setScored(t) }}>+1 {ts.name(t)}</button>
               ))}
               {i < game.items.length - 1
                 ? <button className="cr-cm__go" data-swipe-next onClick={next}>Next clue <Kbd /></button>

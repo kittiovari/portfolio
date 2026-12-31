@@ -1,13 +1,10 @@
-import { useMemo } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { FullScreen } from './ui.jsx'
 import { useGameData } from './teamgame.jsx'
-import { TeamScore, TeamsSetup, TurnBadge, useCurrentUnit, useLessonTeams, useTeamScore } from './teamscore.jsx'
+import { GameStart, Judge, TEAMS, TeamScore, PhaseClock, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, wordHints } from './teamscore.jsx'
 import { useBurst } from './celebrate.jsx'
 import { Art } from './art.jsx'
-import Avatar from './Avatar.jsx'
-import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
 import './correctme.css'
 import './gamesetup.css'
 import './textgames.css'
@@ -20,10 +17,10 @@ import './boardgames.css'
 //  quiz    – Quiz deck: Jeopardy-kérdések + „Correct it!” + „Say it in English” (hógolyó / mini tábla)
 //  snake   – Board snake: kígyó-pálya, a mezőn a feladat (szó · mondat · kérdés), kockával lépnek a csapatok
 export const BOARD_MODES = [
-  { id: 'taboo', label: 'Taboo', art: 'act', color: '#8A3B5E', lead: 'One student explains the word – without the forbidden words. Their team guesses. With teams: Team A and Team B take turns; a good guess scores a point.' },
+  { id: 'taboo', label: 'Taboo', art: 'act', color: '#8A3B5E', lead: 'One student explains the word – without the forbidden words. Their team guesses. With teams: the teams take turns; a good guess scores a point.' },
   { id: 'swat', label: 'Board swatting', art: 'fastest', color: '#2F5D8A', lead: 'The words are on the board. Two students come out; read the clue – the first to touch the right word wins the point for their team.' },
-  { id: 'odd', label: 'Odd one out', art: 'question', color: '#5B3A8C', lead: 'Four words – one of them doesn’t belong. Which one, and why? With teams: the team whose turn it is answers.' },
-  { id: 'quiz', label: 'Quiz deck', art: 'quiz', color: '#1F5E54', lead: 'One question at a time. Everybody writes the answer (mini whiteboard or a snowball), then show the answer.' },
+  { id: 'odd', label: 'Odd one out', art: 'question', color: '#5B3A8C', lead: 'Four words – one of them doesn’t belong. Which one, and why? With teams: the teams take turns; a wrong answer – the next team can steal.' },
+  { id: 'quiz', label: 'Quiz deck', art: 'quiz', color: '#1F5E54', lead: 'One question at a time. Whole class: everybody writes the answer (mini whiteboard or a snowball). With teams: the teams take turns; a wrong answer – the next team can steal.' },
   { id: 'snake', label: 'Board snake', art: 'directions', color: '#3E6B2F', lead: 'Teams roll the dice and move along the snake. The square sets the task: explain a word, correct a sentence or answer a question. Wrong answer: back to where you were. First to the end wins.' },
 ]
 const shuffle = (a) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]] } return x }
@@ -75,18 +72,27 @@ function deckFor(mode, data, count) {
   return []
 }
 
+// munkaforma és szabályok játékonként: lopás (rossz válasznál a következő csapat) · „You got me!”
+const RULES = {
+  taboo: { forms: ['class', 'teams'], convince: true },
+  swat: { forms: ['class', 'teams'] },
+  odd: { forms: ['class', 'teams'], steal: true, convince: true },
+  quiz: { forms: ['class', 'teams'], steal: true, convince: true },
+  snake: { forms: ['teams'] },
+}
+
 export function BoardGameTool({ mode = 'taboo', doc, day, onClose, onWin }) {
   const m = BOARD_MODES.find((x) => x.id === mode) || BOARD_MODES[0]
-  const [unit, setUnit] = useKept('unit', Math.max(1, useCurrentUnit(doc, day)))
+  const [unit, setUnit] = useUnits(Math.max(1, useCurrentUnit(doc, day)))
   const [data] = useGameData(unit)
   const [count, setCount] = useKept('count', mode === 'swat' ? 12 : 10)
   const [deck, setDeck] = useKept('deck', null)
   const [round, setRound] = useKept('round', 0) // új pakli = a lépegetés elölről
-  const ts = useTeamScore(doc, day)
+  const ts = useTeamScore(doc, day, RULES[mode])
   useOnChange(unit, () => setDeck(null))
-  if (mode === 'snake') return <Snake m={m} unit={unit} setUnit={setUnit} data={data} doc={doc} day={day} onClose={onClose} onWin={onWin} />
+  if (mode === 'snake') return <Snake m={m} unit={unit} setUnit={setUnit} data={data} doc={doc} day={day} onClose={onClose} onWin={onWin} ts={ts} />
   const avail = deckFor(mode, data, 99).length
-  const start = () => { const d = deckFor(mode, data, count); setRound(round + 1); setDeck(d); ts.next(0, d.length) }
+  const start = () => { const d = deckFor(mode, data, count); setRound(round + 1); setDeck(d); ts.start() }
   if (!deck) {
     return (
       <FullScreen color={m.color} onClose={onClose} className="cr-cm cr-bg">
@@ -97,14 +103,14 @@ export function BoardGameTool({ mode = 'taboo', doc, day, onClose, onWin }) {
             <p className="cr-cm__lead">{m.lead}</p>
           </header>
           <div className="cr-cm__row">
-            <span className="cr-cm__lbl">Unit</span>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit === u ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
+            <span className="cr-cm__lbl">Units</span>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit.includes(u) ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
           </div>
           <div className="cr-cm__row">
             <span className="cr-cm__lbl">{mode === 'swat' ? 'Words on the board' : 'Cards'}</span>
             {(mode === 'swat' ? [8, 12, 16] : [6, 10, 16]).map((c) => <button key={c} className={`cr-cm__chip${count === c ? ' is-on' : ''}`} onClick={() => setCount(c)}>{c}</button>)}
           </div>
-          <TeamsSetup ts={ts} n={Math.min(count, avail)} />
+          <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!avail} onClick={start}>{data ? (avail ? `Start · ${Math.min(count, avail)}` : 'Nothing for this unit yet') : 'Loading…'}</button>
         </div>
         <TeamScore ts={ts} turns doc={doc} day={day} game={m.label} onWin={onWin} />
@@ -124,49 +130,39 @@ export function BoardGameTool({ mode = 'taboo', doc, day, onClose, onWin }) {
 function useStep(deck, ts, round) {
   const [i, setI] = useKept(`i${round}`, 0)
   const [shown, setShown] = useKept(`shown${round}`, false)
-  const [burst, fire] = useBurst()
-  const next = () => { if (i < deck.length - 1) { setI(i + 1); setShown(false); ts.next(i + 1, deck.length) } }
+  const next = () => { if (i < deck.length - 1) { setI(i + 1); setShown(false); ts.next(i + 1) } }
   const last = i >= deck.length - 1
-  const judge = (ok) => { if (ts.on) { ts.answer(ok); if (!ok) fire('oops', 'Not this time!') } else fire(ok ? 'yes' : 'oops', ok ? 'Yes!' : 'Not this time!'); setShown(true) }
-  return { i, shown, setShown, next, last, judge, burst }
+  // a kérdés lezárult: csapatoknál a döntés után, egész osztálynál a felfedés után
+  const open = ts.on ? ts.q.done : shown
+  return { i, shown: shown || open, setShown, next, last, open }
 }
-function Foot({ s, ts, setDeck, deck }) {
+function Foot({ s, ts, setDeck }) {
   return (
     <div className="cr-cm__btns">
-      {s.shown && (!s.last
-        ? <button className="cr-cm__go" onClick={s.next}>Next{ts.on ? ` · ${['Team A', 'Team B'][ts.rhythm === 'alt' ? (s.i + 1) % 2 : s.i + 1 >= Math.ceil(deck.length / 2) ? 1 : 0]}` : ''}</button>
+      {s.open && (!s.last
+        ? <button className="cr-cm__go" data-swipe-next onClick={s.next}>Next{nextLabel(ts, s.i + 1)}</button>
         : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={() => setDeck(null)}>Finish</button>)}
       <button className="cr-cm__ghost" onClick={() => setDeck(null)}>Settings</button>
     </div>
   )
 }
 const Dots = ({ deck, i }) => <span className="cr-cm__dots">{deck.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span>
-function Judge({ s }) {
-  if (s.shown) return null
-  return (
-    <div className="cr-cm__btns">
-      <button className="cr-cm__go" onClick={() => s.judge(true)}>✓ Got it</button>
-      <button className="cr-cm__soft" onClick={() => s.judge(false)}>✗ Missed</button>
-    </div>
-  )
-}
 
 function Taboo({ deck, setDeck, ts, unit, label, round }) {
   const s = useStep(deck, ts, round)
   const c = deck[s.i]
   return (
     <div className="cr-cm__play">
-      <div className="cr-cm__top"><span>Unit {unit} · {label}</span><Dots deck={deck} i={s.i} /></div>
+      <div className="cr-cm__top"><span>{unitLabel(unit)} · {label}</span><Dots deck={deck} i={s.i} /></div>
       <TurnBadge ts={ts} />
       <div className="cr-bg__card">
         <b className="cr-bg__word">{c.w}</b>
         <span className="cr-bg__banlbl">Don’t say</span>
         <ul className="cr-bg__ban">{c.ban.map((b) => <li key={b}>{b}</li>)}</ul>
       </div>
-      {s.shown && <p className="cr-cm__said">{c.d}</p>}
-      <Judge s={s} />
-      <Foot s={s} ts={ts} setDeck={setDeck} deck={deck} />
-      {s.burst}
+      {s.open && <p className="cr-cm__said">{c.d}</p>}
+      <Judge ts={ts} shown={s.shown} onShow={() => s.setShown(true)} showLabel="Show the meaning" />
+      <Foot s={s} ts={ts} setDeck={setDeck} />
     </div>
   )
 }
@@ -175,21 +171,30 @@ function Odd({ deck, setDeck, ts, unit, label, round }) {
   const s = useStep(deck, ts, round)
   const [pick, setPick] = useKept(`pick${round}`, null)
   const c = deck[s.i]
-  const choose = (w) => { if (s.shown) return; setPick(w); s.judge(w === c.odd) }
+  // a csapat kimondja a szót, a tanár rákattint: jó → pont · rossz → a következő csapat lophat
+  const choose = (w) => {
+    if (s.open || (ts.on && pick?.includes?.(w))) return
+    if (!ts.on) { setPick([w]); s.setShown(true); ts.fire(w === c.odd ? 'yes' : 'oops', w === c.odd ? 'Yes!' : 'Not this one!'); return }
+    setPick([...(pick || []), w]); ts.judge(w === c.odd)
+  }
+  const picked = (w) => (Array.isArray(pick) ? pick : []).includes(w)
   const go = () => { setPick(null); s.next() }
   return (
     <div className="cr-cm__play">
-      <div className="cr-cm__top"><span>Unit {unit} · {label}</span><Dots deck={deck} i={s.i} /></div>
+      <div className="cr-cm__top"><span>{unitLabel(unit)} · {label}</span><Dots deck={deck} i={s.i} /></div>
       <TurnBadge ts={ts} />
       <p className="cr-cm__ask">Which one is the odd one out – and why?</p>
       <div className="cr-bg__four">
         {c.words.map((w) => (
-          <button key={w} className={`cr-bg__tile${s.shown && w === c.odd ? ' is-odd' : ''}${s.shown && pick === w && w !== c.odd ? ' is-miss' : ''}`} onClick={() => choose(w)}>{w}</button>
+          <button key={w} className={`cr-bg__tile${s.open && w === c.odd ? ' is-odd' : ''}${picked(w) && w !== c.odd ? ' is-miss' : ''}`} onClick={() => choose(w)}>{w}</button>
         ))}
       </div>
-      {s.shown ? <p className="cr-bg__why">{c.why}</p> : <button className="cr-cm__ghost" onClick={() => s.setShown(true)}>Show the answer</button>}
-      <Foot s={{ ...s, next: go }} ts={ts} setDeck={setDeck} deck={deck} />
-      {s.burst}
+      {s.open && <p className="cr-bg__why">{c.why}</p>}
+      {ts.on && !s.open && <p className="cr-cm__ask">{ts.name(ts.who)}: say the word – click it</p>}
+      {(!s.open || ts.canConvince) && (s.open
+        ? <Judge ts={ts} shown />
+        : <><PhaseClock key={`qd-${s.i}`} secs={20} label="Write" /><div className="cr-cm__btns"><button className="cr-cm__ghost" onClick={() => { ts.reveal(); s.setShown(true) }}>Show the answer</button></div></>)}
+      <Foot s={{ ...s, next: go }} ts={ts} setDeck={setDeck} />
     </div>
   )
 }
@@ -199,15 +204,13 @@ function Quiz({ deck, setDeck, ts, unit, label, round }) {
   const c = deck[s.i]
   return (
     <div className="cr-cm__play">
-      <div className="cr-cm__top"><span>Unit {unit} · {label} · {c.tag}</span><Dots deck={deck} i={s.i} /></div>
+      <div className="cr-cm__top"><span>{unitLabel(unit)} · {label} · {c.tag}</span><Dots deck={deck} i={s.i} /></div>
       <TurnBadge ts={ts} />
       <p className={`cr-cm__sent cr-bg__q${c.q.length > 70 ? ' is-long' : ''}`}>{c.q}</p>
-      {c.kind === 'G' && !s.shown && <p className="cr-cm__ask">Write it correctly!</p>}
-      {s.shown
-        ? <p className="cr-cm__fix">{c.a}</p>
-        : ts.on ? <Judge s={s} /> : <button className="cr-cm__go" onClick={() => s.setShown(true)}>Show the answer</button>}
-      <Foot s={s} ts={ts} setDeck={setDeck} deck={deck} />
-      {s.burst}
+      {c.kind === 'G' && !s.open && <p className="cr-cm__ask">Say it correctly!</p>}
+      {s.open && <p className="cr-cm__fix">{c.a}</p>}
+      <Judge ts={ts} shown={s.shown} onShow={() => s.setShown(true)} hints={wordHints(c.a)} hintKey={s.i} />
+      <Foot s={s} ts={ts} setDeck={setDeck} />
     </div>
   )
 }
@@ -219,23 +222,30 @@ function Swat({ deck, setDeck, ts, unit, label, round }) {
   const [gone, setGone] = useKept(`gone${round}`, [])
   const [clue, setClue] = useKept('clue', 'd') // d: meghatározás · hu: magyarul
   const [miss, setMiss] = useKept(`miss${round}`, null)
-  const [burst, fire] = useBurst()
+  const [who, setWho] = useKept(`who${round}`, null) // csapatoknál: a megtalált szó → melyik csapat volt az első?
   const target = deck.find((w) => w.w === order[k])
   const done = k >= order.length
   const hit = (w) => {
-    if (done || gone.includes(w.w)) return
+    if (done || who || gone.includes(w.w)) return
     if (w.w === target.w) {
-      if (ts.on) ts.answer(true); else fire('yes', 'Yes!')
-      setGone((g) => [...g, w.w]); setMiss(null); setK(k + 1); if (ts.on) ts.pass()
+      if (ts.on) { setWho(w.w); return }
+      ts.fire('yes', 'Yes!'); setGone((g) => [...g, w.w]); setMiss(null); setK(k + 1)
     } else { setMiss(w.w); setTimeout(() => setMiss(null), 600) }
   }
+  const first = (t) => { if (t != null) ts.add(t, 1, `+1 ${ts.name(t)}`); setGone((g) => [...g, who]); setWho(null); setK(k + 1) }
   return (
     <div className="cr-cm__play cr-bg__swatplay">
-      <div className="cr-cm__top"><span>Unit {unit} · {label} · {gone.length}/{order.length}</span></div>
-      <TurnBadge ts={ts} />
+      <div className="cr-cm__top"><span>{unitLabel(unit)} · {label} · {gone.length}/{order.length}</span></div>
       <div className="cr-bg__clue">
         {done ? <b>All the words are gone!</b> : <><small>{clue === 'hu' ? 'Hungarian' : 'Meaning'}</small><b>{clue === 'hu' ? target.hu : target.d}</b></>}
       </div>
+      {who && (
+        <div className="cr-cm__btns cr-bg__first">
+          <span className="cr-cm__ask">“{who}” – who was first?</span>
+          {ts.split.map((_, t) => <button key={t} className="cr-bg__teamb" style={{ '--tc': ts.color(t) }} onClick={() => first(t)}>{ts.name(t)}</button>)}
+          <button className="cr-cm__ghost" onClick={() => first(null)}>Nobody</button>
+        </div>
+      )}
       <div className="cr-bg__grid">
         <AnimatePresence>
           {deck.filter((w) => !gone.includes(w.w)).map((w, n) => (
@@ -249,7 +259,6 @@ function Swat({ deck, setDeck, ts, unit, label, round }) {
         {done && ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : null}
         <button className="cr-cm__ghost" onClick={() => setDeck(null)}>Settings</button>
       </div>
-      {burst}
     </div>
   )
 }
@@ -259,18 +268,15 @@ const LEN = 24
 // a mezők: V szó · G mondat · Q kérdés; minden 6. mező csillag (+2), a 10. és 19. csúszda (−3)
 const squareKind = (k) => (k === 0 ? 'start' : k === LEN - 1 ? 'end' : k % 6 === 0 ? 'star' : k === 10 || k === 19 ? 'slide' : ['V', 'G', 'Q'][k % 3])
 const KIND = { V: { t: 'Word', art: 'vocabulary' }, G: { t: 'Correct it', art: 'grammar' }, Q: { t: 'Question', art: 'question' }, star: { t: '+2', art: 'star' }, slide: { t: '−3', art: 'warning' } }
-const TEAMC = [['Team A', '#D2483E'], ['Team B', '#3D6FC4'], ['Team C', '#2E9A5B'], ['Team D', '#C98A12']]
+const TEAMC = TEAMS
 
-function Snake({ m, unit, setUnit, data, doc, day, onClose, onWin }) {
-  const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
-  const lt = useLessonTeams(day)
-  const [n, setN] = useKept('n', 2)
+function Snake({ m, unit, setUnit, data, doc, day, onClose, onWin, ts }) {
   const [game, setGame] = useKept('snake', null) // { teams: [ids], pos: [], turn, roll, task, from, cards, winner }
   const [burst, fire] = useBurst()
-  const byId = Object.fromEntries(present.map((s) => [s.id, s]))
-  const teamsNow = lt.fit(n, present.map((s) => s.id)) || makeGroupsByCount(present.map((s) => s.id), n)
+  const byId = ts.byId
   const start = () => {
-    lt.save(teamsNow)
+    const teamsNow = ts.split
+    ts.start()
     setGame({ teams: teamsNow, pos: teamsNow.map(() => 0), turn: 0, roll: null, task: null, from: 0, cards: deckFor('snake', data), used: { V: 0, G: 0, Q: 0 }, winner: null })
   }
   if (!game) {
@@ -283,19 +289,11 @@ function Snake({ m, unit, setUnit, data, doc, day, onClose, onWin }) {
             <p className="cr-cm__lead">{m.lead}</p>
           </header>
           <div className="cr-cm__row">
-            <span className="cr-cm__lbl">Unit</span>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit === u ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
+            <span className="cr-cm__lbl">Units</span>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((u) => <button key={u} className={`cr-cm__chip${unit.includes(u) ? ' is-on' : ''}`} onClick={() => setUnit(u)}>{u}</button>)}
           </div>
-          <div className="cr-cm__row">
-            <span className="cr-cm__lbl">Teams</span>
-            {[2, 3, 4].map((k) => <button key={k} className={`cr-cm__chip${n === k ? ' is-on' : ''}`} onClick={() => setN(k)}>{k}</button>)}
-          </div>
-          <div className="cr-bg__teams">
-            {teamsNow.map((ids, t) => (
-              <div key={t} style={{ '--tc': TEAMC[t][1] }}><b>{TEAMC[t][0]}</b><span>{ids.map((id) => byId[id] && <Avatar key={id} a={byId[id].avatar} title={projName(byId[id], doc.students)} />)}</span></div>
-            ))}
-          </div>
-          <button className="cr-cm__go" disabled={!data || present.length < 2} onClick={start}>{data ? 'Start' : 'Loading…'}</button>
+          <GameStart ts={ts} doc={doc} />
+          <button className="cr-cm__go" disabled={!data || ts.present.length < 2} onClick={start}>{data ? 'Start' : 'Loading…'}</button>
         </div>
       </FullScreen>
     )
@@ -354,11 +352,14 @@ function Snake({ m, unit, setUnit, data, doc, day, onClose, onWin }) {
             <div className="cr-bg__task">
               <small>{g.task.card.tag}</small>
               <b>{g.task.card.q}</b>
-              {g.task.shown ? <p className="cr-bg__ans">{g.task.card.a}</p> : <button className="cr-cm__ghost" onClick={() => setGame({ ...g, task: { ...g.task, shown: true } })}>Show the answer</button>}
-              <div className="cr-cm__btns">
-                <button className="cr-cm__go" onClick={() => answer(true)}>✓ Right</button>
-                <button className="cr-cm__soft" onClick={() => answer(false)}>✗ Wrong</button>
-              </div>
+              {!g.task.shown && <p className="cr-bg__ask">{TEAMC[g.turn][0]}: say your answer!</p>}
+              {g.task.shown ? <p className="cr-bg__ans">{g.task.card.a}</p> : <button className="cr-cm__go" onClick={() => setGame({ ...g, task: { ...g.task, shown: true } })}>Show the answer</button>}
+              {g.task.shown && (
+                <div className="cr-cm__btns">
+                  <button className="cr-cm__go" onClick={() => answer(true)}>✓ Right</button>
+                  <button className="cr-cm__soft" onClick={() => answer(false)}>✗ Wrong</button>
+                </div>
+              )}
             </div>
           )}
           {!g.task && g.winner == null && <button className="cr-cm__go cr-bg__roll" onClick={roll}>🎲 Roll</button>}

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { getPlan, newItem, lessonLabel, lessonTimeline, nextLessonKey, ROLE_LABELS, withSkeleton } from './model.js'
 import { LessonPicker } from './plan.jsx'
@@ -12,12 +12,13 @@ const Ctx = createContext(null)
 export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, tool, mode, label, onBack, backLabel = 'Games', fix = false, practice = false, children }) {
   const bag = useRef({})
   const value = useRef(null)
-  if (!value.current) value.current = { bag, saved }
+  if (!value.current) value.current = makeUndo({ bag, saved })
+  const undo = useUndoKeys(value.current)
   useAutoFix({ on: fix && !saved && doc && update && lessonKey && itemId, bag, update, lessonKey, itemId, tool, mode, label })
   return (
     <Ctx.Provider value={value.current}>
       {children}
-      {(onBack || (doc && update && lessonKey)) && createPortal(
+      {(onBack || (doc && update && lessonKey) || undo.n > 0) && createPortal(
         <div className="cr-gsave">
           {onBack && (
             <button type="button" className="cr-gsave__btn cr-gsave__back" onClick={onBack} title="Back to the games of this skill">
@@ -25,6 +26,13 @@ export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, 
               {backLabel}
             </button>
           )}
+          {undo.n > 0 && (
+            <button type="button" className="cr-gsave__btn cr-gsave__undo" onClick={undo.run} title="Undo the last step (Ctrl+Z)">
+              <svg viewBox="0 0 24 24" aria-hidden><path d="M9 7H4V2M4.5 7.5A8.5 8.5 0 1 1 6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span className="cr-gsave__lbl">Undo</span>
+            </button>
+          )}
+          {undo.flash > 0 && <span key={undo.flash} className="cr-gsave__undone">↶ Undone</span>}
           {practice && <span className="cr-gsave__practice" title="Before the lesson starts: no points are given and nothing is marked as used">Practice run · no points</span>}
           {doc && update && lessonKey && <SaveButton doc={doc} update={update} lessonKey={lessonKey} itemId={itemId} tool={tool} mode={mode} label={label} bag={bag} />}
         </div>,
@@ -66,12 +74,76 @@ function useAutoFix({ on, bag, update, lessonKey, itemId, tool, mode, label }) {
   }, [on, bag])
 }
 
-// mint a useState, de a mentett állapotból indul, és bekerül a mentésbe
+// Visszavonás (↶ Undo gomb és Ctrl+Z / ⌘Z) minden játékban: a játék megőrzendő állapota (useKept) minden tanári
+// koppintás/billentyű előtt pillanatképbe kerül (egy mozdulat = egy lépés), a visszavonás ezt állítja vissza
+// (pontok, soron lévő csapat, lopás, felfedett válasz, következő kártya, kör, kiválasztott diák…).
+// Ami magától változik (időzítő, betöltődő adat), nem csinál új lépést. Legfeljebb 60 lépés.
+const MAX_UNDO = 60
+let lastInput = 0
+if (typeof window !== 'undefined') {
+  const mark = (e) => { if (!e.target?.closest?.('.cr-gsave__undo')) lastInput = performance.now() }
+  window.addEventListener('pointerdown', mark, true)
+  window.addEventListener('keydown', (e) => { if (!['Control', 'Meta', 'Shift', 'Alt'].includes(e.key) && !((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) mark(e) }, true)
+}
+const copy = (o) => { try { return structuredClone(o) } catch { return JSON.parse(JSON.stringify(o)) } }
+function makeUndo(base) {
+  const c = { ...base, reg: {}, hist: [], live: null, snapAt: 0, mute: 0, subs: new Set() }
+  c.emit = () => c.subs.forEach((f) => f())
+  c.snap = () => {
+    const now = performance.now()
+    if (now - lastInput > 1500 || lastInput <= c.snapAt || now < c.mute) return // nem tanári mozdulat, vagy ehhez a mozdulathoz már van lépés
+    c.snapAt = now
+    const s = copy(c.bag.current)
+    const top = c.hist[c.hist.length - 1]
+    if (top && JSON.stringify(top) === JSON.stringify(s)) return
+    c.hist.push(s); if (c.hist.length > MAX_UNDO) c.hist.shift()
+    c.live = null
+    c.emit()
+  }
+  c.undo = () => {
+    const s = c.hist.pop()
+    if (!s) return false
+    c.live = s
+    c.mute = performance.now() + 400 // a visszaállítás utáni automatikus reakciók ne legyenek új lépések
+    for (const [k, set] of Object.entries(c.reg)) if (Object.prototype.hasOwnProperty.call(s, k)) set(s[k])
+    c.emit()
+    return true
+  }
+  return c
+}
+function useUndoKeys(c) {
+  const [, force] = useState(0)
+  const [flash, setFlash] = useState(0)
+  useEffect(() => { const f = () => force((x) => x + 1); c.subs.add(f); return () => c.subs.delete(f) }, [c])
+  const run = useCallback(() => { if (c.undo()) setFlash(Date.now()) }, [c])
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z')) return
+      const t = e.target
+      if (t?.closest?.('input, textarea, select, [contenteditable="true"]')) return // gépelés közben a böngésző saját visszavonása
+      e.preventDefault()
+      run()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [run])
+  useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(0), 1100); return () => clearTimeout(t) }, [flash])
+  return { n: c.hist.length, run, flash }
+}
+
+// mint a useState, de a mentett állapotból indul, bekerül a mentésbe, és visszavonható
+const has = (o, k) => o && Object.prototype.hasOwnProperty.call(o, k)
 export function useKept(name, init) {
   const c = useContext(Ctx)
-  const [v, setV] = useState(() => (c?.saved && Object.prototype.hasOwnProperty.call(c.saved, name) ? c.saved[name] : (typeof init === 'function' ? init() : init)))
+  const [v, setV] = useState(() => (has(c?.live, name) ? c.live[name] : has(c?.saved, name) ? c.saved[name] : (typeof init === 'function' ? init() : init)))
   if (c) c.bag.current[name] = v
-  return [v, setV]
+  useEffect(() => {
+    if (!c) return undefined
+    c.reg[name] = setV
+    return () => { if (c.reg[name] === setV) delete c.reg[name] }
+  }, [c, name])
+  const set = useCallback((x) => { c?.snap?.(); setV(x) }, [c])
+  return [v, set]
 }
 export const useRestored = () => Boolean(useContext(Ctx)?.saved)
 
@@ -120,7 +192,7 @@ function SaveButton({ doc, update, lessonKey: boardKey, itemId, tool, mode, labe
     <div className="cr-gsave__save">
       <button type="button" className="cr-gsave__btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} title="Save this game – settings and content – to the lesson plan">
         <svg viewBox="0 0 24 24" aria-hidden><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M8 3v5h7V3M8 21v-6h8v6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
-        Save to plan
+        <span className="cr-gsave__lbl">Save to plan</span>
       </button>
       {open && (
         <div className="cr-gsave__menu" role="menu">

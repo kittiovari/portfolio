@@ -1900,8 +1900,11 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-lprog { margin: 0.9rem 0 1.1rem; }
 @media (max-width: 640px) {
   .cr-lboard__head { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .cr-lboard__tools { grid-column: 1 / 3; grid-row: 2; justify-self: start; }
-  .cr-lboard__head .cr-lboard__new { grid-column: 3; grid-row: 2; }
+  /* telefonon: a „+” az óraválasztó mellé kerül, az ikonsor pedig a teljes szélességet kapja (nem ütköznek) */
+  .cr-lboard__tools { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; min-width: 0; }
+  .cr-lboard__head .cr-lboard__new { grid-column: 3; grid-row: 1; }
+  .cr-lboard__head > .cr-lboard__main { grid-column: 2; grid-row: 1; }
+  .cr-lboard__head > :first-child { grid-row: 1; }
 }
 
 /* óraválasztó: a cím a dátummal együtt */

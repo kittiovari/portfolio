@@ -7,7 +7,7 @@ import { FullScreen, Sheet, play } from './ui.jsx'
 import { getPlan, isAbsent, newItem, projName, sortStudents } from './model.js'
 import { fixEvent, trackFor, trackOf, trackOpts } from './track.js'
 import { usePrep } from './prep.jsx'
-import { MIN_ITEMS, TYPES, mixQuiz, poolOf } from './quiz.js'
+import { MIN_ITEMS, QUIZ_WEIGHT, TYPES, bandsFor, mixQuiz, poolOf } from './quiz.js'
 import { WORD_SRC, srcWords } from './wordsource.js'
 import './quizbuilder.css'
 
@@ -135,7 +135,7 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
             </p>
           </section>
 
-          <button className="cr-qb__project" disabled={!chosen.length} onClick={go}>Project</button>
+          <button className="cr-qb__project" disabled={!chosen.length} onClick={go}>{mins ? `Project · the ${mins}-min timer starts` : 'Project'}</button>
         </div>
       )}
     </Sheet>
@@ -165,6 +165,7 @@ function useFit(ref, deps, min = 0.4, wide = true) {
 function ProjectView({ doc, update, lessonKey, quiz, mins, onPrint, onNew, onClose, onSwap, snap, hu, setHu }) {
   const [key, setKey] = useState(false)
   const [wings, setWings] = useState(false)
+  const [peer, setPeer] = useState(0) // padtárs-javítás lépése (0: nincs)
   const [none, setNone] = useState(false)
   const cols = quiz.B ? ['A', 'B'] : ['A']
   const box = useRef(null)
@@ -183,12 +184,14 @@ function ProjectView({ doc, update, lessonKey, quiz, mins, onPrint, onNew, onClo
       </div>
       <div className="cr-qpj__bar">
         <button className={`is-key${key ? ' is-on' : ''}`} onClick={() => setKey((k) => !k)}>{key ? 'Hide answers' : 'Show answers'}</button>
+        <button onClick={() => { setKey(false); setPeer(1) }}>Peer marking</button>
         <button onClick={() => setWings(true)}>Wings used</button>
         {TYPES.some((t) => t.id === 'irr' && quiz.A?.irr?.length) && <button className={hu ? 'is-on' : ''} onClick={() => setHu((x) => !x)} title="Show the Hungarian meaning next to the verbs">{hu ? '✓ ' : ''}Hungarian</button>}
         <button onClick={() => { setKey(false); onNew() }}>↻ New items</button>
         <button className="is-link" onClick={onPrint}>Print</button>
       </div>
       {none && <p className="cr-qpj__none" role="status">No more items of this kind</p>}
+      {peer > 0 && <PeerMark doc={doc} lessonKey={lessonKey} quiz={quiz} step={peer} setStep={(k) => { setPeer(k); setKey(k === 2) }} />}
       {wings && <WingsUsed doc={doc} update={update} lessonKey={lessonKey} quiz={quiz} snap={snap} onClose={() => setWings(false)} />}
     </FullScreen>
   )
@@ -222,9 +225,14 @@ function Sheetlet({ items, label, showKey, hu, onSwap }) {
   )
 }
 
+// a dolgozat ideje: kivetítéskor magától indul; nagy gyűrűs óra + csík a képernyő tetején; koppintás: szünet / folytatás;
+// „+1 min” bármikor; lejáratkor csengő és „Pens down!”
 function Countdown({ mins }) {
-  const [left, setLeft] = useState(mins * 60)
-  const [run, setRun] = useState(false)
+  const total = mins * 60
+  const [left, setLeft] = useState(total)
+  const [run, setRun] = useState(true)
+  const [up, setUp] = useState(false)
+  const [max, setMax] = useState(total)
   const end = useRef(0)
   useEffect(() => {
     if (!run) return
@@ -232,16 +240,127 @@ function Countdown({ mins }) {
     const id = setInterval(() => {
       const s = Math.max(0, Math.ceil((end.current - Date.now()) / 1000))
       setLeft(s)
-      if (!s) { setRun(false); play('alarm') }
+      if (!s) { setRun(false); play('alarm'); setUp(true); setTimeout(() => setUp(false), 2600) }
     }, 250)
     return () => clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run])
+  const more = () => {
+    if (!left) { setLeft(60); setMax(60); setRun(true); return }
+    if (run) end.current += 60000
+    setLeft((l) => l + 60); setMax((m) => Math.max(m, left + 60))
+  }
+  const r = 46, c = 2 * Math.PI * r, frac = max ? left / max : 0
+  const low = left > 0 && left <= Math.min(60, total * 0.2)
   return (
-    <button className={`cr-qpj__clock${left <= 30 && run ? ' is-low' : ''}${!left ? ' is-done' : ''}`} onClick={() => (left ? setRun((r) => !r) : (setLeft(mins * 60), setRun(false)))} title={run ? 'Pause' : left ? 'Start' : 'Reset'}>
-      {left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Time’s up'}
-      {!run && left > 0 && <small>{left === mins * 60 ? 'start' : 'paused'}</small>}
-    </button>
+    <>
+      <div className={`cr-qpj__strip${low ? ' is-low' : ''}`} aria-hidden><i style={{ width: `${frac * 100}%` }} /></div>
+      <div className="cr-qpj__timer">
+        <button className={`cr-qpj__clock${low ? ' is-low' : ''}${!left ? ' is-done' : ''}${!run && left ? ' is-paused' : ''}`} onClick={() => left && setRun((x) => !x)} title={run ? 'Pause' : 'Go on'} aria-label={run ? 'Pause the timer' : 'Start the timer'}>
+          <svg viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r={r} className="bg" /><circle cx="50" cy="50" r={r} className="fg" style={{ strokeDasharray: c, strokeDashoffset: c * (1 - frac) }} /></svg>
+          <b>{left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Time’s up'}</b>
+          {left > 0 && <small>{run ? '❚❚' : '▶'}</small>}
+        </button>
+        <button className="cr-qpj__more" onClick={more}>+1 min</button>
+      </div>
+      {up && createPortal(<div className="cr-qpj__up" role="status"><span>Pens down! ✏️</span></div>, document.body)}
+    </>
+  )
+}
+
+// Padtárs-javítás: 1 csere · 2 javítás (megoldások a lapon) · 3 ponthatárok · 4 jegy · 5 ki szedi össze
+const PEER_STEPS = ['Swap', 'Mark', 'Count', 'Grade', 'Collect']
+function PeerMark({ doc, lessonKey, quiz, step, setStep }) {
+  const max = TYPES.reduce((n, t) => n + (quiz.A?.[t.id]?.length || 0), 0)
+  const bands = bandsFor(max)
+  const day = String(lessonKey || '').slice(0, 10)
+  const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !s.left && !isAbsent(doc, s.id, day || undefined)), [doc, day])
+  const dots = (
+    <ol className="cr-pm__dots" aria-label="Steps">
+      {PEER_STEPS.map((l, k) => <li key={l} className={k + 1 === step ? 'is-on' : k + 1 < step ? 'is-done' : ''}><button type="button" onClick={() => setStep(k + 1)}>{k + 1}. {l}</button></li>)}
+    </ol>
+  )
+  const nav = (
+    <div className="cr-pm__nav">
+      {step > 1 && <button type="button" className="cr-pm__ghost" onClick={() => setStep(step - 1)}>← Back</button>}
+      {step < 5 ? <button type="button" className="cr-pm__go" onClick={() => setStep(step + 1)}>Next · {PEER_STEPS[step]}</button>
+        : <button type="button" className="cr-pm__go" onClick={() => setStep(0)}>Done</button>}
+      <button type="button" className="cr-pm__x" onClick={() => setStep(0)} aria-label="Close peer marking">×</button>
+    </div>
+  )
+  // 2. lépés: a megoldások a lapon látszanak, a panel csak egy sáv alul
+  if (step === 2) {
+    return (
+      <div className="cr-pm is-strip" role="region" aria-label="Peer marking">
+        <p><b>Mark your partner’s test</b> ✓ right · ✗ wrong · 1 point each · pencil only!</p>
+        {nav}
+      </div>
+    )
+  }
+  return (
+    <div className="cr-pm" role="dialog" aria-label="Peer marking">
+      <div className="cr-pm__box">
+        {dots}
+        {step === 1 && (
+          <div className="cr-pm__scene">
+            <div className="cr-pm__swap" aria-hidden><span className="is-a">A</span><i>⇄</i><span className="is-b">B</span></div>
+            <h2>Swap tests with your desk partner</h2>
+            <p>Put your pens away – mark in pencil. Don’t change any answers!</p>
+          </div>
+        )}
+        {(step === 3 || step === 4) && (
+          <div className="cr-pm__scene">
+            <h2>{step === 3 ? 'Count the points' : 'Write the grade at the top'}</h2>
+            <p>{step === 3 ? <>Total: <b>{max} points</b> · write the score at the top: <b>__ / {max}</b></> : <>Find the score on the scale · write the grade and sign it: <b>“Marked by …”</b></>}</p>
+            <div className="cr-pm__scale">
+              {bands.map((b) => (
+                <div key={b.grade} className="cr-pm__band" style={{ '--c': b.color, color: b.ink || '#fff' }}>
+                  <b>{b.grade}</b>
+                  <span>{b.from === b.to ? b.from : `${b.from}–${b.to}`} <small>{b.from === b.to && b.from === 1 ? 'point' : 'points'}</small></span>
+                </div>
+              ))}
+            </div>
+            <p className="cr-pm__weight">Weight: {QUIZ_WEIGHT}%</p>
+          </div>
+        )}
+        {step === 5 && <Collector present={present} students={doc.students} />}
+        {nav}
+      </div>
+    </div>
+  )
+}
+
+// ki szedi össze a lapokat: a jelen lévők avatarjai pörögnek, egy diáknál megáll
+function Collector({ present, students }) {
+  const [i, setI] = useState(-1)
+  const [done, setDone] = useState(false)
+  const [round, setRound] = useState(0)
+  useEffect(() => {
+    if (!present.length) return
+    let k = Math.floor(Math.random() * present.length), wait = 60, t
+    const end = Math.floor(Math.random() * present.length)
+    const total = 14 + Math.floor(Math.random() * 6)
+    let n = 0
+    setDone(false)
+    const tick = () => {
+      n += 1; k = n >= total ? end : (k + 1) % present.length; setI(k); if (n < total) play('tick')
+      if (n >= total) { setDone(true); play('positive'); return }
+      wait *= 1.17; t = setTimeout(tick, wait)
+    }
+    t = setTimeout(tick, wait)
+    return () => clearTimeout(t)
+  }, [present, round])
+  const s = present[i]
+  if (!present.length) return <div className="cr-pm__scene"><h2>Collect the tests</h2><p>Nobody is marked present.</p></div>
+  return (
+    <div className="cr-pm__scene">
+      <h2>{done ? 'Please collect the tests' : 'Who collects the tests?'}</h2>
+      <div className={`cr-pm__who${done ? ' is-done' : ''}`}>
+        {s && <><Avatar a={s.avatar} /><b>{projName(s, students)}</b></>}
+      </div>
+      <p>{done ? 'Collect all the tests and bring them to me. Thank you! 🙌' : '…'}</p>
+      {done && <button type="button" className="cr-pm__ghost is-dark" onClick={() => setRound((r) => r + 1)}>↻ Someone else</button>}
+    </div>
   )
 }
 

@@ -69,3 +69,6 @@
   .cr-bg__word { font-size: 2rem; }
   .cr-bg__ban { font-size: 1.2rem; }
 }
+.cr-bg__first { align-items: center; }
+.cr-full .cr-bg__teamb { border: 0; border-radius: 999px; padding: 0.6rem 1.2rem; background: var(--tc); color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15); }
+.cr-bg__ask { margin: 0.4rem 0; font-weight: 700; opacity: 0.85; }

@@ -5,12 +5,12 @@ import { Art } from './art.jsx'
 import { useBurst } from './celebrate.jsx'
 import { FullScreen, play } from './ui.jsx'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
-import { TeamScore, TurnBadge, useCurrentUnit, useTeamScore } from './teamscore.jsx'
+import { Convince, Judge, PlayAs, TeamScore, PhaseClock, TurnBadge, unitLabel, useCurrentUnit, useTeamScore, useUnits, wordHints } from './teamscore.jsx'
 import { WordSearch, WS_LEVELS, letters } from './wordsearch.jsx'
 import './wordscreen.css'
 
 // Szóképernyő a kivetítőre a unit szólistájából: Anagrams, Gapped words, Kim's game, Mystery word, Hot seat, Notebook bingo.
-// Szűrhető leckékre, a booster szavak bekapcsolhatók, és az előző unit szavai bekeverhetők (ismétlés).
+// Bármelyik unitok szavai együtt; szűrhető leckékre, a booster szavak bekapcsolhatók.
 const MODES = [
   // minden játéknak saját háttérszíne és illusztrációja
   { id: 'anagram', label: 'Anagrams', n: 8, color: '#5B3A8C', art: 'creative' },
@@ -21,6 +21,16 @@ const MODES = [
   { id: 'bingo', label: 'Notebook bingo', n: 16, color: '#1F4E79', art: 'vocabulary' },
   { id: 'search', label: 'Word search', n: 10, color: '#2E6B5A', art: 'search' },
 ]
+// munkaforma és szabályok játékonként (teamscore.jsx)
+const RULES = {
+  anagram: { forms: ['class', 'teams'], steal: true },
+  gap: { forms: ['class', 'teams'], steal: true, convince: true },
+  kim: { forms: ['class', 'teams'], steal: true },
+  mystery: { forms: ['class', 'teams'] },
+  taboo: { forms: ['class', 'teams'], convince: true },
+  bingo: { forms: ['class', 'alone', 'pairs'] },
+  search: { forms: ['class', 'alone', 'pairs'] },
+}
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
 const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
 
@@ -47,25 +57,21 @@ function Gapped({ w }) {
 }
 
 export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
-  const [unit, setUnit] = useKept('unit', useCurrentUnit(doc, day))
-  const ts = useTeamScore(doc, day)
+  const [unit, setUnit] = useUnits(useCurrentUnit(doc, day))
   const [src, setSrc] = useKept('src', 'both') // Book / B1–B2 / Both
   const [data] = useWordData(unit, src)
-  const [prev] = useWordData(unit > 0 ? unit - 1 : null, src)
   const [mode, setMode] = useKept('mode', () => MODES.find((m) => m.id === initialMode) || MODES[0])
+  const ts = useTeamScore(doc, day, RULES[mode.id])
   const [booster, setBooster] = useKept('booster', false)
-  const [mix, setMix] = useKept('mix', false)
-  const lessons = [...new Set((data?.words || []).map((w) => w.l))]
+  const lessons = [...new Set((data?.words || []).map((w) => w.l))].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }))
   const [off, setOff] = useKept('off', [])
   // tematikus szócsomag (pl. „Glucose Goddess” a 3.3-hoz): csak ezek a szavak
   const sets = [...new Set((data?.words || []).map((w) => w.set).filter(Boolean))]
   const [set, setSet] = useKept('set', 'all')
   useOnChange(unit, () => { setOff([]); setSet('all') })
   const pool = useMemo(() => {
-    const mine = (data?.words || []).filter((w) => !off.includes(w.l) && (booster || !w.x) && (set === 'all' || w.set === set))
-    const old = mix ? (prev?.words || []).filter((w) => !w.x) : []
-    return [...mine, ...shuffle(old).slice(0, Math.ceil(mine.length / 3))]
-  }, [data, prev, off, booster, mix, set])
+    return (data?.words || []).filter((w) => !off.includes(w.l) && (booster || !w.x) && (set === 'all' || w.set === set))
+  }, [data, off, booster, set])
 
   const [wsLevel, setWsLevel] = useKept('wsLevel', 'medium') // Word search nehézsége
   const [wsClue, setWsClue] = useKept('wsClue', 'def')
@@ -102,7 +108,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
     const sig = `${mode.id}|${count}|${usable.map((w) => w.w).join(',')}`
     if (dealt.current === sig) return
     dealt.current = sig
-    if (restoring.current) { if (data && (unit === 0 || prev)) restoring.current = false; return }
+    if (restoring.current) { if (data) restoring.current = false; return }
     setWords(shuffle(usable).slice(0, count)); setOpen({}); setStage('show'); setGone([]); setRound(1); setCalled([]); setGuess([]); setCovered(mode.id === 'taboo')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usable, mode.id, count])
@@ -110,6 +116,17 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
   const reveal = (k) => setOpen((o) => ({ ...o, [k]: true }))
   const next = () => { setWords(shuffle(usable.filter((w) => !words.includes(w))).slice(0, mode.n)); setOpen({}); setGuess([]) }
   const word = words[0]
+  // csapatoknál a rácsos játékokban (Anagrams, Gapped words) sorban jönnek a szavak: a soron lévő csapat mondja,
+  // a tanár dönt (rossznál lophat a következő csapat), aztán a szó felfedve, és jön a következő csapat a következő szóval
+  const grid = mode.id === 'anagram' || mode.id === 'gap'
+  const cur = grid && ts.on ? words.findIndex((_, k) => !open[k]) : -1
+  useEffect(() => {
+    if (!ts.on || !ts.q.done) return
+    if (grid && cur >= 0) reveal(cur)
+    if (mode.id === 'kim' && stage === 'hidden') { setStage('answer'); fire('yes', gone.map((w) => clean(w.w)).join(' + ')) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ts.q.done])
+  const nextTeam = () => ts.next(ts.turn + 1)
 
   return (
     <FullScreen color={mode.color} onClose={onClose} className="cr-ws">
@@ -117,14 +134,15 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
         <div className="cr-ws__modes" role="tablist">
           {MODES.map((m) => <button key={m.id} role="tab" aria-selected={mode.id === m.id} className={mode.id === m.id ? 'is-on' : ''} onClick={() => setMode(m)}>{m.label}</button>)}
         </div>
+        <PlayAs ts={ts} doc={doc} />
         <div className="cr-ws__src">
           <button className={`cr-ws__srcbtn${srcOpen ? ' is-open' : ''}`} onClick={() => setSrcOpen((o) => !o)} aria-expanded={srcOpen}>
-            <b>{unit ? `Unit ${unit}` : 'Intro'}</b>{data?.title && <span>{data.title}</span>}<i>{usable.length} {mode.id === 'kim' ? 'nouns' : 'words'}</i><em aria-hidden>▾</em>
+            <b>{unitLabel(unit)}</b>{data?.title && <span>{data.title}</span>}<i>{usable.length} {mode.id === 'kim' ? 'nouns' : 'words'}</i><em aria-hidden>▾</em>
           </button>
           {srcOpen && (
             <div className="cr-ws__panel">
               <div className="cr-ws__units">
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} className={unit === n ? 'is-on' : ''} onClick={() => setUnit(n)}>{n || 'Intro'}</button>)}
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} className={unit.includes(n) ? 'is-on' : ''} onClick={() => setUnit(n)}>{n || 'Intro'}</button>)}
               </div>
               <div className="cr-ws__panelrow">
                 <span>Words</span>
@@ -143,7 +161,6 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
               <div className="cr-ws__panelrow">
                 <span>Extra</span>
                 <button className={`cr-ws__chip${booster ? ' is-on' : ''}`} onClick={() => setBooster((b) => !b)}>+ booster words</button>
-                {unit > 1 && <button className={`cr-ws__chip${mix ? ' is-on' : ''}`} onClick={() => setMix((b) => !b)}>Mix in Unit {unit - 1}</button>}
               </div>
               <button className="cr-ws__paneldone" onClick={() => setSrcOpen(false)}>Done</button>
             </div>
@@ -157,20 +174,25 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
         {data && pool.length > 0 && (mode.id === 'anagram' || mode.id === 'gap') && (
           <>
             <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />{mode.id === 'anagram' ? 'Unscramble the letters!' : 'Fill in the missing letters!'}</p>
+            {/* a soron lévő csapat és a döntés a rács fölött, hogy kivetítőn is mindig látsszon */}
+            {ts.on && cur >= 0 && <div className="cr-ws__turn"><TurnBadge ts={ts} /><Judge ts={ts} shown={false} onShow={() => reveal(cur)} hints={wordHints(words[cur]?.w, words[cur]?.hu)} hintKey={cur} /></div>}
             <ol className="cr-ws__grid">
               {words.map((w, k) => (
-                <li key={w.w + k}>
-                  <button onClick={() => reveal(k)}>
+                <li key={w.w + k} className={cur === k ? 'is-cur' : ''} style={cur === k ? { '--tc': ts.color(ts.who) } : undefined}>
+                  <button onClick={() => (ts.on ? null : reveal(k))}>
                     <i>{k + 1}</i>
                     {mode.id === 'anagram' ? <b style={{ fontSize: `min(2.8rem, ${(24 / clean(w.w).length).toFixed(2)}vw)` }}>{scramble(w.w)}</b> : <Gapped w={w.w} />}
-                    <span className={open[k] ? 'is-open' : ''}>{open[k] ? clean(w.w) : 'Show answer'}</span><LvTag w={w} />
+                    <span className={open[k] ? 'is-open' : cur === k ? 'is-who' : ''}>{open[k] ? clean(w.w) : ts.on ? (cur === k ? `${ts.name(ts.who)}’s word` : '…') : 'Show answer'}</span><LvTag w={w} />
                   </button>
                 </li>
               ))}
             </ol>
+            {ts.on && cur < 0 && ts.q.done && ts.canConvince && <Judge ts={ts} shown />}
             <div className="cr-ws__btns">
-              <button className="cr-ws__go" onClick={deal}>↻ New {mode.n} words</button>
-              <button className="cr-ws__ghost" onClick={() => setOpen(Object.fromEntries(words.map((_, k) => [k, true])))}>Show all answers</button>
+              {ts.on && ts.q.done && cur >= 0 && <button className="cr-ws__go" onClick={nextTeam}>Next word · {ts.name((ts.turn + 1) % ts.n)}</button>}
+              {ts.on && cur < 0 && <button className="cr-ws__go" onClick={() => ts.setStage('end')}>Finish · who won?</button>}
+              <button className={ts.on ? 'cr-ws__ghost' : 'cr-ws__go'} onClick={() => { deal(); ts.next(0) }}>↻ New {mode.n} words</button>
+              {!ts.on && <button className="cr-ws__ghost" onClick={() => setOpen(Object.fromEntries(words.map((_, k) => [k, true])))}>Show all answers</button>}
               <button className={`cr-ws__ghost${hints ? ' is-on' : ''}`} onClick={() => setHints((h) => !h)}>Show hints</button>
             </div>
             {hints && <ol className="cr-ws__hints">{words.map((w, k) => <li key={k}>{k + 1}. {w.hu}</li>)}</ol>}
@@ -181,6 +203,8 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
           <>
             <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />{stage === 'show' ? 'Remember the words!' : stage === 'hidden' ? (gone.length > 1 ? `Which ${gone.length} words are missing?` : 'Which word is missing?') : 'Did you remember?'}{round > 1 && <span className="cr-ws__round">Round {round}</span>}</p>
             <p className="cr-ws__lead">{stage === 'show' ? 'Look at the words for 30 seconds. Then close your eyes!' : stage === 'hidden' ? 'Open your eyes!' : `It was: ${gone.map((w) => clean(w.w)).join(', ')}`}</p>
+            {ts.on && stage === 'hidden' && <TurnBadge ts={ts} />}
+            {stage === 'show' && <PhaseClock key={`kim-${round}-${words.map((w) => w.w).join()}`} secs={30} label="Look" />}
             <ul className="cr-ws__kim">
               {words.map((w, k) => (
                 // a szó helye megmarad (láthatatlanul), a kérdőjel rákerül – így semmi nem ugrál
@@ -199,12 +223,13 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
               {stage !== 'hidden' && (
                 <button className="cr-ws__go" onClick={() => {
                   setGone(shuffle(words).slice(0, take)); setStage('hidden'); play('pick')
-                  if (stage === 'answer') setRound((r) => r + 1)
+                  if (stage === 'answer') { setRound((r) => r + 1); if (ts.on) nextTeam() }
                 }}>Eyes closed – {stage === 'show' ? (take === 1 ? 'take one away' : `take ${take} away`) : (take === 1 ? 'take another away' : `take ${take} more away`)}</button>
               )}
-              {stage === 'hidden' && <button className="cr-ws__go" onClick={() => { setStage('answer'); fire('yes', gone.map((w) => clean(w.w)).join(' + ')) }}>Show answer</button>}
-              {stage === 'answer' && <button className="cr-ws__ghost" onClick={() => { setGone([]); setRound(1); deal() }}>↻ New words</button>}
+              {stage === 'hidden' && !ts.on && <button className="cr-ws__go" onClick={() => { setStage('answer'); fire('yes', gone.map((w) => clean(w.w)).join(' + ')) }}>Show answer</button>}
+              {stage === 'answer' && <button className="cr-ws__ghost" onClick={() => { setGone([]); setRound(1); deal(); if (ts.on) nextTeam() }}>↻ New words</button>}
             </div>
+            {ts.on && stage === 'hidden' && <Judge ts={ts} shown={false} onShow={() => {}} />}
           </>
         )}
 
@@ -217,6 +242,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
           <div className="cr-ws__one">
             <Art name={mode.art} className="cr-art cr-ws__cardart" />
             <TurnBadge ts={ts} />
+            {!covered && <PhaseClock key={`hot-${word.w}`} secs={60} label="Explain" />}
             <p className="cr-ws__lead">{covered ? 'Next player: sit with your back to the board!' : 'Hot seat: sit with your back to the board. The class explains – in English, without saying the word!'}</p>
             <div className="cr-ws__flip">
               <AnimatePresence mode="wait">
@@ -232,8 +258,9 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
               {covered
                 ? <button className="cr-ws__go" onClick={() => { setCovered(false); play('pick') }}>Reveal the word</button>
                 : <>
-                  <button className="cr-ws__go" onClick={() => { fire('yes', ts.on ? `+1 ${['Team A', 'Team B'][ts.turn]}` : 'Got it!'); if (ts.on) { ts.answer(true); ts.pass() } next(); setCovered(true) }}>✓ Got it – next player</button>
-                  <button className="cr-ws__ghost" onClick={() => { if (ts.on) ts.pass(); next(); setCovered(true) }}>✗ Time’s up – next player</button>
+                  <button className="cr-ws__go" onClick={() => { if (ts.on) ts.answer(true); else fire('yes', 'Got it!'); ts.pass(); next(); setCovered(true) }}>✓ Got it – next {ts.on ? `· ${ts.name((ts.turn + 1) % ts.n)}` : 'player'}</button>
+                  <button className="cr-ws__ghost" onClick={() => { ts.pass(); next(); setCovered(true) }}>✗ Time’s up – next {ts.on ? `· ${ts.name((ts.turn + 1) % ts.n)}` : 'player'}</button>
+                  {ts.canConvince && <Convince ts={ts} />}
                   <button className="cr-ws__ghost" onClick={next}>Skip this word</button>
                 </>}
             </div>
@@ -243,7 +270,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
         {data && pool.length > 0 && mode.id === 'search' && usable.length > 0 && (
           <>
             <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />Find the words!</p>
-            <WordSearch words={words} level={wsLevel} setLevel={setWsLevel} clue={wsClue} setClue={setWsClue} onNew={deal} fire={fire} ts={ts} />
+            <WordSearch words={words} level={wsLevel} setLevel={setWsLevel} clue={wsClue} setClue={setWsClue} onNew={deal} fire={fire} />
           </>
         )}
 
@@ -300,7 +327,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
           </>
         )}
       </div>
-      <TeamScore ts={ts} turns={mode.id === 'taboo'} doc={doc} day={day} game={`Word games · ${mode.label}`} onWin={onWin} />
+      <TeamScore ts={ts} turns={['anagram', 'gap', 'kim', 'mystery', 'taboo'].includes(mode.id)} doc={doc} day={day} game={`Word games · ${mode.label}`} onWin={onWin} />
         {burst}
     </FullScreen>
   )
@@ -314,6 +341,8 @@ const PARTS = [
 ]
 const LIVES = PARTS.length
 const ABC = 'abcdefghijklmnopqrstuvwxyz'.split('')
+// csapatoknál: a csapatok felváltva mondanak egy betűt; rossz betű → a következő csapat jön;
+// aki kitalálja (az utolsó betűvel vagy kimondja a szót), az kapja a pontot
 function Hangman({ word, guess, setGuess, hint, onHint, giveUp, onGiveUp, onNext, fire, ts }) {
   const w = clean(word.w)
   const letters = [...new Set(w.toLowerCase().split('').filter((c) => /[a-z]/.test(c)))]
@@ -321,16 +350,18 @@ function Hangman({ word, guess, setGuess, hint, onHint, giveUp, onGiveUp, onNext
   const won = letters.every((c) => guess.includes(c))
   const lost = !won && (miss >= LIVES || giveUp)
   const over = won || lost
-  const [scored, setScored] = useState(null)
   const pick = (c) => {
     if (over || guess.includes(c)) return
     const g = [...guess, c]
     setGuess(g)
     const hit = letters.includes(c)
     play(hit ? 'pick' : 'tick')
-    if (hit && letters.every((x) => g.includes(x))) fire('yes', w)
+    if (hit && letters.every((x) => g.includes(x))) { if (ts.on) ts.answer(true); else fire('yes', w) }
     else if (!hit && g.filter((x) => !letters.includes(x)).length >= LIVES) fire('oops', w)
+    else if (!hit && ts.on) ts.pass()
   }
+  // a soron lévő csapat kimondja a szót: jó → pont, minden betű felfedve
+  const said = () => { setGuess([...new Set([...guess, ...letters])]); if (ts.on) ts.answer(true); else fire('yes', w) }
   const pickRef = useRef(pick); pickRef.current = pick
   useEffect(() => {
     const k = (e) => {
@@ -356,6 +387,7 @@ function Hangman({ word, guess, setGuess, hint, onHint, giveUp, onGiveUp, onNext
         </svg>
       </div>
       <div className="cr-hm__main">
+        <TurnBadge ts={ts} />
         <p className="cr-ws__lead">Guess the letters! <small>{w.includes(' ') ? `${w.split(' ').length} words · ` : ''}{word.c}</small></p>
         <p className="cr-hm__word">
           {w.split(' ').map((part, p) => (
@@ -378,12 +410,10 @@ function Hangman({ word, guess, setGuess, hint, onHint, giveUp, onGiveUp, onNext
           </div>
         )}
         <div className="cr-ws__btns">
-          {won && ts.on && [0, 1].map((t) => (
-            <button key={t} className={scored === t ? 'cr-ws__go' : 'cr-ws__ghost'} disabled={scored != null} onClick={() => { ts.add(t, 1); setScored(t) }}>+1 {['Team A', 'Team B'][t]}</button>
-          ))}
           {over
-            ? <button className="cr-ws__go" data-swipe-next onClick={onNext}>Next word →</button>
+            ? <button className="cr-ws__go" data-swipe-next onClick={() => { if (ts.on) ts.pass(); onNext() }}>Next word{ts.on ? ` · ${ts.name((ts.turn + 1) % ts.n)}` : ' →'}</button>
             : <>
+              <button className="cr-ws__go" onClick={said}>{ts.on ? `${ts.name(ts.who)} said the word ✓` : 'They said the word ✓'}</button>
               {!hint && <button className="cr-ws__ghost" onClick={onHint}>Show hints</button>}
               <button className="cr-ws__ghost" onClick={() => { onGiveUp(); fire('oops', w) }}>Show answer</button>
               <button className="cr-ws__ghost" onClick={onNext}>Skip word</button>

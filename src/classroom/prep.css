@@ -55,3 +55,32 @@
 /* a leckeszavak brit fonetikus átírása a szó alatt */
 .cr-prep__term { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .cr-prep__term .cr-prep__ipa { margin: 0.1rem 0 0; font-size: 0.86rem; font-family: 'Charis SIL', 'Noto Sans', 'Lucida Sans Unicode', 'Arial Unicode MS', system-ui, sans-serif; }
+
+/* egységes ritmus: a blokkok egy oszlopban, egyforma térközzel, mind pasztell kártya, egyforma belső margóval */
+.cr-prep .cr-sheet__body { display: flex; flex-direction: column; gap: 1rem; }
+.cr-prep .cr-sheet__body > * { margin: 0; flex: none; }
+.cr-prep__search, .cr-prep__pick { margin: 0; }
+.cr-prep__pick { display: flex; flex-direction: column; gap: 0.6rem; align-items: stretch; }
+.cr-prep__row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.cr-prep__row select { margin: 0; padding: 0.5rem 0.7rem; border-radius: 12px; }
+.cr-prep__codes { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.cr-prep__res { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.cr-prep .cr-sheet__body > section:not([class]), .cr-prep .cr-sheet__body > .cr-prep__focus { background: #FAF6F9; border-radius: 20px; padding: 1rem 1.15rem; }
+.cr-prep .cr-sheet__body > .cr-prep__focus { background: #EEF5F4; align-items: center; }
+.cr-prep .cr-sheet__body > section:not([class]) > h4 { margin-bottom: 0.7rem; }
+.cr-prep .cr-sheet__body > section .cr-prep__word:nth-child(odd), .cr-prep .cr-sheet__body > section .cr-prep__pair, .cr-prep .cr-sheet__body > section .cr-prep__note-row, .cr-prep .cr-sheet__body > section .cr-prep__lessons li { background: #fff; }
+.cr-prep .cr-sheet__body > .cr-pc { margin: 0; }
+.cr-prep__note { margin: 0; text-align: center; }
+.cr-prep__focus .cr-prep__slides { margin-left: auto; }
+@media (max-width: 600px) {
+  .cr-prep .cr-sheet__body { gap: 0.8rem; }
+  .cr-prep__row select { flex: 1 1 100%; width: auto; min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .cr-prep__codes, .cr-prep__res { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0.15rem 1rem; }
+  .cr-prep__codes > *, .cr-prep__res > * { flex: none; white-space: nowrap; }
+  .cr-prep__pick, .cr-prep__row { min-width: 0; max-width: 100%; }
+  .cr-prep__codes { flex: 1 1 100%; min-width: 0; max-width: calc(100% + 2rem); }
+  .cr-prep__res { max-width: calc(100% + 2rem); }
+  .cr-prep .cr-sheet__body > section:not([class]), .cr-prep .cr-sheet__body > .cr-prep__focus { padding: 0.85rem 0.9rem; border-radius: 18px; }
+  .cr-prep__focus { flex-wrap: wrap; }
+  .cr-prep__focus .cr-prep__slides { margin-left: 0; }
+}

@@ -213,3 +213,13 @@
 .is-swiped-next > .cr-sheet, .cr-full.is-swiped-next > :not(.cr-full__close), [data-swipe].is-swiped-next { animation: cr-swipe-next 0.3s ease-out; }
 .is-swiped-prev > .cr-sheet, .cr-full.is-swiped-prev > :not(.cr-full__close), [data-swipe].is-swiped-prev { animation: cr-swipe-prev 0.3s ease-out; }
 @media (prefers-reduced-motion: reduce) { .is-swiped-next *, .is-swiped-prev *, .is-swiped-next, .is-swiped-prev { animation: none !important; } }
+/* telefonon a játékok felső sávja (vissza, Undo, mentés, szótár, X) a görgetett tartalom fölött marad: a játék színével
+   kitöltött sáv kerül alájuk, így a tartalom nem csúszik a gombok alá */
+@media (max-width: 760px) {
+  body:has(.cr-gsave) .cr-full::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: calc(56px + env(safe-area-inset-top)); background: inherit; z-index: 60; pointer-events: none; box-shadow: 0 6px 14px -12px rgba(0, 0, 0, 0.5); }
+  body:has(.cr-gsave) .cr-full > .cr-full__close { position: fixed; z-index: 61; }
+}
+@media (max-width: 760px) {
+  /* a „…’s turn” jelvény (válaszidővel) görgetéskor a felső sáv alatt marad */
+  body:has(.cr-gsave) .cr-full .cr-ts__turn { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 59; }
+}

@@ -19,7 +19,10 @@
 .cr-ts__cols .cr-avatar { width: 24px; height: 24px; }
 .cr-ts__row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
 .cr-ts__note { margin: 0.6rem 0 0; font-size: 0.8rem; color: #77727F; }
-.cr-ts__team.is-turn b { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--tc); }
+/* a soron lévő csapat: nagyobb, fölötte a focilabda; a többiek halványabbak */
+.cr-ts__bar:has(.is-turn) .cr-ts__team:not(.is-turn) { opacity: 0.55; }
+.cr-ts__team { position: relative; transition: opacity 0.25s, transform 0.25s; }
+.cr-ts__team.is-turn { transform: scale(1.12); z-index: 1; }
 .cr-ts__turn { display: inline-block; align-self: center; margin: 0 auto 0.6rem; padding: 0.35rem 1rem; border-radius: 999px; background: var(--tc); color: #fff; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
 .cr-ts__hint { font-size: 0.85rem; opacity: 0.75; }
 .cr-ts__mini { display: inline-flex; align-items: center; gap: 2px; background: var(--tc); border-radius: 999px; padding: 0.2rem 0.55rem 0.2rem 0.3rem; flex-wrap: wrap; max-width: 26rem; }
@@ -85,3 +88,152 @@
   .cr-full .cr-sc__opts .cr-ipa { font-size: 1.8rem; }
   .cr-full .cr-sc__pair b { font-size: 2rem; }
 }
+
+/* ── közös indítóképernyő, több csapat, lopás, „You got me!” ── */
+.cr-ts__start { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; width: min(1100px, 100%); }
+.cr-ts__start .cr-ts__cols { width: 100%; }
+.cr-ts__cols { grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
+.cr-ts__start .cr-ts__cols > div { background: #fff; color: #241422; text-align: left; }
+.cr-ts__start .cr-ts__cols button { border: 0; background: color-mix(in srgb, var(--tc) 12%, #fff); border-radius: 999px; padding: 0.15rem 0.6rem 0.15rem 0.2rem; display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #241422; }
+.cr-ts__glist { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
+.cr-ts__gl { display: inline-flex; align-items: center; gap: 2px; padding: 0.25rem 0.6rem 0.25rem 0.35rem; border-radius: 999px; background: #fff; color: #241422; }
+.cr-ts__gl b { font-size: 0.8rem; margin: 0 0.35rem 0 0.2rem; white-space: nowrap; }
+.cr-ts__gl .cr-avatar { width: 28px; height: 30px; }
+.cr-ts__turn.is-steal { animation: cr-ts-pulse 0.9s ease-in-out infinite; }
+@keyframes cr-ts-pulse { 50% { transform: scale(1.06); } }
+.cr-ts__judge { flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+.cr-ts__convwrap { position: relative; display: inline-flex; }
+.cr-full .cr-ts__conv { border: 0; border-radius: 999px; padding: 0.6rem 1.1rem; background: #fff; color: #241422; font-weight: 800; font-size: 1rem; cursor: pointer; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12); }
+.cr-ts__conv.is-done { display: inline-block; border-radius: 999px; padding: 0.5rem 1rem; background: rgba(255, 255, 255, 0.85); color: #241422; font-weight: 800; }
+.cr-ts__convpick { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: 6; display: flex; gap: 0.35rem; padding: 0.4rem; border-radius: 999px; background: #fff; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); }
+.cr-full .cr-ts__convpick button { border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; background: var(--tc); color: #fff; font-weight: 800; cursor: pointer; white-space: nowrap; }
+@media (max-width: 700px) {
+  .cr-ts__cols { grid-template-columns: repeat(min(var(--n, 2), 2), minmax(0, 1fr)); }
+  .cr-ts__bar { max-width: calc(100vw - 1.2rem); }
+}
+.cr-ts__sheet .cr-ts__start { width: 100%; align-items: stretch; }
+.cr-ts__sheet .cr-ts__start .cr-ts__cols > div { background: color-mix(in srgb, var(--tc) 10%, #fff); }
+.cr-ts__sheet { width: min(900px, calc(100vw - 2.4rem)); max-height: calc(100dvh - 3rem); overflow-y: auto; }
+.cr-ts__playas { position: relative; display: inline-flex; }
+.cr-full .cr-ts__pabtn { border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; background: rgba(255, 255, 255, 0.16); color: #fff; display: inline-flex; gap: 0.45rem; align-items: center; cursor: pointer; font-size: 0.9rem; }
+.cr-ts__pabtn span { opacity: 0.75; }
+.cr-ts__pabtn em { font-style: normal; opacity: 0.7; }
+.cr-ts__papanel { position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: 8; width: min(900px, calc(100vw - 2rem)); max-height: 70vh; overflow-y: auto; background: #fff; color: #241422; border-radius: 20px; padding: 1rem; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+.cr-ts__papanel .cr-ts__cols > div { background: color-mix(in srgb, var(--tc) 10%, #fff); }
+.cr-ts__papanel .cr-cm__chip { background: #F1EEF4; color: #241422; }
+.cr-ts__papanel .cr-cm__chip.is-on { background: #241422; color: #fff; }
+.cr-ts__papanel .cr-cm__lbl, .cr-ts__papanel .cr-ts__hint { color: #6B6474; }
+/* a beállító képernyőn a csapatoszlopok és a párok egy világos kártyán */
+.cr-cm__setup > .cr-ts__cols, .cr-cm__setup > .cr-ts__glist { padding: 0.6rem; border-radius: 22px; background: rgba(0, 0, 0, 0.14); }
+.cr-cm__setup .cr-ts__cols > div { background: #fff; color: #241422; text-align: left; }
+.cr-cm__setup .cr-ts__cols button, .cr-ts__start .cr-ts__cols button { border: 0; background: color-mix(in srgb, var(--tc) 12%, #fff); border-radius: 999px; padding: 0.15rem 0.6rem 0.15rem 0.2rem; display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #241422; }
+.cr-cm__setup > .cr-ts__hint { margin: 0 0 0.55rem; text-align: left; padding-left: 0.4rem; }
+.cr-ts__start { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
+.cr-ts__start .cr-cm__row { justify-content: flex-start; }
+.cr-ts__start .cr-cm__chip { border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; min-width: 2.6rem; background: #F1EEF4; color: #241422; font-weight: 700; cursor: pointer; }
+.cr-ts__start .cr-cm__chip.is-on { background: #FFD25A; color: #241422; }
+.cr-ts__start .cr-ts__gl { background: #F6F3F8; }
+.cr-full .cr-ts__done { border: 0; border-radius: 999px; padding: 0.7rem 2rem; background: #FFD25A; color: #241422; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+/* a beállító képernyőn nincs pontsáv (a csapatok a beállításokban látszanak) */
+.cr-cm__setup ~ .cr-ts__bar { display: none; }
+/* a döntés gombjai bármelyik játékban (Word games is) ugyanúgy néznek ki */
+.cr-full .cr-ts__judge { display: flex; align-items: center; margin: 0.4rem 0; }
+.cr-full .cr-ts__judge .cr-cm__go { border: 0; border-radius: 999px; padding: 0.8rem 1.8rem; background: #FFD25A; color: #241422; font-weight: 800; font-size: 1.15rem; cursor: pointer; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15); }
+.cr-full .cr-ts__judge .cr-cm__soft { border: 0; border-radius: 999px; padding: 0.8rem 1.6rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 800; font-size: 1.15rem; cursor: pointer; }
+.cr-full .cr-ts__judge .cr-cm__ghost { border: 0; background: none; color: inherit; text-decoration: underline; opacity: 0.8; font-weight: 700; cursor: pointer; padding: 0.4rem 0.6rem; }
+@media (max-width: 560px) {
+  .cr-tx__court { gap: 0.4rem; }
+  .cr-tx__court > div { padding: 0.5rem 0.6rem; }
+  .cr-full .cr-tx__court b { font-size: 0.75rem; letter-spacing: 0.02em; }
+  .cr-full .cr-tx__court em { font-size: 1.6rem; }
+}
+/* a lebegő pontsáv ne takarja a játék alsó gombjait */
+body .cr-full:has(> .cr-ts__bar) { padding-bottom: 5.2rem; }
+@media (max-width: 700px) { body .cr-full:has(> .cr-ts__bar) { padding-bottom: 12rem; } }
+/* munkaforma-ikon fehér csempén a „Play as” chipeken */
+.cr-orgicon.cr-ts__fi { width: 2.3rem; height: 1.75rem; padding: 0.15rem 0.3rem; box-sizing: content-box; background: #fff; border-radius: 999px; color: #241422; flex: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.cr-cm__chip:has(> .cr-ts__fi) { display: inline-flex; align-items: center; gap: 0.45rem; padding-left: 0.3rem; }
+.cr-cm__chip.is-on > .cr-ts__fi { --bean: #FFF3C4; }
+.cr-ts__pabtn > .cr-ts__fi { width: 1.9rem; height: 1.45rem; }
+@media (max-width: 600px) {
+  .cr-orgicon.cr-ts__fi { width: 1.8rem; height: 1.35rem; }
+}
+/* kompakt pontsáv: csak a csapatpillák; koppintásra jelenik meg a −/+ (kézi javítás) */
+.cr-ts__team b { cursor: pointer; user-select: none; }
+.cr-ts__team.is-edit { background: #F1EEF4; border-radius: 999px; }
+.cr-ts__bar { max-width: calc(100vw - 6rem); flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .cr-ts__bar { max-width: none; row-gap: 1.1rem; padding-top: 0.45rem; }
+}
+.cr-ts__br { display: none; }
+@media (max-width: 700px) { .cr-ts__br { display: block; flex-basis: 100%; height: 0; } .cr-ts__bar { row-gap: 0.5rem; } .cr-ts__bar:has(.is-turn) { padding-top: 0.9rem; } }
+/* tippek */
+.cr-ts__hints { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-bottom: 0.2rem; }
+.cr-ts__hint { background: #FFF6D6; color: #4A3A00; border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 700; font-size: 1.05rem; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+.cr-full .cr-ts__hintbtn { border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: #241422; font: inherit; font-weight: 800; font-size: 0.95rem; padding: 0.4rem 0.95rem; cursor: pointer; }
+.cr-full .cr-ts__hintbtn:hover { background: #fff; }
+
+/* a soron lévő csapat focilabdája és a rúgó avatar */
+.cr-ts__bar { position: fixed; }
+.cr-ts__ball { position: absolute; width: 32px; height: 32px; margin-left: -16px; margin-top: -18px; z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25)); }
+.cr-ts__bounce { display: block; animation: cr-ts-bounce 0.9s cubic-bezier(.3, 0, .7, 1) infinite; }
+@keyframes cr-ts-bounce { 0%, 100% { transform: translateY(0) scaleY(0.9); } 50% { transform: translateY(-9px) scaleY(1); } }
+.cr-ts__kicker { position: absolute; z-index: 2; margin-left: -34px; pointer-events: none; }
+.cr-ts__kicker .cr-avatar { width: 38px; height: 38px; }
+.cr-ts__kickerdot { display: block; width: 26px; height: 26px; border-radius: 50%; background: #FFD25A; }
+.cr-ts__bar:has(.is-turn) { padding-top: 0.6rem; margin-top: 1rem; }
+
+/* telefonon, sok csapatnál a pillában csak a főnév (Choirs), a teljes név a fejlécben és a gombokon */
+@media (max-width: 600px) { .cr-ts__bar:has(.cr-ts__team:nth-child(5)) .cr-ts__adj { display: none; } .cr-ts__bar:has(.cr-ts__team:nth-child(5)) .cr-ts__team b { font-size: 0.85rem; } }
+
+/* kompakt sáv: a nevek összecsukódnak (a soron lévőnél a főnév marad), csapatváltáskor kinyílnak */
+.cr-ts__adj, .cr-ts__noun { display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns 0.45s ease, opacity 0.3s; vertical-align: bottom; }
+.cr-ts__adj > span, .cr-ts__noun > span { overflow: hidden; white-space: nowrap; min-width: 0; }
+.cr-ts__bar.is-compact .cr-ts__adj { grid-template-columns: 0fr; opacity: 0; }
+.cr-ts__bar.is-compact .cr-ts__team:not(.is-turn):not(.is-edit) .cr-ts__noun { grid-template-columns: 0fr; opacity: 0; }
+.cr-ts__bar.is-compact .cr-ts__team.is-edit .cr-ts__adj { grid-template-columns: 1fr; opacity: 1; }
+
+/* válaszidő a „…’s turn” jelvényben */
+.cr-ts__turn { display: inline-flex; align-items: center; gap: 0.5rem; }
+.cr-ts__aclock { display: inline-flex; align-items: center; gap: 0.25rem; border: 0; background: rgba(0, 0, 0, 0.18); color: #fff; border-radius: 999px; padding: 0.15rem 0.55rem 0.15rem 0.2rem; font: inherit; font-weight: 900; cursor: pointer; }
+.cr-ts__aclock svg { width: 1.35em; height: 1.35em; }
+.cr-ts__aclock b { min-width: 1.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.cr-ts__aclock.is-low { background: #FFD25A; color: #241422; animation: cr-ts-alow 0.5s ease-in-out infinite alternate; }
+.cr-ts__aclock.is-low svg circle:last-child { stroke: #241422; }
+.cr-ts__aclock.is-up { background: #fff; color: #C2362B; padding: 0.15rem 0.7rem; animation: cr-ts-aup 0.6s ease-in-out 3; }
+@keyframes cr-ts-alow { to { transform: scale(1.08); } }
+@keyframes cr-ts-aup { 50% { transform: rotate(-6deg) scale(1.12); } }
+
+/* játékszakasz órája: fehér pilla, gyűrű */
+.cr-ts__pclock { display: inline-flex; align-items: center; gap: 0.3rem; align-self: center; margin: 0 auto; }
+.cr-ts__pclock button { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; border-radius: 999px; background: #fff; color: #2E9A5B; padding: 0.3rem 0.85rem 0.3rem 0.35rem; font: inherit; font-weight: 900; cursor: pointer; box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.55); }
+.cr-ts__pclock svg { width: 1.7rem; height: 1.7rem; }
+.cr-ts__pclock small { color: #6B5A69; font-weight: 700; font-size: 0.8rem; }
+.cr-ts__pclock b { color: #241422; font-size: 1.15rem; font-variant-numeric: tabular-nums; min-width: 1.6em; }
+.cr-ts__pclock .cr-ts__pplus { padding: 0.3rem 0.6rem; color: #241422; font-size: 0.85rem; }
+.cr-ts__pclock.is-low button:first-child { color: #E8574A; animation: cr-ts-alow 0.5s ease-in-out infinite alternate; }
+.cr-ts__pclock.is-up button { background: #FFD25A; padding: 0.4rem 1rem; animation: cr-ts-aup 0.6s ease-in-out 3; }
+
+/* automatikus továbblépés: a Next gomb maga számol vissza */
+.is-auto[data-swipe-next] { position: relative; overflow: visible; }
+.is-auto[data-swipe-next]::before { content: ''; position: absolute; left: 1.2rem; right: 1.2rem; bottom: 0.3rem; height: 4px; border-radius: 999px; background: rgba(36, 20, 34, 0.55); transform-origin: left; animation: cr-ts-drain 3s linear forwards; }
+.is-auto[data-swipe-next]::after { content: attr(data-auto); position: absolute; top: -0.55rem; right: -0.4rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #fff; color: #241422; font-size: 0.95rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.5); }
+@keyframes cr-ts-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* csapatkabala */
+.cr-mascot { display: inline-block; vertical-align: middle; flex: none; overflow: visible; }
+.cr-ts__masc { width: 1.75em; height: 1.75em; margin: -0.35em 0.35em -0.35em -0.45em; background: #fff; border-radius: 50%; padding: 0.12em; box-sizing: border-box; }
+.cr-ts__cols b .cr-mascot { margin: -6px 2px -6px 0; }
+
+/* kocka: ki feleljen, ki kezdjen */
+.cr-ts__turn { position: relative; }
+.cr-ts__who { position: static; display: inline-flex; }
+.cr-ts__die { border: 0; background: #fff; border-radius: 999px; width: 2.1em; height: 2.1em; font-size: 0.95em; cursor: pointer; box-shadow: 0 3px 8px -4px rgba(0, 0, 0, 0.5); }
+.cr-ts__die:active { transform: rotate(40deg) scale(0.92); }
+.cr-ts__whopop { position: absolute; top: calc(100% + 0.6rem); left: 50%; transform: translateX(-50%); display: flex; gap: 0.25rem; background: #fff; color: #241422; border-radius: 999px; padding: 0.3rem 0.5rem; box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.6); white-space: nowrap; z-index: 5; font-size: 1rem; }
+.cr-ts__whopop > span:not(.cr-ts__whoname) { display: grid; place-items: center; border-radius: 50%; transition: transform 0.08s; }
+.cr-ts__whopop > span.is-at { transform: translateY(-5px) scale(1.25); background: #FFD25A; }
+.cr-ts__whopop svg.cr-avatar { width: 30px; height: 30px; }
+.cr-ts__whoname { display: inline-flex; flex-direction: row; white-space: nowrap; align-items: center; gap: 0.4rem; font-weight: 800; padding-right: 0.4rem; }
+.cr-ts__whoname svg.cr-avatar { width: 34px; height: 34px; }
+.cr-ts__firstc { display: inline-flex; align-items: center; gap: 0.3rem; }

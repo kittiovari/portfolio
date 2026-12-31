@@ -50,7 +50,7 @@ function view(st, as, teacher) {
   const open = st.revealed || as === 'phone' || (as === 'peek' && teacher && peeking)
   return {
     code: st.code, v: st.v, now: Date.now(), phase: st.phase, done: !!st.done, secs: st.secs, endsAt: st.endsAt || null, left: leftOf(st),
-    score: st.score, revealed: !!st.revealed, peeking, peekUntil: st.peekUntil || 0, solvedBy: st.solvedBy ?? null,
+    score: st.score, names: st.names || [], revealed: !!st.revealed, peeking, peekUntil: st.peekUntil || 0, solvedBy: st.solvedBy ?? null,
     pos: st.i + (st.card ? 1 : 0), rest: st.card ? st.deck.length - st.i : 0, settings: st.settings,
     card: c ? { n: c.n, g: c.g, u: c.u, d: c.d, ...(open ? { s: c.s, a: c.a } : {}), ...(as === 'phone' ? { k: c.k } : {}) } : null,
   }
@@ -80,7 +80,7 @@ export default async (req) => {
     if (!deck.length) return json(400, { error: 'empty' })
     let code = newCode()
     while (await load(code)) code = newCode()
-    const st = { code, exp: Date.now() + TTL, settings, deck, i: 0, card: deck[0], phase: 'ready', secs: clampSecs(b.secs), endsAt: null, left: null, score: [0, 0], revealed: false, peekUntil: 0, solvedBy: null, done: false, v: 0 }
+    const st = { code, exp: Date.now() + TTL, settings, deck, i: 0, card: deck[0], phase: 'ready', secs: clampSecs(b.secs), endsAt: null, left: null, score: Array(Math.min(6, Math.max(1, Math.round(Number(b.teams) || 2)))).fill(0), names: (Array.isArray(b.names) ? b.names : []).slice(0, 6).map((x) => String(x).replace(/[^\p{L}\p{N} '-]/gu, '').slice(0, 40)), revealed: false, peekUntil: 0, solvedBy: null, done: false, v: 0 }
     await save(st)
     return json(200, view(st, 'screen', teacher))
   }
@@ -102,7 +102,7 @@ export default async (req) => {
     case 'pause': if (st.endsAt) { freeze(); st.phase = 'paused' } break
     case 'correct': {
       const t = Number(b.team)
-      if (st.card && (t === 0 || t === 1) && st.solvedBy == null) { st.score[t] += 1; st.solvedBy = t; freeze(); st.phase = 'solved'; st.revealed = true }
+      if (st.card && Number.isInteger(t) && t >= 0 && t < st.score.length && st.solvedBy == null) { st.score[t] += 1; st.solvedBy = t; freeze(); st.phase = 'solved'; st.revealed = true }
       break
     }
     case 'skip': // a kártya a pakli végére kerül, pont nélkül
@@ -111,7 +111,7 @@ export default async (req) => {
     case 'reveal': if (st.card) { st.revealed = true; freeze(); if (st.phase !== 'solved') st.phase = 'revealed' } break
     case 'peek': if (st.card && teacher && as === 'screen') st.peekUntil = Date.now() + 5000; break
     case 'secs': st.secs = clampSecs(b.secs); if (!st.endsAt) st.left = null; break
-    case 'score': if (Array.isArray(b.score) && b.score.length === 2) st.score = b.score.map((x) => Math.max(0, Math.round(Number(x) || 0))); break
+    case 'score': if (Array.isArray(b.score) && b.score.length === st.score.length) st.score = b.score.map((x) => Math.max(0, Math.round(Number(x) || 0))); break
     case 'end': st.done = true; st.phase = 'over'; freeze(); break
     default: return json(400, { error: 'op' })
   }

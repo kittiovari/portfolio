@@ -84,7 +84,7 @@
 .cr-tx__lots li .who.is-none { background: #EEE7DC; color: #7A6A5A; }
 
 /* Verb tennis */
-.cr-tx__court { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: min(760px, 100%); }
+.cr-tx__court { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 1rem; width: min(760px, 100%); }
 .cr-tx__court > div { position: relative; background: var(--tc); border-radius: 24px; padding: 0.8rem 1rem; display: flex; align-items: center; justify-content: space-between; opacity: 0.6; transition: opacity 0.3s, transform 0.3s; box-shadow: 0 7px 0 rgba(0, 0, 0, 0.16); }
 .cr-tx__court > div.is-serve { opacity: 1; transform: scale(1.05); }
 .cr-tx__court b { font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -315,3 +315,8 @@
 .cr-scan__text mark.is-now { background: #8BE0A8; box-shadow: 0 0 0 4px rgba(139, 224, 168, 0.5); animation: cr-scan-pop 0.6s ease; }
 @keyframes cr-scan-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
 .cr-scan__text mark { display: inline-block; }
+.cr-full .cr-tx__teamb { border: 0; border-radius: 999px; padding: 0.6rem 1.2rem; background: var(--tc); color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15); }
+.cr-full .cr-tx__teamb:disabled:not(.is-on) { opacity: 0.4; cursor: default; }
+.cr-full .cr-tx__teamb.is-on { box-shadow: 0 0 0 4px #fff; }
+.cr-ts__convpick.is-inline { position: static; translate: none; }
+.cr-tx__whoteam { font-style: normal; font-weight: 800; font-size: 0.85rem; color: #fff; background: var(--tc); border-radius: 999px; padding: 0.15rem 0.7rem; }

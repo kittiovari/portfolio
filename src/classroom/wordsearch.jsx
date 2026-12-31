@@ -6,7 +6,6 @@ import { useKept } from './gamesave.jsx'
 import { Art } from './art.jsx'
 import { play } from './ui.jsx'
 import { LvTag } from './wordsrc.jsx'
-import { TurnBadge } from './teamscore.jsx'
 
 export const WS_LEVELS = [
   { id: 'easy', label: 'Easy', size: 10, n: 8, dirs: [[0, 1], [1, 0]], note: '→ ↓' },
@@ -56,7 +55,7 @@ function lineBetween(a, b) {
   return Array.from({ length: n + 1 }, (_, i) => `${a.r + dr * i}:${a.c + dc * i}`)
 }
 
-export function WordSearch({ words, level, setLevel, clue, setClue, onNew, fire, ts }) {
+export function WordSearch({ words, level, setLevel, clue, setClue, onNew, fire }) {
   const lv = WS_LEVELS.find((l) => l.id === level) || WS_LEVELS[1]
   const sig = `${lv.id}|${words.map((w) => w.w).join(',')}`
   const [puzzle, setPuzzle] = useKept('wsPuzzle', null)
@@ -90,10 +89,8 @@ export function WordSearch({ words, level, setLevel, clue, setClue, onNew, fire,
     if (hit) {
       const all = [...found, hit.w]
       setFound(all); play('pick')
-      if (ts.on) { ts.answer(true); ts.pass() }
       // a nagy felirat csak a végén – közben a rácsot nem takarjuk el
       if (all.length === placed.length) fire('yes', 'All found!')
-      else if (ts.on) fire('yes', `+1 ${['Team A', 'Team B'][ts.turn]}`)
     } else { setMiss(true); setTimeout(() => setMiss(false), 450) }
   }
   const down = (r, c) => {
@@ -125,7 +122,6 @@ export function WordSearch({ words, level, setLevel, clue, setClue, onNew, fire,
           }))}
         </motion.div>
         <div className="cr-wsr__side">
-          <TurnBadge ts={ts} />
           <p className="cr-wsr__count"><Art name="search" className="cr-art" /><b>{found.length}</b> / {placed.length} found</p>
           <ol className="cr-wsr__list">
             {placed.map((p, i) => {

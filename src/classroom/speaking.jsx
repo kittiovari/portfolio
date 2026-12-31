@@ -8,7 +8,8 @@ import { isAbsent, projName, sortStudents } from './model.js'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
 import { langPick } from './classlangui.jsx'
 import { LANG_CATS } from './classlang.js'
-import { TeamScore } from './teamscore.jsx'
+import { PlayAs, TeamScore, useTeamScore, useUnits } from './teamscore.jsx'
+import { SpeedCircle } from './speedcircle.jsx'
 import './speaking.css'
 
 // Beszédidő a kivetítőre, a téma a unit beszédtémáiból (pörgetés vagy választás).
@@ -21,7 +22,7 @@ const MODES = [
   { id: 'pairs', label: 'Pairs' },
   { id: 'volunteer', label: 'Volunteer', rounds: [60], hint: 'one minute – no hesitation, no repetition' },
   { id: 'fluency', label: '4 / 3 / 2', rounds: [120, 90, 60], hint: 'same story, new partner', sw: 'Switch partners!', sub: 'Tell the same story again – faster.' },
-  { id: 'circles', label: 'Conversation circles', rounds: [90, 90, 90, 90], hint: 'new partner, new topic', sw: 'Switch partners!', sub: 'Inner circle: one step to the right.' },
+  { id: 'circles', label: 'Conversation circles', rounds: [90, 90, 90, 90], hint: 'new partner, new topic', sw: 'Switch partners!', sub: 'Outside circle: one step to your right.' },
 ]
 const PAIR_TIMES = [45, 60, 90, 120]
 const shorter = (s) => Math.max(30, Math.round((s * 0.75) / 15) * 15)
@@ -36,7 +37,7 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
   const giveBrave = () => { if (!vol || brave.has(vol)) return; onWin?.([vol], 'Be brave · Volunteer speaking'); setBrave((b) => new Set([...b, vol])); play('positive') }
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
-  const [unit, setUnit] = useKept('unit', now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
+  const [unit, setUnit] = useUnits(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
   const [wsrc, setWsrc] = useKept('wsrc', 'both') // „Try to use” szavai: Book / B1–B2 / Both
   const [lcat, setLcat] = useKept('lcat', 'Giving opinions') // „Try to use” órai nyelvből: a kategória
   const [data] = useWordData(unit, wsrc === 'lang' ? 'book' : wsrc)
@@ -72,6 +73,8 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
     </>
   )
   const [mode, setMode] = useKept('mode', () => MODES.find((m) => m.id === initialMode) || MODES[0])
+  // munkaforma: a páros feladatoknál a párok az óra legutóbbi beosztásából; az önkéntes beszédnél opcionális csapatpontozás
+  const ts = useTeamScore(doc, day, mode.id === 'volunteer' ? { forms: ['class', 'teams'] } : { forms: ['pairs'] })
   const [pairTime, setPairTime] = useKept('pairTime', 60)
   const [round, setRound] = useKept('round', 0)
   const [who, setWho] = useKept('who', 'A') // páros mód: ki beszél
@@ -123,15 +126,17 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
           <div className="cr-sp__modes" role="tablist">
             {MODES.map((m) => <button key={m.id} role="tab" aria-selected={mode.id === m.id} className={mode.id === m.id ? 'is-on' : ''} onClick={() => pickMode(m)}>{m.label}</button>)}
           </div>
+          <PlayAs ts={ts} doc={doc} />
           <label className="cr-sp__unit">
-            <select value={unit} onChange={(e) => setUnit(Number(e.target.value))} aria-label="Unit">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>Unit {n}</option>)}
-            </select>
+            <span className="cr-sp__units" role="group" aria-label="Units">
+              <small>Units</small>
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} type="button" className={unit.includes(n) ? 'is-on' : ''} onClick={() => setUnit(n)}>{n}</button>)}
+            </span>
             {data?.title && <span>{data.title}</span>}
           </label>
         </div>
 
-        <div className="cr-sp__main">
+        <div className={`cr-sp__main${mode.id === 'circles' || mode.id === 'fluency' ? ' is-ring' : ''}`}>
           <div className="cr-sp__topic">
             <small>{mode.id === 'pairs' ? 'Talk about' : 'Your topic'}</small>
             <p>{topic || '…'}</p>
@@ -143,14 +148,15 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
                 <button className="cr-sp__mini" onClick={() => setTrySeed((n) => n + 1)} aria-label="Other words">↻</button>
               </div>
             )}
-            <ul className="cr-sp__list">
+            {(mode.id === 'circles' || mode.id === 'fluency') && <SpeedCircle present={present} students={doc.students || []} round={round} />}
+            {!(mode.id === 'circles' || mode.id === 'fluency') && <ul className="cr-sp__list">
               {topics.map((t) => <li key={t}><button className={t === topic ? 'is-on' : ''} onClick={() => setTopic(t)}>{t}</button></li>)}
               <li>
                 <form onSubmit={(e) => { e.preventDefault(); const t = adding.trim(); if (t) { setOwn((o) => [...o, t]); setTopic(t); setAdding('') } }}>
                   <input value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="+ add topic" aria-label="Add a topic" />
                 </form>
               </li>
-            </ul>
+            </ul>}
           </div>
 
           <div className="cr-sp__clock">
@@ -192,7 +198,7 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
         </div>
       </div>
 
-      {mode.id === 'volunteer' && !flash && <TeamScore doc={doc} day={day} game="Speaking · Volunteer" onWin={onWin} />}
+      {mode.id === 'volunteer' && !flash && <TeamScore ts={ts} doc={doc} day={day} game="Speaking · Volunteer" onWin={onWin} />}
       {flash && (
         <motion.div className="cr-sp__flash" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
           {mode.id === 'pairs' ? (

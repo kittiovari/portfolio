@@ -7,7 +7,8 @@ import { useAct, useLeft } from './actapi.js'
 import { Actors } from './actors.jsx'
 import './act.css'
 
-const TEAMS = [['Team A', '#D2483E'], ['Team B', '#3D6FC4']]
+const TEAMS = [['Red', '#D2483E'], ['Blue', '#3D6FC4'], ['Green', '#2E9A5B'], ['Gold', '#C98A12'], ['Purple', '#7D55C1'], ['Teal', '#2B9A9A']]
+const teamsOf = (st) => (st.score.length > 1 ? TEAMS.slice(0, st.score.length).map(([n, c], t) => [st.names?.[t] || n, c]) : [])
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 // a képernyő ne aludjon el játék közben
@@ -78,7 +79,7 @@ function Controller({ code }) {
       <header className="actp__head">
         <span className="actp__title">Act it out <small>{code}</small></span>
         <span className="actp__score">
-          {TEAMS.map(([name, color], t) => <b key={name} style={{ '--tc': color }}>{name.replace('Team ', '')} <em>{st.score[t]}</em></b>)}
+          {teamsOf(st).map(([name, color], t) => <b key={name} style={{ '--tc': color }}>{name} <em>{st.score[t]}</em></b>)}
         </span>
       </header>
       {st.done ? (
@@ -106,9 +107,10 @@ function Controller({ code }) {
               ? <button onClick={() => act('pause')}>Pause</button>
               : <button className="is-go" onClick={() => act('start')}>▶ Start timer</button>)}
           </div>
-          {solved && <p className="actp__solved" style={{ '--tc': TEAMS[st.solvedBy][1] }}>✓ {TEAMS[st.solvedBy][0]} got it</p>}
+          {solved && <p className="actp__solved" style={{ '--tc': st.score.length > 1 ? TEAMS[st.solvedBy][1] : '#2E9A5B' }}>✓ {st.score.length > 1 ? `${st.names?.[st.solvedBy] || TEAMS[st.solvedBy][0]} got it` : 'Got it!'}</p>}
           <div className="actp__btns">
-            {!solved && TEAMS.map(([name, color], t) => <button key={name} className="actp__ok" style={{ '--tc': color }} onClick={() => act('correct', { team: t })}>✓ Correct · {name}</button>)}
+            {!solved && st.score.length === 1 && <button className="actp__ok" style={{ '--tc': '#2E9A5B' }} onClick={() => act('correct', { team: 0 })}>✓ Correct</button>}
+            {!solved && teamsOf(st).map(([name, color], t) => <button key={name} className="actp__ok" style={{ '--tc': color }} onClick={() => act('correct', { team: t })}>✓ Correct · {name}</button>)}
             {!st.revealed && <button className="actp__soft" onClick={() => act('skip')}>Skip</button>}
             {!st.revealed && <button className="actp__soft" onClick={() => act('reveal')}>Reveal</button>}
             {st.revealed && <button className="actp__go" onClick={() => { setHide(false); act('next') }}>Next card →</button>}
