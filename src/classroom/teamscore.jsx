@@ -115,6 +115,7 @@ export function useTeamScore(doc, day, rules = {}) {
   const [score, setScore] = useKept('ts-score', () => Array(n).fill(0))
   const [turn, setTurn] = useKept('ts-turn', 0)
   const [q, setQ] = useKept('ts-q', EMPTY_Q)
+  const [autoNext, setAutoNext] = useKept('ts-auto', true) // lezárt kérdés után 3 mp múlva magától jön a következő csapat
   const [atime, setAtime] = useKept('ts-atime', 0) // válaszidő másodpercben (0 = nincs); a lejárat csak jelez
   const [stage, setStage] = useKept('ts-stage', 'on') // on | setup (csapatok átrendezése játék közben) | end
   const [given, setGiven] = useState(false)
@@ -137,7 +138,7 @@ export function useTeamScore(doc, day, rules = {}) {
   // a következő, még nem próbálkozó csapat (a soron lévő után, körben)
   const nextFree = (tried) => { for (let k = 1; k < n; k++) { const t = (who + k) % n; if (!tried.includes(t)) return t } return null }
   return {
-    atime, setAtime, present, byId, form, setForm, forms, n, setN, maxN, split, setSplit, score, setScore, turn, setTurn, stage, setStage, given, setGiven, burst, fire, add, on,
+    autoNext, setAutoNext, atime, setAtime, present, byId, form, setForm, forms, n, setN, maxN, split, setSplit, score, setScore, turn, setTurn, stage, setStage, given, setGiven, burst, fire, add, on,
     name, color, who, q, steal: Boolean(rules.steal), canConvince: Boolean(rules.convince), hasSaved: Boolean(arr),
     // munkaforma: párok / csoportok a legutóbbi beosztásból
     pairs: () => pairsFrom(arr || { kind: 'pairs', groups: [] }, ids),
@@ -188,6 +189,28 @@ export function TurnBadge({ ts }) {
       </motion.span>
     </AnimatePresence>
   )
+}
+// lezárt kérdés után: „Next team in 3” – 3 mp múlva megnyomja a játék „Next …” gombját (data-swipe-next);
+// bármilyen koppintás (pl. You got me!, magyarázat) megállítja
+function AutoNext() {
+  // a játék „Next …” gombja maga lesz a visszaszámláló: fogyó sáv + szám a sarkában
+  useEffect(() => {
+    const btn = [...document.querySelectorAll('.cr-full [data-swipe-next]')].find((b) => b.offsetParent && !b.disabled)
+    if (!btn) return undefined
+    let left = 3
+    btn.classList.add('is-auto'); btn.dataset.auto = left
+    if (btn.getBoundingClientRect().bottom > window.innerHeight * 0.7) btn.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    const end = () => { clearInterval(iv); btn.classList.remove('is-auto'); delete btn.dataset.auto; window.removeEventListener('pointerdown', halt, true); window.removeEventListener('keydown', halt, true) }
+    const halt = (e) => { if (e.target !== btn && !btn.contains(e.target)) end() }
+    const iv = setInterval(() => {
+      left -= 1
+      if (left <= 0) { end(); btn.click(); return }
+      btn.dataset.auto = left
+    }, 1000)
+    window.addEventListener('pointerdown', halt, true); window.addEventListener('keydown', halt, true)
+    return end
+  }, [])
+  return null
 }
 // válaszidő a soron lévő csapatnak: kis gyűrűs óra a „…’s turn” jelvényben; lejáratkor síp és „Time’s up!”,
 // de nem számít rossz válasznak – a tanár dönt (Right / Wrong / You got me)
@@ -298,6 +321,11 @@ export function GameStart({ ts, doc }) {
             <span className="cr-cm__lbl">Answer time</span>
             {[0, 10, 20, 30].map((k) => <button key={k} type="button" className={`cr-cm__chip${(ts.atime || 0) === k ? ' is-on' : ''}`} onClick={() => ts.setAtime(k)}>{k ? `${k} s` : 'Off'}</button>)}
             <span className="cr-ts__hint">a whistle when the time is up – it never counts as wrong</span>
+          </div>
+          <div className="cr-cm__row is-how">
+            <span className="cr-cm__lbl">Next team</span>
+            {[[true, 'Automatic · 3 s'], [false, 'When I tap Next']].map(([v, l]) => <button key={l} type="button" className={`cr-cm__chip${ts.autoNext === v ? ' is-on' : ''}`} onClick={() => ts.setAutoNext(v)}>{l}</button>)}
+            <span className="cr-ts__hint">any tap stops the countdown</span>
           </div>
           <p className="cr-ts__hint is-how">The teams take turns{ts.steal ? ' – a wrong answer: the next team can steal' : ''}.</p>
         </>
@@ -426,6 +454,8 @@ function ScoreView({ doc, game, onWin, ts, turns = false }) {
     )
   }
   return (
+    <>
+    {turns && ts.on && ts.autoNext && ts.q.done && !ts.q.conv && <AutoNext key={`${ts.turn}-${ts.who}`} />}
     <div className={`cr-ts__bar${turns && !wide ? ' is-compact' : ''}`}>
       {turns && <KickBall who={ts.who} split={split} byId={byId} />}
       {split.map((g, t) => (
@@ -442,6 +472,7 @@ function ScoreView({ doc, game, onWin, ts, turns = false }) {
       <button className="cr-ts__go" onClick={() => setStage('end')}>Finish</button>
       {burst}
     </div>
+    </>
   )
 }
 

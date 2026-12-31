@@ -140,7 +140,7 @@ function Foot({ s, ts, setDeck }) {
   return (
     <div className="cr-cm__btns">
       {s.open && (!s.last
-        ? <button className="cr-cm__go" onClick={s.next}>Next{nextLabel(ts, s.i + 1)}</button>
+        ? <button className="cr-cm__go" data-swipe-next onClick={s.next}>Next{nextLabel(ts, s.i + 1)}</button>
         : ts.on ? <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button> : <button className="cr-cm__go" onClick={() => setDeck(null)}>Finish</button>)}
       <button className="cr-cm__ghost" onClick={() => setDeck(null)}>Settings</button>
     </div>
