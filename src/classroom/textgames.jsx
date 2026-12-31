@@ -5,7 +5,7 @@ import { Art } from './art.jsx'
 import Avatar from './Avatar.jsx'
 import { useGameData } from './teamgame.jsx'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
-import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, useUsed, wordHints } from './teamscore.jsx'
+import { GameStart, Judge, TEAMS, TeamScore, PhaseClock, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, useUsed, wordHints } from './teamscore.jsx'
 import { Finale, useBurst } from './celebrate.jsx'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { isAbsent, projName, sortStudents } from './model.js'
@@ -424,6 +424,7 @@ function Dictogloss({ doc, day, onClose, onWin }) {
             <ol className="cr-tx__steps">{steps.map((s, k) => <li key={k} className={Math.min(reads, 2) === k ? 'is-now' : Math.min(reads, 2) > k ? 'is-done' : ''}>{s}</li>)}</ol>
           </>
         )}
+        {reads >= 2 && !talking && !open && <PhaseClock key={`dg-${t?.id || t?.title || ''}`} secs={300} label="Rebuild" />}
         {keys && !open && <div className="cr-tx__bank">{[...new Map(kw.map((h) => [h.w.toLowerCase(), h])).values()].map((h) => <span key={h.w}>{h.w}{h.hu && <small>{h.hu}</small>}</span>)}</div>}
         {open && (
           <motion.div className="cr-tx__paper" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>

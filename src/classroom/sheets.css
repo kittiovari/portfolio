@@ -219,3 +219,7 @@
   body:has(.cr-gsave) .cr-full::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: calc(56px + env(safe-area-inset-top)); background: inherit; z-index: 60; pointer-events: none; box-shadow: 0 6px 14px -12px rgba(0, 0, 0, 0.5); }
   body:has(.cr-gsave) .cr-full > .cr-full__close { position: fixed; z-index: 61; }
 }
+@media (max-width: 760px) {
+  /* a „…’s turn” jelvény (válaszidővel) görgetéskor a felső sáv alatt marad */
+  body:has(.cr-gsave) .cr-full .cr-ts__turn { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 59; }
+}

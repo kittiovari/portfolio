@@ -192,3 +192,24 @@ body .cr-full:has(> .cr-ts__bar) { padding-bottom: 5.2rem; }
 .cr-ts__bar.is-compact .cr-ts__adj { grid-template-columns: 0fr; opacity: 0; }
 .cr-ts__bar.is-compact .cr-ts__team:not(.is-turn):not(.is-edit) .cr-ts__noun { grid-template-columns: 0fr; opacity: 0; }
 .cr-ts__bar.is-compact .cr-ts__team.is-edit .cr-ts__adj { grid-template-columns: 1fr; opacity: 1; }
+
+/* válaszidő a „…’s turn” jelvényben */
+.cr-ts__turn { display: inline-flex; align-items: center; gap: 0.5rem; }
+.cr-ts__aclock { display: inline-flex; align-items: center; gap: 0.25rem; border: 0; background: rgba(0, 0, 0, 0.18); color: #fff; border-radius: 999px; padding: 0.15rem 0.55rem 0.15rem 0.2rem; font: inherit; font-weight: 900; cursor: pointer; }
+.cr-ts__aclock svg { width: 1.35em; height: 1.35em; }
+.cr-ts__aclock b { min-width: 1.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.cr-ts__aclock.is-low { background: #FFD25A; color: #241422; animation: cr-ts-alow 0.5s ease-in-out infinite alternate; }
+.cr-ts__aclock.is-low svg circle:last-child { stroke: #241422; }
+.cr-ts__aclock.is-up { background: #fff; color: #C2362B; padding: 0.15rem 0.7rem; animation: cr-ts-aup 0.6s ease-in-out 3; }
+@keyframes cr-ts-alow { to { transform: scale(1.08); } }
+@keyframes cr-ts-aup { 50% { transform: rotate(-6deg) scale(1.12); } }
+
+/* játékszakasz órája: fehér pilla, gyűrű */
+.cr-ts__pclock { display: inline-flex; align-items: center; gap: 0.3rem; align-self: center; margin: 0 auto; }
+.cr-ts__pclock button { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; border-radius: 999px; background: #fff; color: #2E9A5B; padding: 0.3rem 0.85rem 0.3rem 0.35rem; font: inherit; font-weight: 900; cursor: pointer; box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.55); }
+.cr-ts__pclock svg { width: 1.7rem; height: 1.7rem; }
+.cr-ts__pclock small { color: #6B5A69; font-weight: 700; font-size: 0.8rem; }
+.cr-ts__pclock b { color: #241422; font-size: 1.15rem; font-variant-numeric: tabular-nums; min-width: 1.6em; }
+.cr-ts__pclock .cr-ts__pplus { padding: 0.3rem 0.6rem; color: #241422; font-size: 0.85rem; }
+.cr-ts__pclock.is-low button:first-child { color: #E8574A; animation: cr-ts-alow 0.5s ease-in-out infinite alternate; }
+.cr-ts__pclock.is-up button { background: #FFD25A; padding: 0.4rem 1rem; animation: cr-ts-aup 0.6s ease-in-out 3; }

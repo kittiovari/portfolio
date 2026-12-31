@@ -5,7 +5,7 @@ import { Art } from './art.jsx'
 import { useBurst } from './celebrate.jsx'
 import { FullScreen, play } from './ui.jsx'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
-import { Convince, Judge, PlayAs, TeamScore, TurnBadge, unitLabel, useCurrentUnit, useTeamScore, useUnits, wordHints } from './teamscore.jsx'
+import { Convince, Judge, PlayAs, TeamScore, PhaseClock, TurnBadge, unitLabel, useCurrentUnit, useTeamScore, useUnits, wordHints } from './teamscore.jsx'
 import { WordSearch, WS_LEVELS, letters } from './wordsearch.jsx'
 import './wordscreen.css'
 
@@ -204,6 +204,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
             <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />{stage === 'show' ? 'Remember the words!' : stage === 'hidden' ? (gone.length > 1 ? `Which ${gone.length} words are missing?` : 'Which word is missing?') : 'Did you remember?'}{round > 1 && <span className="cr-ws__round">Round {round}</span>}</p>
             <p className="cr-ws__lead">{stage === 'show' ? 'Look at the words for 30 seconds. Then close your eyes!' : stage === 'hidden' ? 'Open your eyes!' : `It was: ${gone.map((w) => clean(w.w)).join(', ')}`}</p>
             {ts.on && stage === 'hidden' && <TurnBadge ts={ts} />}
+            {stage === 'show' && <PhaseClock key={`kim-${round}-${words.map((w) => w.w).join()}`} secs={30} label="Look" />}
             <ul className="cr-ws__kim">
               {words.map((w, k) => (
                 // a szó helye megmarad (láthatatlanul), a kérdőjel rákerül – így semmi nem ugrál
@@ -241,6 +242,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
           <div className="cr-ws__one">
             <Art name={mode.art} className="cr-art cr-ws__cardart" />
             <TurnBadge ts={ts} />
+            {!covered && <PhaseClock key={`hot-${word.w}`} secs={60} label="Explain" />}
             <p className="cr-ws__lead">{covered ? 'Next player: sit with your back to the board!' : 'Hot seat: sit with your back to the board. The class explains – in English, without saying the word!'}</p>
             <div className="cr-ws__flip">
               <AnimatePresence mode="wait">

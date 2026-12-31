@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { FullScreen } from './ui.jsx'
 import { useGameData } from './teamgame.jsx'
-import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, wordHints } from './teamscore.jsx'
+import { GameStart, Judge, TEAMS, TeamScore, PhaseClock, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, wordHints } from './teamscore.jsx'
 import { useBurst } from './celebrate.jsx'
 import { Art } from './art.jsx'
 import './correctme.css'
@@ -193,7 +193,7 @@ function Odd({ deck, setDeck, ts, unit, label, round }) {
       {ts.on && !s.open && <p className="cr-cm__ask">{ts.name(ts.who)}: say the word – click it</p>}
       {(!s.open || ts.canConvince) && (s.open
         ? <Judge ts={ts} shown />
-        : <div className="cr-cm__btns"><button className="cr-cm__ghost" onClick={() => { ts.reveal(); s.setShown(true) }}>Show the answer</button></div>)}
+        : <><PhaseClock key={`qd-${s.i}`} secs={20} label="Write" /><div className="cr-cm__btns"><button className="cr-cm__ghost" onClick={() => { ts.reveal(); s.setShown(true) }}>Show the answer</button></div></>)}
       <Foot s={{ ...s, next: go }} ts={ts} setDeck={setDeck} />
     </div>
   )

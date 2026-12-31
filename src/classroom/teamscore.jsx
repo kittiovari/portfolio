@@ -6,6 +6,7 @@ import { unitOn, unitsSorted } from './quizlet.js'
 import { Finale, PileScene, useBurst } from './celebrate.jsx'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { OrgIcon } from './orgicon.jsx'
+import { play } from './ui.jsx'
 import './teamscore.css'
 
 // Az osztályjátékok közös menete:
@@ -114,6 +115,7 @@ export function useTeamScore(doc, day, rules = {}) {
   const [score, setScore] = useKept('ts-score', () => Array(n).fill(0))
   const [turn, setTurn] = useKept('ts-turn', 0)
   const [q, setQ] = useKept('ts-q', EMPTY_Q)
+  const [atime, setAtime] = useKept('ts-atime', 0) // válaszidő másodpercben (0 = nincs); a lejárat csak jelez
   const [stage, setStage] = useKept('ts-stage', 'on') // on | setup (csapatok átrendezése játék közben) | end
   const [given, setGiven] = useState(false)
   const [burstNode, fire] = useBurst()
@@ -135,7 +137,7 @@ export function useTeamScore(doc, day, rules = {}) {
   // a következő, még nem próbálkozó csapat (a soron lévő után, körben)
   const nextFree = (tried) => { for (let k = 1; k < n; k++) { const t = (who + k) % n; if (!tried.includes(t)) return t } return null }
   return {
-    present, byId, form, setForm, forms, n, setN, maxN, split, setSplit, score, setScore, turn, setTurn, stage, setStage, given, setGiven, burst, fire, add, on,
+    atime, setAtime, present, byId, form, setForm, forms, n, setN, maxN, split, setSplit, score, setScore, turn, setTurn, stage, setStage, given, setGiven, burst, fire, add, on,
     name, color, who, q, steal: Boolean(rules.steal), canConvince: Boolean(rules.convince), hasSaved: Boolean(arr),
     // munkaforma: párok / csoportok a legutóbbi beosztásból
     pairs: () => pairsFrom(arr || { kind: 'pairs', groups: [] }, ids),
@@ -143,7 +145,7 @@ export function useTeamScore(doc, day, rules = {}) {
     draw: () => setSplit(makeGroupsByCount(ids, n)),
     move: (id) => setSplit((sp) => { const from = sp.findIndex((g) => g.includes(id)); return sp.map((g, t) => (t === from ? g.filter((x) => x !== id) : t === (from + 1) % sp.length ? [...g, id] : g)) }),
     // indításkor: a csapatbeosztás lesz az óra legutóbbi beosztása; pont 0-ról, az első csapat kezd
-    start: () => { if (form === 'teams' && split) { lt.save(split, 'teams'); setScore(Array(split.length).fill(0)) } setTurn(0); setQ(EMPTY_Q); setGiven(false); setStage('on') },
+    start: () => { if (form === 'teams' && split) { lt.save(split, 'teams'); setScore(Array(split.length).fill(0)) } setTurn(0); setQ(EMPTY_Q); setGiven(false); setStage('on'); requestAnimationFrame(() => document.querySelector('.cr-full')?.scrollTo({ top: 0 })) },
     open: () => setStage('setup'),
     save: () => { if (split) lt.save(split, 'teams') },
     // automatikusan értékelt válasz (kattintás, sorrend…): jó → pont a soron lévőnek
@@ -182,8 +184,65 @@ export function TurnBadge({ ts }) {
     <AnimatePresence mode="wait">
       <motion.span key={`${ts.who}-${stealing}`} className={`cr-ts__turn${stealing ? ' is-steal' : ''}`} style={{ '--tc': ts.color(ts.who) }} initial={{ y: -10, opacity: 0, scale: 0.9 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 10, opacity: 0 }}>
         {stealing ? `${ts.name(ts.who)} – steal it!` : `${ts.name(ts.who)}’s turn`}
+        {ts.atime > 0 && !ts.q.done && <AnswerClock key={`${ts.turn}-${ts.who}-${(ts.q.tried || []).length}`} secs={ts.atime} />}
       </motion.span>
     </AnimatePresence>
+  )
+}
+// válaszidő a soron lévő csapatnak: kis gyűrűs óra a „…’s turn” jelvényben; lejáratkor síp és „Time’s up!”,
+// de nem számít rossz válasznak – a tanár dönt (Right / Wrong / You got me)
+function AnswerClock({ secs }) {
+  const [left, setLeft] = useState(secs)
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    if (paused || left <= 0) return undefined
+    const t = setTimeout(() => {
+      const n = left - 1
+      setLeft(n)
+      if (n === 0) play('whistle'); else if (n <= 3) play('tick')
+    }, 1000)
+    return () => clearTimeout(t)
+  }, [left, paused])
+  const up = left <= 0
+  const r = 9, c = 2 * Math.PI * r
+  return (
+    <button type="button" className={`cr-ts__aclock${up ? ' is-up' : left <= 3 ? ' is-low' : ''}${paused ? ' is-paused' : ''}`} onClick={(e) => { e.stopPropagation(); if (up) { setLeft(secs) } else setPaused((p) => !p) }}
+      title={up ? 'Time’s up – it does not count as wrong. Tap to give them the time again.' : paused ? 'Paused – tap to go on' : 'Answer time – tap to pause'}>
+      {up ? <b>Time’s up!</b> : (
+        <>
+          <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r={r} fill="none" stroke="rgba(255,255,255,.35)" strokeWidth="3" /><circle cx="12" cy="12" r={r} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - left / secs)} transform="rotate(-90 12 12)" style={{ transition: 'stroke-dashoffset 1s linear' }} /></svg>
+          <b>{paused ? '❚❚' : left}</b>
+        </>
+      )}
+    </button>
+  )
+}
+// egy játékszakasz ideje (pl. Kim: 30 mp nézelődés, Hot seat: 60 mp, Quiz deck: írási idő, Dictogloss: visszaírás);
+// magától indul, koppintásra áll / megy tovább, lejáratkor síp + „Time’s up!” – csak jelez, semmit nem dönt el
+export function PhaseClock({ secs, label }) {
+  const [left, setLeft] = useState(secs)
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    if (paused || left <= 0) return undefined
+    const t = setTimeout(() => { const n = left - 1; setLeft(n); if (n === 0) play('whistle'); else if (n <= 3) play('tick') }, 1000)
+    return () => clearTimeout(t)
+  }, [left, paused])
+  const up = left <= 0
+  const r = 9, c = 2 * Math.PI * r
+  const mm = (x) => (secs >= 60 ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}` : String(x))
+  return (
+    <span className={`cr-ts__pclock${up ? ' is-up' : left <= Math.max(3, secs * 0.15) ? ' is-low' : ''}`}>
+      <button type="button" onClick={() => (up ? (setLeft(secs), setPaused(false)) : setPaused((x) => !x))} title={up ? 'Again' : paused ? 'Go on' : 'Pause'}>
+        {up ? <b>Time’s up! ↻</b> : (
+          <>
+            <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r={r} fill="none" stroke="#EDE6EC" strokeWidth="3" /><circle cx="12" cy="12" r={r} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - left / secs)} transform="rotate(-90 12 12)" style={{ transition: 'stroke-dashoffset 1s linear' }} /></svg>
+            {label && <small>{label}</small>}
+            <b>{paused ? '❚❚' : mm(left)}</b>
+          </>
+        )}
+      </button>
+      {!up && secs >= 60 && <button type="button" className="cr-ts__pplus" onClick={() => setLeft((x) => x + 60)} title="One more minute">+1</button>}
+    </span>
   )
 }
 // „Next · Blue” felirat a következő kérdés gombjára
@@ -235,6 +294,11 @@ export function GameStart({ ts, doc }) {
             <span className="cr-ts__hint">{ts.hasSaved ? 'from the last split of this lesson · ' : ''}tap a student to move them · the winners get +½</span>
           </div>
           <TeamCols ts={ts} doc={d} />
+          <div className="cr-cm__row is-how">
+            <span className="cr-cm__lbl">Answer time</span>
+            {[0, 10, 20, 30].map((k) => <button key={k} type="button" className={`cr-cm__chip${(ts.atime || 0) === k ? ' is-on' : ''}`} onClick={() => ts.setAtime(k)}>{k ? `${k} s` : 'Off'}</button>)}
+            <span className="cr-ts__hint">a whistle when the time is up – it never counts as wrong</span>
+          </div>
           <p className="cr-ts__hint is-how">The teams take turns{ts.steal ? ' – a wrong answer: the next team can steal' : ''}.</p>
         </>
       )}
