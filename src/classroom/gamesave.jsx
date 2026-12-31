@@ -32,7 +32,7 @@ export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, 
               <span className="cr-gsave__lbl">Undo</span>
             </button>
           )}
-          {undo.flash && <span key={undo.flash} className="cr-gsave__undone">↶ Undone</span>}
+          {undo.flash > 0 && <span key={undo.flash} className="cr-gsave__undone">↶ Undone</span>}
           {practice && <span className="cr-gsave__practice" title="Before the lesson starts: no points are given and nothing is marked as used">Practice run · no points</span>}
           {doc && update && lessonKey && <SaveButton doc={doc} update={update} lessonKey={lessonKey} itemId={itemId} tool={tool} mode={mode} label={label} bag={bag} />}
         </div>,
