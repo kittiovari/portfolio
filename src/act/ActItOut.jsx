@@ -45,7 +45,7 @@ export default function ActItOut({ doc, day, onClose, onWin }) {
 
   const start = async () => {
     setBusy(true); setFail('')
-    try { const n = ts.on ? ts.split.length : 1; const d = await createAct({ units, diff, actors, secs, teams: n }); setCode(d.code); ts.start() }
+    try { const n = ts.on ? ts.split.length : 1; const d = await createAct({ units, diff, actors, secs, teams: n, names: ts.on ? ts.split.map((_, t) => ts.name(t)) : [] }); setCode(d.code); ts.start() }
     catch (e) { setFail(e.message === 'empty' ? 'No cards match these filters – choose more units or another difficulty.' : 'Could not start the game – check the connection.') }
     setBusy(false)
   }
@@ -88,7 +88,7 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
     const mine = st.score.map((_, t) => ts.score[t] || 0)
     if (!prev) { if (String(mine) !== String(st.score)) ts.setScore(st.score); return }
     const d = st.score.map((v, t) => v - mine[t])
-    if (d.some((x) => x > 0)) d.forEach((x, t) => { if (x > 0) ts.add(t, x, `+${x} ${TEAMS[t][0]}`) })
+    if (d.some((x) => x > 0)) d.forEach((x, t) => { if (x > 0) ts.add(t, x, `+${x} ${ts.name(t)}`) })
     else if (d.some(Boolean)) ts.setScore(st.score)
   }, [String(st?.score)]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -150,7 +150,7 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
                 </motion.div>
               ) : st.revealed ? (
                 <motion.div key={`rev-${st.pos}`} className="act-card act-card--open" initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 16 }}>
-                  {solved && <span className="act-solved" style={{ '--tc': st.score.length > 1 ? TEAMS[st.solvedBy][1] : '#2E9A5B' }}>{st.score.length > 1 ? `${TEAMS[st.solvedBy][0]} got it!` : 'Got it!'}</span>}
+                  {solved && <span className="act-solved" style={{ '--tc': st.score.length > 1 ? TEAMS[st.solvedBy][1] : '#2E9A5B' }}>{st.score.length > 1 ? `${ts.name(st.solvedBy)} got it!` : 'Got it!'}</span>}
                   <small className="act-lbl">The scene</small>
                   <p className="act-scene">{c.s}</p>
                   <small className="act-lbl">The sentence</small>
@@ -164,7 +164,7 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
                 </motion.div>
               )}
             </AnimatePresence>
-            {!ts.on && st.score.length > 1 && <div className="act-score">{st.score.map((v, t) => <b key={t} style={{ '--tc': TEAMS[t][1] }}>{TEAMS[t][0]} <em>{v}</em></b>)}</div>}
+            {!ts.on && st.score.length > 1 && <div className="act-score">{st.score.map((v, t) => <b key={t} style={{ '--tc': TEAMS[t][1] }}>{ts.name(t)} <em>{v}</em></b>)}</div>}
             <div className="act-hint">
               <span className="cr-cm__lbl">Guess with</span>
               <b>{c.g}</b>
@@ -185,7 +185,7 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
               {!st.revealed && <button className="cr-tx__soft" onClick={peek}>Show card to actors</button>}
               {!st.revealed && (st.endsAt ? <button className="cr-tx__soft" onClick={() => act('pause')}>Pause</button> : <button className="cr-cm__go" onClick={() => act('start')}>▶ Start timer</button>)}
               {(solved || st.revealed) && <Convince ts={ts} />}
-              {!solved && (st.score.length > 1 ? st.score.map((_, t) => <button key={t} className="act-ok" style={{ '--tc': TEAMS[t][1] }} onClick={() => act('correct', { team: t })}>✓ {TEAMS[t][0]}</button>) : <button className="act-ok" style={{ '--tc': '#2E9A5B' }} onClick={() => act('correct', { team: 0 })}>✓ Got it</button>)}
+              {!solved && (st.score.length > 1 ? st.score.map((_, t) => <button key={t} className="act-ok" style={{ '--tc': TEAMS[t][1] }} onClick={() => act('correct', { team: t })}>✓ {ts.name(t)}</button>) : <button className="act-ok" style={{ '--tc': '#2E9A5B' }} onClick={() => act('correct', { team: 0 })}>✓ Got it</button>)}
               {!st.revealed && <button className="cr-tx__soft" onClick={() => act('reveal')}>Reveal</button>}
               {!st.revealed && <button className="cr-tx__soft" onClick={() => act('skip')}>Skip</button>}
               {st.revealed && <button className="cr-cm__go" onClick={() => act('next')}>Next card →</button>}

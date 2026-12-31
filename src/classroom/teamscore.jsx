@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { fitGroups, getArrange, getPlan, isAbsent, makeGroupsByCount, pairsFrom, projName, sortStudents, withArrange } from './model.js'
@@ -15,6 +15,20 @@ import './teamscore.css'
 //     a következő csapat lophat, a megoldás a végén látszik · (lopás nélkül) felfedés, aztán döntés;
 //     „You got me! +1”: ha a csapat meggyőzte a tanárt (kérdésenként egyszer);
 //  3. a végén a győztes csapat(ok) jelen lévő tagjai „Game win +½” lépést kapnak.
+// csapatnevek unitonként, egy szabály szerint: egy érzés/tulajdonság + egy tárgy, mindkettő a unit szólistájából
+// (a vicc az, hogy a tárgy emberi tulajdonságot kap); a szín megmarad a gyors felismeréshez
+export const TEAM_NAMES = {
+  0: ['Baggy Beards', 'Curly Cardigans', 'Formal Scarves', 'Weird Islands', 'Pale Celebrities', 'Slim Novels'],
+  1: ['Spectacular Suncreams', 'Awful Audio Guides', 'Delayed Ferries', 'Peaceful Passengers', 'Incredible Caves', 'Convenient Tunnels'],
+  2: ['Miserable Mops', 'Worried Washing Lines', 'Embarrassed Brooms', 'Fed-up Buckets', 'Confused Chimneys', 'Frightened Wardrobes'],
+  3: ['Patient Pineapples', 'Medium-sized Smoothies', 'Creative Broccolis', 'Unhealthy Veggie Burgers', 'Delicious Helmets', 'Nutritious Treadmills'],
+  4: ['Shy Tornadoes', 'Anxious Avalanches', 'Freezing Rainbows', 'Foggy Glaciers', 'Mild Hurricanes', 'Artificial Blizzards'],
+  5: ['Confident Choirs', 'Compulsory Canteens', 'Optional Orchestras', 'Academic Flutes', 'Solitary Costumes', 'Logical Essays'],
+  6: ['Brave Bungee Jumps', 'Sensible Teenagers', 'Rude Queues', 'Polite Twins', 'Independent Relatives', 'Middle-aged Lectures'],
+  7: ['Floating Astronauts', 'Valuable Asteroids', 'Responsible Satellites', 'Challenging Spacesuits', 'Orbiting Thermometers', 'Breathing Spaceships'],
+  8: ['Reliable Lifeguards', 'Sociable Shop Assistants', 'Organised Caretakers', 'Stressful Checkouts', 'Sandy Team Leaders', 'Creative CVs'],
+}
+export const teamName = (t, unit) => (TEAM_NAMES[unit] || TEAMS.map((x) => x[0]))[t % TEAMS.length]
 export const TEAMS = [['Red', '#D2483E'], ['Blue', '#3D6FC4'], ['Green', '#2E9A5B'], ['Gold', '#C98A12'], ['Purple', '#7D55C1'], ['Teal', '#2B9A9A']]
 // a munkaforma ikonja (ugyanazok a krumpli-figurák, mint a tervkártyán)
 const FORM_ICON = { class: 'frontal', teams: 'teams', pairs: 'pairs', groups: 'groups', alone: 'individual' }
@@ -105,7 +119,8 @@ export function useTeamScore(doc, day, rules = {}) {
   const [burstNode, fire] = useBurst()
   const [pile, setPile] = useState(null)
   const on = form === 'teams' && Array.isArray(split) && split.length >= 2 && stage !== 'end-off'
-  const name = (t) => TEAMS[t % TEAMS.length][0]
+  const unitNow = currentUnit(doc, day)
+  const name = (t) => teamName(t, unitNow)
   const color = (t) => TEAMS[t % TEAMS.length][1]
   const who = q.who ?? turn
   // „You got me!” jelenet: a csapat (egész osztálynál néhány diák) ráugrik a tanárra
@@ -344,11 +359,12 @@ function ScoreView({ doc, game, onWin, ts, turns = false }) {
   }
   return (
     <div className="cr-ts__bar">
+      {turns && <KickBall who={ts.who} split={split} byId={byId} />}
       {split.map((g, t) => (
-        <span key={t} className={`cr-ts__team${turns && ts.who === t ? ' is-turn' : ''}${edit === t ? ' is-edit' : ''}`} style={{ '--tc': ts.color(t) }}>
+        <span key={t} data-team={t} className={`cr-ts__team${turns && ts.who === t ? ' is-turn' : ''}${edit === t ? ' is-edit' : ''}`} style={{ '--tc': ts.color(t) }}>
           {edit === t && <button onClick={() => add(t, -1)} aria-label={`${ts.name(t)} minus one`}>−</button>}
           <b role="button" tabIndex={0} onClick={() => setEdit((e) => (e === t ? null : t))} onKeyDown={(e) => e.key === 'Enter' && setEdit((x) => (x === t ? null : t))}
-            title={`${g.map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')} · tap to change the score`}>{ts.name(t)} <em>{score[t] || 0}</em></b>
+            title={`${g.map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')} · tap to change the score`}>{(([adj, ...rest]) => rest.length ? <><span className="cr-ts__adj">{adj} </span>{rest.join(' ')}</> : adj)(ts.name(t).split(' '))} <em>{score[t] || 0}</em></b>
           {edit === t && <button onClick={() => add(t, 1)} aria-label={`${ts.name(t)} plus one`}>+</button>}
         </span>
       ))}
@@ -358,6 +374,81 @@ function ScoreView({ doc, game, onWin, ts, turns = false }) {
       <button className="cr-ts__go" onClick={() => setStage('end')}>Finish</button>
       {burst}
     </div>
+  )
+}
+
+// a soron lévő csapat jelzése: egy focilabda pattog a csapat pillája fölött; csapatváltáskor
+// az előző csapat egyik (jelen lévő) tagja átrúgja a következő csapathoz
+function Football({ size = 26 }) {
+  return (
+    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
+      <circle cx="20" cy="20" r="18" fill="#fff" stroke="#241422" strokeWidth="2.2" />
+      <path d="M20 12l6 4.4-2.3 7h-7.4L14 16.4z" fill="#241422" />
+      <path d="M20 12V3.5M26 16.4l7.6-3M23.7 23.4l5 6.6M16.3 23.4l-5 6.6M14 16.4l-7.6-3" stroke="#241422" strokeWidth="2" strokeLinecap="round" />
+      <path d="M11 34l3-4h-.5M29 34l-3-4" stroke="#241422" strokeWidth="2" strokeLinecap="round" fill="none" />
+      <circle cx="13" cy="11" r="3" fill="#fff" opacity=".7" />
+    </svg>
+  )
+}
+function KickBall({ who, split, byId }) {
+  // a saját horgonyunkon át érjük el a sávot (a szülő ref-je a gyerek layout effektje után kötődik)
+  const me = useRef(null)
+  const bar = { get current() { return me.current?.parentElement } }
+  const [pos, setPos] = useState(null) // { x, y } a pilla közepe fölött, a sávhoz képest
+  const [kick, setKick] = useState(null) // { id, from: {x,y}, to: {x,y}, avatar }
+  const prev = useRef(who)
+  const at = (t) => {
+    const b = me.current?.parentElement, el = b?.querySelector(`[data-team="${t}"]`)
+    if (!b || !el) return null
+    return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop }
+  }
+  useLayoutEffect(() => {
+    const to = at(who)
+    if (!to) return
+    const from = prev.current !== who ? at(prev.current) : null
+    if (from) {
+      const ids = (split[prev.current] || []).filter((id) => byId[id])
+      const kicker = ids.length ? byId[ids[Math.floor(Math.random() * ids.length)]] : null
+      setKick({ id: Date.now(), from, to, avatar: kicker?.avatar })
+    }
+    prev.current = who
+    setPos(to)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [who, split.length])
+  // a sáv mérete változhat (betűtípus betöltése, ablakméret, pontszám): a pihenő labda kövesse
+  useLayoutEffect(() => {
+    const b = bar.current
+    if (!b || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => { const p = at(prev.current); if (p) setPos(p) })
+    ro.observe(b)
+    const t = setTimeout(() => { const p = at(prev.current); if (p) setPos(p) }, 400)
+    return () => { ro.disconnect(); clearTimeout(t) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const k = kick
+  if (!pos) return <span ref={me} hidden />
+  return (
+    <>
+      <span ref={me} hidden />
+      <AnimatePresence>
+        {k && (
+          <motion.span key={`kicker-${k.id}`} className="cr-ts__kicker" style={{ left: k.from.x, top: k.from.y }}
+            initial={{ y: 10, opacity: 0, rotate: 0 }} animate={{ y: [10, -30, -30, -30], opacity: [0, 1, 1, 0], rotate: [0, 0, -18, 0] }}
+            transition={{ duration: 1.3, times: [0, 0.25, 0.4, 1] }} onAnimationComplete={() => setKick((x) => (x?.id === k.id ? null : x))}>
+            {k.avatar ? <Avatar a={k.avatar} /> : <span className="cr-ts__kickerdot" />}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      <motion.span className="cr-ts__ball" aria-hidden
+        key={k ? `kick-${k.id}` : 'rest'}
+        initial={k ? { left: k.from.x, top: k.from.y - 14 } : false}
+        animate={k
+          ? { left: [k.from.x, k.from.x, (k.from.x + k.to.x) / 2, k.to.x, k.to.x], top: [k.from.y - 14, k.from.y - 14, Math.min(k.from.y, k.to.y) - 70, pos.y - 14, pos.y - 14], rotate: [0, 0, 360, 540, 540] }
+          : { left: pos.x, top: pos.y - 14 }}
+        transition={k ? { duration: 1.25, times: [0, 0.35, 0.65, 0.88, 1], ease: 'easeInOut' } : { duration: 0.3 }}>
+        <span className="cr-ts__bounce"><Football /></span>
+      </motion.span>
+    </>
   )
 }
 
