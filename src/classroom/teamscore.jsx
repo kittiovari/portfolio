@@ -116,6 +116,8 @@ export function useTeamScore(doc, day, rules = {}) {
   const [score, setScore] = useKept('ts-score', () => Array(n).fill(0))
   const [turn, setTurn] = useKept('ts-turn', 0)
   const [q, setQ] = useKept('ts-q', EMPTY_Q)
+  const [first, setFirst] = useKept('ts-first', 0) // a kezdő csapat (kockával is sorsolható)
+  const [asked, setAsked] = useKept('ts-asked', {}) // csapatonként, kiket sorsolt már a „Who answers?” kocka
   const [autoNext, setAutoNext] = useKept('ts-auto', true) // lezárt kérdés után 3 mp múlva magától jön a következő csapat
   const [atime, setAtime] = useKept('ts-atime', 0) // válaszidő másodpercben (0 = nincs); a lejárat csak jelez
   const [stage, setStage] = useKept('ts-stage', 'on') // on | setup (csapatok átrendezése játék közben) | end
@@ -139,7 +141,7 @@ export function useTeamScore(doc, day, rules = {}) {
   // a következő, még nem próbálkozó csapat (a soron lévő után, körben)
   const nextFree = (tried) => { for (let k = 1; k < n; k++) { const t = (who + k) % n; if (!tried.includes(t)) return t } return null }
   return {
-    autoNext, setAutoNext, atime, setAtime, present, byId, form, setForm, forms, n, setN, maxN, split, setSplit, score, setScore, turn, setTurn, stage, setStage, given, setGiven, burst, fire, add, on,
+    first, setFirst, asked, setAsked, nameOf: (id) => (byId[id] ? projName(byId[id], doc.students) : ''), autoNext, setAutoNext, atime, setAtime, present, byId, form, setForm, forms, n, setN, maxN, split, setSplit, score, setScore, turn, setTurn, stage, setStage, given, setGiven, burst, fire, add, on,
     name, color, who, q, steal: Boolean(rules.steal), canConvince: Boolean(rules.convince), hasSaved: Boolean(arr),
     // munkaforma: párok / csoportok a legutóbbi beosztásból
     pairs: () => pairsFrom(arr || { kind: 'pairs', groups: [] }, ids),
@@ -147,7 +149,7 @@ export function useTeamScore(doc, day, rules = {}) {
     draw: () => setSplit(makeGroupsByCount(ids, n)),
     move: (id) => setSplit((sp) => { const from = sp.findIndex((g) => g.includes(id)); return sp.map((g, t) => (t === from ? g.filter((x) => x !== id) : t === (from + 1) % sp.length ? [...g, id] : g)) }),
     // indításkor: a csapatbeosztás lesz az óra legutóbbi beosztása; pont 0-ról, az első csapat kezd
-    start: () => { if (form === 'teams' && split) { lt.save(split, 'teams'); setScore(Array(split.length).fill(0)) } setTurn(0); setQ(EMPTY_Q); setGiven(false); setStage('on'); requestAnimationFrame(() => document.querySelector('.cr-full')?.scrollTo({ top: 0 })) },
+    start: () => { if (form === 'teams' && split) { lt.save(split, 'teams'); setScore(Array(split.length).fill(0)) } setTurn(form === 'teams' && split ? first % split.length : 0); setQ(EMPTY_Q); setGiven(false); setStage('on'); requestAnimationFrame(() => document.querySelector('.cr-full')?.scrollTo({ top: 0 })) },
     open: () => setStage('setup'),
     save: () => { if (split) lt.save(split, 'teams') },
     // automatikusan értékelt válasz (kattintás, sorrend…): jó → pont a soron lévőnek
@@ -171,10 +173,10 @@ export function useTeamScore(doc, day, rules = {}) {
     },
     pileOn,
     // a k. kérdés (0-tól): a csapatok sorban, körbe-körbe
-    next: (k) => { setTurn(on ? k % n : 0); setQ(EMPTY_Q) },
-    turnFor: (k) => (on ? k % n : 0),
+    next: (k) => { setTurn(on ? (k + first) % n : 0); setQ(EMPTY_Q) },
+    turnFor: (k) => (on ? (k + first) % n : 0),
     pass: () => { if (on) setTurn((t) => (t + 1) % n); setQ(EMPTY_Q) },
-    restart: () => { setScore(Array(n).fill(0)); setTurn(0); setQ(EMPTY_Q); setGiven(false); setStage('on') },
+    restart: () => { setScore(Array(n).fill(0)); setTurn(first % n); setQ(EMPTY_Q); setGiven(false); setStage('on') },
   }
 }
 
@@ -187,8 +189,73 @@ export function TurnBadge({ ts }) {
       <motion.span key={`${ts.who}-${stealing}`} className={`cr-ts__turn${stealing ? ' is-steal' : ''}`} style={{ '--tc': ts.color(ts.who) }} initial={{ y: -10, opacity: 0, scale: 0.9 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 10, opacity: 0 }}>
         {stealing ? `${ts.name(ts.who)} – steal it!` : `${ts.name(ts.who)}’s turn`}
         {ts.atime > 0 && !ts.q.done && <AnswerClock key={`${ts.turn}-${ts.who}-${(ts.q.tried || []).length}`} secs={ts.atime} />}
+        {!ts.q.done && <WhoAnswers key={`${ts.turn}-${ts.who}`} ts={ts} />}
       </motion.span>
     </AnimatePresence>
+  )
+}
+// „🎲” a jelvényben: a soron lévő csapat jelen lévő tagjai közül sorsol egy felelőt; a kocka végigugrál
+// a fejeken. Csapatonként ismétlés nélkül, amíg mindenki sorra nem került.
+function WhoAnswers({ ts }) {
+  const t = ts.who
+  const team = (ts.split?.[t] || []).filter((id) => ts.byId[id])
+  const [hop, setHop] = useState(null) // { at, land, done }
+  useEffect(() => {
+    if (!hop || hop.done) return undefined
+    const id = setTimeout(() => {
+      if (hop.left <= 0) { setHop({ ...hop, at: hop.land, done: true }); play('pick'); return }
+      setHop({ ...hop, at: (hop.at + 1) % team.length, left: hop.left - 1 }); play('tick')
+    }, 55 + Math.max(0, 6 - hop.left) * 45)
+    return () => clearTimeout(id)
+  }, [hop, team.length])
+  if (team.length < 2) return null
+  const roll = (e) => {
+    e.stopPropagation()
+    const done = ts.asked[t] || []
+    let pool = team.filter((id) => !done.includes(id))
+    if (!pool.length) pool = team
+    const pick = pool[Math.floor(Math.random() * pool.length)]
+    const land = team.indexOf(pick)
+    ts.setAsked({ ...ts.asked, [t]: pool === team ? [pick] : [...done, pick] })
+    setHop({ at: 0, land, left: Math.min(team.length, 8) + land, done: false })
+  }
+  return (
+    <span className="cr-ts__who">
+      <button type="button" className="cr-ts__die" onClick={roll} title="Roll: who answers in this team?" aria-label="Who answers?">🎲</button>
+      {hop && (
+        <span className={`cr-ts__whopop${hop.done ? ' is-done' : ''}`}>
+          {hop.done
+            ? <motion.span className="cr-ts__whoname" initial={{ scale: 0.6 }} animate={{ scale: 1 }}><Avatar a={ts.byId[team[hop.land]].avatar} /> {ts.nameOf(team[hop.land])} answers!</motion.span>
+            : team.map((id, k) => <span key={id} className={k === hop.at ? 'is-at' : ''}><Avatar a={ts.byId[id].avatar} /></span>)}
+        </span>
+      )}
+    </span>
+  )
+}
+// a kezdő csapat: választható, vagy a kocka sorsolja (a csapatok során végigugrál)
+function FirstTurn({ ts }) {
+  const n = ts.split?.length || 0
+  const [hop, setHop] = useState(null)
+  const setFirst = useRef(ts.setFirst)
+  useLayoutEffect(() => { setFirst.current = ts.setFirst })
+  useEffect(() => {
+    if (!hop) return undefined
+    if (hop.left <= 0) { setFirst.current(hop.at); play('pick'); const id = setTimeout(() => setHop(null), 50); return () => clearTimeout(id) }
+    const id = setTimeout(() => { setHop({ at: (hop.at + 1) % n, left: hop.left - 1 }); play('tick') }, 80 + (10 - Math.min(10, hop.left)) * 30)
+    return () => clearTimeout(id)
+  }, [hop, n])
+  if (n < 2) return null
+  const cur = hop ? hop.at : ts.first % n
+  return (
+    <div className="cr-cm__row is-how">
+      <span className="cr-cm__lbl">First turn</span>
+      {ts.split.map((_, t) => (
+        <button key={t} type="button" className={`cr-cm__chip cr-ts__firstc${cur === t ? ' is-on' : ''}`} style={{ '--tc': ts.color(t) }} disabled={Boolean(hop)} onClick={() => ts.setFirst(t)}>
+          <Mascot name={ts.name(t)} color={ts.color(t)} size={22} /> {ts.name(t)}
+        </button>
+      ))}
+      <button type="button" className="cr-cm__chip" disabled={Boolean(hop)} onClick={() => { const land = Math.floor(Math.random() * n); setHop({ at: ts.first % n, left: n * 3 + ((land - ts.first % n + n) % n) }) }}>🎲 Roll</button>
+    </div>
   )
 }
 // lezárt kérdés után: „Next team in 3” – 3 mp múlva megnyomja a játék „Next …” gombját (data-swipe-next);
@@ -318,6 +385,7 @@ export function GameStart({ ts, doc }) {
             <span className="cr-ts__hint">{ts.hasSaved ? 'from the last split of this lesson · ' : ''}tap a student to move them · the winners get +½</span>
           </div>
           <TeamCols ts={ts} doc={d} />
+          <FirstTurn ts={ts} />
           <div className="cr-cm__row is-how">
             <span className="cr-cm__lbl">Answer time</span>
             {[0, 10, 20, 30].map((k) => <button key={k} type="button" className={`cr-cm__chip${(ts.atime || 0) === k ? ' is-on' : ''}`} onClick={() => ts.setAtime(k)}>{k ? `${k} s` : 'Off'}</button>)}
