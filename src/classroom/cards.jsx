@@ -96,7 +96,7 @@ export function PracticeCards({ codes = [], unit = null }) {
         ))}
       </div>
       <div className="cr-pc__kinds">
-        {KINDS.map((k) => {
+        {KINDS.filter((k) => counts[k.id].n > 0).map((k) => {
           const ct = counts[k.id]
           return (
             <button key={k.id} type="button" className={kinds.includes(k.id) ? 'is-on' : ''} style={{ '--kc': k.c, '--kp': ct.n ? `${Math.round((ct.done / ct.n) * 100)}%` : '0%' }} disabled={!ct.n} aria-pressed={kinds.includes(k.id)} onClick={() => toggle(k.id)}>

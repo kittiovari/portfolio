@@ -174,19 +174,25 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
 
       {!hits && units && (
         <div className="cr-prep__pick">
-          <select value={chipUnit?.n ?? ''} onChange={(e) => setShowUnit(Number(e.target.value))} aria-label="Unit">
-            {!chipUnit && <option value="">Unit…</option>}
-            {units.map((u) => <option key={u.n} value={u.n}>{u.n ? `Unit ${u.n}` : 'Intro'} · {u.title}</option>)}
-          </select>
-          {chipUnit && <UnitSlidesButton unit={chipUnit.n} />}
-          {chipUnit && <DossierButton unit={chipUnit.n} />}
-          {chipUnit && <StoryButton unit={chipUnit.n} />}
-          {chipUnit && update && <SharePanelButton doc={doc} update={update} unit={chipUnit.n} />}
-          {chipUnit && <div className="cr-prep__codes">{chipUnit.toc.map((t) => (
-            <button key={t.code} type="button" className={`cr-prep__chip${codes.includes(t.code) ? ' is-on' : ''}${planned.includes(t.code) ? ' is-plan' : ''}`}
-              title={`${t.skill} – ${t.title}${planned.includes(t.code) ? ' (this lesson)' : ''}`}
-              onClick={() => setPicked(planned.length === 1 && planned[0] === t.code ? null : t.code)}>{t.code}</button>
-          ))}</div>}
+          <div className="cr-prep__row">
+            <select value={chipUnit?.n ?? ''} onChange={(e) => setShowUnit(Number(e.target.value))} aria-label="Unit">
+              {!chipUnit && <option value="">Unit…</option>}
+              {units.map((u) => <option key={u.n} value={u.n}>{u.n ? `Unit ${u.n}` : 'Intro'} · {u.title}</option>)}
+            </select>
+            {chipUnit && <div className="cr-prep__codes">{chipUnit.toc.map((t) => (
+              <button key={t.code} type="button" className={`cr-prep__chip${codes.includes(t.code) ? ' is-on' : ''}${planned.includes(t.code) ? ' is-plan' : ''}`}
+                title={`${t.skill} – ${t.title}${planned.includes(t.code) ? ' (this lesson)' : ''}`}
+                onClick={() => setPicked(planned.length === 1 && planned[0] === t.code ? null : t.code)}>{t.code}</button>
+            ))}</div>}
+          </div>
+          {chipUnit && (
+            <div className="cr-prep__res">
+              <UnitSlidesButton unit={chipUnit.n} />
+              <DossierButton unit={chipUnit.n} />
+              <StoryButton unit={chipUnit.n} />
+              {update && <SharePanelButton doc={doc} update={update} unit={chipUnit.n} />}
+            </div>
+          )}
         </div>
       )}
       {!hits && units && !first && (
