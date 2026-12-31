@@ -5,7 +5,7 @@ import { Art } from './art.jsx'
 import Avatar from './Avatar.jsx'
 import { useGameData } from './teamgame.jsx'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
-import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, useUsed } from './teamscore.jsx'
+import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, useUsed, wordHints } from './teamscore.jsx'
 import { Finale, useBurst } from './celebrate.jsx'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { isAbsent, projName, sortStudents } from './model.js'
@@ -267,7 +267,7 @@ function GappedText({ doc, day, onClose, onWin }) {
         </div>
         <div className="cr-cm__btns">
           {ts.on && !all && !ts.q.done && <><TurnBadge ts={ts} /><span className="cr-cm__ask">Gap {shown + 1}?</span></>}
-          {ts.on && !all && !ts.q.done && <Judge ts={ts} shown={false} onShow={() => {}} showLabel={`Show answer ${shown + 1}`} />}
+          {ts.on && !all && !ts.q.done && <Judge ts={ts} shown={false} onShow={() => {}} showLabel={`Show answer ${shown + 1}`} hints={wordHints(game.parts.find((p) => p.gap === shown)?.w, game.parts.find((p) => p.gap === shown)?.hu)} hintKey={shown} />}
           {ts.on && ts.q.done && ts.canConvince && <Judge ts={ts} shown />}
           {ts.on && ts.q.done && !all && <button className="cr-cm__go" onClick={() => ts.next(ts.turn + 1)}>Gap {shown + 1}{nextLabel(ts, ts.turn + 1)}</button>}
           {ts.on && all && <button className="cr-cm__go" onClick={() => ts.setStage('end')}>Finish · who won?</button>}

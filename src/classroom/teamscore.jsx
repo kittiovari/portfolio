@@ -241,7 +241,33 @@ export const TeamsSetup = ({ ts, doc }) => <GameStart ts={ts} doc={doc} />
 
 // egy kérdés lezárása: a tanár döntése / felfedés / lopás / „You got me!”
 // shown: a játék saját „felfedve” állapota (lopás nélkül előbb felfed, aztán dönt)
-export function Judge({ ts, shown, onShow, showLabel = 'Show the answer', convince = ts?.canConvince }) {
+// fokozatos segítség, ha elakadnak: minden koppintás a következő tippet mutatja (kezdőbetű → hossz → magyar jelentés …)
+export function wordHints(w, hu) {
+  const word = String(w || '').trim()
+  if (!word) return []
+  const words = word.split(/\s+/)
+  if (words.length > 4) return [`It starts with “${words[0]} …”`, ...(hu ? [`In Hungarian: ${hu}`] : [])]
+  const shape = words.map((x) => x[0] + '_'.repeat(Math.max(0, x.replace(/[^\p{L}']/gu, '').length - 1))).join('  ')
+  return [
+    `It starts with “${word[0].toUpperCase()}”`,
+    words.length > 1 ? `${words.length} words: ${shape}` : `${word.replace(/[^\p{L}']/gu, '').length} letters: ${shape}`,
+    ...(hu ? [`In Hungarian: ${hu}`] : []),
+  ]
+}
+export function Hints({ hints, keyId }) {
+  const [n, setN] = useState(0)
+  const [k, setK] = useState(keyId)
+  if (k !== keyId) { setK(keyId); setN(0) }
+  if (!hints?.length) return null
+  return (
+    <div className="cr-ts__hints">
+      {hints.slice(0, n).map((h) => <span key={h} className="cr-ts__hint">💡 {h}</span>)}
+      {n < hints.length && <button type="button" className="cr-ts__hintbtn" onClick={() => setN((x) => x + 1)}>💡 {n ? 'Another hint' : 'Hint'}</button>}
+    </div>
+  )
+}
+
+export function Judge({ ts, shown, onShow, showLabel = 'Show the answer', convince = ts?.canConvince, hints, hintKey }) {
   if (!ts) return null
   const q = ts.q
   const btns = []
@@ -261,6 +287,7 @@ export function Judge({ ts, shown, onShow, showLabel = 'Show the answer', convin
   const closed = ts.on ? q.done : shown
   return (
     <div className="cr-cm__btns cr-ts__judge">
+      {!closed && !shown && <Hints hints={hints} keyId={hintKey} />}
       {btns}
       {closed && convince && <Convince ts={ts} />}
     </div>
@@ -289,6 +316,7 @@ export function TeamScore({ ts, turns = false, ...props }) {
 }
 function ScoreView({ doc, game, onWin, ts, turns = false }) {
   const { byId, stage, setStage, split, score, burst, add } = ts
+  const [edit, setEdit] = useState(null) // melyik csapat pontját javítjuk kézzel (−/+ csak koppintásra jelenik meg)
   if (ts.form !== 'teams' || !split) return burst
   const top = Math.max(0, ...score)
   const win = top > 0 ? split.map((_, i) => i).filter((i) => score[i] === top) : []
@@ -317,12 +345,14 @@ function ScoreView({ doc, game, onWin, ts, turns = false }) {
   return (
     <div className="cr-ts__bar">
       {split.map((g, t) => (
-        <span key={t} className={`cr-ts__team${turns && ts.who === t ? ' is-turn' : ''}`} style={{ '--tc': ts.color(t) }}>
-          <button onClick={() => add(t, -1)} aria-label={`${ts.name(t)} minus one`}>−</button>
-          <b title={g.map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')}>{ts.name(t)} <em>{score[t] || 0}</em></b>
-          <button onClick={() => add(t, 1)} aria-label={`${ts.name(t)} plus one`}>+</button>
+        <span key={t} className={`cr-ts__team${turns && ts.who === t ? ' is-turn' : ''}${edit === t ? ' is-edit' : ''}`} style={{ '--tc': ts.color(t) }}>
+          {edit === t && <button onClick={() => add(t, -1)} aria-label={`${ts.name(t)} minus one`}>−</button>}
+          <b role="button" tabIndex={0} onClick={() => setEdit((e) => (e === t ? null : t))} onKeyDown={(e) => e.key === 'Enter' && setEdit((x) => (x === t ? null : t))}
+            title={`${g.map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')} · tap to change the score`}>{ts.name(t)} <em>{score[t] || 0}</em></b>
+          {edit === t && <button onClick={() => add(t, 1)} aria-label={`${ts.name(t)} plus one`}>+</button>}
         </span>
       ))}
+      <i className="cr-ts__br" aria-hidden />
       {turns && <button className="cr-ts__ghost" onClick={ts.pass} title="Next team’s turn">⇥</button>}
       <button className="cr-ts__ghost" onClick={() => setStage('setup')}>Teams</button>
       <button className="cr-ts__go" onClick={() => setStage('end')}>Finish</button>

@@ -9,6 +9,7 @@ import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
 import { langPick } from './classlangui.jsx'
 import { LANG_CATS } from './classlang.js'
 import { PlayAs, TeamScore, useTeamScore, useUnits } from './teamscore.jsx'
+import { SpeedCircle } from './speedcircle.jsx'
 import './speaking.css'
 
 // Beszédidő a kivetítőre, a téma a unit beszédtémáiból (pörgetés vagy választás).
@@ -21,7 +22,7 @@ const MODES = [
   { id: 'pairs', label: 'Pairs' },
   { id: 'volunteer', label: 'Volunteer', rounds: [60], hint: 'one minute – no hesitation, no repetition' },
   { id: 'fluency', label: '4 / 3 / 2', rounds: [120, 90, 60], hint: 'same story, new partner', sw: 'Switch partners!', sub: 'Tell the same story again – faster.' },
-  { id: 'circles', label: 'Conversation circles', rounds: [90, 90, 90, 90], hint: 'new partner, new topic', sw: 'Switch partners!', sub: 'Inner circle: one step to the right.' },
+  { id: 'circles', label: 'Conversation circles', rounds: [90, 90, 90, 90], hint: 'new partner, new topic', sw: 'Switch partners!', sub: 'Outside circle: one step to your right.' },
 ]
 const PAIR_TIMES = [45, 60, 90, 120]
 const shorter = (s) => Math.max(30, Math.round((s * 0.75) / 15) * 15)
@@ -135,7 +136,7 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
           </label>
         </div>
 
-        <div className="cr-sp__main">
+        <div className={`cr-sp__main${mode.id === 'circles' || mode.id === 'fluency' ? ' is-ring' : ''}`}>
           <div className="cr-sp__topic">
             <small>{mode.id === 'pairs' ? 'Talk about' : 'Your topic'}</small>
             <p>{topic || '…'}</p>
@@ -147,14 +148,15 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
                 <button className="cr-sp__mini" onClick={() => setTrySeed((n) => n + 1)} aria-label="Other words">↻</button>
               </div>
             )}
-            <ul className="cr-sp__list">
+            {(mode.id === 'circles' || mode.id === 'fluency') && <SpeedCircle present={present} students={doc.students || []} round={round} />}
+            {!(mode.id === 'circles' || mode.id === 'fluency') && <ul className="cr-sp__list">
               {topics.map((t) => <li key={t}><button className={t === topic ? 'is-on' : ''} onClick={() => setTopic(t)}>{t}</button></li>)}
               <li>
                 <form onSubmit={(e) => { e.preventDefault(); const t = adding.trim(); if (t) { setOwn((o) => [...o, t]); setTopic(t); setAdding('') } }}>
                   <input value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="+ add topic" aria-label="Add a topic" />
                 </form>
               </li>
-            </ul>
+            </ul>}
           </div>
 
           <div className="cr-sp__clock">

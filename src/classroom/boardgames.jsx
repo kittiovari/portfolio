@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { FullScreen } from './ui.jsx'
 import { useGameData } from './teamgame.jsx'
-import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits } from './teamscore.jsx'
+import { GameStart, Judge, TEAMS, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits, wordHints } from './teamscore.jsx'
 import { useBurst } from './celebrate.jsx'
 import { Art } from './art.jsx'
 import './correctme.css'
@@ -209,7 +209,7 @@ function Quiz({ deck, setDeck, ts, unit, label, round }) {
       <p className={`cr-cm__sent cr-bg__q${c.q.length > 70 ? ' is-long' : ''}`}>{c.q}</p>
       {c.kind === 'G' && !s.open && <p className="cr-cm__ask">Say it correctly!</p>}
       {s.open && <p className="cr-cm__fix">{c.a}</p>}
-      <Judge ts={ts} shown={s.shown} onShow={() => s.setShown(true)} />
+      <Judge ts={ts} shown={s.shown} onShow={() => s.setShown(true)} hints={wordHints(c.a)} hintKey={s.i} />
       <Foot s={s} ts={ts} setDeck={setDeck} />
     </div>
   )

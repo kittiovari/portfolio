@@ -64,7 +64,7 @@ export default function ActItOut({ doc, day, onClose, onWin }) {
           {fail && <p className="cr-tx__none">{fail}</p>}
           <button className="cr-cm__go" disabled={busy} onClick={start}>{busy ? 'Shuffling the cards…' : 'Start'}</button>
         </div>
-        <TeamScore ts={ts} doc={doc} day={day} game="Act it out" onWin={onWin} />
+        <TeamScore ts={ts} turns doc={doc} day={day} game="Act it out" onWin={onWin} />
       </FullScreen>
     )
   }
@@ -210,7 +210,7 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
           </motion.div>
         )}
       </AnimatePresence>
-      <TeamScore ts={ts} doc={doc} day={day} game="Act it out" onWin={onWin} />
+      <TeamScore ts={ts} turns doc={doc} day={day} game="Act it out" onWin={onWin} />
     </FullScreen>
   )
 }

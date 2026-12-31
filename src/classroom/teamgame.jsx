@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useKept, useOnChange } from './gamesave.jsx'
-import { TEAMS, unitLabel, useLessonTeams, useUnits } from './teamscore.jsx'
+import { Hints, TEAMS, unitLabel, useLessonTeams, useUnits, wordHints } from './teamscore.jsx'
 import Avatar from './Avatar.jsx'
 import { FullScreen } from './ui.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
@@ -252,7 +252,7 @@ function Question({ q, game, setGame, fire, burst }) {
         <p className="cr-tg__text">{q.q}</p>
         {shown
           ? <p className="cr-tg__ans">{q.a}</p>
-          : <button className="cr-tg__reveal" onClick={() => setShown(true)}>Show answer <kbd>Space</kbd></button>}
+          : <><Hints hints={wordHints(q.a)} keyId={`${q.cat}-${q.pts}`} /><button className="cr-tg__reveal" onClick={() => setShown(true)}>Show answer <kbd>Space</kbd></button></>}
         <div className="cr-tg__btns">
           <button className="cr-tg__ok" onClick={() => { fire('yes', `+${q.pts}!`); close(q.team) }}>✓ Correct · +{q.pts} {team.name.replace('Team ', '')}</button>
           {thief != null

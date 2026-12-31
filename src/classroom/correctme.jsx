@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { FullScreen } from './ui.jsx'
 import { useGameData } from './teamgame.jsx'
-import { GameStart, Judge, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits } from './teamscore.jsx'
+import { GameStart, Hints, Judge, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits } from './teamscore.jsx'
 import { diff } from './textdiff.js'
 import { Art } from './art.jsx'
 import './correctme.css'
@@ -13,6 +13,18 @@ import './gamesetup.css'
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
 
 // szószintű eltérés (LCS): a javított mondat szavai – maradt / új (add) / törölt (del)
+// tippek: hibás mondatnál a hibás rész, aztán a javítás kezdőbetűje; helyes mondatnál csak egy semleges tanács
+function hintsFor(cur) {
+  if (!cur.wrong) return ['Check the verb forms and the word order carefully.']
+  const d = diff(cur.g.bad, cur.g.ok)
+  const del = d.filter((t) => t.t === 'del').map((t) => t.w)
+  const add = d.filter((t) => t.t === 'add').map((t) => t.w)
+  return [
+    del.length ? `Look at: “${del.join(' ')}”` : 'Something is missing from this sentence.',
+    ...(add.length ? [`The correct form starts with “${add[0][0]}”`] : ['Something here should go.']),
+  ]
+}
+
 export function CorrectMeTool({ doc, day, onClose, onWin }) {
   const [unit, setUnit] = useUnits(Math.max(1, useCurrentUnit(doc, day)))
   const ts = useTeamScore(doc, day, { forms: ['class', 'teams'], steal: true, convince: true })
@@ -103,10 +115,11 @@ export function CorrectMeTool({ doc, day, onClose, onWin }) {
         )}
         {!ts.on && !shown
           ? <div className="cr-cm__btns">
+            <Hints hints={hintsFor(cur)} keyId={i} />
             <button className="cr-cm__vote" onClick={() => { setShown(true); ts.fire(cur.wrong ? 'oops' : 'yes', cur.wrong ? 'Wrong!' : 'Right!') }} aria-label="Right">👍<span>Right</span></button>
             <button className="cr-cm__vote" onClick={() => { setShown(true); ts.fire(cur.wrong ? 'yes' : 'oops', cur.wrong ? 'Wrong!' : 'Right!') }} aria-label="Wrong">👎<span>Wrong</span></button>
           </div>
-          : <Judge ts={ts} shown={shown} onShow={() => setShown(true)} />}
+          : <Judge ts={ts} shown={shown} onShow={() => setShown(true)} hints={hintsFor(cur)} hintKey={i} />}
         <div className="cr-cm__btns">
           {open && (i < deck.length - 1
             ? <button className="cr-cm__go" data-swipe-next onClick={nextOne}>Next sentence{nextLabel(ts, i + 1)} <kbd>Space</kbd></button>

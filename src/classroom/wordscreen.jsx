@@ -5,7 +5,7 @@ import { Art } from './art.jsx'
 import { useBurst } from './celebrate.jsx'
 import { FullScreen, play } from './ui.jsx'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
-import { Convince, Judge, PlayAs, TeamScore, TurnBadge, unitLabel, useCurrentUnit, useTeamScore, useUnits } from './teamscore.jsx'
+import { Convince, Judge, PlayAs, TeamScore, TurnBadge, unitLabel, useCurrentUnit, useTeamScore, useUnits, wordHints } from './teamscore.jsx'
 import { WordSearch, WS_LEVELS, letters } from './wordsearch.jsx'
 import './wordscreen.css'
 
@@ -175,7 +175,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
           <>
             <p className="cr-ws__title"><Art name={mode.art} className="cr-art" />{mode.id === 'anagram' ? 'Unscramble the letters!' : 'Fill in the missing letters!'}</p>
             {/* a soron lévő csapat és a döntés a rács fölött, hogy kivetítőn is mindig látsszon */}
-            {ts.on && cur >= 0 && <div className="cr-ws__turn"><TurnBadge ts={ts} /><Judge ts={ts} shown={false} onShow={() => reveal(cur)} /></div>}
+            {ts.on && cur >= 0 && <div className="cr-ws__turn"><TurnBadge ts={ts} /><Judge ts={ts} shown={false} onShow={() => reveal(cur)} hints={wordHints(words[cur]?.w, words[cur]?.hu)} hintKey={cur} /></div>}
             <ol className="cr-ws__grid">
               {words.map((w, k) => (
                 <li key={w.w + k} className={cur === k ? 'is-cur' : ''} style={cur === k ? { '--tc': ts.color(ts.who) } : undefined}>
@@ -325,7 +325,7 @@ export function WordScreenTool({ doc, day, onClose, onWin, initialMode }) {
           </>
         )}
       </div>
-      <TeamScore ts={ts} turns={mode.id === 'taboo'} doc={doc} day={day} game={`Word games · ${mode.label}`} onWin={onWin} />
+      <TeamScore ts={ts} turns={['anagram', 'gap', 'kim', 'mystery', 'taboo'].includes(mode.id)} doc={doc} day={day} game={`Word games · ${mode.label}`} onWin={onWin} />
         {burst}
     </FullScreen>
   )
