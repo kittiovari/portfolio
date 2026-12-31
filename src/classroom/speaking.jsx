@@ -8,7 +8,7 @@ import { isAbsent, projName, sortStudents } from './model.js'
 import { LvTag, WORD_SRC, useWordData } from './wordsrc.jsx'
 import { langPick } from './classlangui.jsx'
 import { LANG_CATS } from './classlang.js'
-import { TeamScore } from './teamscore.jsx'
+import { PlayAs, TeamScore, useTeamScore } from './teamscore.jsx'
 import './speaking.css'
 
 // Beszédidő a kivetítőre, a téma a unit beszédtémáiból (pörgetés vagy választás).
@@ -72,6 +72,8 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
     </>
   )
   const [mode, setMode] = useKept('mode', () => MODES.find((m) => m.id === initialMode) || MODES[0])
+  // munkaforma: a páros feladatoknál a párok az óra legutóbbi beosztásából; az önkéntes beszédnél opcionális csapatpontozás
+  const ts = useTeamScore(doc, day, mode.id === 'volunteer' ? { forms: ['class', 'teams'] } : { forms: ['pairs'] })
   const [pairTime, setPairTime] = useKept('pairTime', 60)
   const [round, setRound] = useKept('round', 0)
   const [who, setWho] = useKept('who', 'A') // páros mód: ki beszél
@@ -123,6 +125,7 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
           <div className="cr-sp__modes" role="tablist">
             {MODES.map((m) => <button key={m.id} role="tab" aria-selected={mode.id === m.id} className={mode.id === m.id ? 'is-on' : ''} onClick={() => pickMode(m)}>{m.label}</button>)}
           </div>
+          <PlayAs ts={ts} doc={doc} />
           <label className="cr-sp__unit">
             <select value={unit} onChange={(e) => setUnit(Number(e.target.value))} aria-label="Unit">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>Unit {n}</option>)}
@@ -192,7 +195,7 @@ export function SpeakingTool({ doc, day, onClose, onWin, braveDone = [], initial
         </div>
       </div>
 
-      {mode.id === 'volunteer' && !flash && <TeamScore doc={doc} day={day} game="Speaking · Volunteer" onWin={onWin} />}
+      {mode.id === 'volunteer' && !flash && <TeamScore ts={ts} doc={doc} day={day} game="Speaking · Volunteer" onWin={onWin} />}
       {flash && (
         <motion.div className="cr-sp__flash" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
           {mode.id === 'pairs' ? (

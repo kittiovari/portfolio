@@ -108,3 +108,35 @@ export function Finale({ title, teams, byId, nameOf = (s) => s.first, onGive, gi
     document.body,
   )
 }
+
+// „You got me!”: a meggyőző csapat diákjai kupacba ugranak a tanárra (kb. 2,8 mp, nem kattintható át)
+export function PileScene({ kids, color = '#FFD25A', text, onDone }) {
+  useEffect(() => { play('positive'); const t = setTimeout(onDone, 2900); return () => clearTimeout(t) }, [onDone])
+  const list = kids.slice(0, 12)
+  // a kupac: alul szélesebb sorok (4–3–3–2), mindenki kicsit elcsúszva, mintha ráugrott volna
+  const rows = [4, 3, 3, 2]
+  const spots = []
+  rows.forEach((n, r) => { for (let k = 0; k < n; k++) spots.push({ x: (k - (n - 1) / 2) * 64 + ((r * 7 + k * 13) % 11) - 5, y: -r * 46, rot: ((k * 37 + r * 19) % 30) - 15 }) })
+  const land = 0.25 + list.length * 0.16
+  return createPortal(
+    <div className="cr-cel__pile" style={{ '--tc': color }} aria-live="polite">
+      <motion.b className="cr-cel__pileword" initial={{ scale: 0.3, opacity: 0, rotate: -6 }} animate={{ scale: [0.3, 1.12, 1], opacity: 1, rotate: [-6, 3, 0] }} transition={{ delay: land, duration: 0.5 }}>{text}</motion.b>
+      <div className="cr-cel__pilestage">
+        {list.map((a, i) => (
+          <motion.span key={i} className="cr-cel__jumper" style={{ zIndex: 20 - i }}
+            initial={{ x: (i % 2 ? 1 : -1) * (220 + (i % 3) * 60), y: -520, rotate: (i % 2 ? 1 : -1) * 120, opacity: 0 }}
+            animate={{ x: spots[i].x, y: [-520, spots[i].y - 150, spots[i].y - 118], rotate: spots[i].rot, opacity: 1, scaleY: [1, 1, 0.82, 1] }}
+            transition={{ delay: 0.15 + i * 0.16, duration: 0.55, ease: 'easeIn' }}>
+            <Avatar a={a} />
+          </motion.span>
+        ))}
+        <motion.span className="cr-cel__teacher" animate={{ scaleY: [1, 1, 0.78, 0.86], scaleX: [1, 1, 1.12, 1.08] }} transition={{ duration: land + 0.3, times: [0, 0.2, 0.9, 1] }}>
+          <span aria-hidden>🧑‍🏫</span>
+          <motion.i initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: land }}>oof!</motion.i>
+        </motion.span>
+      </div>
+      <Confetti n={50} />
+    </div>,
+    document.body,
+  )
+}

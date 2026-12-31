@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FullScreen, play } from '../classroom/ui.jsx'
-import { TeamScore, TeamsSetup, TEAMS, useCurrentUnit, useTeamScore } from '../classroom/teamscore.jsx'
+import { Convince, GameStart, TeamScore, TEAMS, useCurrentUnit, useTeamScore } from '../classroom/teamscore.jsx'
 import { useKept } from '../classroom/gamesave.jsx'
 import { Chips, Clock, Head } from '../classroom/textgames.jsx'
 import { actUrl, createAct, qrSvg, useAct, useLeft } from './actapi.js'
@@ -41,11 +41,11 @@ export default function ActItOut({ doc, day, onClose, onWin }) {
   const [code, setCode] = useKept('code', null)
   const [busy, setBusy] = useState(false)
   const [fail, setFail] = useState('')
-  const ts = useTeamScore(doc, day)
+  const ts = useTeamScore(doc, day, { forms: ['class', 'teams'], convince: true })
 
   const start = async () => {
     setBusy(true); setFail('')
-    try { const d = await createAct({ units, diff, actors, secs }); setCode(d.code); ts.setScore([0, 0]) }
+    try { const n = ts.on ? ts.split.length : 1; const d = await createAct({ units, diff, actors, secs, teams: n }); setCode(d.code); ts.start() }
     catch (e) { setFail(e.message === 'empty' ? 'No cards match these filters – choose more units or another difficulty.' : 'Could not start the game – check the connection.') }
     setBusy(false)
   }
@@ -60,7 +60,7 @@ export default function ActItOut({ doc, day, onClose, onWin }) {
           <Chips label="Actors" items={[...ACTORS, ['all', 'Any']]} on={actors.length ? actors : ['all']} set={(n) => setActors((l) => (n === 'all' ? [] : toggle(l, n)))} />
           <Chips label="Timer" items={SECS} on={secs} set={setSecs} />
           <Chips label="Try to use" wide items={[['off', 'Off'], ...LANG_CATS.map((c) => [c, c])]} on={tryCat} set={setTryCat} />
-          <TeamsSetup ts={ts} turns={false} />
+          <GameStart ts={ts} doc={doc} />
           {fail && <p className="cr-tx__none">{fail}</p>}
           <button className="cr-cm__go" disabled={busy} onClick={start}>{busy ? 'Shuffling the cards…' : 'Start'}</button>
         </div>
@@ -84,16 +84,22 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
     if (!st) return
     const prev = server.current
     server.current = st.score
-    if (!prev) { if (ts.score[0] !== st.score[0] || ts.score[1] !== st.score[1]) ts.setScore(st.score); return }
-    const d = st.score.map((v, t) => v - ts.score[t])
-    if (d[0] > 0 || d[1] > 0) d.forEach((x, t) => { if (x > 0) ts.add(t, x, `+${x} ${TEAMS[t][0]}`) })
-    else if (d[0] || d[1]) ts.setScore(st.score)
-  }, [st?.score?.[0], st?.score?.[1]]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!ts.on) return
+    const mine = st.score.map((_, t) => ts.score[t] || 0)
+    if (!prev) { if (String(mine) !== String(st.score)) ts.setScore(st.score); return }
+    const d = st.score.map((v, t) => v - mine[t])
+    if (d.some((x) => x > 0)) d.forEach((x, t) => { if (x > 0) ts.add(t, x, `+${x} ${TEAMS[t][0]}`) })
+    else if (d.some(Boolean)) ts.setScore(st.score)
+  }, [String(st?.score)]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const s = server.current
-    if (s && (s[0] !== ts.score[0] || s[1] !== ts.score[1])) { server.current = ts.score; act('score', { score: ts.score }) }
-  }, [ts.score[0], ts.score[1]]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!ts.on || !s) return
+    const mine = s.map((_, t) => ts.score[t] || 0)
+    if (String(s) !== String(mine)) { server.current = mine; act('score', { score: mine }) }
+  }, [String(ts.score)]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // új kártya: új kérdés („You got me!” újra adható)
+  useEffect(() => { ts.next(0) }, [st?.rest]) // eslint-disable-line react-hooks/exhaustive-deps
   // csipogás az utolsó másodpercekben, gong a végén
   const last = useRef(null)
   useEffect(() => {
@@ -128,7 +134,7 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
           <div className="act-over">
             <p className="cr-full__kicker">That’s all the cards!</p>
             <div className="cr-cm__btns">
-              <button className="cr-cm__go" onClick={() => ts.setStage(ts.split ? 'end' : 'off')}>Finish · who won?</button>
+              <button className="cr-cm__go" onClick={() => (ts.on ? ts.setStage('end') : onSettings())}>{ts.on ? 'Finish · who won?' : 'Finish'}</button>
               <button className="cr-tx__soft" onClick={onSettings}>New round</button>
             </div>
           </div>
@@ -144,7 +150,7 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
                 </motion.div>
               ) : st.revealed ? (
                 <motion.div key={`rev-${st.pos}`} className="act-card act-card--open" initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 16 }}>
-                  {solved && <span className="act-solved" style={{ '--tc': TEAMS[st.solvedBy][1] }}>{TEAMS[st.solvedBy][0]} got it!</span>}
+                  {solved && <span className="act-solved" style={{ '--tc': st.score.length > 1 ? TEAMS[st.solvedBy][1] : '#2E9A5B' }}>{st.score.length > 1 ? `${TEAMS[st.solvedBy][0]} got it!` : 'Got it!'}</span>}
                   <small className="act-lbl">The scene</small>
                   <p className="act-scene">{c.s}</p>
                   <small className="act-lbl">The sentence</small>
@@ -158,7 +164,7 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
                 </motion.div>
               )}
             </AnimatePresence>
-            {!ts.on && <div className="act-score">{TEAMS.map(([name, color], t) => <b key={name} style={{ '--tc': color }}>{name} <em>{st.score[t]}</em></b>)}</div>}
+            {!ts.on && st.score.length > 1 && <div className="act-score">{st.score.map((v, t) => <b key={t} style={{ '--tc': TEAMS[t][1] }}>{TEAMS[t][0]} <em>{v}</em></b>)}</div>}
             <div className="act-hint">
               <span className="cr-cm__lbl">Guess with</span>
               <b>{c.g}</b>
@@ -178,7 +184,8 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
             <div className="cr-cm__btns act-ctl">
               {!st.revealed && <button className="cr-tx__soft" onClick={peek}>Show card to actors</button>}
               {!st.revealed && (st.endsAt ? <button className="cr-tx__soft" onClick={() => act('pause')}>Pause</button> : <button className="cr-cm__go" onClick={() => act('start')}>▶ Start timer</button>)}
-              {!solved && TEAMS.map(([name, color], t) => <button key={name} className="act-ok" style={{ '--tc': color }} onClick={() => act('correct', { team: t })}>✓ {name}</button>)}
+              {(solved || st.revealed) && <Convince ts={ts} />}
+              {!solved && (st.score.length > 1 ? st.score.map((_, t) => <button key={t} className="act-ok" style={{ '--tc': TEAMS[t][1] }} onClick={() => act('correct', { team: t })}>✓ {TEAMS[t][0]}</button>) : <button className="act-ok" style={{ '--tc': '#2E9A5B' }} onClick={() => act('correct', { team: 0 })}>✓ Got it</button>)}
               {!st.revealed && <button className="cr-tx__soft" onClick={() => act('reveal')}>Reveal</button>}
               {!st.revealed && <button className="cr-tx__soft" onClick={() => act('skip')}>Skip</button>}
               {st.revealed && <button className="cr-cm__go" onClick={() => act('next')}>Next card →</button>}

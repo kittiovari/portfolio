@@ -85,3 +85,65 @@
   .cr-full .cr-sc__opts .cr-ipa { font-size: 1.8rem; }
   .cr-full .cr-sc__pair b { font-size: 2rem; }
 }
+
+/* ── közös indítóképernyő, több csapat, lopás, „You got me!” ── */
+.cr-ts__start { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; width: min(1100px, 100%); }
+.cr-ts__start .cr-ts__cols { width: 100%; }
+.cr-ts__cols { grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
+.cr-ts__start .cr-ts__cols > div { background: #fff; color: #241422; text-align: left; }
+.cr-ts__start .cr-ts__cols button { border: 0; background: color-mix(in srgb, var(--tc) 12%, #fff); border-radius: 999px; padding: 0.15rem 0.6rem 0.15rem 0.2rem; display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #241422; }
+.cr-ts__glist { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
+.cr-ts__gl { display: inline-flex; align-items: center; gap: 2px; padding: 0.25rem 0.6rem 0.25rem 0.35rem; border-radius: 999px; background: #fff; color: #241422; }
+.cr-ts__gl b { font-size: 0.8rem; margin: 0 0.35rem 0 0.2rem; white-space: nowrap; }
+.cr-ts__gl .cr-avatar { width: 28px; height: 30px; }
+.cr-ts__turn.is-steal { animation: cr-ts-pulse 0.9s ease-in-out infinite; }
+@keyframes cr-ts-pulse { 50% { transform: scale(1.06); } }
+.cr-ts__judge { flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+.cr-ts__convwrap { position: relative; display: inline-flex; }
+.cr-full .cr-ts__conv { border: 0; border-radius: 999px; padding: 0.6rem 1.1rem; background: #fff; color: #241422; font-weight: 800; font-size: 1rem; cursor: pointer; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12); }
+.cr-ts__conv.is-done { display: inline-block; border-radius: 999px; padding: 0.5rem 1rem; background: rgba(255, 255, 255, 0.85); color: #241422; font-weight: 800; }
+.cr-ts__convpick { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: 6; display: flex; gap: 0.35rem; padding: 0.4rem; border-radius: 999px; background: #fff; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); }
+.cr-full .cr-ts__convpick button { border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; background: var(--tc); color: #fff; font-weight: 800; cursor: pointer; white-space: nowrap; }
+@media (max-width: 700px) {
+  .cr-ts__cols { grid-template-columns: repeat(min(var(--n, 2), 2), minmax(0, 1fr)); }
+  .cr-ts__bar { max-width: calc(100vw - 1.2rem); }
+}
+.cr-ts__sheet .cr-ts__start { width: 100%; align-items: stretch; }
+.cr-ts__sheet .cr-ts__start .cr-ts__cols > div { background: color-mix(in srgb, var(--tc) 10%, #fff); }
+.cr-ts__sheet { width: min(900px, calc(100vw - 2.4rem)); max-height: calc(100dvh - 3rem); overflow-y: auto; }
+.cr-ts__playas { position: relative; display: inline-flex; }
+.cr-full .cr-ts__pabtn { border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; background: rgba(255, 255, 255, 0.16); color: #fff; display: inline-flex; gap: 0.45rem; align-items: center; cursor: pointer; font-size: 0.9rem; }
+.cr-ts__pabtn span { opacity: 0.75; }
+.cr-ts__pabtn em { font-style: normal; opacity: 0.7; }
+.cr-ts__papanel { position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: 8; width: min(900px, calc(100vw - 2rem)); max-height: 70vh; overflow-y: auto; background: #fff; color: #241422; border-radius: 20px; padding: 1rem; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+.cr-ts__papanel .cr-ts__cols > div { background: color-mix(in srgb, var(--tc) 10%, #fff); }
+.cr-ts__papanel .cr-cm__chip { background: #F1EEF4; color: #241422; }
+.cr-ts__papanel .cr-cm__chip.is-on { background: #241422; color: #fff; }
+.cr-ts__papanel .cr-cm__lbl, .cr-ts__papanel .cr-ts__hint { color: #6B6474; }
+/* a beállító képernyőn a csapatoszlopok és a párok egy világos kártyán */
+.cr-cm__setup > .cr-ts__cols, .cr-cm__setup > .cr-ts__glist { padding: 0.6rem; border-radius: 22px; background: rgba(0, 0, 0, 0.14); }
+.cr-cm__setup .cr-ts__cols > div { background: #fff; color: #241422; text-align: left; }
+.cr-cm__setup .cr-ts__cols button, .cr-ts__start .cr-ts__cols button { border: 0; background: color-mix(in srgb, var(--tc) 12%, #fff); border-radius: 999px; padding: 0.15rem 0.6rem 0.15rem 0.2rem; display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #241422; }
+.cr-cm__setup > .cr-ts__hint { margin: 0 0 0.55rem; text-align: left; padding-left: 0.4rem; }
+.cr-ts__start { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
+.cr-ts__start .cr-cm__row { justify-content: flex-start; }
+.cr-ts__start .cr-cm__chip { border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; min-width: 2.6rem; background: #F1EEF4; color: #241422; font-weight: 700; cursor: pointer; }
+.cr-ts__start .cr-cm__chip.is-on { background: #FFD25A; color: #241422; }
+.cr-ts__start .cr-ts__gl { background: #F6F3F8; }
+.cr-full .cr-ts__done { border: 0; border-radius: 999px; padding: 0.7rem 2rem; background: #FFD25A; color: #241422; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+/* a beállító képernyőn nincs pontsáv (a csapatok a beállításokban látszanak) */
+.cr-cm__setup ~ .cr-ts__bar { display: none; }
+/* a döntés gombjai bármelyik játékban (Word games is) ugyanúgy néznek ki */
+.cr-full .cr-ts__judge { display: flex; align-items: center; margin: 0.4rem 0; }
+.cr-full .cr-ts__judge .cr-cm__go { border: 0; border-radius: 999px; padding: 0.8rem 1.8rem; background: #FFD25A; color: #241422; font-weight: 800; font-size: 1.15rem; cursor: pointer; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15); }
+.cr-full .cr-ts__judge .cr-cm__soft { border: 0; border-radius: 999px; padding: 0.8rem 1.6rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 800; font-size: 1.15rem; cursor: pointer; }
+.cr-full .cr-ts__judge .cr-cm__ghost { border: 0; background: none; color: inherit; text-decoration: underline; opacity: 0.8; font-weight: 700; cursor: pointer; padding: 0.4rem 0.6rem; }
+@media (max-width: 560px) {
+  .cr-tx__court { gap: 0.4rem; }
+  .cr-tx__court > div { padding: 0.5rem 0.6rem; }
+  .cr-full .cr-tx__court b { font-size: 0.75rem; letter-spacing: 0.02em; }
+  .cr-full .cr-tx__court em { font-size: 1.6rem; }
+}
+/* a lebegő pontsáv ne takarja a játék alsó gombjait */
+body .cr-full:has(> .cr-ts__bar) { padding-bottom: 5.2rem; }
+@media (max-width: 700px) { body .cr-full:has(> .cr-ts__bar) { padding-bottom: 8.5rem; } }

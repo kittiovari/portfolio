@@ -186,3 +186,6 @@
 .cr-wsr__list li b { text-decoration: none; display: inline-block; }
 .cr-wsr__tip { margin: 0; opacity: 0.8; font-size: 0.9rem; }
 @media (max-width: 760px) { .cr-wsr { --gs: min(92vw, 560px); } .cr-wsr__main { flex-wrap: wrap; } .cr-wsr__grid { padding: 6px; gap: 2px; } .cr-wsr__side { max-width: none; max-height: none; width: 100%; } }
+/* csapatoknál a soron lévő szó kiemelve a csapat színével */
+.cr-ws__grid li.is-cur button { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--tc); }
+.cr-full .cr-ws__wrap > .cr-ts__playas { align-self: center; }

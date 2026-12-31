@@ -32,3 +32,19 @@
 .cr-cel__ghost { border: 0; border-radius: 999px; padding: 0.7rem 1.2rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 1rem; }
 .cr-cel__team { position: relative; padding-top: 1.6rem; }
 .cr-cel__team::before { content: '★ Winners ★'; position: absolute; top: -0.9rem; left: 50%; transform: translateX(-50%); background: #FFD25A; color: #2A2350; font-weight: 900; border-radius: 999px; padding: 0.25rem 1rem; white-space: nowrap; }
+
+/* „You got me!” – kupac a tanáron */
+.cr-cel__pile { position: fixed; inset: 0; z-index: 1250; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 14vh; background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--tc) 55%, rgba(20, 12, 30, 0.55)), rgba(20, 12, 30, 0.72) 75%); }
+.cr-cel__pileword { position: absolute; top: 12vh; left: 50%; translate: -50% 0; font-family: var(--font-heading); font-weight: 900; font-size: clamp(2rem, 6vw, 4.6rem); color: #fff; white-space: nowrap; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.2); background: var(--tc); border-radius: 999px; padding: 0.2em 0.8em; }
+.cr-cel__pilestage { position: relative; width: 340px; height: 360px; transform-origin: 50% 60%; }
+@media (min-height: 700px) and (min-width: 900px) { .cr-cel__pilestage { transform: scale(1.45); } }
+.cr-cel__teacher { position: absolute; left: 50%; bottom: 0; translate: -50% 0; transform-origin: 50% 100%; width: 150px; height: 150px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25); z-index: 1; }
+.cr-cel__teacher > span { font-size: 96px; line-height: 1; }
+.cr-cel__teacher > i { position: absolute; right: -36px; top: 8px; font-style: normal; font-weight: 900; color: #241422; background: #FFD25A; border-radius: 999px; padding: 0.15rem 0.6rem; rotate: 12deg; }
+.cr-cel__jumper { position: absolute; left: 50%; bottom: 0; margin-left: -34px; width: 68px; height: 72px; z-index: 2; }
+.cr-cel__jumper .cr-avatar { width: 68px; height: 72px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25)); }
+@media (max-width: 560px) {
+  .cr-cel__pile { padding-top: 0; }
+  .cr-cel__pilestage { transform: scale(0.9); }
+  .cr-cel__pileword { top: 18vh; font-size: 2rem; }
+}

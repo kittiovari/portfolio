@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useKept, useOnChange } from './gamesave.jsx'
-import { useLessonTeams } from './teamscore.jsx'
+import { TEAMS, useLessonTeams } from './teamscore.jsx'
 import Avatar from './Avatar.jsx'
 import { FullScreen } from './ui.jsx'
 import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
@@ -10,7 +10,7 @@ import './teamgame.css'
 
 // Csapatjáték (Jeopardy) a kivetítőre: a unit kérdései a szerverről (/api/curriculum?games=n),
 // a csapatok a mentett csoportokból vagy most sorsolva. A végén a győztes csapat jelenlévő tagjai +½ lépést kapnak (játékgyőzelem).
-const COLORS = [['Red', '#D2483E'], ['Blue', '#3D6FC4'], ['Green', '#3E9A5B'], ['Gold', '#D79B1E'], ['Purple', '#7D55C1'], ['Teal', '#2B9A9A']]
+const COLORS = TEAMS
 const SECONDS = 30
 const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || null
 
@@ -70,7 +70,7 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
   const [drawn, setDrawn] = useKept('drawn', () => makeGroupsByCount(present.map((s) => s.id), count))
   useOnChange(count, () => setDrawn(makeGroupsByCount(present.map((s) => s.id), count)))
   const teamsNow = (source === 'saved' && saved.length >= 2 ? saved : drawn).slice(0, 6)
-    .map((ids, i) => ({ id: i, name: `Team ${COLORS[i][0]}`, color: COLORS[i][1], ids: ids.filter((id) => byId[id] && !isAbsent(doc, id, day)), score: 0 }))
+    .map((ids, i) => ({ id: i, name: COLORS[i][0], color: COLORS[i][1], ids: ids.filter((id) => byId[id] && !isAbsent(doc, id, day)), score: 0 }))
 
   const [set, setSet] = useKept('set', 'mix') // book: a könyvi Jeopardy-sor · mix: minden játékra új tábla
   const [game, setGame] = useKept('game', null) // { teams, qs, turn, done, q: {cat, pts, ...}, ended }

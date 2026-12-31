@@ -1,20 +1,21 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
-import { fitGroups, getArrange, getPlan, isAbsent, makeGroupsByCount, projName, sortStudents, withArrange } from './model.js'
+import { fitGroups, getArrange, getPlan, isAbsent, makeGroupsByCount, pairsFrom, projName, sortStudents, withArrange } from './model.js'
 import { unitOn, unitsSorted } from './quizlet.js'
-import { Finale, useBurst } from './celebrate.jsx'
+import { Finale, PileScene, useBurst } from './celebrate.jsx'
 import { useKept } from './gamesave.jsx'
 import './teamscore.css'
 
-// Opcionális Team A / Team B pontszámláló bármelyik osztályjátékhoz.
-// - A csapatbeosztás az órához (a nap dátumához) mentődik: a játékok között váltva, és dupla órán is ugyanaz marad,
-//   de a „Teams” gombbal bármikor át lehet rendezni / újra lehet sorsolni.
-// - Ha aznap még nincs csapat, a gomb felkínálja a sorsolást.
-// - A körös játékok (Correct me, Sound Code, Stress patterns, Sentence race, Sentence order…) a soron lévő csapatnak
-//   adják a pontot: váltakozva (mint a teniszben) vagy blokkokban (előbb az egyik csapat kérdései, aztán a másiké).
-// - A végén a győztes csapat (döntetlennél mindkettő) „Game win +½” lépést kap – ugyanaz, mint a Jeopardy-győzelem.
-export const TEAMS = [['Team A', '#D2483E'], ['Team B', '#3D6FC4']]
+// Az osztályjátékok közös menete:
+//  1. indítóképernyő: munkaforma (Whole class · Teams · Pairs · Groups · Alone – a játékhoz illők), csapatoknál 2–6 csapat
+//     az óra legutóbbi beosztásából (átrakható, újrasorsolható);
+//  2. játék közben a csapatok sorban jönnek; egy kérdés: a csapat mondja → (lopásos játékban) a tanár dönt ✓/✗, rossznál
+//     a következő csapat lophat, a megoldás a végén látszik · (lopás nélkül) felfedés, aztán döntés;
+//     „You got me! +1”: ha a csapat meggyőzte a tanárt (kérdésenként egyszer);
+//  3. a végén a győztes csapat(ok) jelen lévő tagjai „Game win +½” lépést kapnak.
+export const TEAMS = [['Red', '#D2483E'], ['Blue', '#3D6FC4'], ['Green', '#2E9A5B'], ['Gold', '#C98A12'], ['Purple', '#7D55C1'], ['Teal', '#2B9A9A']]
+export const FORMS = { class: 'Whole class', teams: 'Teams', pairs: 'Pairs', groups: 'Groups', alone: 'Alone' }
 
 // a tanári oldal adja: a csoport dokumentuma és a mentés (a csapatok és a „már volt” jelölések ide kerülnek)
 export const GameEnv = createContext(null)
@@ -66,154 +67,272 @@ export function useLessonTeams(day) {
   }
 }
 
-// a pontozó állapota (a játék kezeli, ha körökben kell pontot adni)
-export function useTeamScore(doc, day) {
+const EMPTY_Q = { who: null, tried: [], done: false, ok: null, conv: false }
+// a pontozó és a munkaforma állapota. rules: { forms: ['class','teams',…], steal, convince, maxTeams }
+export function useTeamScore(doc, day, rules = {}) {
+  const forms = rules.forms || ['class', 'teams']
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
   const byId = useMemo(() => Object.fromEntries(present.map((s) => [s.id, s])), [present])
+  const ids = present.map((s) => s.id)
+  const ids0 = ids
   const lt = useLessonTeams(day)
-  const saved = lt.arr
-  const save = (split) => lt.save(split, 'teams')
-  // az óra legutóbbi beosztásából két csapat, csak a jelen lévőkkel (csoportok egyben maradnak; az újonnan érkezők a kisebbe)
-  const fromSaved = () => lt.fit(2, present.map((s) => s.id))
-  const [stage, setStage] = useKept('ts-stage', () => (saved ? 'on' : 'off')) // off | setup | on | end
-  const [split, setSplit] = useKept('ts-split', fromSaved)
-  const [score, setScore] = useKept('ts-score', [0, 0])
+  const arr = lt.arr
+  const maxN = Math.max(2, Math.min(rules.maxTeams || 6, Math.floor(ids.length / 2) || 2))
+  const arrN = arr?.kind === 'teams' ? Math.min(maxN, Math.max(2, arr.groups.length)) : 2
+  const [formKept, setFormRaw] = useKept('ts-form', () => (arr?.kind === 'teams' && forms.includes('teams') ? 'teams' : forms.includes(arr?.kind) ? arr.kind : forms[0]))
+  const form = forms.includes(formKept) ? formKept : forms[0]
+  const [n, setNRaw] = useKept('ts-n', arrN)
+  const fitN = (k) => lt.fit(k, ids) || makeGroupsByCount(ids, k)
+  const [split, setSplit] = useKept('ts-split', () => fitN(n))
+  const [score, setScore] = useKept('ts-score', () => Array(n).fill(0))
   const [turn, setTurn] = useKept('ts-turn', 0)
-  const [rhythm, setRhythm] = useKept('ts-rhythm', 'alt') // alt: váltakozva · block: előbb az egyik csapat, aztán a másik
+  const [q, setQ] = useKept('ts-q', EMPTY_Q)
+  const [stage, setStage] = useKept('ts-stage', 'on') // on | setup (csapatok átrendezése játék közben) | end
   const [given, setGiven] = useState(false)
-  const [burst, fire] = useBurst()
-  const on = stage === 'on' && !!split
-  const draw = () => setSplit(makeGroupsByCount(present.map((s) => s.id), 2))
-  const add = (t, d, why) => { setScore((s) => s.map((v, i) => (i === t ? Math.max(0, v + d) : v))); if (d > 0) fire('yes', why || `+1 ${TEAMS[t][0].replace('Team ', '')}`) }
+  const [burstNode, fire] = useBurst()
+  const [pile, setPile] = useState(null)
+  const on = form === 'teams' && Array.isArray(split) && split.length >= 2 && stage !== 'end-off'
+  const name = (t) => TEAMS[t % TEAMS.length][0]
+  const color = (t) => TEAMS[t % TEAMS.length][1]
+  const who = q.who ?? turn
+  // „You got me!” jelenet: a csapat (egész osztálynál néhány diák) ráugrik a tanárra
+  const pileOn = (t, text) => {
+    const ids = t != null && on ? split[t] : [...ids0].sort(() => Math.random() - 0.5)
+    setPile({ id: Date.now(), kids: ids.filter((id) => byId[id]).map((id) => byId[id].avatar), color: t != null && on ? color(t) : '#FFD25A', text })
+  }
+  const burst = <>{burstNode}{pile && <PileScene key={pile.id} kids={pile.kids} color={pile.color} text={pile.text} onDone={() => setPile(null)} />}</>
+  const add = (t, d, why) => { setScore((sc) => { const x = [...sc]; while (x.length <= t) x.push(0); x[t] = Math.max(0, x[t] + d); return x }); if (d > 0) fire('yes', why || `+${d} ${name(t)}`) }
+  const setN = (k) => { setNRaw(k); setSplit(fitN(k)); setScore(Array(k).fill(0)) }
+  const setForm = (f) => { setFormRaw(f); if (f === 'teams' && (!split || split.length !== n)) setSplit(fitN(n)) }
+  // a következő, még nem próbálkozó csapat (a soron lévő után, körben)
+  const nextFree = (tried) => { for (let k = 1; k < n; k++) { const t = (who + k) % n; if (!tried.includes(t)) return t } return null }
   return {
-    present, byId, stage, setStage, split, setSplit, score, setScore, turn, setTurn, rhythm, setRhythm, given, setGiven, burst, draw, add, on,
-    hasSaved: !!saved,
-    open: () => { if (!split) setSplit(fromSaved() || makeGroupsByCount(present.map((s) => s.id), 2)); setStage('setup') },
-    start: () => { save(split); setStage('on') },
-    // a soron lévő csapat válaszolt: jó → pont
-    answer: (ok) => { if (on && ok) add(turn, 1, `+1 ${TEAMS[turn][0]}`) },
-    // a következő kérdés (k. a total-ból): váltakozva minden kérdés után, blokkban a felénél vált
-    // a k. kérdés (0-tól) csapata: váltakozva páros/páratlan, blokkban az első fele A, a második B
-    next: (k, total) => setTurn(rhythm === 'alt' ? k % 2 : k >= Math.ceil(total / 2) ? 1 : 0),
-    pass: () => { if (on) setTurn((t) => 1 - t) },
-    restart: () => { setScore([0, 0]); setTurn(0); setGiven(false); if (split) setStage('on') },
+    present, byId, form, setForm, forms, n, setN, maxN, split, setSplit, score, setScore, turn, setTurn, stage, setStage, given, setGiven, burst, fire, add, on,
+    name, color, who, q, steal: Boolean(rules.steal), canConvince: Boolean(rules.convince), hasSaved: Boolean(arr),
+    // munkaforma: párok / csoportok a legutóbbi beosztásból
+    pairs: () => pairsFrom(arr || { kind: 'pairs', groups: [] }, ids),
+    groups: (k) => fitN(k),
+    draw: () => setSplit(makeGroupsByCount(ids, n)),
+    move: (id) => setSplit((sp) => { const from = sp.findIndex((g) => g.includes(id)); return sp.map((g, t) => (t === from ? g.filter((x) => x !== id) : t === (from + 1) % sp.length ? [...g, id] : g)) }),
+    // indításkor: a csapatbeosztás lesz az óra legutóbbi beosztása; pont 0-ról, az első csapat kezd
+    start: () => { if (form === 'teams' && split) { lt.save(split, 'teams'); setScore(Array(split.length).fill(0)) } setTurn(0); setQ(EMPTY_Q); setGiven(false); setStage('on') },
+    open: () => setStage('setup'),
+    save: () => { if (split) lt.save(split, 'teams') },
+    // automatikusan értékelt válasz (kattintás, sorrend…): jó → pont a soron lévőnek
+    answer: (ok) => { if (on && ok) add(who, 1, `+1 ${name(who)}`); setQ((x) => ({ ...x, done: true, ok: ok ? who : null })) },
+    // a tanár dönt: ✓ pont · ✗ lopásos játékban a következő csapat jön, különben vége a kérdésnek. Visszaadja: lezárult-e
+    judge: (ok) => {
+      if (!on) { fire(ok ? 'yes' : 'oops', ok ? 'Yes!' : 'Not this time!'); setQ((x) => ({ ...x, done: true })); return true }
+      if (ok) { add(who, 1, `+1 ${name(who)}`); setQ((x) => ({ ...x, done: true, ok: who })); return true }
+      const tried = [...new Set([...(q.tried || []), who])]
+      const t = rules.steal ? nextFree(tried) : null
+      if (t != null) { fire('oops', `${name(t)} can steal!`); setQ((x) => ({ ...x, who: t, tried })); return false }
+      fire('oops', 'Not this time!'); setQ((x) => ({ ...x, tried, done: true })); return true
+    },
+    // a megoldás felfedése (lopás közben is): a kérdés lezárul
+    reveal: () => setQ((x) => ({ ...x, done: true })),
+    // „You got me!”: a meggyőző csapat kap egy pontot (kérdésenként egyszer)
+    convince: (t) => {
+      if (q.conv) return
+      if (on) { setScore((sc) => { const x = [...sc]; while (x.length <= t) x.push(0); x[t] += 1; return x }); pileOn(t, `Fair point! +1 ${name(t)}`) } else pileOn(null, 'Fair point! 🙌')
+      setQ((x) => ({ ...x, conv: true }))
+    },
+    pileOn,
+    // a k. kérdés (0-tól): a csapatok sorban, körbe-körbe
+    next: (k) => { setTurn(on ? k % n : 0); setQ(EMPTY_Q) },
+    turnFor: (k) => (on ? k % n : 0),
+    pass: () => { if (on) setTurn((t) => (t + 1) % n); setQ(EMPTY_Q) },
+    restart: () => { setScore(Array(n).fill(0)); setTurn(0); setQ(EMPTY_Q); setGiven(false); setStage('on') },
   }
 }
 
-// a soron lévő csapat jelzése a játék tetején (csak ha megy a pontozás)
+// a soron lévő csapat jelzése a játék tetején
 export function TurnBadge({ ts }) {
   if (!ts?.on) return null
-  const [name, color] = TEAMS[ts.turn]
+  const stealing = (ts.q.tried || []).length > 0 && !ts.q.done
   return (
     <AnimatePresence mode="wait">
-      <motion.span key={ts.turn} className="cr-ts__turn" style={{ '--tc': color }} initial={{ y: -10, opacity: 0, scale: 0.9 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 10, opacity: 0 }}>
-        {name}’s turn
+      <motion.span key={`${ts.who}-${stealing}`} className={`cr-ts__turn${stealing ? ' is-steal' : ''}`} style={{ '--tc': ts.color(ts.who) }} initial={{ y: -10, opacity: 0, scale: 0.9 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 10, opacity: 0 }}>
+        {stealing ? `${ts.name(ts.who)} – steal it!` : `${ts.name(ts.who)}’s turn`}
       </motion.span>
     </AnimatePresence>
   )
 }
-// a beállító képernyőn: az óra csapatai (vagy felkínált sorsolás) + a körök rendje
-export function TeamsSetup({ ts, n, turns = true }) {
-  if (!ts.split || ts.stage === 'off') {
-    return (
-      <div className="cr-cm__row is-how">
-        <span className="cr-cm__lbl">Teams</span>
-        <button className="cr-cm__chip" onClick={ts.open}>＋ Make two teams for today</button>
-        <span className="cr-ts__hint">optional – the winners get +½</span>
-      </div>
-    )
-  }
+// „Next · Blue” felirat a következő kérdés gombjára
+export const nextLabel = (ts, k) => (ts.on ? ` · ${ts.name(ts.turnFor(k))}` : '')
+
+// a csapatok szerkesztője (indítóképernyőn és játék közben)
+function TeamCols({ ts, doc }) {
   return (
-    <>
-      <div className="cr-cm__row cr-ts__setup is-how">
-        <span className="cr-cm__lbl">Teams</span>
-        {TEAMS.map(([name, color], t) => (
-          <span key={name} className="cr-ts__mini" style={{ '--tc': color }}>
-            <b>{name}</b>
-            {ts.split[t].filter((id) => ts.byId[id]).map((id) => <Avatar key={id} a={ts.byId[id].avatar} />)}
-          </span>
-        ))}
-        <button className="cr-cm__chip" onClick={() => ts.setStage('setup')}>Change</button>
-      </div>
-      {turns && <RhythmPick ts={ts} n={n} />}
-    </>
+    <div className="cr-ts__cols is-how" style={{ '--n': ts.split.length }}>
+      {ts.split.map((g, t) => (
+        <div key={t} style={{ '--tc': ts.color(t) }}>
+          <b>{ts.name(t)} <small>{g.filter((id) => ts.byId[id]).length}</small></b>
+          <ul>{g.filter((id) => ts.byId[id]).map((id) => <li key={id}><button type="button" onClick={() => ts.move(id)} title="Move to the next team"><Avatar a={ts.byId[id].avatar} /><span>{projName(ts.byId[id], doc.students)}</span></button></li>)}</ul>
+        </div>
+      ))}
+    </div>
   )
 }
-// váltakozva / blokkokban – a beállításokhoz
-export function RhythmPick({ ts, n }) {
+// párok / csoportok listája (pontozás nélkül)
+function GroupList({ groups, ts, doc, label }) {
   return (
-    <div className="cr-cm__row is-how">
-      <span className="cr-cm__lbl">Turns</span>
-      {[['alt', 'A – B – A – B (like tennis)'], ['block', n ? `${Math.ceil(n / 2)} for A, then ${Math.floor(n / 2)} for B` : 'Half for A, half for B']].map(([v, t]) => (
-        <button key={v} className={`cr-cm__chip${ts.rhythm === v ? ' is-on' : ''}`} onClick={() => ts.setRhythm(v)}>{t}</button>
+    <div className="cr-ts__glist is-how">
+      {groups.map((g, k) => (
+        <span key={k} className="cr-ts__gl"><b>{label} {k + 1}</b>{g.filter((id) => ts.byId[id]).map((id) => <span key={id} title={projName(ts.byId[id], doc.students)}><Avatar a={ts.byId[id].avatar} /></span>)}</span>
       ))}
     </div>
   )
 }
 
-// a játék saját pontozóval (ts) vagy anélkül – ekkor a komponens maga tartja az állapotot
-export function TeamScore({ ts, turns = false, ...props }) {
-  return ts ? <ScoreView ts={ts} turns={turns} {...props} /> : <OwnScore {...props} />
+// az indítóképernyő közös része: munkaforma + csapatok / párok / csoportok
+export function GameStart({ ts, doc }) {
+  const [gn, setGn] = useState(4)
+  if (!ts) return null
+  const d = doc || { students: ts.present }
+  return (
+    <>
+      {ts.forms.length > 1 && (
+        <div className="cr-cm__row is-how">
+          <span className="cr-cm__lbl">Play as</span>
+          {ts.forms.map((f) => <button key={f} type="button" className={`cr-cm__chip${ts.form === f ? ' is-on' : ''}`} onClick={() => ts.setForm(f)}>{FORMS[f]}</button>)}
+        </div>
+      )}
+      {ts.form === 'teams' && ts.split && (
+        <>
+          <div className="cr-cm__row is-how">
+            <span className="cr-cm__lbl">Teams</span>
+            {Array.from({ length: ts.maxN - 1 }, (_, k) => k + 2).map((k) => <button key={k} type="button" className={`cr-cm__chip${ts.n === k ? ' is-on' : ''}`} onClick={() => ts.setN(k)}>{k}</button>)}
+            <button type="button" className="cr-cm__chip is-ghost" onClick={ts.draw}>↻ Shuffle</button>
+            <span className="cr-ts__hint">{ts.hasSaved ? 'from the last split of this lesson · ' : ''}tap a student to move them · the winners get +½</span>
+          </div>
+          <TeamCols ts={ts} doc={d} />
+          <p className="cr-ts__hint is-how">The teams take turns{ts.steal ? ' – a wrong answer: the next team can steal' : ''}.</p>
+        </>
+      )}
+      {ts.form === 'pairs' && <GroupList groups={ts.pairs()} ts={ts} doc={d} label="Pair" />}
+      {ts.form === 'groups' && (
+        <>
+          <div className="cr-cm__row is-how">
+            <span className="cr-cm__lbl">Groups</span>
+            {[3, 4, 5, 6].filter((k) => k <= Math.max(3, Math.floor(ts.present.length / 2))).map((k) => <button key={k} type="button" className={`cr-cm__chip${gn === k ? ' is-on' : ''}`} onClick={() => setGn(k)}>{k}</button>)}
+          </div>
+          <GroupList groups={ts.groups(gn)} ts={ts} doc={d} label="Group" />
+        </>
+      )}
+    </>
+  )
 }
-function OwnScore(props) {
-  const ts = useTeamScore(props.doc, props.day)
-  return <ScoreView ts={ts} {...props} />
+// régi név (a játékok setup-képernyőjén)
+export const TeamsSetup = ({ ts, doc }) => <GameStart ts={ts} doc={doc} />
+
+// egy kérdés lezárása: a tanár döntése / felfedés / lopás / „You got me!”
+// shown: a játék saját „felfedve” állapota (lopás nélkül előbb felfed, aztán dönt)
+export function Judge({ ts, shown, onShow, showLabel = 'Show the answer', convince = ts?.canConvince }) {
+  if (!ts) return null
+  const q = ts.q
+  const btns = []
+  if (ts.on && ts.steal) {
+    if (!q.done) {
+      btns.push(<button key="y" type="button" className="cr-cm__go" onClick={() => ts.judge(true)}>✓ Right · +1 {ts.name(ts.who)}</button>)
+      btns.push(<button key="n" type="button" className="cr-cm__soft" onClick={() => ts.judge(false)}>✗ Wrong</button>)
+      btns.push(<button key="s" type="button" className="cr-cm__ghost" onClick={() => { ts.reveal(); onShow?.() }}>{showLabel}</button>)
+    }
+  } else if (ts.on) {
+    if (!shown && !q.done) btns.push(<button key="s" type="button" className="cr-cm__go" onClick={onShow}>{showLabel}</button>)
+    else if (!q.done) {
+      btns.push(<button key="y" type="button" className="cr-cm__go" onClick={() => ts.judge(true)}>✓ Right · +1 {ts.name(ts.who)}</button>)
+      btns.push(<button key="n" type="button" className="cr-cm__soft" onClick={() => ts.judge(false)}>✗ Wrong</button>)
+    }
+  } else if (!shown) btns.push(<button key="s" type="button" className="cr-cm__go" onClick={onShow}>{showLabel}</button>)
+  const closed = ts.on ? q.done : shown
+  return (
+    <div className="cr-cm__btns cr-ts__judge">
+      {btns}
+      {closed && convince && <Convince ts={ts} />}
+    </div>
+  )
+}
+// „You got me! +1” – egy csapatnál rögtön, több csapatnál a csapat kiválasztásával
+export function Convince({ ts }) {
+  const [open, setOpen] = useState(false)
+  if (ts.q.conv) return <span className="cr-ts__conv is-done">Fair point given 🙌</span>
+  if (!ts.on) return <button type="button" className="cr-ts__conv" onClick={() => ts.convince(0)}>You got me! 🙈</button>
+  return (
+    <span className="cr-ts__convwrap">
+      <button type="button" className="cr-ts__conv" onClick={() => setOpen((o) => !o)} title="A team convinced you – their answer counts too">You got me! +1 🙈</button>
+      {open && (
+        <span className="cr-ts__convpick">
+          {ts.split.map((_, t) => <button key={t} type="button" style={{ '--tc': ts.color(t) }} onClick={() => { ts.convince(t); setOpen(false) }}>{ts.name(t)}</button>)}
+        </span>
+      )}
+    </span>
+  )
+}
+
+// a pontsáv (csak csapatoknál) · csapatcsere · eredményhirdetés
+export function TeamScore({ ts, turns = false, ...props }) {
+  return ts ? <ScoreView ts={ts} turns={turns} {...props} /> : null
 }
 function ScoreView({ doc, game, onWin, ts, turns = false }) {
-  const { byId, stage, setStage, split, setSplit, score, burst, add } = ts
-  const move = (id) => setSplit(([a, b]) => (a.includes(id) ? [a.filter((x) => x !== id), [...b, id]] : [[...a, id], b.filter((x) => x !== id)]))
-  const top = Math.max(...score)
-  const win = top > 0 ? [0, 1].filter((i) => score[i] === top) : []
+  const { byId, stage, setStage, split, score, burst, add } = ts
+  if (ts.form !== 'teams' || !split) return burst
+  const top = Math.max(0, ...score)
+  const win = top > 0 ? split.map((_, i) => i).filter((i) => score[i] === top) : []
   const give = () => {
     if (ts.given || !win.length) return
-    onWin?.(win.flatMap((i) => split[i]), `${game} · ${win.map((i) => TEAMS[i][0]).join(' & ')}`)
+    onWin?.(win.flatMap((i) => split[i].filter((id) => byId[id])), `${game} · ${win.map((i) => ts.name(i)).join(' & ')}`)
     ts.setGiven(true)
   }
-
-  if (stage === 'off' || !split) return <button className="cr-ts__open" onClick={ts.open}>{ts.hasSaved ? 'Team A / Team B score' : '＋ Make teams for today'}</button>
-
   if (stage === 'setup') {
     return (
       <div className="cr-ts__sheet" role="dialog" aria-label="Teams">
-        <p className="cr-ts__title">Two teams <small>{ts.hasSaved ? 'last teams of this lesson · click a student to move them' : 'click a student to move them'}</small></p>
-        <div className="cr-ts__cols">
-          {TEAMS.map(([name, color], t) => (
-            <div key={name} style={{ '--tc': color }}>
-              <b>{name} <small>{split[t].length}</small></b>
-              <ul>{split[t].filter((id) => byId[id]).map((id) => <li key={id}><button onClick={() => move(id)}><Avatar a={byId[id].avatar} /><span>{projName(byId[id], doc.students)}</span></button></li>)}</ul>
-            </div>
-          ))}
-        </div>
+        <p className="cr-ts__title">Teams <small>tap a student to move them to the next team</small></p>
+        <div className="cr-ts__start"><GameStart ts={ts} doc={doc} /></div>
         <div className="cr-ts__row">
-          <button className="cr-ts__go" onClick={ts.start}>{score[0] || score[1] ? 'Back to scoring' : 'Start scoring'}</button>
-          <button className="cr-ts__ghost" onClick={ts.draw}>↻ New teams</button>
-          <button className="cr-ts__ghost" onClick={() => setStage(score[0] || score[1] || ts.hasSaved ? 'on' : 'off')}>Cancel</button>
+          <button className="cr-ts__go" onClick={() => { ts.save(); setStage('on') }}>Back to the game</button>
         </div>
-        <p className="cr-ts__note">The teams stay for the whole lesson – in every game, and in a double lesson too.</p>
       </div>
     )
   }
-
   if (stage === 'end') {
     return (
-      <Finale title={game} teams={TEAMS.map(([name, color], t) => ({ name, color, score: score[t], ids: split[t] }))} byId={byId} nameOf={(st) => projName(st, doc.students)}
+      <Finale title={game} teams={split.map((ids, t) => ({ name: ts.name(t), color: ts.color(t), score: score[t] || 0, ids }))} byId={byId} nameOf={(st) => projName(st, doc.students)}
         given={ts.given} onGive={give} onNew={ts.restart} onBack={() => setStage('on')} />
     )
   }
-
   return (
     <div className="cr-ts__bar">
-      {TEAMS.map(([name, color], t) => (
-        <span key={name} className={`cr-ts__team${turns && ts.on && ts.turn === t ? ' is-turn' : ''}`} style={{ '--tc': color }}>
-          <button onClick={() => add(t, -1)} aria-label={`${name} minus one`}>−</button>
-          <b title={split[t].map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')}>{name.replace('Team ', '')} <em>{score[t]}</em></b>
-          <button onClick={() => add(t, 1)} aria-label={`${name} plus one`}>+</button>
+      {split.map((g, t) => (
+        <span key={t} className={`cr-ts__team${turns && ts.who === t ? ' is-turn' : ''}`} style={{ '--tc': ts.color(t) }}>
+          <button onClick={() => add(t, -1)} aria-label={`${ts.name(t)} minus one`}>−</button>
+          <b title={g.map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')}>{ts.name(t)} <em>{score[t] || 0}</em></b>
+          <button onClick={() => add(t, 1)} aria-label={`${ts.name(t)} plus one`}>+</button>
         </span>
       ))}
-      {turns && <button className="cr-ts__ghost" onClick={ts.pass} title="The other team’s turn">⇄</button>}
+      {turns && <button className="cr-ts__ghost" onClick={ts.pass} title="Next team’s turn">⇥</button>}
       <button className="cr-ts__ghost" onClick={() => setStage('setup')}>Teams</button>
       <button className="cr-ts__go" onClick={() => setStage('end')}>Finish</button>
       {burst}
+    </div>
+  )
+}
+
+// eszközöknél, amelyeknek nincs külön indítóképernyője (Word games): „Play as” gomb + lenyíló panel
+export function PlayAs({ ts, doc }) {
+  const [open, setOpen] = useState(false)
+  if (!ts || (ts.forms.length < 2 && !['pairs', 'groups'].includes(ts.form))) return null
+  return (
+    <div className="cr-ts__playas">
+      <button type="button" className={`cr-ts__pabtn${open ? ' is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <span>{ts.forms.length > 1 ? 'Play as' : 'Today’s'}</span><b>{FORMS[ts.form]}{ts.form === 'teams' && ts.split ? ` · ${ts.split.length}` : ''}</b><em aria-hidden>▾</em>
+      </button>
+      {open && (
+        <div className="cr-ts__papanel">
+          <div className="cr-ts__start"><GameStart ts={ts} doc={doc} /></div>
+          <button type="button" className="cr-ts__done" onClick={() => { ts.start(); setOpen(false) }}>Done</button>
+        </div>
+      )}
     </div>
   )
 }
