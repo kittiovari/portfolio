@@ -175,7 +175,7 @@ body .cr-full:has(> .cr-ts__bar) { padding-bottom: 5.2rem; }
 
 /* a soron lévő csapat focilabdája és a rúgó avatar */
 .cr-ts__bar { position: fixed; }
-.cr-ts__ball { position: absolute; width: 26px; height: 26px; margin-left: -13px; margin-top: -13px; z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25)); }
+.cr-ts__ball { position: absolute; width: 32px; height: 32px; margin-left: -16px; margin-top: -18px; z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25)); }
 .cr-ts__bounce { display: block; animation: cr-ts-bounce 0.9s cubic-bezier(.3, 0, .7, 1) infinite; }
 @keyframes cr-ts-bounce { 0%, 100% { transform: translateY(0) scaleY(0.9); } 50% { transform: translateY(-9px) scaleY(1); } }
 .cr-ts__kicker { position: absolute; z-index: 2; margin-left: -34px; pointer-events: none; }

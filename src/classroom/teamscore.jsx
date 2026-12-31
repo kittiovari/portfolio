@@ -383,14 +383,18 @@ function ScoreView({ doc, game, onWin, ts, turns = false }) {
 
 // a soron lévő csapat jelzése: egy focilabda pattog a csapat pillája fölött; csapatváltáskor
 // az előző csapat egyik (jelen lévő) tagja átrúgja a következő csapathoz
-function Football({ size = 26 }) {
+function Football({ size = 32 }) {
   return (
     <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
-      <circle cx="20" cy="20" r="18" fill="#fff" stroke="#241422" strokeWidth="2.2" />
-      <path d="M20 12l6 4.4-2.3 7h-7.4L14 16.4z" fill="#241422" />
-      <path d="M20 12V3.5M26 16.4l7.6-3M23.7 23.4l5 6.6M16.3 23.4l-5 6.6M14 16.4l-7.6-3" stroke="#241422" strokeWidth="2" strokeLinecap="round" />
-      <path d="M11 34l3-4h-.5M29 34l-3-4" stroke="#241422" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <circle cx="13" cy="11" r="3" fill="#fff" opacity=".7" />
+      <defs><clipPath id="cr-ball-clip"><circle cx="20" cy="20" r="17.6" /></clipPath><radialGradient id="cr-ball-shade" cx="35%" cy="30%" r="75%"><stop offset="0.55" stopColor="#fff" /><stop offset="1" stopColor="#D9DCE3" /></radialGradient></defs>
+      <circle cx="20" cy="20" r="18" fill="url(#cr-ball-shade)" />
+      <g clipPath="url(#cr-ball-clip)" fill="#241422">
+        <polygon points="20.00,14.40 25.33,18.27 23.29,24.53 16.71,24.53 14.67,18.27" />
+        <polygon points="20.00,8.80 14.86,5.07 16.83,-0.97 23.17,-0.97 25.14,5.07" /><polygon points="30.65,16.54 32.61,10.50 38.96,10.50 40.92,16.54 35.79,20.27" /><polygon points="26.58,29.06 32.93,29.06 34.89,35.10 29.76,38.83 24.62,35.10" /><polygon points="13.42,29.06 15.38,35.10 10.24,38.83 5.11,35.10 7.07,29.06" /><polygon points="9.35,16.54 4.21,20.27 -0.92,16.54 1.04,10.50 7.39,10.50" />
+      </g>
+      <path d="M20.00 14.40L20.00 8.80 M25.14 5.07L32.61 10.50 M25.33 18.27L30.65 16.54 M35.79 20.27L32.93 29.06 M23.29 24.53L26.58 29.06 M24.62 35.10L15.38 35.10 M16.71 24.53L13.42 29.06 M7.07 29.06L4.21 20.27 M14.67 18.27L9.35 16.54 M7.39 10.50L14.86 5.07" stroke="#241422" strokeWidth="1.3" strokeLinecap="round" clipPath="url(#cr-ball-clip)" />
+      <circle cx="20" cy="20" r="18" fill="none" stroke="#241422" strokeWidth="2" />
+      <ellipse cx="13" cy="10.5" rx="3.2" ry="2" fill="#fff" opacity=".8" transform="rotate(-30 13 10.5)" />
     </svg>
   )
 }

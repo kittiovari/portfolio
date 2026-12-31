@@ -34,3 +34,14 @@
 }
 /* óra előtti próbaüzem */
 .cr-gsave__practice { display: inline-flex; align-items: center; padding: 0.5rem 0.95rem; border-radius: 999px; background: #FFF0C4; color: #6B4A00; font-weight: 800; font-size: 0.85rem; box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.5); }
+
+/* visszavonás */
+.cr-gsave__undo svg { width: 1.05em; height: 1.05em; }
+.cr-gsave__undone { position: fixed; left: 50%; top: 4.2rem; transform: translateX(-50%); background: #241422; color: #fff; border-radius: 999px; padding: 0.4rem 1rem; font-weight: 800; pointer-events: none; animation: cr-gsave-undone 1.1s ease forwards; z-index: 60; }
+@keyframes cr-gsave-undone { 0% { opacity: 0; transform: translate(-50%, -6px); } 15%, 70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+@media (max-width: 600px) {
+  .cr-gsave:has(.cr-gsave__undo) .cr-gsave__lbl { display: none; }
+  .cr-gsave:has(.cr-gsave__undo) .cr-gsave__undo { padding: 0.45rem 0.6rem; }
+  body:has(.cr-dictbtn) .cr-gsave { right: 100px; }
+  .cr-gsave:has(.cr-gsave__undo) .cr-gsave__save .cr-gsave__btn { padding: 0.45rem 0.6rem; }
+}
