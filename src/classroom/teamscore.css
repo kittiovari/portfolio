@@ -185,3 +185,10 @@ body .cr-full:has(> .cr-ts__bar) { padding-bottom: 5.2rem; }
 
 /* telefonon, sok csapatnál a pillában csak a főnév (Choirs), a teljes név a fejlécben és a gombokon */
 @media (max-width: 600px) { .cr-ts__bar:has(.cr-ts__team:nth-child(5)) .cr-ts__adj { display: none; } .cr-ts__bar:has(.cr-ts__team:nth-child(5)) .cr-ts__team b { font-size: 0.85rem; } }
+
+/* kompakt sáv: a nevek összecsukódnak (a soron lévőnél a főnév marad), csapatváltáskor kinyílnak */
+.cr-ts__adj, .cr-ts__noun { display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns 0.45s ease, opacity 0.3s; vertical-align: bottom; }
+.cr-ts__adj > span, .cr-ts__noun > span { overflow: hidden; white-space: nowrap; min-width: 0; }
+.cr-ts__bar.is-compact .cr-ts__adj { grid-template-columns: 0fr; opacity: 0; }
+.cr-ts__bar.is-compact .cr-ts__team:not(.is-turn):not(.is-edit) .cr-ts__noun { grid-template-columns: 0fr; opacity: 0; }
+.cr-ts__bar.is-compact .cr-ts__team.is-edit .cr-ts__adj { grid-template-columns: 1fr; opacity: 1; }

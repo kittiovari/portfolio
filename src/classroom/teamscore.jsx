@@ -1,10 +1,10 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { fitGroups, getArrange, getPlan, isAbsent, makeGroupsByCount, pairsFrom, projName, sortStudents, withArrange } from './model.js'
 import { unitOn, unitsSorted } from './quizlet.js'
 import { Finale, PileScene, useBurst } from './celebrate.jsx'
-import { useKept } from './gamesave.jsx'
+import { useKept, useOnChange } from './gamesave.jsx'
 import { OrgIcon } from './orgicon.jsx'
 import './teamscore.css'
 
@@ -332,6 +332,10 @@ export function TeamScore({ ts, turns = false, ...props }) {
 function ScoreView({ doc, game, onWin, ts, turns = false }) {
   const { byId, stage, setStage, split, score, burst, add } = ts
   const [edit, setEdit] = useState(null) // melyik csapat pontját javítjuk kézzel (−/+ csak koppintásra jelenik meg)
+  // körökre osztott játékban a sáv kompakt; csapatváltáskor (és induláskor) a teljes nevek ~2,5 mp-re kinyílnak
+  const [wide, setWide] = useState(true)
+  useOnChange(ts.who, () => setWide(true))
+  useEffect(() => { if (!wide) return; const t = setTimeout(() => setWide(false), 2600); return () => clearTimeout(t) }, [wide, ts.who])
   if (ts.form !== 'teams' || !split) return burst
   const top = Math.max(0, ...score)
   const win = top > 0 ? split.map((_, i) => i).filter((i) => score[i] === top) : []
@@ -358,13 +362,13 @@ function ScoreView({ doc, game, onWin, ts, turns = false }) {
     )
   }
   return (
-    <div className="cr-ts__bar">
+    <div className={`cr-ts__bar${turns && !wide ? ' is-compact' : ''}`}>
       {turns && <KickBall who={ts.who} split={split} byId={byId} />}
       {split.map((g, t) => (
         <span key={t} data-team={t} className={`cr-ts__team${turns && ts.who === t ? ' is-turn' : ''}${edit === t ? ' is-edit' : ''}`} style={{ '--tc': ts.color(t) }}>
           {edit === t && <button onClick={() => add(t, -1)} aria-label={`${ts.name(t)} minus one`}>−</button>}
           <b role="button" tabIndex={0} onClick={() => setEdit((e) => (e === t ? null : t))} onKeyDown={(e) => e.key === 'Enter' && setEdit((x) => (x === t ? null : t))}
-            title={`${g.map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')} · tap to change the score`}>{(([adj, ...rest]) => rest.length ? <><span className="cr-ts__adj">{adj} </span>{rest.join(' ')}</> : adj)(ts.name(t).split(' '))} <em>{score[t] || 0}</em></b>
+            title={`${g.map((id) => byId[id] && projName(byId[id], doc.students)).filter(Boolean).join(', ')} · tap to change the score`}>{(([adj, ...rest]) => rest.length ? <><span className="cr-ts__adj"><span>{adj}&nbsp;</span></span><span className="cr-ts__noun"><span>{rest.join(' ')}</span></span></> : adj)(ts.name(t).split(' '))} <em>{score[t] || 0}</em></b>
           {edit === t && <button onClick={() => add(t, 1)} aria-label={`${ts.name(t)} plus one`}>+</button>}
         </span>
       ))}
@@ -421,8 +425,11 @@ function KickBall({ who, split, byId }) {
     if (!b || typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(() => { const p = at(prev.current); if (p) setPos(p) })
     ro.observe(b)
+    b.querySelectorAll('[data-team]').forEach((el) => ro.observe(el))
+    const tr = () => { const p = at(prev.current); if (p) setPos(p) }
+    b.addEventListener('transitionend', tr)
     const t = setTimeout(() => { const p = at(prev.current); if (p) setPos(p) }, 400)
-    return () => { ro.disconnect(); clearTimeout(t) }
+    return () => { ro.disconnect(); clearTimeout(t); b.removeEventListener('transitionend', tr) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const k = kick
