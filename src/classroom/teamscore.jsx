@@ -5,6 +5,7 @@ import { fitGroups, getArrange, getPlan, isAbsent, makeGroupsByCount, pairsFrom,
 import { unitOn, unitsSorted } from './quizlet.js'
 import { Finale, PileScene, useBurst } from './celebrate.jsx'
 import { useKept } from './gamesave.jsx'
+import { OrgIcon } from './orgicon.jsx'
 import './teamscore.css'
 
 // Az osztályjátékok közös menete:
@@ -15,6 +16,9 @@ import './teamscore.css'
 //     „You got me! +1”: ha a csapat meggyőzte a tanárt (kérdésenként egyszer);
 //  3. a végén a győztes csapat(ok) jelen lévő tagjai „Game win +½” lépést kapnak.
 export const TEAMS = [['Red', '#D2483E'], ['Blue', '#3D6FC4'], ['Green', '#2E9A5B'], ['Gold', '#C98A12'], ['Purple', '#7D55C1'], ['Teal', '#2B9A9A']]
+// a munkaforma ikonja (ugyanazok a krumpli-figurák, mint a tervkártyán)
+const FORM_ICON = { class: 'frontal', teams: 'teams', pairs: 'pairs', groups: 'groups', alone: 'individual' }
+export const FormIcon = ({ f }) => <OrgIcon id={FORM_ICON[f]} className="cr-orgicon cr-ts__fi" />
 export const FORMS = { class: 'Whole class', teams: 'Teams', pairs: 'Pairs', groups: 'Groups', alone: 'Alone' }
 
 // a tanári oldal adja: a csoport dokumentuma és a mentés (a csapatok és a „már volt” jelölések ide kerülnek)
@@ -204,7 +208,7 @@ export function GameStart({ ts, doc }) {
       {ts.forms.length > 1 && (
         <div className="cr-cm__row is-how">
           <span className="cr-cm__lbl">Play as</span>
-          {ts.forms.map((f) => <button key={f} type="button" className={`cr-cm__chip${ts.form === f ? ' is-on' : ''}`} onClick={() => ts.setForm(f)}>{FORMS[f]}</button>)}
+          {ts.forms.map((f) => <button key={f} type="button" className={`cr-cm__chip${ts.form === f ? ' is-on' : ''}`} onClick={() => ts.setForm(f)}><FormIcon f={f} />{FORMS[f]}</button>)}
         </div>
       )}
       {ts.form === 'teams' && ts.split && (
@@ -334,7 +338,7 @@ export function PlayAs({ ts, doc }) {
   return (
     <div className="cr-ts__playas">
       <button type="button" className={`cr-ts__pabtn${open ? ' is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span>{ts.forms.length > 1 ? 'Play as' : 'Today’s'}</span><b>{FORMS[ts.form]}{ts.form === 'teams' && ts.split ? ` · ${ts.split.length}` : ''}</b><em aria-hidden>▾</em>
+        <span>{ts.forms.length > 1 ? 'Play as' : 'Today’s'}</span><FormIcon f={ts.form} /><b>{FORMS[ts.form]}{ts.form === 'teams' && ts.split ? ` · ${ts.split.length}` : ''}</b><em aria-hidden>▾</em>
       </button>
       {open && (
         <div className="cr-ts__papanel">
