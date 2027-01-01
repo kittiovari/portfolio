@@ -634,7 +634,7 @@ export default function Classroom({ clsId = null }) {
           <ClassLanguageScreen potw={doc.potw?.ids || []} onClose={closeModal}
             onToggle={(id) => update((d) => { const ids = d.potw?.ids || []; const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(-MAX_POTW); return { ...d, potw: { ids: next, at: new Date().toISOString().slice(0, 10) } } })} />
         )}
-        {modal?.kind === 'tool' && modal.id !== 'lang' && <PhraseCorner key="potw" ids={doc.potw?.ids || []} />}
+        {modal?.kind === 'tool' && modal.id !== 'lang' && modal.id !== 'vision' && <PhraseCorner key="potw" ids={doc.potw?.ids || []} />}
         {modal && <DictCorner key="dictcorner" />}
         {dictOpen && !modal && <Dictionary key="dict" onClose={() => setDictOpen(false)} />}
         {modal?.kind === 'idiom' && <IdiomSheet key="idiom" doc={doc} update={update} onClose={closeModal} />}

@@ -342,6 +342,14 @@ export const ART = {
       <path d="M22 8l-8 13h6l-2 11 8-13h-6z" fill={C.butter} />
     </>
   ),
+  bulb: (
+    <>
+      <path d="M20 5c-6 0-10.5 4.5-10.5 10.2 0 3.6 1.8 6.2 4 8.2 1.3 1.2 2 2.4 2 4.1V29h9v-1.5c0-1.7.7-2.9 2-4.1 2.2-2 4-4.6 4-8.2C30.5 9.5 26 5 20 5z" fill={C.butter} />
+      <path d="M16 32.5h8M17.5 36h5" />
+      <path d="M17 20.5l3 3 3-3M20 23.5V29" strokeWidth="1.4" />
+      <path d="M13.5 13.5c.8-2.6 3-4.4 5.5-4.7" stroke={C.paper} strokeWidth="2" />
+    </>
+  ),
   star: <path d="M20 5l4.4 9 9.9 1.4-7.2 7 1.7 9.8L20 27.6l-8.8 4.6 1.7-9.8-7.2-7 9.9-1.4z" fill={C.gold} />,
   warning: (
     <>

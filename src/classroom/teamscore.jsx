@@ -1,3 +1,4 @@
+import { Art } from './art.jsx'
 import { Mascot } from './mascot.jsx'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -437,8 +438,8 @@ export function Hints({ hints, keyId }) {
   if (!hints?.length) return null
   return (
     <div className="cr-ts__hints">
-      {hints.slice(0, n).map((h) => <span key={h} className="cr-ts__hint">💡 {h}</span>)}
-      {n < hints.length && <button type="button" className="cr-ts__hintbtn" onClick={() => setN((x) => x + 1)}>💡 {n ? 'Another hint' : 'Hint'}</button>}
+      {hints.slice(0, n).map((h) => <span key={h} className="cr-ts__hint"><Art name="bulb" className="cr-art" />{h}</span>)}
+      {n < hints.length && <button type="button" className="cr-ts__hintbtn" onClick={() => setN((x) => x + 1)}><Art name="bulb" className="cr-art" />{n ? 'Another hint' : 'Hint'}</button>}
     </div>
   )
 }

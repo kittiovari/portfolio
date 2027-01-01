@@ -190,7 +190,7 @@ function GapTitle({ text, round }) {
       <p className="cr-qk__title">{[...title].map((c, k) => (hide[k] && !open.has(k) ? <span key={k} className="cr-qk__gap">_</span> : <span key={k} className={hide[k] ? 'is-new' : ''}>{c}</span>))}</p>
       <p className="cr-cm__ask">Guess the title – then: what is the text about?</p>
       <div className="cr-cm__btns">
-        {!all && <button className="cr-cm__soft" onClick={() => setShown(shown + 1)} disabled={shown >= order.length}>💡 One more letter</button>}
+        {!all && <button className="cr-ts__hintbtn" onClick={() => setShown(shown + 1)} disabled={shown >= order.length}><Art name="bulb" className="cr-art" />One more letter</button>}
         {!all && <button className="cr-cm__go" onClick={() => setAll(true)}>Show the title</button>}
       </div>
     </>

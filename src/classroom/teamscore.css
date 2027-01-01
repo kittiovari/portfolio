@@ -237,3 +237,9 @@ body .cr-full:has(> .cr-ts__bar) { padding-bottom: 5.2rem; }
 .cr-ts__whoname { display: inline-flex; flex-direction: row; white-space: nowrap; align-items: center; gap: 0.4rem; font-weight: 800; padding-right: 0.4rem; }
 .cr-ts__whoname svg.cr-avatar { width: 34px; height: 34px; }
 .cr-ts__firstc { display: inline-flex; align-items: center; gap: 0.3rem; }
+/* a Hint gomb és a tippek: rajzolt villanykörte fehér csempén (mint a többi ikonunk) */
+.cr-full .cr-ts__hintbtn, .cr-ts__hint:has(.cr-art) { display: inline-flex; align-items: center; gap: 0.45rem; }
+.cr-full .cr-ts__hintbtn { padding: 0.3rem 1rem 0.3rem 0.3rem; background: #fff; box-shadow: 0 6px 14px -8px rgba(0,0,0,.45); }
+.cr-full .cr-ts__hintbtn .cr-art, .cr-ts__hint .cr-art { width: 30px; height: 30px; background: #FFF6D6; border-radius: 50%; padding: 2px; box-sizing: border-box; flex: none; }
+.cr-ts__hint .cr-art { background: #fff; width: 26px; height: 26px; }
+.cr-ts__hint:has(.cr-art) { padding-left: 0.3rem; }
