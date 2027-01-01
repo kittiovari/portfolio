@@ -245,3 +245,14 @@
   .cr-pm.is-strip { bottom: 4.4rem; }
   .cr-qpj__top { flex-wrap: wrap; row-gap: 0.5rem; }
 }
+/* témaválasztó: vízszintes csempék (szám + cím egy sorban), annyi oszlop, amennyi a fiók szélességébe kényelmesen befér */
+.cr-qb__units { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)) !important; gap: 0.5rem; }
+.cr-qb .cr-qb__units button { flex-direction: row; justify-content: flex-start; gap: 0.6rem; padding: 0.45rem 0.8rem 0.45rem 0.45rem; border-radius: 999px; text-align: left; }
+.cr-qb__units b { flex: none; width: 2.2rem; height: 2.2rem; font-size: 1.1rem; }
+.cr-qb__units small { min-height: 0; font-size: 0.86rem; text-align: left; line-height: 1.15; }
+@media (max-width: 520px) {
+  .cr-qb__units { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.4rem; }
+  .cr-qb .cr-qb__units button { gap: 0.4rem; padding: 0.35rem 0.5rem 0.35rem 0.35rem; }
+  .cr-qb__units b { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+  .cr-qb__units small { font-size: 0.78rem; }
+}
