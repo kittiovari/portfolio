@@ -243,3 +243,8 @@ body .cr-full:has(> .cr-ts__bar) { padding-bottom: 5.2rem; }
 .cr-full .cr-ts__hintbtn .cr-art, .cr-ts__hint .cr-art { width: 30px; height: 30px; background: #FFF6D6; border-radius: 50%; padding: 2px; box-sizing: border-box; flex: none; }
 .cr-ts__hint .cr-art { background: #fff; width: 26px; height: 26px; }
 .cr-ts__hint:has(.cr-art) { padding-left: 0.3rem; }
+/* telefonon is jól olvasható súgók: nincs áttetszőség; a „hogyan megy” sor világos szöveg a sötét háttéren */
+.cr-full .cr-ts__hint, .cr-cm__setup:has(> .cr-cm__head) > .cr-cm__row .cr-ts__hint { opacity: 1; }
+.cr-full .cr-ts__hint.is-how { background: rgba(255, 255, 255, 0.16); color: #fff; box-shadow: none; border-radius: 16px; padding: 0.55rem 0.9rem; font-weight: 700; }
+.cr-full .cr-ts__papanel .cr-ts__hint.is-how { background: #F4EEF2; color: #241422; }
+@media (max-width: 600px) { .cr-full .cr-ts__hint { font-size: 0.9rem; } }
