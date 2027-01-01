@@ -28,6 +28,7 @@ import { PrepSheet, lessonCodes } from './prep.jsx'
 import { IdiomPrep } from './idiom.jsx'
 import { QuizBuilder } from './quizbuilder.jsx'
 import { gameArt } from './games.jsx'
+import { InsightSettings } from './insight.jsx'
 import { GameSave } from './gamesave.jsx'
 import { useGameData } from './teamgame.jsx'
 import { MethodBank, itemFromMethod, readyGame } from './methodbank.jsx'
@@ -975,6 +976,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
       </section>
       <section className="cr-set__card c-sky"><QuizletSettings doc={doc} update={update} /></section>
       <section className="cr-set__card c-sun"><TestsSettings doc={doc} update={update} /></section>
+      <section className="cr-set__card c-lilac"><InsightSettings doc={doc} update={update} /></section>
       </>)}
       {tab === 'access' && (<>
       <section className="cr-set__card c-sky"><AccessPanel cls={cls} meta={meta} onChanged={onClassesChanged} /></section>

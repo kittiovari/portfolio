@@ -15,6 +15,7 @@ import { BankIcon, BankSheet } from './bank.jsx'
 import { PasteIcon, PlanPaste } from './planpasteui.jsx'
 import { gameArt } from './games.jsx'
 import { NoteMedia } from './plan.jsx'
+import { FocusSheet, focusLabel, focusSkills, insightFor } from './insight.jsx'
 import { DID_YOU_KNOW } from './didyouknow.js'
 import { autoPick, IdiomPic, IdiomScreen, setLesson, useIdioms } from './idiom.jsx'
 import { CLASS_LANG, LANG_CATS, langById } from './classlang.js'
@@ -219,6 +220,7 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
           <button type="button" onClick={() => setTool('prep')} aria-label="Lesson prep" title="Lesson prep – the lesson’s words, typical mistakes, book search"><Art name="prep" className="cr-art" /></button>
           <button type="button" onClick={() => setTool('bank')} aria-label="Task bank" title="Task bank – pull in a task that did not fit into an earlier lesson"><BankIcon className="cr-vb__railic" />{(doc.bank || []).length > 0 && <i>{doc.bank.length}</i>}</button>
           <button type="button" onClick={() => setTool('ideas')} aria-label="Ideas" title="Ideas – warmers, fillers, review games and coolers"><Art name="brain" className="cr-art" /></button>
+          {insightFor(doc, lessonKey)?.brief && <button type="button" onClick={() => setTool('focus')} aria-label="Class focus" title={`Class focus – what this group needs in this unit${focusSkills(doc, lessonKey).length ? `: ${focusLabel(focusSkills(doc, lessonKey))}` : ''}`}><Art name="bulb" className="cr-art" /></button>}
           <i className="cr-vb__railsep" aria-hidden />
           <button type="button" onClick={() => setTool('quiz')} aria-label="Quiz builder" title="Quiz builder – a vocabulary or grammar quiz in versions A and B"><Art name="quiz" className="cr-art" /></button>
           <button type="button" onClick={() => setTool('copy')} aria-label="Copy plan" title="Copy this plan to another lesson or class"><Art name="copy" className="cr-art" /></button>
@@ -245,6 +247,7 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
       {tool === 'kreta' && cls && <KretaSheet doc={doc} cls={cls} lessonKey={lessonKey} onClose={() => setTool(null)} />}
       {tool === 'prep' && <PrepSheet doc={doc} update={update} lessonKey={lessonKey} onClose={() => setTool(null)} />}
       {tool === 'bank' && <BankSheet doc={doc} update={update} lessonKey={lessonKey} onClose={() => setTool(null)} />}
+      {tool === 'focus' && <FocusSheet doc={doc} lessonKey={lessonKey} onClose={() => setTool(null)} onIdeas={() => setTool('ideas')} />}
       {tool === 'ideas' && <MethodBank doc={doc} lessonKey={lessonKey} mode="add" onClose={() => setTool(null)} onPick={(m) => { addToPlan({ ...newItem(), ...itemFromMethod(m) }); setTool(null) }} />}
       {magic > 0 && <Magic key={magic} onDone={() => setMagic(0)} />}
       {lessonKey && (

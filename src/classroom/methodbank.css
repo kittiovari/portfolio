@@ -105,3 +105,5 @@
 .cr-mb__group .cr-mb__card:not(:has(.cr-mb__more)) .cr-mb__pic { display: none; }
 .cr-mb__group .cr-mb__card:not(:has(.cr-mb__more)) .cr-mb__how { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 760px) { .cr-mb__group .cr-mb__list { grid-template-columns: 1fr; gap: 0.5rem; } .cr-mb__group .cr-mb__card { padding: 0.65rem 0.8rem; } }
+.cr-mb__group.is-focus .cr-mb__ghead small { background: #6A4BC4; color: #fff; }
+.cr-mb__group.is-focus .cr-mb__ghead span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 0.45rem; border-radius: 50%; background: #B9A5EA; vertical-align: 1px; }
