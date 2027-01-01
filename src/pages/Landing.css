@@ -427,3 +427,47 @@
   .app__name { font-size: 1rem; }
   .app__tagline { font-size: 0.78rem; line-height: 1.3; }
 }
+
+/* ── Új stílus (2027): CSS-es belépő animáció, sárga belépőgomb, ikoncsempés appok ── */
+.fade { animation: lp-fade 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise { animation: lp-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+@keyframes lp-fade { from { opacity: 0; } }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(24px); } }
+@media (prefers-reduced-motion: reduce) { .fade, .rise { animation: none; } }
+
+
+.area__go { background: #FFD25A; border: 0; color: #241422; box-shadow: 0 8px 18px -10px rgba(36, 20, 34, 0.55); }
+.area:hover .area__go { background: #FFC93A; color: #241422; border: 0; transform: translateX(3px); }
+.area__lock { background: rgba(255, 255, 255, 0.85); }
+
+.app { background: #fff; box-shadow: 0 1px 2px rgba(36, 20, 34, 0.04), 0 14px 30px -20px rgba(36, 20, 34, 0.35); }
+.app__tile { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 18px; background: #FFF6DC; overflow: hidden; }
+.app--gombarat .app__tile { background: #E9F5EC; }
+.app__tile .app__logo { width: 40px; height: 40px; transform: none; }
+.app__tile .app__badge { width: 42px; height: 42px; }
+.app__ext { border: 0; background: #F3EEE8; }
+.app:hover .app__ext { background: #FFD25A; color: #241422; border: 0; }
+
+@media (max-width: 560px) {
+  .home__main { padding-top: 1.1rem; gap: 1.6rem; }
+  .areas { gap: 0.7rem; }
+  .area { height: 122px; }
+  .area__go { width: 42px; height: 42px; background: #FFD25A; }
+  .app__tile { width: 48px; height: 48px; border-radius: 16px; }
+  .app__tile .app__logo { width: 36px; height: 36px; }
+  .app__tile .app__badge { width: 38px; height: 38px; }
+}
+
+/* ── Tablet álló (561–900 px): a telefonos, fekvő kártyák nagyobb változata, középre igazítva ── */
+@media (min-width: 561px) and (max-width: 900px) and (orientation: portrait) {
+  .home__main { justify-content: flex-start; padding: 2.4rem 0 2.5rem; gap: 2.4rem; }
+  .areas { grid-template-columns: 1fr; gap: 1rem; width: 100%; max-width: 620px; margin: 0 auto; }
+  .area { aspect-ratio: auto; flex-direction: row; align-items: stretch; height: 178px; padding: 0 1.4rem 0 0; border-radius: 30px; }
+  .area__art { flex: 0 0 44%; place-items: end center; overflow: hidden; }
+  .area__art svg { width: 100%; max-width: none; transform: translateY(8%); }
+  .area__foot { flex: 1; min-width: 0; justify-content: space-between; gap: 0.8rem; padding-left: 0.4rem; }
+  .area__title { font-size: 1.55rem; text-align: left; }
+  .area__go { display: grid; width: 48px; height: 48px; }
+  .area__lock + .area__art + .area__foot .area__go { margin-top: 1.6rem; }
+  .apps__row { max-width: 620px; }
+}

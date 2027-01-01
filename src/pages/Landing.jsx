@@ -1,9 +1,9 @@
-import { useEffect, useReducer, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { lazy, Suspense, useEffect, useReducer, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import { areaArt } from '../components/AreaIllustrations.jsx'
-import PasswordModal from '../components/PasswordModal.jsx'
+// a jelszómodal (és vele az animációs könyvtár) csak kattintásra töltődik: a nyitóoldal így kicsi és gyors
+const PasswordModal = lazy(() => import('../components/PasswordModal.jsx'))
 import {
   areaPath, LANGUAGE_PROFILES, isLanguageArea, isUnlocked, unlockedLanguageAreas,
   refreshSession, onSessionChange, loadClasses, classIdOf,
@@ -11,11 +11,8 @@ import {
 import '../components/Hero.css'
 import './Landing.css'
 
-const ease = [0.22, 1, 0.36, 1]
-const rise = (i) => ({
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.1 + i * 0.1, ease } },
-})
+// belépő animáció CSS-ből (Landing.css: .rise), elemenként késleltetve
+const rise = (i) => ({ className: 'rise', style: { '--d': `${0.1 + i * 0.1}s` } })
 
 function LockIcon({ open }) {
   return (
@@ -88,19 +85,16 @@ function Landing({ gateArea = null, onUnlock }) {
   return (
     <div className="home">
       {/* Fejléc: logó + nyelvváltó */}
-      <motion.header
-        className="home__bar container"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, ease }}
-      >
+      <header className="home__bar container fade">
         <h1 className="home__brand">
-          <Link to="/" aria-label={l.title}><img src="/images/logo-light.svg" alt={l.title} /></Link>
+          <Link to="/" aria-label={l.title}><img src="/images/logo-light.svg" alt={l.title} fetchPriority="high" /></Link>
         </h1>
         <div className="hero-controls">
           <button className={`hc-lang ${language === 'hu' ? 'hc-lang--active' : ''}`} onClick={() => setLanguage('hu')}>HU</button>
           <span className="hc-divider" />
           <button className={`hc-lang ${language === 'en' ? 'hc-lang--active' : ''}`} onClick={() => setLanguage('en')}>EN</button>
         </div>
-      </motion.header>
+      </header>
 
       <main className="home__main container">
         {/* Három terület – a fő hangsúly */}
@@ -109,7 +103,7 @@ function Landing({ gateArea = null, onUnlock }) {
             const Art = areaArt[a.key]
             const open = tileOpen(a.key)
             return (
-              <motion.div key={a.key} className="areas__cell" variants={rise(i)} initial="hidden" animate="visible">
+              <div key={a.key} className="areas__cell rise" style={rise(i).style}>
                 <Link
                   to={a.to}
                   className={`area area--${a.key}`}
@@ -125,16 +119,13 @@ function Landing({ gateArea = null, onUnlock }) {
                     </span>
                   </span>
                 </Link>
-              </motion.div>
+              </div>
             )
           })}
         </nav>
 
         {/* Saját appok – vonallal leválasztva, középen, kompakt kártyákon */}
-        <motion.section
-          className="apps" aria-labelledby="apps-label"
-          variants={rise(3)} initial="hidden" animate="visible"
-        >
+        <section className="apps rise" aria-labelledby="apps-label" style={rise(3).style}>
           <div className="apps__divider" role="presentation">
             <span />
             <h2 id="apps-label" className="apps__label">{l.appsLabel}</h2>
@@ -143,9 +134,11 @@ function Landing({ gateArea = null, onUnlock }) {
           <div className="apps__row">
             {l.apps.map((app) => (
               <a key={app.key} href={app.url} target="_blank" rel="noopener noreferrer" className={`app app--${app.key}`}>
-                {app.key === 'gombarat'
-                  ? <span className="app__badge"><img src={app.logo} alt="" /></span>
-                  : <img src={app.logo} alt="" className="app__logo" />}
+                <span className="app__tile">
+                  {app.key === 'gombarat'
+                    ? <span className="app__badge"><img src={app.logo} alt="" loading="lazy" /></span>
+                    : <img src={app.logo} alt="" className="app__logo" loading="lazy" />}
+                </span>
                 <span className="app__text">
                   <span className="app__name">{app.name}</span>
                   <span className="app__tagline">{app.tagline}</span>
@@ -154,12 +147,12 @@ function Landing({ gateArea = null, onUnlock }) {
               </a>
             ))}
           </div>
-        </motion.section>
+        </section>
       </main>
 
       <footer className="home__foot container">© {new Date().getFullYear()} H. Óvári Kitti</footer>
 
-      <AnimatePresence>
+      <Suspense fallback={null}>
         {pending && (
           <PasswordModal
             key={isLanguageArea(pending) ? 'language' : pending}
@@ -173,7 +166,7 @@ function Landing({ gateArea = null, onUnlock }) {
             altArea={pending === 'teacher' ? altArea : null}
           />
         )}
-      </AnimatePresence>
+      </Suspense>
     </div>
   )
 }

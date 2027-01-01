@@ -1,10 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import Landing from './pages/Landing.jsx'
-import UX from './pages/UX.jsx'
-import Topic from './pages/Topic.jsx'
-import CV from './pages/CV.jsx'
-import ClassPage from './pages/ClassPage.jsx'
+// a többi oldal külön csomagban: a nyitóoldal csak a saját kódját tölti le
+const UX = lazy(() => import('./pages/UX.jsx'))
+const Topic = lazy(() => import('./pages/Topic.jsx'))
+const CV = lazy(() => import('./pages/CV.jsx'))
+const ClassPage = lazy(() => import('./pages/ClassPage.jsx'))
 // Az Osztályterem külön csomagban töltődik (a nyilvános oldalt nem lassítja)
 const Classroom = lazy(() => import('./pages/Classroom.jsx'))
 const ClassroomIndex = lazy(() => import('./pages/Classroom.jsx').then((m) => ({ default: m.ClassroomIndex })))
@@ -142,7 +143,7 @@ function ClassRoute() {
   if (!/^[a-z0-9]{1,24}$/.test(param)) return <Navigate to="/ivbela" replace />
   if (!c) return <div className="home" aria-busy="true" />
   if (c.slug !== param) return <Navigate to={`/ivbela/${c.slug}${hash}`} replace />
-  return <Gated area={`language-${c.id}`} key={`language-${c.id}`}><ClassPage id={c.id} /></Gated>
+  return <Gated area={`language-${c.id}`} key={`language-${c.id}`}>{lazyEl(<ClassPage id={c.id} />)}</Gated>
 }
 function TeacherClassRoute() {
   const { cls: param = '' } = useParams()
@@ -160,10 +161,10 @@ function App() {
       <SessionGuard />
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/ux" element={<Gated area="ux" key="ux"><UX /></Gated>} />
+        <Route path="/ux" element={<Gated area="ux" key="ux">{lazyEl(<UX />)}</Gated>} />
         <Route path="/ivbela" element={<LanguageHub />} />
         <Route path="/ivbela/:id" element={<ClassRoute />} />
-        <Route path="/muveszetterapia" element={<Gated area="arttherapy" key="arttherapy"><Topic topic="arttherapy" /></Gated>} />
+        <Route path="/muveszetterapia" element={<Gated area="arttherapy" key="arttherapy">{lazyEl(<Topic topic="arttherapy" />)}</Gated>} />
         <Route path="/muveszetterapia/horaskonyv/:month?" element={<Gated area="arttherapy" key="arttherapy">{lazyEl(<BookOfHours />)}</Gated>} />
         {/* Tanári Osztályterem (pontozás, jelenlét, órai eszközök) – külön tanári jelszóval */}
         <Route path="/classroom" element={<Gated area="teacher" key="teacher">{lazyEl(<ClassroomIndex />)}</Gated>} />
@@ -171,7 +172,7 @@ function App() {
         <Route path="/classroom/:cls" element={<Gated area="teacher" key="teacher"><TeacherClassRoute /></Gated>} />
         {/* Act it out: a tanár telefonja a kivetítőn látható kóddal (belépés nélkül) */}
         <Route path="/act/:code?" element={lazyEl(<ActPhone />)} />
-        <Route path="/cv" element={<CV />} />
+        <Route path="/cv" element={lazyEl(<CV />)} />
         {/* Rövid / alternatív címek */}
         <Route path="/osztalyterem" element={<Navigate to="/classroom" replace />} />
         <Route path="/osztalyterem/:cls" element={<OldClassroom />} />
