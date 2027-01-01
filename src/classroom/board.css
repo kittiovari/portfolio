@@ -313,3 +313,17 @@ body:has(.cr-vb) .cr-overlay { z-index: 1200; }
 @media (max-width: 760px) {
   .cr-vb__rail { top: auto; transform: none; bottom: max(10px, env(safe-area-inset-bottom)); left: 92px; flex-direction: row; }
 }
+/* dátumválasztó a fejlécben */
+.cr-vb__datewrap { position: relative; }
+.cr-vb__datebtn { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .8rem .3rem .4rem; border: 0; border-radius: 999px; background: rgba(255,255,255,.85); color: #241422; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 8px 18px -12px rgba(0,0,0,.5); }
+.cr-vb__datebtn .cr-art { width: 30px; height: 30px; }
+.cr-vb__datebtn span { font-size: .8em; opacity: .6; }
+.cr-vb__datewrap .cr-lcal, .cr-vb__datewrap > div:not(:first-child) { position: absolute; top: calc(100% + 8px); left: 0; z-index: 80; color: #241422; text-align: left; }
+.cr-vb__today { margin-bottom: .4rem; padding: .35rem .9rem; border: 0; border-radius: 999px; background: #FFD25A; color: #241422; font: 800 .95rem/1 var(--font-heading); cursor: pointer; }
+.cr-vb__railsep { height: 1px; margin: 2px 8px; background: #EAE3E8; }
+@media (max-width: 760px) { .cr-vb__railsep { width: 1px; height: auto; margin: 8px 2px; } }
+@media (max-height: 860px) and (min-width: 761px) { .cr-vb__rail { gap: 5px; padding: 6px; bottom: calc(1rem + 132px); } .cr-vb__rail button { width: 44px; height: 44px; } .cr-vb__rail .cr-art, .cr-vb__railic { width: 28px; height: 28px; } }
+/* a felső navigáció helye a táblán */
+.cr-vb { padding-top: 4.6rem !important; }
+.cr-vb__datebtn { white-space: nowrap; }
+@media (max-width: 760px) { .cr-vb__datebtn { font-size: .85rem; } .cr-vb__datebtn .cr-art { width: 24px; height: 24px; } }

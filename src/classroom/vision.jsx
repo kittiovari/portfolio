@@ -1,6 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { FullScreen, Sheet, usePhone } from './ui.jsx'
+import LessonCalendar from './lessoncal.jsx'
+import { currentUnit } from './teamscore.jsx'
+import { QuizBuilder } from './quizbuilder.jsx'
+import { PlanCopy } from './plancopy.jsx'
+import { KretaSheet } from './kreta.jsx'
+import { GameSave } from './gamesave.jsx'
 import { Art } from './art.jsx'
 import { getPlan, lessonLength, lessonStart, newItem, periodOfTime, splitKey, withSkeleton } from './model.js'
 import { itemFromMethod, lessonCode, MethodBank, readyGame } from './methodbank.jsx'
@@ -64,7 +70,8 @@ function useNow() {
   return now
 }
 
-export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
+export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = null, onPickLesson = null, pickedOther = false, onEditChange = null, onOpenPlanner = null }) {
+  const [calOpen, setCalOpen] = useState(false)
   const now = useNow()
   const bg = doc.vision?.bg || 'cork'
   const setBg = (id) => update((d) => ({ ...d, vision: { ...(d.vision || {}), bg: id } }))
@@ -84,7 +91,7 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
     its.splice(at ?? its.length, 0, it)
     return { ...p, items: its }
   })
-  const setEdit = (v) => { if (!v && edit && !still) setMagic(Date.now()); setEditRaw(v) }
+  const setEdit = (v) => { if (!v && edit && !still) setMagic(Date.now()); setEditRaw(v); onEditChange?.(v) }
   const mainRef = useRef(null)
   const scale = useBoardScale(mainRef)
   const { date, time } = splitKey(lessonKey || '')
@@ -167,8 +174,14 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
       <div className="cr-vb__deco" aria-hidden />
       <header className="cr-vb__head">
         <div className="cr-vb__titles">
+          {onPickLesson && pickedOther && <button type="button" className="cr-vb__today" onClick={() => onPickLesson(null)}>↩ Back to the current lesson</button>}
           <h2 className="cr-vb__title">{lessonTitle}</h2>
-          <p className="cr-vb__meta"><span>{dateText}</span>{start != null && <><i aria-hidden>·</i><span>{period >= 0 ? `Lesson ${period}` : 'Lesson'}</span><i aria-hidden>·</i><span>{hhmm(start)}–{hhmm(end)}</span></>}</p>
+          <div className="cr-vb__meta">{onPickLesson ? (
+            <span className="cr-vb__datewrap">
+              <button type="button" className="cr-vb__datebtn" onClick={() => setCalOpen((o) => !o)} aria-expanded={calOpen} title="Pick another lesson – plan ahead or look back"><Art name="calendar" className="cr-art" />{dateText}<span aria-hidden>▾</span></button>
+              {calOpen && <LessonCalendar doc={doc} value={lessonKey} onPick={(k) => { onPickLesson(k); setCalOpen(false) }} onClose={() => setCalOpen(false)} />}
+            </span>
+          ) : <span>{dateText}</span>}{start != null && <><i aria-hidden>·</i><span>{period >= 0 ? `Lesson ${period}` : 'Lesson'}</span><i aria-hidden>·</i><span>{hhmm(start)}–{hhmm(end)}</span></>}</div>
         </div>
         <p className="cr-vb__clock">{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>
       </header>
@@ -204,6 +217,11 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
           <button type="button" onClick={() => setTool('prep')} aria-label="Lesson prep" title="Lesson prep – the lesson’s words, typical mistakes, book search"><Art name="prep" className="cr-art" /></button>
           <button type="button" onClick={() => setTool('bank')} aria-label="Task bank" title="Task bank – pull in a task that did not fit into an earlier lesson"><BankIcon className="cr-vb__railic" />{(doc.bank || []).length > 0 && <i>{doc.bank.length}</i>}</button>
           <button type="button" onClick={() => setTool('ideas')} aria-label="Ideas" title="Ideas – warmers, fillers, review games and coolers"><Art name="brain" className="cr-art" /></button>
+          <i className="cr-vb__railsep" aria-hidden />
+          <button type="button" onClick={() => setTool('quiz')} aria-label="Quiz builder" title="Quiz builder – a vocabulary or grammar quiz in versions A and B"><Art name="quiz" className="cr-art" /></button>
+          <button type="button" onClick={() => setTool('copy')} aria-label="Copy plan" title="Copy this plan to another lesson or class"><Art name="copy" className="cr-art" /></button>
+          {cls && <button type="button" onClick={() => setTool('kreta')} aria-label="E-Kréta" title="E-Kréta – copy the lesson text, download files"><Art name="writing" className="cr-art" /></button>}
+          {onOpenPlanner && <button type="button" onClick={() => onOpenPlanner(lessonKey)} aria-label="Full planner" title="Full planner – every step in detail, the lesson timeline, attendance"><Art name="calendar" className="cr-art" /></button>}
           <button type="button" className="is-add" onClick={() => addToPlan(newItem())} aria-label="New step" title="New step at the end of the lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></button>
         </nav>
       )}
@@ -212,6 +230,17 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
           <PlanPaste plan={withSkeleton(getPlan(doc, lessonKey))} length={lessonLength(doc, lessonKey)} onApply={(fn) => { setPlan(fn); setTool(null) }} onClose={() => setTool(null)} />
         </Sheet>
       )}
+      {tool === 'quiz' && (
+        <GameSave doc={doc} update={update} lessonKey={lessonKey} itemId={null} saved={null} tool="quiz" label={(m, st) => st.quiz?.name || `${st.kind || 'Vocabulary'} quiz`}>
+          <QuizBuilder doc={doc} update={update} lessonKey={lessonKey} unitNow={currentUnit(doc, lessonKey.slice(0, 10), lessonKey)} onClose={() => setTool(null)} />
+        </GameSave>
+      )}
+      {tool === 'copy' && (
+        <Sheet title="Copy plan" onClose={() => setTool(null)} wide>
+          <PlanCopy cls={cls} plan={withSkeleton(getPlan(doc, lessonKey))} fromKey={lessonKey} doc={doc} update={update} onClose={() => setTool(null)} />
+        </Sheet>
+      )}
+      {tool === 'kreta' && cls && <KretaSheet doc={doc} cls={cls} lessonKey={lessonKey} onClose={() => setTool(null)} />}
       {tool === 'prep' && <PrepSheet doc={doc} update={update} lessonKey={lessonKey} onClose={() => setTool(null)} />}
       {tool === 'bank' && <BankSheet doc={doc} update={update} lessonKey={lessonKey} onClose={() => setTool(null)} />}
       {tool === 'ideas' && <MethodBank doc={doc} lessonKey={lessonKey} mode="add" onClose={() => setTool(null)} onPick={(m) => { addToPlan({ ...newItem(), ...itemFromMethod(m) }); setTool(null) }} />}

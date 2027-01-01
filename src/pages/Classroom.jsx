@@ -1,5 +1,5 @@
 import { useBackClose } from '../backstack.js'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Avatar, { AvatarThemeContext } from '../classroom/Avatar.jsx'
@@ -14,6 +14,7 @@ import { CorrectMeTool } from '../classroom/correctme.jsx'
 import { BoardGameTool } from '../classroom/boardgames.jsx'
 import { QuickTool } from '../classroom/quickgames.jsx'
 import { VisionBoard } from '../classroom/vision.jsx'
+import { FlowNav, useFlowKeys, Welcome, ClassPicker, PlaneFly, lessonNumber, STAGES } from '../classroom/flow.jsx'
 import { GamesMenu, SkillGames, gameLabel, gameSkill, skillLabel } from '../classroom/games.jsx'
 import { okToLeave, GameSave } from '../classroom/gamesave.jsx'
 import { GameEnv } from '../classroom/teamscore.jsx'
@@ -22,7 +23,7 @@ import { TextGameTool } from '../classroom/textgames.jsx'
 import ActItOut from '../act/ActItOut.jsx'
 import { ClassLanguageScreen, PhraseCorner, MAX_POTW } from '../classroom/classlangui.jsx'
 import { Dictionary, DictCorner } from '../classroom/dictionary.jsx'
-import { PlanEditor, ClassSettings, LessonBoard, ExtraTasksPanel, IdiomSheet } from '../classroom/plan.jsx'
+import { PlanEditor, ClassSettings, ExtraTasksPanel, IdiomSheet } from '../classroom/plan.jsx'
 import { SessionSetup, SessionPlayer } from '../classroom/session.jsx'
 import { StepsRun, hasSteps } from '../classroom/steps.jsx'
 import { autoConnect } from '../classroom/spotify.js'
@@ -42,8 +43,7 @@ import FinishFlash from '../classroom/finishflash.jsx'
 import ExcelChoice from '../classroom/excelchoice.jsx'
 import { BoardWriter } from '../classroom/boardwriter.jsx'
 import { themeOf as trackTheme, trackOf, trackFor, trackOpts, fixEvent, fmtSteps, todaysLessons, lessonTime, CARD_PER_ONE, PRAISE_AT, PRAISE_LABEL, QUIZ_STEPS, EXCEL_STEP, GAME_STEP, CARDS_MAX, CARDS_TO_FREE_HW, CARDS_TO_FREEZE } from '../classroom/track.js'
-import { nameOf, dayKey, pickName, getPlan, withSkeleton, beforeLesson } from '../classroom/model.js'
-import { unitOn } from '../classroom/quizlet.js'
+import { nameOf, dayKey, pickName, getPlan, withSkeleton, beforeLesson, nextLessonKey } from '../classroom/model.js'
 import '../components/PasswordModal.css'
 import '../classroom/Classroom.css'
 
@@ -157,6 +157,24 @@ export default function Classroom({ clsId = null }) {
   const [boardLesson, setBoardLesson] = useState(null) // a naptárban kiválasztott óra – ide könyvelünk
   // minden hook a korai visszatérés előtt (különben egy törölt/eltűnt osztálynál összeomlik az oldal)
   const [notice, setNotice] = useState(null)
+  // ── Az óra útja: osztályválasztó → Welcome → Pontjaink → Mai óra (a munkamenetben megjegyezve) ──
+  const [stage, setStageRaw] = useState(() => { try { const x = JSON.parse(sessionStorage.getItem('cr-flow') || 'null'); return x && STAGES.includes(x.stage) ? (x.cls === cls || x.stage === 'pick' ? x.stage : 'welcome') : 'pick' } catch { return 'pick' } })
+  const [flowDir, setFlowDir] = useState(1)
+  const [fly, setFly] = useState(null) // papírrepülő: 'fwd' | 'back'
+  const [visionEdit, setVisionEdit] = useState(false)
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const setStage = useCallback((next) => {
+    setStageRaw((cur) => {
+      const a = STAGES.indexOf(cur), b = STAGES.indexOf(next)
+      setFlowDir(b >= a ? 1 : -1)
+      if ((cur === 'points' && next === 'lesson') || (cur === 'lesson' && next === 'points')) setFly(next === 'lesson' ? 'fwd' : 'back')
+      return next
+    })
+    setToolsOpen(false)
+  }, [])
+  useEffect(() => { try { sessionStorage.setItem('cr-flow', JSON.stringify({ cls, stage })) } catch { /* */ } }, [cls, stage])
+  const goFlow = useCallback((d) => { const i = STAGES.indexOf(stage); const n = STAGES[Math.max(0, Math.min(STAGES.length - 1, i + d))]; if (n !== stage) setStage(n) }, [stage, setStage])
+  useFlowKeys(goFlow, !modal)
   useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 2600); return () => clearTimeout(id) }, [notice])
   if (!meta) return <Navigate to="/classroom" replace />
 
@@ -165,7 +183,8 @@ export default function Classroom({ clsId = null }) {
   const absent = (id) => att[id] === 'absent'
 
   // ── Az új rendszer órai jelölése (tömegesen is) – mindig a kiválasztott órához könyvelve ──
-  const markLesson = boardLesson || today
+  // alapból a most zajló / következő óra (ahogy eddig az óratábla is választotta)
+  const markLesson = boardLesson || (doc && nextLessonKey(doc)) || today
   // free homework ellenőrzése: kész → lezárva; nincs kész → lezárva + újabb sárga lap az aktuális órán
   const checkFreeHw = (id, key, done) => {
     if (!doc) return
@@ -347,7 +366,7 @@ export default function Classroom({ clsId = null }) {
   // játékból kilépéskor rákérdez, ha a folyamatban lévő kör elveszne
   const closeModal = () => {
     if (modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && !okToLeave()) return
-    setModal((m) => (m?.from === 'vision' ? { kind: 'tool', id: 'vision' } : null))
+    setModal(null)
   }
   // óra előtti próbaüzemben (▶ Play a tervkártyáról, az óra kezdete előtt) a győzelem nem ad pontot
   const gameWin = (ids, note) => {
@@ -442,30 +461,6 @@ export default function Classroom({ clsId = null }) {
     <AvatarThemeContext.Provider value={doc?.avatarTheme || 'monsters'}>
     <div className="cr cr--normal">
       {header}
-
-      <div className="cr-main cr-main--board">
-        {(
-          <LessonBoard key={cls} doc={doc} update={update} cls={cls}
-            onMakeGroups={(size, date, key) => setModal({ kind: 'tool', id: 'groups', size, date, key, fromBoard: true })}
-            onCheckHomework={() => { setView('students'); setSelected(new Set(doc.students.filter((s) => doc.attendance?.[String(markLesson).slice(0, 10)]?.[s.id] !== 'absent').map((s) => s.id))) }}
-            onLessonChange={setBoardLesson} onRunBoard={({ text, secs, key, itemId }) => setModal({ kind: 'tool', id: 'board', init: { text, secs }, key, itemId })}
-            onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key) })}
-            onTakeAttendance={(date, key, itemId) => setModal({ kind: 'attendance', date, key, itemId })}
-            // a diáknézet csak a munkaforma átállításakor vált – különben megmarad
-            onOrgChange={(org) => setView(org === 'pairs' || org === 'groups' ? 'groups' : 'students')}
-            onOpenQuizlet={() => setModal({ kind: 'settings', tab: 'units' })}
-            onQuizlet={({ step }) => {
-              // a unit szókészlete feltöltve (a diákoldalon ez a legújabb szókészlet dátuma)
-              const u = unitOn(doc, String(step?.key || dayKey()).slice(0, 10))
-              if (u) update((d) => {
-                const dq = d.quizlet || {}
-                const units = dq.units || {}
-                return { ...d, quizlet: { ...dq, units: { ...units, [u.id]: { ...(units[u.id] || {}), at: Date.now() } } } }
-              })
-            }}
-            onEdit={(k, itemId) => setModal({ kind: 'tool', id: 'today', key: k, open: itemId || null })} onOpenSettings={() => setModal({ kind: 'settings' })} />
-        )}
-      </div>
 
       {selected.size > 0 && (
         <div className="cr-main cr-main--track cr-main--mark">
@@ -577,10 +572,10 @@ export default function Classroom({ clsId = null }) {
       </AnimatePresence>
 
       {/* Alsó eszközsor */}
-      <nav className="cr-dock" aria-label="Tools">
+      {(stage !== 'lesson' || toolsOpen) && <nav className={`cr-dock${stage === 'lesson' ? ' is-over' : ''}`} aria-label="Tools" onClick={() => setToolsOpen(false)}>
         {(
           <>
-            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'vision' })} title="Vision board – today’s lesson on the board: tasks as sticky notes, time, date"><Icon.board />Vision</button>
+            <button className="cr-dockbtn" onClick={() => setStage('lesson')} title="Vision board – today’s lesson on the board: tasks as sticky notes, time, date"><Icon.board />Vision</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'games' })} title="Class games – team game, speaking time, word screen, Correct me!"><Icon.trophy />Games</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'dice' })} title="Dice – numbers, speaking topics, irregular verbs, unit words, question words, quiz questions"><Icon.dice />Dice</button>
@@ -591,7 +586,35 @@ export default function Classroom({ clsId = null }) {
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'board' })} title="Put any text on the board, big – with an optional timer"><Icon.board />Board</button>
           </>
         )}
-      </nav>
+      </nav>}
+
+      {/* Az óra útja: rétegek és navigáció */}
+      <AnimatePresence custom={flowDir}>
+        {stage === 'pick' && (
+          <motion.div key="pick" className="cr-stage" custom={flowDir}
+            initial={{ opacity: 0, scale: 1.12 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.18 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+            <ClassPicker classes={classList.filter((c) => !c.archived)} currentId={cls} currentDoc={doc} dateText={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+              onAdd={() => setModal({ kind: 'addclass' })}
+              onPick={(id) => { if (id === cls) setStage('welcome'); else { try { sessionStorage.setItem('cr-flow', JSON.stringify({ cls: id, stage: 'welcome' })) } catch { /* */ } navigate(`/classroom/${classSlugOf(id)}`) } }} />
+          </motion.div>
+        )}
+        {stage === 'welcome' && (
+          <motion.div key="welcome" className="cr-stage" custom={flowDir}
+            variants={{ enter: (d) => (d > 0 ? { opacity: 0, scale: 0.88, y: 0 } : { y: '-100%', opacity: 1, scale: 1 }), center: { opacity: 1, scale: 1, y: 0 }, exit: (d) => (d > 0 ? { y: '-100%', opacity: 1 } : { opacity: 0, scale: 0.88 }) }}
+            initial="enter" animate="center" exit="exit" transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
+            <Welcome label={meta.label} doc={doc} dateText={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+              lessonNo={lessonNumber(doc, nextLessonKey(doc))}
+              absentOf={absent}
+              onToggle={(id) => update((d) => { const day = { ...(d.attendance?.[today] || {}) }; if (day[id] === 'absent') delete day[id]; else day[id] = 'absent'; return { ...d, attendance: { ...(d.attendance || {}), [today]: day } } })} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {fly && <PlaneFly key={fly + stage} back={fly === 'back'} onDone={() => setFly(null)} />}
+      {!modal && (
+        <FlowNav stage={stage} stages={STAGES} go={goFlow}
+          gear={!(stage === 'lesson' && !visionEdit)} onSettings={() => setModal({ kind: 'settings' })}
+          onTools={stage === 'lesson' ? () => setToolsOpen((o) => !o) : null} toolsOn={toolsOpen} />
+      )}
 
       {/* Modálok és eszközök */}
       <AnimatePresence>
@@ -627,7 +650,9 @@ export default function Classroom({ clsId = null }) {
             onStart={(s) => { setSession(s); closeModal() }} />
         )}
         {modal?.kind === 'tool' && modal.id === 'board' && !modal.mode && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
-        {modal?.kind === 'tool' && modal.id === 'vision' && <VisionBoard key="vision" doc={doc} update={update} lessonKey={markLesson} onClose={closeModal}
+        {stage === 'lesson' && <VisionBoard key="vision" doc={doc} update={update} cls={cls} lessonKey={markLesson} onClose={() => setStage('points')}
+          onPickLesson={setBoardLesson} pickedOther={Boolean(boardLesson)} onEditChange={setVisionEdit}
+          onOpenPlanner={(k) => setModal({ kind: 'tool', id: 'today', key: k })}
           onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key), from: 'vision' })} />}
         {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
@@ -638,7 +663,7 @@ export default function Classroom({ clsId = null }) {
           <ClassLanguageScreen potw={doc.potw?.ids || []} onClose={closeModal}
             onToggle={(id) => update((d) => { const ids = d.potw?.ids || []; const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(-MAX_POTW); return { ...d, potw: { ids: next, at: new Date().toISOString().slice(0, 10) } } })} />
         )}
-        {modal?.kind === 'tool' && modal.id !== 'lang' && modal.id !== 'vision' && <PhraseCorner key="potw" ids={doc.potw?.ids || []} />}
+        {modal?.kind === 'tool' && modal.id !== 'lang' && <PhraseCorner key="potw" ids={doc.potw?.ids || []} />}
         {modal && <DictCorner key="dictcorner" />}
         {dictOpen && !modal && <Dictionary key="dict" onClose={() => setDictOpen(false)} />}
         {modal?.kind === 'idiom' && <IdiomSheet key="idiom" doc={doc} update={update} onClose={closeModal} />}
@@ -647,7 +672,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && (
           <GameSave key={`save-${modal.id}-${modal.mode || ''}-${modal.itemId || ''}`} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)}
             itemId={modal.itemId || null} saved={modal.saved || null} fix={Boolean(modal.fix)} practice={Boolean(modal.practice)} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}
-            onBack={() => setModal(modal.from === 'vision' ? { kind: 'tool', id: 'vision' } : { kind: 'skill', skill: modal.skill || gameSkill(modal.id, modal.mode) })} backLabel={modal.from === 'vision' ? 'Vision board' : skillLabel(modal.skill || gameSkill(modal.id, modal.mode))}>
+            onBack={() => setModal(modal.from === 'vision' ? null : { kind: 'skill', skill: modal.skill || gameSkill(modal.id, modal.mode) })} backLabel={modal.from === 'vision' ? 'Vision board' : skillLabel(modal.skill || gameSkill(modal.id, modal.mode))}>
           <GameEnv.Provider value={{ doc, update: modal.practice ? () => {} : update, lesson: markLesson }}>
           {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'board' && <BoardGameTool key={`board-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
