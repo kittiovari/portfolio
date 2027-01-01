@@ -20,7 +20,19 @@ export const VISION_BGS = [
   { id: 'forest', label: 'Forest' },
   { id: 'city', label: 'City skyline' },
   { id: 'season', label: 'Seasons' },
+  { id: 'notebook', label: 'Notebook paper' },
+  { id: 'grid', label: 'Graph paper' },
+  { id: 'bujo', label: 'Bullet journal dots' },
+  { id: 'wood', label: 'Wooden desk' },
+  { id: 'sunset', label: 'Sunset' },
+  { id: 'ocean', label: 'Under the sea' },
+  { id: 'aurora', label: 'Northern lights' },
+  { id: 'mountain', label: 'Mountains' },
+  { id: 'confetti', label: 'Party confetti' },
+  { id: 'candy', label: 'Candy stripes' },
 ]
+// világos hátterek: sötét szöveg, látható idősáv és bezáró gomb
+const LIGHT = new Set(['water', 'beach', 'forest', 'city', 'season', 'notebook', 'grid', 'bujo', 'mountain', 'confetti', 'candy'])
 const NOTE = ['#FFE27A', '#FFC2D1', '#BDE8C8', '#BFDDFF', '#FFD3A8', '#DCCBFF']
 const toMin = (t) => { const [h, m] = String(t || '').split(':').map(Number); return h * 60 + m }
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`
@@ -73,7 +85,7 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
   const canPlay = (it) => Boolean((it.game && it.game.tool !== 'quiz') || readyGame({ id: it.mb }))
   const period = time ? periodOfTime(time) : -1
   return (
-    <FullScreen color="#2A2350" onClose={onClose} className={`cr-vb is-${bg} is-${season(day)}`}>
+    <FullScreen color="#2A2350" onClose={onClose} className={`cr-vb is-${bg} is-${season(day)}${LIGHT.has(bg) ? ' is-light' : ''}`}>
       <div className="cr-vb__deco" aria-hidden />
       <header className="cr-vb__head">
         <div>

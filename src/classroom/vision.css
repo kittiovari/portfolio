@@ -74,3 +74,25 @@
 .cr-vb__dyk b { font-family: var(--font-heading); font-size: 1.15rem; }
 .cr-vb__dyk p { margin: 0.3rem 0 0; font-weight: 600; line-height: 1.4; }
 @media (max-width: 700px) { .cr-vb__dyk { position: static; width: auto; transform: none; } }
+
+/* további hátterek */
+.cr-vb.is-notebook { color: #241422; background: linear-gradient(90deg, transparent 70px, #F4A6B5 70px 72px, transparent 72px), repeating-linear-gradient(180deg, #FFFDF6 0 31px, #BFD9F2 31px 32px); }
+.cr-vb.is-grid { color: #241422; background: linear-gradient(rgba(70,130,200,.18) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(70,130,200,.18) 1px, transparent 1px) 0 0 / 24px 24px, #FAFCFF; }
+.cr-vb.is-bujo { color: #241422; background: radial-gradient(circle, #C9BFB3 1.3px, transparent 1.6px) 0 0 / 22px 22px, #FBF6EE; }
+.cr-vb.is-wood { color: #fff; text-shadow: 0 2px 6px rgba(40,20,5,.45); background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 180px), repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 9px), linear-gradient(180deg, #A8703F, #8A5A32); }
+.cr-vb.is-sunset { color: #241422; background: radial-gradient(circle at 50% 105%, #FFE27A 0 90px, transparent 91px), linear-gradient(180deg, #5B3A8C 0, #C4568E 40%, #FF9F7A 70%, #FFD3A8 100%); }
+.cr-vb.is-sunset .cr-vb__head, .cr-vb.is-sunset .cr-vb__time > span { color: #fff; }
+.cr-vb.is-ocean { color: #fff; background: radial-gradient(circle at 12% 80%, rgba(255,255,255,.35) 0 6px, transparent 7px), radial-gradient(circle at 16% 70%, rgba(255,255,255,.3) 0 4px, transparent 5px), radial-gradient(circle at 88% 60%, rgba(255,255,255,.3) 0 5px, transparent 6px), radial-gradient(ellipse 50% 14% at 50% 100%, #E9D19A 0 70%, transparent 71%), linear-gradient(180deg, #3FB6D9, #1E6FA8 70%, #15507E); }
+.cr-vb.is-aurora { color: #fff; background: radial-gradient(ellipse 60% 30% at 30% 20%, rgba(94,230,170,.55), transparent 70%), radial-gradient(ellipse 50% 25% at 70% 30%, rgba(160,110,255,.45), transparent 70%), radial-gradient(circle at 80% 15%, #fff 0 1px, transparent 2px) 0 0 / 110px 110px, linear-gradient(180deg, #0E1B3D, #1B2C55 70%, #24365F); }
+.cr-vb.is-mountain { color: #241422; background: linear-gradient(150deg, transparent 62%, #8FB9A8 62.2%) bottom left / 55% 45% no-repeat, linear-gradient(210deg, transparent 62%, #6E9C8A 62.2%) bottom right / 60% 50% no-repeat, linear-gradient(160deg, transparent 55%, #B7D3C6 55.2%) bottom left / 100% 60% no-repeat, linear-gradient(180deg, #CFE7FF, #F4FAFF); }
+.cr-vb.is-confetti { color: #241422; background: radial-gradient(circle at 20% 30%, #FF8FAB 0 5px, transparent 6px) 0 0 / 120px 110px, radial-gradient(circle at 70% 60%, #7EC8F2 0 4px, transparent 5px) 0 0 / 90px 100px, radial-gradient(circle at 40% 80%, #FFD25A 0 5px, transparent 6px) 0 0 / 140px 130px, radial-gradient(circle at 85% 20%, #8EDC9F 0 4px, transparent 5px) 0 0 / 100px 80px, #FFFBF4; }
+.cr-vb.is-candy { color: #241422; background: repeating-linear-gradient(135deg, #FFE3EC 0 40px, #FFF6F9 40px 80px); }
+.cr-vb__sw.is-notebook { background: repeating-linear-gradient(180deg, #FFFDF6 0 5px, #BFD9F2 5px 6px); } .cr-vb__sw.is-grid { background: linear-gradient(rgba(70,130,200,.35) 1px, transparent 1px) 0 0 / 6px 6px, linear-gradient(90deg, rgba(70,130,200,.35) 1px, transparent 1px) 0 0 / 6px 6px, #fff; }
+.cr-vb__sw.is-bujo { background: radial-gradient(circle, #B5A99B 1px, transparent 1.3px) 0 0 / 6px 6px, #FBF6EE; } .cr-vb__sw.is-wood { background: #9A6538; }
+.cr-vb__sw.is-sunset { background: linear-gradient(180deg, #5B3A8C, #FF9F7A); } .cr-vb__sw.is-ocean { background: linear-gradient(180deg, #3FB6D9, #15507E); }
+.cr-vb__sw.is-aurora { background: linear-gradient(160deg, #5EE6AA, #1B2C55 60%); } .cr-vb__sw.is-mountain { background: linear-gradient(180deg, #CFE7FF 50%, #6E9C8A 50%); }
+.cr-vb__sw.is-confetti { background: radial-gradient(circle at 30% 30%, #FF8FAB 0 3px, transparent 4px), radial-gradient(circle at 70% 65%, #7EC8F2 0 3px, transparent 4px), #FFFBF4; } .cr-vb__sw.is-candy { background: repeating-linear-gradient(135deg, #FFB3C9 0 5px, #fff 5px 10px); }
+.cr-vb.is-aurora .cr-vb__note:not(:last-child)::after, .cr-vb.is-ocean .cr-vb__note:not(:last-child)::after, .cr-vb.is-wood .cr-vb__note:not(:last-child)::after { border-color: rgba(255,255,255,.6); }
+.cr-vb.is-wood .cr-vb__note, .cr-vb.is-wood .cr-vb__time em, .cr-vb.is-wood .cr-vb__clock { text-shadow: none; }
+.cr-vb.is-light .cr-vb__bar { background: rgba(42, 35, 80, 0.13); }
+.cr-vb.is-light .cr-full__close { background: #fff; color: #241422; box-shadow: 0 6px 14px -8px rgba(0,0,0,.5); }
