@@ -74,7 +74,7 @@ function useSideOk() {
   return on
 }
 export function Sheet({ title, color, icon, onClose, onBack, wide, side = false, children, className = '' }) {
-  useEscape(onClose)
+  useEscape(onBack || onClose) // a „vissza” (Esc / böngésző) előbb az előző lépésre visz, ha van
   const sideOk = useSideOk()
   const asSide = side && sideOk
   useBodyLock(!asSide)

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { createPortal } from 'react-dom'
 import { getPlan, newItem, lessonLabel, lessonTimeline, nextLessonKey, ROLE_LABELS, withSkeleton } from './model.js'
 import { LessonPicker } from './plan.jsx'
+import { useBackClose } from '../backstack.js'
 import './gamesave.css'
 
 // Játékok mentése az óratervbe: a játék beállításai és aktuális tartalma (szavak, mondatok, hol tartunk) egy lépéshez kerül
@@ -15,6 +16,8 @@ export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, 
   if (!value.current) value.current = makeUndo({ bag, saved })
   const undo = useUndoKeys(value.current)
   useAutoFix({ on: fix && !saved && doc && update && lessonKey && itemId, bag, update, lessonKey, itemId, tool, mode, label })
+  // böngésző / telefon „vissza”: a játékból a skill játéklistájára lép (ahonnan jöttünk), nem zárja be az egészet
+  useBackClose(() => onBack?.(), Boolean(onBack))
   return (
     <Ctx.Provider value={value.current}>
       {children}
