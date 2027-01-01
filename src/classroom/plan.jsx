@@ -8,6 +8,7 @@ import { Reorder, useDragControls } from 'framer-motion'
 import { Sheet, Icon } from './ui.jsx'
 import { lockBody, unlockBody } from '../lib/bodylock.js'
 import { Art, fileArt, stepArt } from './art.jsx'
+import { TeacherFiles } from './dossier.jsx'
 import { KretaSheet } from './kreta.jsx'
 import { YearPanel, FilesPanel, AccessPanel, DeleteClassPanel } from './upkeep.jsx'
 import { ExtraTaskSetup, taskIdOf } from './extratask.jsx'
@@ -808,7 +809,7 @@ function OrgPicker({ item, onChange }) {
 
 // ── Osztálybeállítások: heti órarend (csengetési rend alapján), rövidített napok, tanév rendje ──
 const SETTINGS_TABS = [
-  { id: 'calendar', label: 'Calendar' }, { id: 'syllabus', label: 'Syllabus' }, { id: 'units', label: 'Units & tests' }, { id: 'access', label: 'Access & data' },
+  { id: 'calendar', label: 'Calendar' }, { id: 'syllabus', label: 'Syllabus' }, { id: 'units', label: 'Units & tests' }, { id: 'access', label: 'Access & data' }, { id: 'files', label: 'Teacher files' },
 ]
 export function ClassSettings({ doc, update, onClose, className = '', cls, onReload, meta, onClassesChanged, initialTab = 'calendar' }) {
   const [tab, setTab] = useState(initialTab)
@@ -828,6 +829,7 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         {SETTINGS_TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'is-active' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}
       </div>
       {tab === 'syllabus' && <SyllabusPlanner doc={doc} update={update} cls={cls} />}
+      {tab === 'files' && <TeacherFiles />}
       {tab === 'calendar' && (<>
       <h3 className="cr-settings__h">Weekly timetable <small className="cr-muted">· {count} lesson{count === 1 ? '' : 's'} a week</small></h3>
       <TimetableGrid schedule={sched} onToggle={(day, p) => update((d) => toggleSlot(d, day, p))} others={others} ownLabel={className} />

@@ -2108,3 +2108,6 @@ svg.cr-art.is-down { transform: rotate(180deg) scaleX(-1); }
 .cr-tx__say svg.cr-art { width: 1.6em; height: 1.6em; vertical-align: middle; }
 .act-eyes svg.cr-art { width: 5rem; height: 5rem; }
 .cr-sc__p i svg.cr-art { width: 1.1rem; height: 1.1rem; }
+/* nagy betűméret / keskeny telefon: a lecke-választó dátuma nem tolja ki az oldalt */
+.cr-lpick { min-width: 0; }
+.cr-lpick .cr-lpick__btn .cr-lpick__d { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

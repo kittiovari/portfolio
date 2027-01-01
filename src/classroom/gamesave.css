@@ -45,3 +45,13 @@
   body:has(.cr-dictbtn) .cr-gsave { right: 100px; }
   .cr-gsave:has(.cr-gsave__undo) .cr-gsave__save .cr-gsave__btn { padding: 0.45rem 0.6rem; }
 }
+/* telefonon (nagyított betűvel is): a felső gombok ikonok, nem csúsznak a szótár és az X alá; a próbaüzem-címke kis csík alattuk */
+@media (max-width: 600px) {
+  body:has(.cr-dictbtn) .cr-gsave { right: 100px; }
+  .cr-gsave .cr-gsave__lbl { display: none; }
+  .cr-gsave .cr-gsave__undo, .cr-gsave .cr-gsave__save .cr-gsave__btn { padding: 0.45rem 0.6rem; }
+  .cr-gsave__practice { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + 46px); left: 50%; transform: translateX(-50%); font-size: 0.72rem; padding: 0.2rem 0.75rem; white-space: nowrap; pointer-events: none; }
+}
+@media (max-width: 600px) {
+  body:has(.cr-gsave__practice) .cr-full.cr-full:not(.cr-slides):not(.cr-aloud):not(.cr-skg):not(.cr-stepsrun) { padding-top: 5.2rem; }
+}

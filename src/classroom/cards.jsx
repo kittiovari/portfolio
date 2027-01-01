@@ -35,6 +35,8 @@ function useCards() {
 // known: amit (utoljára) tudtál · tricky: amit balra húztál – két külön alkalommal elsőre kell tudni, hogy kikerüljön
 const KEY = 'cr-cards-known'
 const TKEY = 'cr-cards-tricky'
+const SKEY = 'cr-cards-scope'
+const KKEY = 'cr-cards-kinds'
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') } catch { return {} } }
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* */ } }
 const shuffle = (a) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]] } return x }
@@ -44,8 +46,11 @@ const TRICKY_PASSES = 2
 // ── Indító kártya a Prep lap tetején ──
 export function PracticeCards({ codes = [], unit = null }) {
   const all = useCards()
-  const [scope, setScope] = useState('lesson')
-  const [kinds, setKinds] = useState(['teach', 'words', 'grammar'])
+  // a választás (lecke és/vagy tetszőleges unitok, kártyatípusok) tartósan megmarad, amíg át nem állítod
+  const [sel, setSelS] = useState(() => { const v = load(SKEY); return { lesson: v.lesson ?? true, units: Array.isArray(v.units) ? v.units : [] } })
+  const setSel = (f) => setSelS((o) => { const n = typeof f === 'function' ? f(o) : f; save(SKEY, n); return n })
+  const [kinds, setKindsS] = useState(() => { try { const v = JSON.parse(localStorage.getItem(KKEY) || 'null'); return Array.isArray(v) ? v : ['teach', 'words', 'grammar'] } catch { return ['teach', 'words', 'grammar'] } })
+  const setKinds = (f) => setKindsS((o) => { const n = typeof f === 'function' ? f(o) : f; try { localStorage.setItem(KKEY, JSON.stringify(n)) } catch { /* */ } return n })
   const [batch, setBatch] = useState(20)
   const [run, setRun] = useState(null)
   const [known, setKnownS] = useState(() => load(KEY))
@@ -54,12 +59,9 @@ export function PracticeCards({ codes = [], unit = null }) {
   const setTricky = (t) => { setTrickyS(t); save(TKEY, t) }
   const pool = useMemo(() => {
     if (!all) return []
-    return all.filter((c) => {
-      if (scope === 'lesson') return codes.includes(c.l)
-      if (scope === 'unit') return c.unit === unit
-      return c.unit != null && c.unit >= 1 && (unit == null || c.unit <= unit)
-    })
-  }, [all, scope, codes, unit])
+    return all.filter((c) => (sel.lesson && codes.includes(c.l)) || (c.unit != null && sel.units.includes(c.unit)))
+  }, [all, sel, codes])
+  const unitNs = useMemo(() => [...new Set((all || []).map((c) => c.unit).filter((n) => n >= 1))].sort((a, b) => a - b), [all])
   const seen = (c) => known[c.id] || tricky[c.id]
   const counts = useMemo(() => Object.fromEntries(KINDS.map((k) => {
     const xs = pool.filter((c) => c.kind === k.id)
@@ -74,6 +76,7 @@ export function PracticeCards({ codes = [], unit = null }) {
   const startNext = () => setRun({ cards: shuffle(take(todo.length ? todo : chosen)), mode: 'learn' })
   const startTricky = () => setRun({ cards: shuffle(trickyAll), mode: 'tricky' })
   const lessonLabel = codes.length ? codes.join(', ') : 'this lesson'
+  const pickLabel = [sel.lesson && codes.length ? `Lesson ${lessonLabel}` : '', sel.units.length ? `Unit${sel.units.length > 1 ? 's' : ''} ${sel.units.join(' + ')}` : ''].filter(Boolean).join(' + ') || 'Pick the lesson or one or more units'
   const doneN = chosen.length - todo.length
   const nextN = take(todo.length ? todo : chosen).length
   const trickyKinds = KINDS.map((k) => [k, trickyAll.filter((c) => c.kind === k.id).length]).filter(([, n]) => n)
@@ -90,11 +93,18 @@ export function PracticeCards({ codes = [], unit = null }) {
           <p>Go through every card · swipe right if you know it, left and it goes to Tricky cards</p>
         </div>
       </div>
-      <div className="cr-pc__scope" role="radiogroup" aria-label="Which cards">
-        {[['lesson', lessonLabel], ['unit', unit != null ? `Unit ${unit}` : 'This unit'], ['mix', unit ? `Mix · Units 1–${unit}` : 'Mix · all units']].map(([id, label]) => (
-          <button key={id} type="button" role="radio" aria-checked={scope === id} className={scope === id ? 'is-on' : ''} onClick={() => setScope(id)}>{label}</button>
-        ))}
+      <div className="cr-pc__scope" role="group" aria-label="Which cards – combine the lesson and any units">
+        {codes.length > 0 && <button type="button" aria-pressed={sel.lesson} className={`is-lesson${sel.lesson ? ' is-on' : ''}`} onClick={() => setSel((o) => ({ ...o, lesson: !o.lesson }))}>{lessonLabel}</button>}
+        <span className="cr-pc__units">
+          {unitNs.map((n) => (
+            <button key={n} type="button" aria-pressed={sel.units.includes(n)} aria-label={`Unit ${n}`} title={unit != null && n > unit ? `Unit ${n} · not taught yet` : `Unit ${n}`}
+              className={`${sel.units.includes(n) ? 'is-on' : ''}${unit != null && n > unit ? ' is-later' : ''}`}
+              onClick={() => setSel((o) => ({ ...o, units: o.units.includes(n) ? o.units.filter((x) => x !== n) : [...o.units, n].sort((a, b) => a - b) }))}>{n}</button>
+          ))}
+        </span>
+        {unit != null && <button type="button" className="cr-pc__sofar" onClick={() => setSel({ lesson: false, units: unitNs.filter((n) => n <= unit) })}>All so far</button>}
       </div>
+      <p className="cr-pc__sel">{pickLabel}</p>
       <div className="cr-pc__kinds">
         {KINDS.filter((k) => counts[k.id].n > 0).map((k) => {
           const ct = counts[k.id]

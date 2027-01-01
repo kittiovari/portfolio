@@ -60,15 +60,37 @@ export function usePhone() {
 
 // Panel – asztalon középre nyílik, telefonon alulról (a széles lapok teljes képernyőn).
 // Fejléc: egy sor (kis ikon-csempe + cím), hogy a tartalomnak maradjon hely.
-export function Sheet({ title, color, icon, onClose, onBack, wide, children, className = '' }) {
-  useEscape(onClose)
-  useBodyLock()
+// side: széles kijelzőn (≥1100 px) jobb oldali sáv – a lap mögötte látható és használható marad (pl. Prep az óraterv mellett)
+const SIDE_Q = '(min-width: 1100px)'
+function useSideOk() {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(SIDE_Q).matches)
+  useEffect(() => {
+    const m = window.matchMedia?.(SIDE_Q)
+    if (!m) return undefined
+    const f = () => setOn(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return on
+}
+export function Sheet({ title, color, icon, onClose, onBack, wide, side = false, children, className = '' }) {
+  useEscape(onBack || onClose) // a „vissza” (Esc / böngésző) előbb az előző lépésre visz, ha van
+  const sideOk = useSideOk()
+  const asSide = side && sideOk
+  useBodyLock(!asSide)
+  useEffect(() => {
+    if (!asSide) return undefined
+    document.body.classList.add('has-side-sheet')
+    return () => document.body.classList.remove('has-side-sheet')
+  }, [asSide])
   const ref = useRef(null)
   const phone = usePhone()
   const drag = useDragControls()
   useEffect(() => { ref.current?.focus() }, [])
   const grab = (e) => { if (phone && !e.target.closest('button, a, input, select, textarea')) drag.start(e) }
-  const motionProps = phone
+  const motionProps = asSide
+    ? { initial: { x: '100%' }, animate: { x: 0 }, exit: { x: '100%' }, transition: { duration: 0.32, ease } }
+    : phone
     ? {
         initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' }, transition: { duration: 0.32, ease },
         drag: 'y', dragListener: false, dragControls: drag, dragConstraints: { top: 0, bottom: 0 }, dragElastic: { top: 0, bottom: 0.7 },
@@ -77,8 +99,8 @@ export function Sheet({ title, color, icon, onClose, onBack, wide, children, cla
     : { initial: { opacity: 0, y: 18, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 10, scale: 0.98 }, transition: { duration: 0.3, ease } }
   return createPortal(
     <motion.div
-      className="cr-overlay"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.() }}
+      className={`cr-overlay${asSide ? ' is-side' : ''}`}
+      onMouseDown={(e) => { if (!asSide && e.target === e.currentTarget) onClose?.() }}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
     >
@@ -86,9 +108,9 @@ export function Sheet({ title, color, icon, onClose, onBack, wide, children, cla
         ref={ref}
         tabIndex={-1}
         role="dialog"
-        aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
-        className={`cr-sheet ${wide ? 'cr-sheet--wide' : ''} ${className}`}
+        aria-modal={asSide ? 'false' : 'true'}
+        className={`cr-sheet ${asSide ? 'cr-sheet--side' : wide ? 'cr-sheet--wide' : ''} ${className}`}
         {...motionProps}
       >
         <span className="cr-sheet__grip" aria-hidden="true" onPointerDown={grab} />

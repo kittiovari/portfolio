@@ -118,7 +118,9 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
       </FullScreen>
     )
   }
-  return <Board data={data || { n: unit[0], units: unit, title: '' }} game={game} setGame={setGame} byId={byId} here={(id) => !isAbsent(doc, id, day)} students={doc.students} onWin={onWin} onClose={onClose} />
+  // régebben mentett játéknál is az egységes csapatnevek látszanak (nem „Team Red”)
+  const named = { ...game, teams: game.teams.map((t, i) => ({ ...t, name: ts.name(t.id ?? i) })) }
+  return <Board data={data || { n: unit[0], units: unit, title: '' }} game={named} setGame={setGame} byId={byId} here={(id) => !isAbsent(doc, id, day)} students={doc.students} onWin={onWin} onClose={onClose} />
 }
 
 function Board({ data, game, setGame, byId, here, students, onWin, onClose }) {
@@ -153,7 +155,7 @@ function Board({ data, game, setGame, byId, here, students, onWin, onClose }) {
             <button className="cr-tg__end-btn" onClick={() => setGame({ ...game, ended: true })}>End game</button>
           </div>
         </header>
-        <div className="cr-tg__grid" style={{ gridTemplateColumns: `repeat(${cats.length}, 1fr)` }}>
+        <div className="cr-tg__grid" style={{ gridTemplateColumns: `repeat(${cats.length}, minmax(0, 1fr))`, '--cols': cats.length }}>
           {cats.map((c) => <div key={c} className="cr-tg__cat">{c}</div>)}
           {pts.map((p) => cats.map((c) => {
             const x = find(c, p)

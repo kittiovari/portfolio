@@ -27,8 +27,14 @@ function settle() {
   }
 }
 
+// ha közben új panel nyílt, és a „vissza” épp az ő őrbejegyzését vitte el, tegyünk vissza egyet –
+// különben a következő „vissza” váratlanul elhagyná az oldalt
+function reconcile() {
+  if (live().length && !window.history.state?.crBack) { guarded = false; guard() }
+}
+
 function onPop() {
-  if (skip) { skip -= 1; return }
+  if (skip) { skip -= 1; setTimeout(reconcile, 0); return }
   if (!guarded) return
   guarded = false
   const l = live()
@@ -38,6 +44,8 @@ function onPop() {
   top.close()
   // ha alatta még van nyitott panel, a következő „vissza” azt zárja
   setTimeout(settle, 0)
+  // ha a panel nem zárult be (pl. csak egy lépést lépett vissza, vagy a bezárást lemondták), maradjon „élő”
+  setTimeout(() => { if (stack.includes(top) && top.closing) { top.closing = false; settle() } }, 900)
 }
 
 export function useBackClose(onClose, active = true) {

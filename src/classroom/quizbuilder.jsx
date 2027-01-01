@@ -64,7 +64,7 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
   if (quiz) return <ProjectView doc={doc} update={update} lessonKey={lessonKey} quiz={quiz} mins={mins} onSwap={swap} snap={snap} hu={hu} setHu={setHu} onPrint={() => setPrinting(true)} onNew={go} onClose={() => setQuiz(null)} />
 
   return (
-    <Sheet title="Quiz builder" color="#3B4A7A" icon={<span className="cr-herotile"><Art name="quiz" className="cr-art" /></span>} wide onClose={onClose} className="cr-qb">
+    <Sheet title="Quiz builder" color="#3B4A7A" icon={<span className="cr-herotile"><Art name="quiz" className="cr-art" /></span>} wide side onClose={onClose} className="cr-qb">
       {!units && <p className="cr-muted">Loading the book data…</p>}
       {units && (
         <div className="cr-qb__flow">
@@ -143,12 +143,12 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
 }
 
 // a tartalom mindig görgetés nélkül férjen ki: a --fit szorzót addig csökkentjük, amíg el nem fér
-function useFit(ref, deps, min = 0.4, wide = true) {
+function useFit(ref, deps, min = 0.4, wide = true, max = 1) {
   useLayoutEffect(() => {
     const fit = () => {
       const els = ref.current ? (ref.current.matches('[data-fit]') ? [ref.current] : [...ref.current.querySelectorAll('[data-fit]')]) : []
       for (const el of els) {
-        let k = 1
+        let k = max
         el.style.setProperty('--fit', k)
         while (k > min && (el.scrollHeight > el.clientHeight + 1 || (wide && el.scrollWidth > el.clientWidth + 1))) { k = Math.round((k - 0.03) * 100) / 100; el.style.setProperty('--fit', k) }
       }
@@ -161,7 +161,11 @@ function useFit(ref, deps, min = 0.4, wide = true) {
   }, deps)
 }
 
-// kivetítés: nagy betűs, számozott feladatlap; A/B két oszlopban; visszaszámláló; megoldások; „Wings used”
+// kivetítés: nagy betűs, számozott feladatlap; A/B két oszlopban; visszaszámláló; megoldások; „Wings used”.
+// Ha sok a kérdés, oldalakra bontjuk: a betű nem mehet MIN_FIT alá; feladatonként bontunk, egy feladatot csak akkor
+// vágunk ketté, ha önmagában sem fér el. A és B minden oldalon ugyanazt a feladatot mutatja egymás mellett.
+const MIN_FIT = 0.8
+const minFit = () => (window.innerWidth < 700 ? 0.6 : MIN_FIT) // telefonon a szélesség a szűk keresztmetszet, ott kisebb is lehet
 function ProjectView({ doc, update, lessonKey, quiz, mins, onPrint, onNew, onClose, onSwap, snap, hu, setHu }) {
   const [key, setKey] = useState(false)
   const [wings, setWings] = useState(false)
@@ -169,51 +173,160 @@ function ProjectView({ doc, update, lessonKey, quiz, mins, onPrint, onNew, onClo
   const [none, setNone] = useState(false)
   const cols = quiz.B ? ['A', 'B'] : ['A']
   const box = useRef(null)
-  useFit(box, [quiz, key, hu])
+  const meas = useRef(null)
+  const bar = useRef(null)
+  const [barh, setBarh] = useState(0) // az alsó gombsor valódi magassága (telefonon két sorba törhet)
+  useLayoutEffect(() => {
+    const m = () => setBarh(bar.current ? Math.ceil(window.innerHeight - bar.current.getBoundingClientRect().top) : 0)
+    m()
+    window.addEventListener('resize', m)
+    return () => window.removeEventListener('resize', m)
+  }, [])
+  const types = TYPES.filter((t) => quiz.A?.[t.id]?.length).map((t) => t.id)
+  const whole = useMemo(() => [types.map((t) => ({ t, from: 0, to: quiz.A[t].length }))], [quiz]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [pages, setPages] = useState(whole)
+  const [pg, setPg] = useState(0)
+  const page = pages[Math.min(pg, pages.length - 1)] || pages[0]
+  // oldalak kiszámítása egy láthatatlan, MIN_FIT méretű példányon mért magasságokból
+  useLayoutEffect(() => {
+    const plan = () => {
+      const m = meas.current
+      if (!m) return
+      const col = m.querySelector('.cr-qpj__col')
+      const first = col?.querySelector('.cr-qpj__task')
+      if (!first) return
+      const em = parseFloat(getComputedStyle(m).fontSize)
+      const top = first.getBoundingClientRect().top - m.getBoundingClientRect().top
+      const avail = (box.current?.clientHeight || window.innerHeight) - top - parseFloat(getComputedStyle(m).paddingBottom) - 1.6 * em - 4 // a „More on the next page” sornak is hely
+      const gap = 1.1 * em
+      const half = !quiz.B // egy változatnál két hasábban állnak a tételek
+      const info = types.map((t) => {
+        const secs = [...m.querySelectorAll(`.cr-qpj__task[data-t="${t}"]`)]
+        const rows = [], head = []
+        for (const sec of secs) {
+          const lis = [...sec.querySelectorAll('li')]
+          const ol = sec.querySelector('ol')
+          const olTop = ol.getBoundingClientRect().top, olBot = ol.getBoundingClientRect().bottom
+          head.push(sec.getBoundingClientRect().height - (olBot - olTop))
+          lis.forEach((li, i) => {
+            const next = lis[i + 1]
+            const h = half ? li.getBoundingClientRect().height + 0.3 * em * 1.7 : (next ? next.getBoundingClientRect().top : olBot) - li.getBoundingClientRect().top
+            rows[i] = Math.max(rows[i] || 0, h)
+          })
+        }
+        return { t, head: Math.max(...head), rows: half ? rows.map((h) => h / 2) : rows, whole: Math.max(...secs.map((x) => x.getBoundingClientRect().height)) }
+      })
+      // egységek: egész feladatok (h = mért magasság) vagy egy túl hosszú feladat darabjai (mindegyik külön oldalra)
+      const units = []
+      for (const { t, head, rows, whole } of info) {
+        if (whole <= avail * 1.15) { units.push({ part: { t, from: 0, to: rows.length }, h: whole }); continue }
+        const body = rows.reduce((x, y) => x + y, 0)
+        const n = Math.min(rows.length, Math.max(2, Math.ceil(body / Math.max(1, (avail - head) * 1.15))))
+        for (let c = 0; c < n; c++) units.push({ part: { t, from: Math.round((c * rows.length) / n), to: Math.round(((c + 1) * rows.length) / n) }, h: avail, solo: true })
+      }
+      // egész feladatok sorozatát a lehető legkevesebb oldalra, a lehető legegyenletesebben osztjuk el
+      const height = (seg) => seg.reduce((x, u) => x + u.h, 0) + gap * (seg.length - 1)
+      const best = (seg) => {
+        if (!seg.length) return []
+        let k = 1
+        for (let used = 0, c = 0, i = 0; i < seg.length; i++) { const add = (c ? gap : 0) + seg[i].h; if (c && used + add > avail) { k++; used = seg[i].h; c = 1 } else { used += add; c++ } }
+        let top = null
+        const walk = (i, left, acc) => {
+          if (left === 1) { const all = [...acc, seg.slice(i)]; const m = Math.max(...all.map(height)); if (!top || m < top.m) top = { m, all }; return }
+          for (let j = i + 1; j <= seg.length - left + 1; j++) walk(j, left - 1, [...acc, seg.slice(i, j)])
+        }
+        walk(0, Math.min(k, seg.length), [])
+        return top.all
+      }
+      const out = []
+      let run = []
+      for (const u of units) {
+        if (u.solo) { out.push(...best(run).map((g) => g.map((x) => x.part))); run = []; out.push([u.part]) } else run.push(u)
+      }
+      out.push(...best(run).map((g) => g.map((x) => x.part)))
+      const sig = JSON.stringify(out)
+      setPages((old) => (JSON.stringify(old) === sig ? old : out))
+    }
+    plan()
+    document.fonts?.ready?.then(plan)
+    window.addEventListener('resize', plan)
+    return () => window.removeEventListener('resize', plan)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quiz, key, hu, barh, peer])
+  useEffect(() => { if (pg > pages.length - 1) setPg(pages.length - 1) }, [pages, pg])
+  useFit(box, [quiz, key, hu, pages, pg, barh, peer], 0.4, true, 1.5) // ha van hely, nagyobb is lehet a betű
+  const go = (d) => setPg((x) => Math.max(0, Math.min(pages.length - 1, x + d)))
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.target.closest?.('input, textarea, [contenteditable]')) return
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(1) }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+  const starts = {}
+  let no = 0
+  for (const t of types) { starts[t] = no; no += quiz.A[t].length }
   const swap = (v, t, i) => { if (onSwap(v, t, i) === false) { setNone(true); setTimeout(() => setNone(false), 1800) } }
+  const many = pages.length > 1
   return (
     <FullScreen color="#2B2F4A" onClose={onClose} className="cr-qpj">
-      <div ref={box} data-fit className={`cr-qpj__wrap${quiz.B ? ' is-ab' : ''}`}>
+      <div ref={box} data-fit className={`cr-qpj__wrap${quiz.B ? ' is-ab' : ''}`} style={barh ? { '--barh': `${barh}px` } : undefined}>
         <div className="cr-qpj__top">
           <b>{quiz.name}</b>
+          {many && (
+            <div className="cr-qpj__pager">
+              <button type="button" data-swipe-prev onClick={() => go(-1)} disabled={pg === 0} aria-label="Previous page">‹</button>
+              <span>Page {pg + 1} / {pages.length}</span>
+              <button type="button" data-swipe-next onClick={() => go(1)} disabled={pg >= pages.length - 1} aria-label="Next page">›</button>
+            </div>
+          )}
           {mins > 0 && <Countdown mins={mins} />}
         </div>
         <div className="cr-qpj__cols">
-          {cols.map((v) => <Sheetlet key={v} items={quiz[v]} label={quiz.B ? `Row ${v === 'A' ? 1 : 2} · ${v}` : null} showKey={key} hu={hu} onSwap={(t, i) => swap(v, t, i)} />)}
+          {cols.map((v) => <Sheetlet key={v} items={quiz[v]} parts={page} starts={starts} label={quiz.B ? `Row ${v === 'A' ? 1 : 2} · ${v}` : null} showKey={key} hu={hu} onSwap={(t, i) => swap(v, t, i)} />)}
+        </div>
+        {many && pg < pages.length - 1 && <p className="cr-qpj__more-pg">More on the next page →</p>}
+      </div>
+      {/* mérőpéldány: a teljes feladatlap a legkisebb megengedett betűmérettel, láthatatlanul */}
+      <div ref={meas} aria-hidden className={`cr-qpj__wrap cr-qpj__measure${quiz.B ? ' is-ab' : ''}`} style={{ '--fit': minFit(), ...(barh ? { '--barh': `${barh}px` } : {}) }}>
+        <div className="cr-qpj__top"><b>{quiz.name}</b><div className="cr-qpj__pager"><button type="button" tabIndex={-1}>‹</button><span>Page 1 / 2</span><button type="button" tabIndex={-1}>›</button></div>{mins > 0 && <span className="cr-qpj__ph" />}</div>
+        <div className="cr-qpj__cols">
+          {cols.map((v) => <Sheetlet key={v} items={quiz[v]} parts={whole[0]} starts={starts} label={quiz.B ? 'Row' : null} showKey={key} hu={hu} onSwap={() => {}} />)}
         </div>
       </div>
-      <div className="cr-qpj__bar">
+      <div ref={bar} className="cr-qpj__bar">
         <button className={`is-key${key ? ' is-on' : ''}`} onClick={() => setKey((k) => !k)}>{key ? 'Hide answers' : 'Show answers'}</button>
-        <button onClick={() => { setKey(false); setPeer(1) }}>Peer marking</button>
+        <button onClick={() => { setKey(true); setPeer(1) }}>Peer marking</button>
         <button onClick={() => setWings(true)}>Wings used</button>
         {TYPES.some((t) => t.id === 'irr' && quiz.A?.irr?.length) && <button className={hu ? 'is-on' : ''} onClick={() => setHu((x) => !x)} title="Show the Hungarian meaning next to the verbs">{hu ? '✓ ' : ''}Hungarian</button>}
-        <button onClick={() => { setKey(false); onNew() }}>↻ New items</button>
+        <button onClick={() => { setKey(false); setPg(0); onNew() }}>↻ New items</button>
         <button className="is-link" onClick={onPrint}>Print</button>
       </div>
       {none && <p className="cr-qpj__none" role="status">No more items of this kind</p>}
-      {peer > 0 && <PeerMark doc={doc} lessonKey={lessonKey} quiz={quiz} step={peer} setStep={(k) => { setPeer(k); setKey(k === 2) }} />}
+      {peer > 0 && <PeerMark doc={doc} lessonKey={lessonKey} quiz={quiz} step={peer} setStep={(k) => { setPeer(k); setKey(k === 1) }} pages={pages.length} pg={pg} go={go} />}
       {wings && <WingsUsed doc={doc} update={update} lessonKey={lessonKey} quiz={quiz} snap={snap} onClose={() => setWings(false)} />}
     </FullScreen>
   )
 }
 
-function Sheetlet({ items, label, showKey, hu, onSwap }) {
-  let no = 0
+function Sheetlet({ items, parts, starts, label, showKey, hu, onSwap }) {
   return (
     <div className="cr-qpj__col">
       {label && <p className="cr-qpj__row">{label}</p>}
-      {TYPES.filter((t) => items?.[t.id]?.length).map((t) => {
-        const start = no + 1
-        no += items[t.id].length
+      {parts.filter((p) => items?.[p.t]?.length).map((p) => {
+        const t = TYPES.find((x) => x.id === p.t)
+        const list = items[p.t].slice(p.from, p.to)
         return (
-          <section key={t.id} className="cr-qpj__task">
-            <h3>{t.title}</h3>
-            {t.id === 'gap' && <p className="cr-qpj__box">{[...items[t.id]].map((x) => x.box).sort().join(' · ')}</p>}
+          <section key={`${p.t}-${p.from}`} className="cr-qpj__task" data-t={p.t}>
+            <h3>{t.title}{p.from > 0 && <small> (continued)</small>}</h3>
+            {p.t === 'gap' && <p className="cr-qpj__box">{[...items[p.t]].map((x) => x.box).sort().join(' · ')}</p>}
             <ol>
-              {items[t.id].map((x, k) => (
-                <li key={k}>
-                  <button type="button" className="cr-qpj__no" onClick={() => onSwap(t.id, k)} title="Swap this item for another one">{start + k}.</button>
-                  <span>{t.id === 'choose' ? <>{x.before} <em>( {x.opts.join(' / ')} )</em> {x.after}</> : t.id === 'irr' ? <>{x.q}{hu && <small> ({x.hu})</small>}</> : x.q}</span>
+              {list.map((x, k) => (
+                <li key={p.from + k}>
+                  <button type="button" className="cr-qpj__no" onClick={() => onSwap(p.t, p.from + k)} title="Swap this item for another one">{starts[p.t] + p.from + k + 1}.</button>
+                  <span>{p.t === 'choose' ? <>{x.before} <em>( {x.opts.join(' / ')} )</em> {x.after}</> : p.t === 'irr' ? <>{x.q}{hu && <small> ({x.hu})</small>}</> : x.q}</span>
                   {showKey && <b className="cr-qpj__a">{x.a}</b>}
                 </li>
               ))}
@@ -268,50 +381,33 @@ function Countdown({ mins }) {
   )
 }
 
-// Padtárs-javítás: 1 csere · 2 javítás (megoldások a lapon) · 3 ponthatárok · 4 jegy · 5 ki szedi össze
-const PEER_STEPS = ['Swap', 'Mark', 'Count', 'Grade', 'Collect']
-function PeerMark({ doc, lessonKey, quiz, step, setStep }) {
+// Padtárs-javítás két lépésben: 1. csere + javítás (a megoldások a lapon, alul egy csík) · 2. pont + jegy a skálán;
+// „Who collects?” – kérésre, ki szedi össze a lapokat
+function PeerMark({ doc, lessonKey, quiz, step, setStep, pages = 1, pg = 0, go }) {
   const max = TYPES.reduce((n, t) => n + (quiz.A?.[t.id]?.length || 0), 0)
   const bands = bandsFor(max)
   const day = String(lessonKey || '').slice(0, 10)
   const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !s.left && !isAbsent(doc, s.id, day || undefined)), [doc, day])
-  const dots = (
-    <ol className="cr-pm__dots" aria-label="Steps">
-      {PEER_STEPS.map((l, k) => <li key={l} className={k + 1 === step ? 'is-on' : k + 1 < step ? 'is-done' : ''}><button type="button" onClick={() => setStep(k + 1)}>{k + 1}. {l}</button></li>)}
-    </ol>
-  )
-  const nav = (
-    <div className="cr-pm__nav">
-      {step > 1 && <button type="button" className="cr-pm__ghost" onClick={() => setStep(step - 1)}>← Back</button>}
-      {step < 5 ? <button type="button" className="cr-pm__go" onClick={() => setStep(step + 1)}>Next · {PEER_STEPS[step]}</button>
-        : <button type="button" className="cr-pm__go" onClick={() => setStep(0)}>Done</button>}
-      <button type="button" className="cr-pm__x" onClick={() => setStep(0)} aria-label="Close peer marking">×</button>
-    </div>
-  )
-  // 2. lépés: a megoldások a lapon látszanak, a panel csak egy sáv alul
-  if (step === 2) {
+  const [who, setWho] = useState(false)
+  if (step === 1) {
     return (
       <div className="cr-pm is-strip" role="region" aria-label="Peer marking">
-        <p><b>Mark your partner’s test</b> ✓ right · ✗ wrong · 1 point each · pencil only!</p>
-        {nav}
+        <p><b>Swap with your partner · mark in pencil</b> ✓ right · ✗ wrong · 1 point each</p>
+        <div className="cr-pm__nav">
+          {pages > 1 && <span className="cr-pm__pages"><button type="button" className="cr-pm__ghost" onClick={() => go(-1)} disabled={pg === 0} aria-label="Previous page">‹</button>{pg + 1} / {pages}<button type="button" className="cr-pm__ghost" onClick={() => go(1)} disabled={pg >= pages - 1} aria-label="Next page">›</button></span>}
+          <button type="button" className="cr-pm__go" onClick={() => setStep(2)}>Next · Score</button>
+          <button type="button" className="cr-pm__x" onClick={() => setStep(0)} aria-label="Close peer marking">×</button>
+        </div>
       </div>
     )
   }
   return (
     <div className="cr-pm" role="dialog" aria-label="Peer marking">
       <div className="cr-pm__box">
-        {dots}
-        {step === 1 && (
+        {who ? <Collector present={present} students={doc.students} /> : (
           <div className="cr-pm__scene">
-            <div className="cr-pm__swap" aria-hidden><span className="is-a">A</span><i>⇄</i><span className="is-b">B</span></div>
-            <h2>Swap tests with your desk partner</h2>
-            <p>Put your pens away – mark in pencil. Don’t change any answers!</p>
-          </div>
-        )}
-        {(step === 3 || step === 4) && (
-          <div className="cr-pm__scene">
-            <h2>{step === 3 ? 'Count the points' : 'Write the grade at the top'}</h2>
-            <p>{step === 3 ? <>Total: <b>{max} points</b> · write the score at the top: <b>__ / {max}</b></> : <>Find the score on the scale · write the grade and sign it: <b>“Marked by …”</b></>}</p>
+            <h2>Score &amp; grade</h2>
+            <p>Write the score and grade at the top: <b>__ / {max}</b> · sign it</p>
             <div className="cr-pm__scale">
               {bands.map((b) => (
                 <div key={b.grade} className="cr-pm__band" style={{ '--c': b.color, color: b.ink || '#fff' }}>
@@ -323,8 +419,12 @@ function PeerMark({ doc, lessonKey, quiz, step, setStep }) {
             <p className="cr-pm__weight">Weight: {QUIZ_WEIGHT}%</p>
           </div>
         )}
-        {step === 5 && <Collector present={present} students={doc.students} />}
-        {nav}
+        <div className="cr-pm__nav">
+          <button type="button" className="cr-pm__ghost" onClick={() => (who ? setWho(false) : setStep(1))}>← Back</button>
+          {!who && present.length > 0 && <button type="button" className="cr-pm__ghost" onClick={() => setWho(true)}>Who collects?</button>}
+          <button type="button" className="cr-pm__go" onClick={() => setStep(0)}>Done</button>
+          <button type="button" className="cr-pm__x" onClick={() => setStep(0)} aria-label="Close peer marking">×</button>
+        </div>
       </div>
     </div>
   )

@@ -118,7 +118,7 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
   const title = `${type ? METHOD_TYPES.find((t) => t.id === type).label + 's' : 'Ideas'}${code ? ` for ${code}` : ''}`
 
   return (
-    <Sheet title={title} color="#E0915A" icon={<span className="cr-herotile"><Art name="brain" className="cr-art" /></span>} onClose={onClose} wide className="cr-mb">
+    <Sheet title={title} color="#E0915A" icon={<span className="cr-herotile"><Art name="brain" className="cr-art" /></span>} onClose={onClose} wide side className="cr-mb">
       <p className="cr-mb__sub">
         {lessonLabel(lessonKey, undefined, doc)}{sec ? ` · ${sec.code} ${sec.skill} – ${sec.title}` : unit ? ` · ${unit.name}` : ''} · best fits first
       </p>
@@ -179,7 +179,7 @@ export function MethodPic({ m }) {
 // ── a módszer egy kártyája (a Prep lapról megnyitva) ──
 export function MethodCard({ m, variant, onClose }) {
   return (
-    <Sheet title={m.n} color="#E0915A" icon={<span className="cr-herotile"><Art name="brain" className="cr-art" /></span>} onClose={onClose} className="cr-mb">
+    <Sheet title={m.n} color="#E0915A" icon={<span className="cr-herotile"><Art name="brain" className="cr-art" /></span>} onClose={onClose} side className="cr-mb">
       {variant && <p className="cr-mb__sub">In this lesson: <b>{variant}</b></p>}
       <div className="cr-mb__card is-single">
         <MethodPic m={m} />

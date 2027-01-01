@@ -112,3 +112,15 @@
 .cr-pc__tricky b { display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
 .cr-pc__tcount { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 0.4rem; border-radius: 999px; background: #241422; color: #fff; font-style: normal; font-size: 0.8rem; box-sizing: border-box; }
 .cr-pc__tricky .cr-pc__start { flex: none; }
+/* lecke + tetszőleges unitok kombinálva */
+.cr-pc__scope { align-items: center; }
+.cr-pc__units { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.2rem; border-radius: 999px; background: rgba(255, 255, 255, 0.55); }
+.cr-pc__scope .cr-pc__units button { width: 2.1rem; height: 2.1rem; padding: 0; display: grid; place-items: center; font-weight: 800; transition: background 0.2s, color 0.2s, transform 0.2s; }
+.cr-pc__scope .cr-pc__units button.is-on { transform: scale(1.06); }
+.cr-pc__scope .cr-pc__units button.is-later:not(.is-on) { opacity: 0.45; }
+.cr-pc__scope .cr-pc__sofar { background: none; color: #5B4F86; text-decoration: underline; text-underline-offset: 3px; padding: 0.45rem 0.5rem; }
+.cr-pc__sel { margin: -0.2rem 0 0.7rem; font-size: 0.8rem; font-weight: 700; color: #6E6290; }
+@media (max-width: 520px) {
+  .cr-pc__units { order: 3; flex: 1 1 100%; flex-wrap: nowrap; justify-content: space-between; }
+  .cr-pc__scope .cr-pc__units button { width: 1.95rem; height: 1.95rem; }
+}

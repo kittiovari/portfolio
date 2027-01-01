@@ -67,7 +67,7 @@ export function BankList({ doc, update, lessonKey, onAdded, empty = null }) {
 // Önálló ablak az idővonalról
 export function BankSheet({ doc, update, lessonKey, onClose }) {
   return (
-    <Sheet title="Task bank" color="#8FB6A0" icon={<BankIcon />} onClose={onClose} wide className="cr-sheet--darktext cr-bank-sheet">
+    <Sheet title="Task bank" color="#8FB6A0" icon={<BankIcon />} onClose={onClose} wide side className="cr-sheet--darktext cr-bank-sheet">
       <p className="cr-hint">Tasks that did not fit into a lesson wait here. Add one to {lessonKey ? <b>{lessonLabel(lessonKey, { weekday: 'long', day: 'numeric', month: 'long' }, doc)}</b> : 'a lesson'} whenever there is time.</p>
       <BankList doc={doc} update={update} lessonKey={lessonKey} onAdded={onClose} />
     </Sheet>

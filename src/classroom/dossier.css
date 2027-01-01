@@ -157,3 +157,20 @@
   .cr-dos__readtxt { flex-basis: calc(100% - 3.4rem); }
   .cr-dos__readgo { flex: 1; }
 }
+
+/* Tanári fájlok a Class settingsben */
+.cr-tf { padding: 1.1rem 1.2rem 1.2rem; border-radius: 24px; background: linear-gradient(160deg, #F3EEFB 0%, #FFF6E3 100%); margin: 0.6rem 0 1rem; }
+.cr-tf__head { display: flex; gap: 0.8rem; align-items: flex-start; }
+.cr-tf__tile { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; background: #fff; box-shadow: 0 8px 16px -12px rgba(36, 20, 34, 0.5); }
+.cr-tf__tile svg.cr-art { width: 36px; height: 36px; }
+.cr-tf h3 { margin: 0 0 0.2rem; font-family: var(--font-heading); font-size: 1.15rem; color: #241422; }
+.cr-tf__head p { margin: 0; color: #6E6290; font-size: 0.88rem; line-height: 1.4; }
+.cr-tf__dots { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cr-tf__dot { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: 999px; background: rgba(255, 255, 255, 0.75); font-size: 0.88rem; color: #6E6290; }
+.cr-tf__dot b { color: #241422; }
+.cr-tf__dot.is-ok { background: #DFF0E6; }
+.cr-tf__dot.is-ok span { color: #1E6B3A; font-weight: 800; }
+.cr-tf__go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+.cr-tf__btn { border: 0; border-radius: 999px; padding: 0.7rem 1.3rem; background: #FFD25A; color: #241422; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 10px 18px -12px rgba(160, 110, 0, 0.7); }
+.cr-tf__btn:disabled { opacity: 0.6; cursor: default; }
+.cr-tf__msg { font-size: 0.88rem; color: #4B3D49; }
