@@ -13,6 +13,13 @@ const Ctx = createContext(null)
 // Kilépés előtti kérdés: ha a játékban már történt valami (van visszavonható lépés), rákérdezünk, mielőtt
 // a folyamatban lévő kör elveszne (bezárás, „vissza” gomb, böngésző vissza). A már kiosztott pontok megmaradnak.
 let leaveGuard = null
+// csak a játékmenet számít (pont, kör, felfedett kártya, tipp…) – a beállítások (téma, szint, csapatszám) módosítása nem
+const PLAY_KEYS = ['ts-score', 'ts-turn', 'ts-q', 'ts-asked', 'score', 'scored', 'round', 'shown', 'found', 'guess', 'gone', 'covered', 'called', 'hit', 'said', 'spoke', 'judged', 'picked', 'pick', 'chose', 'open', 'i', 't', 'take', 'card', 'reads', 'wsFound', 'used', 'usedL', 'bid', 'check', 'clue', 'conv', 'sel', 'keys', 'ring', 'serve', 'who', 'tryWords']
+const played = (c) => {
+  if (!c.first) return false
+  const now = c.bag.current || {}
+  return PLAY_KEYS.some((k) => Object.prototype.hasOwnProperty.call(now, k) && JSON.stringify(now[k]) !== JSON.stringify(c.first[k]))
+}
 export function okToLeave() { return !leaveGuard || leaveGuard() }
 
 export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, tool, mode, label, onBack, backLabel = 'Games', fix = false, practice = false, children }) {
@@ -23,7 +30,7 @@ export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, 
   useAutoFix({ on: fix && !saved && doc && update && lessonKey && itemId, bag, update, lessonKey, itemId, tool, mode, label })
   useEffect(() => {
     const c = value.current
-    const g = () => !c.hist.length || window.confirm('Leave this game? The round in progress will not be kept. (Points already given stay.)')
+    const g = () => !played(c) || window.confirm('Leave this game? The round in progress will not be kept. (Points already given stay.)')
     leaveGuard = g
     return () => { if (leaveGuard === g) leaveGuard = null }
   }, [])
@@ -109,6 +116,7 @@ function makeUndo(base) {
     if (now - lastInput > 1500 || lastInput <= c.snapAt || now < c.mute) return // nem tanári mozdulat, vagy ehhez a mozdulathoz már van lépés
     c.snapAt = now
     const s = copy(c.bag.current)
+    if (!c.first) c.first = s // az első tanári mozdulat előtti állapot
     const top = c.hist[c.hist.length - 1]
     if (top && JSON.stringify(top) === JSON.stringify(s)) return
     c.hist.push(s); if (c.hist.length > MAX_UNDO) c.hist.shift()

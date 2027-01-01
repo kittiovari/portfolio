@@ -209,3 +209,59 @@
   .cr-vb__deco::before, .cr-vb__deco::after, .cr-vb__note.is-now .cr-vb__body, .cr-vb__time em.is-hurry { animation: none !important; }
   .cr-vb__bar i { transition: none; }
 }
+/* automatikus javaslat a polcon: téma címke és „másikat” gomb */
+.cr-vb__theme { display: block; margin: -0.1rem 0 0.35rem; font-style: normal; font-size: 0.78rem; font-weight: 700; color: #7A6A58; }
+.cr-vb__another { align-self: flex-end; margin-top: 0.3rem; border: 0; background: rgba(255, 255, 255, 0.6); color: #5B4A3A; border-radius: 999px; padding: 0.2rem 0.65rem; font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+.cr-vb__another:hover { background: #fff; }
+
+/* ── polc: pasztell, washi tape-pel feltűzött kártyák ── */
+.cr-vb__shelf { gap: 1.4rem; padding-top: 0.6rem; }
+.cr-vb__slot { position: relative; border-radius: 24px; padding: 1rem 1rem 1rem; gap: 0.6rem; overflow: visible; box-shadow: 0 22px 36px -22px rgba(0,0,0,.7); transform: none; }
+.cr-vb__slot.is-idiom { background: #FFF6D6; } .cr-vb__slot.is-phrase { background: #E6F2FF; } .cr-vb__slot.is-fact { background: #F1E9FF; }
+.cr-vb__slot.is-empty { background: rgba(255,255,255,.6); }
+.cr-vb__tape { position: absolute; top: -12px; left: 50%; width: 92px; height: 24px; transform: translateX(-50%) rotate(-3deg); opacity: 0.92; box-shadow: 0 3px 6px -4px rgba(0,0,0,.5); clip-path: polygon(0 10%, 3% 0, 97% 8%, 100% 0, 100% 90%, 97% 100%, 3% 92%, 0 100%); }
+.cr-vb__slot.is-phrase .cr-vb__tape { transform: translateX(-50%) rotate(2.5deg); }
+.cr-vb__slothead { display: flex; align-items: center; gap: 0.6rem; }
+.cr-vb__slothead b { flex: 1; min-width: 0; font-family: var(--font-heading); font-size: 1.02rem; letter-spacing: 0.01em; text-transform: none; opacity: 1; }
+.cr-vb__tile { flex: none; width: 46px; height: 46px; border-radius: 15px; background: #fff; display: grid; place-items: center; box-shadow: 0 8px 16px -10px rgba(36,20,34,.55); transform: rotate(-4deg); }
+.cr-vb__slot.is-phrase .cr-vb__tile { transform: rotate(4deg); }
+.cr-vb__tile .cr-art { width: 34px; height: 34px; }
+.cr-vb__mini { flex: none; width: 34px; height: 34px; border: 0 !important; border-radius: 50% !important; background: rgba(255,255,255,.75) !important; display: grid !important; place-items: center; padding: 0 !important; color: #241422; cursor: pointer; }
+.cr-vb__mini:hover { background: #fff !important; }
+.cr-vb__mini svg { width: 18px; height: 18px; }
+.cr-vb__date2 { flex: none; padding: 0.2rem 0.6rem; border-radius: 999px; background: #fff; font-size: 0.76rem; font-weight: 800; color: #6B4FA0; }
+.cr-vb__idpic { padding: 0 !important; background: #fff !important; border-radius: 18px !important; overflow: hidden; box-shadow: 0 10px 20px -14px rgba(36,20,34,.6); }
+.cr-vb__idpic .cr-idpic { width: 100%; aspect-ratio: 4 / 3; border-radius: 0; }
+.cr-vb__idpic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cr-vb__slot .cr-vb__idcard { background: #fff; border-radius: 18px; padding: 0.75rem 0.9rem; gap: 0.35rem; box-shadow: 0 8px 16px -14px rgba(36,20,34,.5); }
+.cr-vb__idcard strong { font-size: clamp(1.15rem, 1.6vw, 1.45rem); }
+.cr-vb__hint { display: flex; align-items: center; gap: 0.35rem; font-size: 0.84rem; font-weight: 700; color: #8A6A2A; }
+.cr-vb__hint .cr-art { width: 22px; height: 22px; }
+.cr-vb__mean { font-weight: 700; font-size: 1rem; line-height: 1.35; }
+.cr-vb__ex { font-size: 0.88rem; line-height: 1.35; color: #5B4A3A; }
+.cr-vb__slotfoot { display: flex; justify-content: flex-end; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.cr-vb__slot .cr-vb__chip { padding: 0.35rem 0.85rem; border-radius: 999px; background: #fff; font-size: 0.82rem; font-weight: 800; box-shadow: 0 6px 12px -10px rgba(36,20,34,.6); }
+.cr-vb__slot .cr-vb__chip:hover { background: #FFD25A; }
+.cr-vb__hu { flex: 1; padding: 0.4rem 0.7rem; border-radius: 12px; background: rgba(255,255,255,.7); font-size: 0.88rem; font-weight: 700; }
+.cr-vb__theme { align-self: flex-start; margin: -0.2rem 0 0.1rem; padding: 0.2rem 0.7rem; border-radius: 999px; background: #fff; color: #2F5F93; font-size: 0.78rem; }
+.cr-vb__slot .cr-vb__bubble { position: relative; background: #fff; border-radius: 18px 18px 18px 6px; padding: 0.55rem 0.8rem; margin-left: 0.2rem; box-shadow: 0 8px 14px -12px rgba(36,20,34,.6); }
+.cr-vb__slot .cr-vb__bubble::after { content: ''; position: absolute; left: -7px; bottom: 0; border: 8px solid transparent; border-bottom-color: #fff; border-right-color: #fff; border-radius: 0 0 0 4px; }
+.cr-vb__slot .cr-vb__bubble.b-1 { margin: 0 0.2rem 0 1.2rem; border-radius: 18px 18px 6px 18px; background: #FFF6D6; }
+.cr-vb__slot .cr-vb__bubble.b-1::after { left: auto; right: -7px; border-color: transparent; border-bottom-color: #FFF6D6; border-left-color: #FFF6D6; }
+.cr-vb__slot .cr-vb__bubble.b-2 { background: #E9F7EC; }
+.cr-vb__slot .cr-vb__bubble.b-2::after { border-bottom-color: #E9F7EC; border-right-color: #E9F7EC; }
+.cr-vb__slot .cr-vb__bubble strong { font-size: 0.98rem; line-height: 1.3; }
+.cr-vb__fact { background: #fff; border-radius: 18px; padding: 0.75rem 0.9rem; font-size: 1rem; line-height: 1.45; text-align: left; box-shadow: 0 8px 16px -14px rgba(36,20,34,.5); }
+.cr-vb__soon { opacity: 0.6; font-style: italic; }
+/* fejléc: az óra címe a fő sor, alatta a dátum és az időpont */
+.cr-vb__titles { min-width: 0; }
+.cr-vb__title { margin: 0; font-family: var(--font-heading); font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 3rem); line-height: 1.08; letter-spacing: -0.01em; }
+.cr-vb__meta { margin: 0.45rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.55rem; font-size: clamp(1rem, 1.55vw, 1.3rem); font-weight: 700; opacity: 0.92; }
+.cr-vb__meta i { font-style: normal; opacity: 0.55; }
+.cr-vb__meta span:first-child { font-weight: 800; }
+.cr-vb__more { display: grid; justify-items: start; gap: 0.4rem; margin-top: 0.5rem; }
+.cr-vb__moreb { overflow: hidden; display: grid; gap: 0.35rem; width: 100%; }
+.cr-vb__moreb .cr-vb__ex, .cr-vb__moreb .cr-vb__hu { display: block; padding: 0.45rem 0.7rem; border-radius: 12px; background: rgba(255,255,255,.75); }
+.cr-vb__mini { width: 46px; height: 46px; }
+.cr-vb__mini svg { width: 22px; height: 22px; }
+.cr-vb__tick { width: 2.5rem; height: 2.5rem; font-size: 1.2rem; }

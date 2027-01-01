@@ -55,3 +55,17 @@
 .cr-sheet--side .cr-mb__list .cr-mb__pic { display: none; }
 .cr-sheet--side .cr-mb__list .cr-mb__card:has(.cr-mb__more) .cr-mb__pic { display: block; }
 .cr-sheet--side .cr-mb__list .cr-mb__card:not(:has(.cr-mb__more)) .cr-mb__how { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* oldalsáv: egy sor szűrő (vízszintesen görgethető, kereső elöl), tömör kártyák – címkék és gombok egy sorban */
+.cr-sheet--side .cr-mb__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.82rem; margin-bottom: 0.5rem; }
+.cr-sheet--side .cr-mb__filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -1.2rem 0.7rem; padding: 0.1rem 1.2rem; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1.2rem, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 1.2rem, #000 calc(100% - 2rem), transparent); }
+.cr-sheet--side .cr-mb__filters::-webkit-scrollbar { display: none; }
+.cr-sheet--side .cr-mb__filters > * { flex: none; white-space: nowrap; }
+.cr-sheet--side .cr-mb__filters .cr-mb__q { order: -1; flex: 0 0 9.5rem; min-width: 0; }
+.cr-sheet--side .cr-mb__list { grid-template-columns: 1fr; gap: 0.5rem; }
+.cr-sheet--side .cr-mb__card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 0.6rem; padding: 0.65rem 0.8rem; align-items: center; }
+.cr-sheet--side .cr-mb__card > * { grid-column: 1 / -1; }
+.cr-sheet--side .cr-mb__card > .cr-mb__meta { grid-column: 1; flex-wrap: nowrap; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.cr-sheet--side .cr-mb__card > .cr-mb__meta > * { flex: none; }
+.cr-sheet--side .cr-mb__card > .cr-mb__acts { grid-column: 2; margin: 0; padding: 0; gap: 0.4rem; }
+.cr-sheet--side .cr-mb__card:has(.cr-mb__more) > .cr-mb__meta { flex-wrap: wrap; -webkit-mask-image: none; mask-image: none; }
+.cr-sheet--side .cr-mb__filters input.cr-mb__q { height: 2.3rem; min-height: 0; padding: 0 0.85rem; border-radius: 999px; }

@@ -1,14 +1,27 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { FullScreen } from './ui.jsx'
+import { FullScreen, Sheet, usePhone } from './ui.jsx'
+import LessonCalendar from './lessoncal.jsx'
+import { currentUnit } from './teamscore.jsx'
+import { QuizBuilder } from './quizbuilder.jsx'
+import { PlanCopy } from './plancopy.jsx'
+import { KretaSheet } from './kreta.jsx'
+import { GameSave } from './gamesave.jsx'
 import { Art } from './art.jsx'
-import { getPlan, lessonLength, lessonStart, periodOfTime, splitKey } from './model.js'
-import { readyGame } from './methodbank.jsx'
+import { getPlan, lessonLength, lessonStart, newItem, periodOfTime, splitKey, withSkeleton } from './model.js'
+import { itemFromMethod, lessonCode, MethodBank, readyGame } from './methodbank.jsx'
+import { useBook } from './syllabus.jsx'
+import { BankIcon, BankSheet } from './bank.jsx'
+import { PasteIcon, PlanPaste } from './planpasteui.jsx'
 import { gameArt } from './games.jsx'
 import { DID_YOU_KNOW } from './didyouknow.js'
-import { useIdioms } from './idiom.jsx'
-import { langById } from './classlang.js'
+import { autoPick, IdiomPic, IdiomScreen, setLesson, useIdioms } from './idiom.jsx'
+import { CLASS_LANG, LANG_CATS, langById } from './classlang.js'
+import { unitOn } from './quizlet.js'
+import { lessonCodes, PrepSheet } from './prep.jsx'
+import { BoardLayer, useBoardScale, VW } from './board.jsx'
 import './vision.css'
+import './board.css'
 
 // Vision board – a kivetítő nyitóképe az órára: váltható háttér, az óra feladatai post-itként egy kanyargó
 // ösvényen (kész ✓ · most · hátralévők: belefér-e még), fent idősáv „most” jelölővel, brit dátum.
@@ -57,7 +70,8 @@ function useNow() {
   return now
 }
 
-export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
+export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = null, onPickLesson = null, pickedOther = false, onEditChange = null, onOpenPlanner = null }) {
+  const [calOpen, setCalOpen] = useState(false)
   const now = useNow()
   const bg = doc.vision?.bg || 'cork'
   const setBg = (id) => update((d) => ({ ...d, vision: { ...(d.vision || {}), bg: id } }))
@@ -65,6 +79,21 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
   const still = useReducedMotion()
   const setNote = (id) => update((d) => ({ ...d, vision: { ...(d.vision || {}), note: id } }))
   const [pick, setPick] = useState(false)
+  const book = useBook()
+  const [edit, setEditRaw] = useState(false)
+  // vetítésre váltáskor kis varázslat: a vázlatból csillámokkal színesedik ki a tábla
+  const [magic, setMagic] = useState(0)
+  const [tool, setTool] = useState(null) // óratervezői panel: paste | prep | bank | ideas
+  const setPlan = (fn) => update((d) => ({ ...d, plans: { ...(d.plans || {}), [lessonKey]: withSkeleton(fn(withSkeleton(getPlan(d, lessonKey)))) } }))
+  const addToPlan = (it) => setPlan((p) => {
+    const its = [...p.items]
+    const at = ['homework', 'reflection'].map((r) => its.findIndex((x) => x.role === r)).find((x) => x >= 0)
+    its.splice(at ?? its.length, 0, it)
+    return { ...p, items: its }
+  })
+  const setEdit = (v) => { if (!v && edit && !still) setMagic(Date.now()); setEditRaw(v); onEditChange?.(v) }
+  const mainRef = useRef(null)
+  const scale = useBoardScale(mainRef)
   const { date, time } = splitKey(lessonKey || '')
   const day = date ? new Date(`${date}T12:00:00`) : now
   const dateText = day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -98,14 +127,61 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
     if (g) onRunGame?.({ game: { tool: g.tool, mode: g.mode || null, label: g.label, state: null }, key: lessonKey, itemId: it.id })
   }
   const canPlay = (it) => Boolean((it.game && it.game.tool !== 'quiz') || readyGame({ id: it.mb }))
+  // egy cetli belseje – ugyanaz az ösvényen és a szabadon rendezhető board-on
+  const noteInner = (it, i, { edit: ed = false, text = null }) => (<>
+    <span className="cr-vb__pin" aria-hidden />
+    <span className="cr-vb__num" aria-label={`Step ${i + 1}`}>{i + 1}{i === cur && <em>Now</em>}</span>
+    <AnimatePresence>{it.done && <motion.span key="stamp" className="cr-vb__stamp" aria-hidden initial={still ? false : { scale: 2.6, opacity: 0, rotate: -30 }} animate={{ scale: 1, opacity: 1, rotate: -12 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 16 }}>Done!</motion.span>}</AnimatePresence>
+    <button type="button" className="cr-vb__tick" onPointerDown={(e) => e.stopPropagation()} onClick={() => toggle(it)} aria-label={it.done ? 'Mark as not done' : 'Mark as done'}>{it.done ? '✓' : ''}</button>
+    <button type="button" className="cr-vb__body" onClick={ed ? undefined : () => play(it)} disabled={!ed && !canPlay(it)} tabIndex={ed ? -1 : undefined}>
+      {text || <b>{titleOf(it, i)}</b>}
+      {canPlay(it) && <span className="cr-vb__play"><Art name={it.game ? gameArt(it.game.tool, it.game.mode) : readyGame({ id: it.mb }).art} className="cr-art cr-art--xs" />▶ Play</span>}
+      {fit[i] === 'out' && <em>won’t fit</em>}
+    </button>
+  </>)
+  const board = lessonKey ? doc.vision?.boards?.[lessonKey] : null
+  // telefonon a szabad tábla túl apró lenne: ott marad az ösvény (a tervezőgombok szerkesztéskor ott is elérhetők)
+  const phone = usePhone()
+  const laid = Boolean(board?.layout) && !phone
+  const renderNote = (pid, ctx) => {
+    const i = items.findIndex((x) => x.id === pid)
+    if (i < 0) return null
+    return <div className={`cr-vb__note cr-bd__noteinner is-${fit[i]}${i === cur ? ' is-now' : ''}`} style={{ '--note': `var(--note-c, ${NOTE[i % NOTE.length]})`, '--tilt': `${nstyle === 'bubble' ? 0 : TILT[i % 6]}deg` }}>{noteInner(items[i], i, ctx)}</div>
+  }
+  // első szerkesztéskor az ösvény cetlijei a mostani helyükön „felragadnak” a board-ra (onnantól szabadon mozgathatók)
+  const startEdit = () => {
+    setPick(false)
+    if (!laid && !phone && mainRef.current) {
+      const m = mainRef.current.getBoundingClientRect()
+      const sc = m.width / VW
+      const notes = {}
+      mainRef.current.querySelectorAll('.cr-vb__path > .cr-vb__note').forEach((li, k) => {
+        const r = li.getBoundingClientRect()
+        if (items[k]) notes[items[k].id] = { x: Math.round((r.left - m.left) / sc), y: Math.round((r.top - m.top) / sc) + 20, w: Math.round(r.width / sc), h: Math.round(r.height / sc), c: NOTE[k % NOTE.length] }
+      })
+      update((d) => { const cur0 = d.vision?.boards?.[lessonKey] || {}; return { ...d, vision: { ...(d.vision || {}), boards: { ...(d.vision?.boards || {}), [lessonKey]: { ...cur0, layout: true, notes: { ...notes, ...(cur0.notes || {}) } } } } } })
+    }
+    setEdit(true)
+  }
   const period = time ? periodOfTime(time) : -1
+  // a fő sor az óra címe: a terv címe, különben a tankönyvi lecke, különben a unit
+  const code = lessonKey ? lessonCode(doc, lessonKey) : null
+  const sec = code ? book?.units?.flatMap((u) => u.sections || []).find((x) => x.code === code) : null
+  const unitName = lessonKey ? unitOn(doc, lessonKey.slice(0, 10))?.name : null
+  const lessonTitle = (plan.title || '').trim() || (sec ? `${sec.code} ${sec.skill} – ${sec.title}` : '') || unitName || 'Today’s lesson'
   return (
-    <FullScreen color="#2A2350" onClose={onClose} className={`cr-vb is-${bg} is-${season(day)} n-${nstyle}${LIGHT.has(bg) ? ' is-light' : ''}`}>
+    <FullScreen color="#2A2350" onClose={onClose} className={`cr-vb is-${bg} is-${season(day)} n-${nstyle}${LIGHT.has(bg) || edit ? ' is-light' : ''}${edit ? ' is-draft' : ''}${magic ? ' is-magic' : ''}${onPickLesson ? ' in-flow' : ''}`}>
       <div className="cr-vb__deco" aria-hidden />
       <header className="cr-vb__head">
-        <div>
-          <p className="cr-vb__date">{dateText}</p>
-          {start != null && <p className="cr-vb__lesson">{period >= 0 ? `Lesson ${period}` : 'Lesson'} · {hhmm(start)}–{hhmm(end)}{plan.title ? ` · ${plan.title}` : ''}</p>}
+        <div className="cr-vb__titles">
+          {onPickLesson && pickedOther && <button type="button" className="cr-vb__today" onClick={() => onPickLesson(null)}>↩ Back to the current lesson</button>}
+          <h2 className="cr-vb__title">{lessonTitle}</h2>
+          <div className="cr-vb__meta">{onPickLesson ? (
+            <span className="cr-vb__datewrap">
+              <button type="button" className="cr-vb__datebtn" onClick={() => setCalOpen((o) => !o)} aria-expanded={calOpen} title="Pick another lesson – plan ahead or look back"><Art name="calendar" className="cr-art" />{dateText}<span aria-hidden>▾</span></button>
+              {calOpen && <LessonCalendar doc={doc} value={lessonKey} onPick={(k) => { onPickLesson(k); setCalOpen(false) }} onClose={() => setCalOpen(false)} />}
+            </span>
+          ) : <span>{dateText}</span>}{start != null && <><i aria-hidden>·</i><span>{period >= 0 ? `Lesson ${period}` : 'Lesson'}</span><i aria-hidden>·</i><span>{hhmm(start)}–{hhmm(end)}</span></>}</div>
         </div>
         <p className="cr-vb__clock">{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>
       </header>
@@ -120,29 +196,61 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
           <em className={live && left <= 5 ? 'is-hurry' : ''}>{live ? `${left} min left` : isToday && nowMin > end ? 'Finished' : `${len} min`}</em>
         </div>
       )}
-      <div className="cr-vb__main">
-      {items.length ? (
+      <div className={`cr-vb__main${edit ? ' is-editing' : ''}`} ref={mainRef}>
+      {lessonKey && !phone && <BoardLayer doc={doc} update={update} lessonKey={lessonKey} edit={edit} setEdit={setEdit} scale={scale} planItems={items} renderNote={renderNote} />}
+      {laid ? null : items.length ? (
         <ol className="cr-vb__path">
           <PathArrows n={items.length} still={still} />
           {items.map((it, i) => (
             <motion.li key={it.id} className={`cr-vb__note is-${fit[i]}${i === cur ? ' is-now' : ''}`} style={{ '--note': NOTE[i % NOTE.length] }}
               initial={still ? false : { y: -160, rotate: (i % 2 ? 18 : -18), scale: 1.25, opacity: 0 }} animate={{ y: 0, rotate: nstyle === 'bubble' ? 0 : TILT[i % 6], scale: i === cur ? 1.08 : 1, opacity: 1 }} transition={{ delay: 0.15 + i * 0.13, type: 'spring', stiffness: 170, damping: 14 }}>
-              <span className="cr-vb__pin" aria-hidden />
-              <span className="cr-vb__num" aria-label={`Step ${i + 1}`}>{i + 1}{i === cur && <em>Now</em>}</span>
-              <AnimatePresence>{it.done && <motion.span key="stamp" className="cr-vb__stamp" aria-hidden initial={still ? false : { scale: 2.6, opacity: 0, rotate: -30 }} animate={{ scale: 1, opacity: 1, rotate: -12 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 16 }}>Done!</motion.span>}</AnimatePresence>
-              <button type="button" className="cr-vb__tick" onClick={() => toggle(it)} aria-label={it.done ? 'Mark as not done' : 'Mark as done'}>{it.done ? '✓' : ''}</button>
-              <button type="button" className="cr-vb__body" onClick={() => play(it)} disabled={!canPlay(it)}>
-                <small>{it.minutes} min</small>
-                <b>{titleOf(it, i)}</b>
-                {canPlay(it) && <span className="cr-vb__play"><Art name={it.game ? gameArt(it.game.tool, it.game.mode) : readyGame({ id: it.mb }).art} className="cr-art cr-art--xs" />▶ Play</span>}
-                {fit[i] === 'out' && <em>won’t fit</em>}
-              </button>
+              {noteInner(it, i, {})}
             </motion.li>
           ))}
         </ol>
       ) : <p className="cr-vb__empty">No plan for this lesson yet.</p>}
-      <Shelf doc={doc} lessonKey={lessonKey} day={day} still={still} />
+      <Shelf doc={doc} update={update} lessonKey={lessonKey} day={day} still={still} codes={lessonKey ? lessonCodes(doc, lessonKey) : []} />
       </div>
+      {lessonKey && edit && (
+        <nav className="cr-vb__rail" aria-label="Lesson planning">
+          <button type="button" onClick={() => setTool('paste')} aria-label="Import a lesson plan" title="Import – paste a lesson plan, a warmer or a homework text (e.g. from Claude)"><PasteIcon className="cr-vb__railic" /></button>
+          <button type="button" onClick={() => setTool('prep')} aria-label="Lesson prep" title="Lesson prep – the lesson’s words, typical mistakes, book search"><Art name="prep" className="cr-art" /></button>
+          <button type="button" onClick={() => setTool('bank')} aria-label="Task bank" title="Task bank – pull in a task that did not fit into an earlier lesson"><BankIcon className="cr-vb__railic" />{(doc.bank || []).length > 0 && <i>{doc.bank.length}</i>}</button>
+          <button type="button" onClick={() => setTool('ideas')} aria-label="Ideas" title="Ideas – warmers, fillers, review games and coolers"><Art name="brain" className="cr-art" /></button>
+          <i className="cr-vb__railsep" aria-hidden />
+          <button type="button" onClick={() => setTool('quiz')} aria-label="Quiz builder" title="Quiz builder – a vocabulary or grammar quiz in versions A and B"><Art name="quiz" className="cr-art" /></button>
+          <button type="button" onClick={() => setTool('copy')} aria-label="Copy plan" title="Copy this plan to another lesson or class"><Art name="copy" className="cr-art" /></button>
+          {cls && <button type="button" onClick={() => setTool('kreta')} aria-label="E-Kréta" title="E-Kréta – copy the lesson text, download files"><Art name="writing" className="cr-art" /></button>}
+          {onOpenPlanner && <button type="button" onClick={() => onOpenPlanner(lessonKey)} aria-label="Full planner" title="Full planner – every step in detail, the lesson timeline, attendance"><Art name="calendar" className="cr-art" /></button>}
+          <button type="button" className="is-add" onClick={() => addToPlan(newItem())} aria-label="New step" title="New step at the end of the lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></button>
+        </nav>
+      )}
+      {tool === 'paste' && (
+        <Sheet title="Import a lesson plan" onClose={() => setTool(null)} wide>
+          <PlanPaste plan={withSkeleton(getPlan(doc, lessonKey))} length={lessonLength(doc, lessonKey)} onApply={(fn) => { setPlan(fn); setTool(null) }} onClose={() => setTool(null)} />
+        </Sheet>
+      )}
+      {tool === 'quiz' && (
+        <GameSave doc={doc} update={update} lessonKey={lessonKey} itemId={null} saved={null} tool="quiz" label={(m, st) => st.quiz?.name || `${st.kind || 'Vocabulary'} quiz`}>
+          <QuizBuilder doc={doc} update={update} lessonKey={lessonKey} unitNow={currentUnit(doc, lessonKey.slice(0, 10), lessonKey)} onClose={() => setTool(null)} />
+        </GameSave>
+      )}
+      {tool === 'copy' && (
+        <Sheet title="Copy plan" onClose={() => setTool(null)} wide>
+          <PlanCopy cls={cls} plan={withSkeleton(getPlan(doc, lessonKey))} fromKey={lessonKey} doc={doc} update={update} onClose={() => setTool(null)} />
+        </Sheet>
+      )}
+      {tool === 'kreta' && cls && <KretaSheet doc={doc} cls={cls} lessonKey={lessonKey} onClose={() => setTool(null)} />}
+      {tool === 'prep' && <PrepSheet doc={doc} update={update} lessonKey={lessonKey} onClose={() => setTool(null)} />}
+      {tool === 'bank' && <BankSheet doc={doc} update={update} lessonKey={lessonKey} onClose={() => setTool(null)} />}
+      {tool === 'ideas' && <MethodBank doc={doc} lessonKey={lessonKey} mode="add" onClose={() => setTool(null)} onPick={(m) => { addToPlan({ ...newItem(), ...itemFromMethod(m) }); setTool(null) }} />}
+      {magic > 0 && <Magic key={magic} onDone={() => setMagic(0)} />}
+      {lessonKey && (
+        <button type="button" role="switch" aria-checked={edit} aria-label="Edit mode" className={`cr-vb__mode${edit ? ' is-edit' : ''}`} onClick={() => (edit ? setEdit(false) : startEdit())}
+          title={edit ? 'Switch to Present – the clean version for the projector' : 'Switch to Edit – move and style the notes, add sections, stamps, stickers, marker, washi tape'}>
+          <span className="cr-vb__track" aria-hidden><motion.span className="cr-vb__knob" layout transition={{ type: 'spring', stiffness: 520, damping: 30 }}><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z M14 7l3 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg></motion.span></span>
+        </button>
+      )}
       <div className={`cr-vb__bgs${pick ? ' is-open' : ''}`}>
         <button type="button" className="cr-vb__bgbtn" onClick={() => setPick((o) => !o)} aria-expanded={pick} aria-label="Background and notes" title="Background and notes">{pick ? '✕' : <Art name="creative" className="cr-art" />}</button>
         {pick && (
@@ -160,37 +268,80 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
 
 // fix helyek a board jobb oldalán: Idiom of the day · Phrases of the week · Did you know…?
 // (ugyanott maradnak minden órán; ha nincs tartalom, halvány „üres” kártya jelzi a helyét)
-function Shelf({ doc, lessonKey, day, still }) {
+// Ha a tanár nem választott: a nap idiómája a unit következő még nem használt kártyája (ugyanaz, amit az
+// Idiom of the day lap is javasol), a hét kifejezései pedig egy hetente váltakozó téma első 3 mondata.
+const isoWeek = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 86400000 + 1) / 7) }
+function Shelf({ doc, update, lessonKey, day, still, codes }) {
   const [idioms] = useIdioms()
   const [open, setOpen] = useState({})
   const flip = (k) => setOpen((o) => ({ ...o, [k]: !o[k] }))
   const sel = doc.idioms?.byLesson?.[lessonKey]
-  const idiom = sel && ['approved', 'shown'].includes(sel.st) ? (idioms || []).find((x) => x.id === sel.id) : null
-  const week = (doc.potw?.ids || []).map((id) => langById[id]).filter(Boolean)
+  const unit = codes[0] ? Number(String(codes[0]).split('.')[0]) : Number(String(unitOn(doc, String(lessonKey || '').slice(0, 10))?.name || '').match(/(\d{1,2})/)?.[1]) || null
+  const chosen = sel && sel.st !== 'skipped' ? (idioms || []).find((x) => x.id === sel.id) : null
+  const idiom = chosen || (idioms && lessonKey && !(sel?.st === 'skipped') ? autoPick(doc, idioms, unit, lessonKey) : null)
+  const idiomAuto = idiom && !(sel && ['approved', 'shown'].includes(sel.st))
+  // felfedés előtt csak a kérdés látszik; a nagy nézetben közösen fedjük fel, utána a cetlin már a megoldás is ott van
+  const revealed = Boolean(idiom && sel?.id === idiom.id && sel.st === 'shown')
+  const flipIdiom = () => setBig(true)
+  const another = () => { const n = idioms && autoPick(doc, idioms, unit, lessonKey, idiom?.id); if (n && update) setLesson(update, lessonKey, { id: n.id, st: 'planned' }) }
+  const picked = (doc.potw?.ids || []).map((id) => langById[id]).filter(Boolean)
+  const theme = LANG_CATS[isoWeek(day) % LANG_CATS.length]
+  const week = picked.length ? picked : CLASS_LANG.filter((x) => x.cat === theme).slice(0, 3)
   const fact = DID_YOU_KNOW[`${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`]
+  const [big, setBig] = useState(false)
+  const enter = (i) => (still ? { initial: false } : { initial: { x: 90, opacity: 0, rotate: 6 }, animate: { x: 0, opacity: 1, rotate: [-1.4, 1, -0.8][i] }, transition: { delay: 0.5 + i * 0.13, type: 'spring', stiffness: 150, damping: 15 } })
+  const dayText = day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
   return (
     <aside className="cr-vb__shelf">
-      <motion.section initial={still ? false : { x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.5, type: 'spring', stiffness: 160, damping: 18 }} className={`cr-vb__slot is-idiom${idiom ? '' : ' is-empty'}`}>
-        <b><Art name="speaking" className="cr-art cr-art--xs" />Idiom of the day</b>
-        {idiom ? (
-          <motion.button key={open.idiom ? 'b' : 'a'} initial={still ? false : { rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ duration: 0.35 }} type="button" onClick={() => flip('idiom')}>
+      <motion.section {...enter(0)} className={`cr-vb__slot is-idiom${idiom ? '' : ' is-empty'}`}>
+        <span className="cr-vb__tape p-stars" aria-hidden />
+        <header className="cr-vb__slothead"><span className="cr-vb__tile"><Art name="speaking" className="cr-art" /></span><b>Idiom of the day</b>
+          {idiom && <button type="button" className="cr-vb__mini" onClick={() => setBig(true)} title="Show it big" aria-label="Show the idiom full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg></button>}
+        </header>
+        {idiom ? (<>
+          {idiom.img && <button type="button" className="cr-vb__idpic" onClick={flipIdiom} aria-label={revealed ? 'Show it big' : 'Show it big and reveal the meaning together'}><IdiomPic x={idiom} /></button>}
+          <motion.button key={(revealed ? 'b' : 'a') + idiom.id} className="cr-vb__idcard" initial={still ? false : { rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ duration: 0.35 }} type="button" onClick={flipIdiom}>
             <strong>“{idiom.expression}”</strong>
-            {open.idiom ? <small>{idiom.meaning}</small> : <small className="is-hint">What does it mean? Tap to check.</small>}
+            {revealed
+              ? <span className="cr-vb__mean">{idiom.meaning}</span>
+              : <span className="cr-vb__hint"><Art name="search" className="cr-art" />What does it mean? Tap to reveal it together.</span>}
           </motion.button>
-        ) : <small>Coming soon…</small>}
+          {revealed && (idiom.example || idiom.hu) && (
+            <div className="cr-vb__more">
+              <button type="button" className="cr-vb__chip" aria-expanded={Boolean(open.more)} onClick={() => flip('more')}>{open.more ? 'Less ▴' : 'More ▾'}</button>
+              <AnimatePresence initial={false}>
+                {open.more && (
+                  <motion.div key="more" className="cr-vb__moreb" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }}>
+                    {idiom.example && <em className="cr-vb__ex">“{idiom.example}”</em>}
+                    {idiom.hu && <span className="cr-vb__hu">{idiom.hu}</span>}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+          {idiomAuto && update && !revealed && (
+            <div className="cr-vb__slotfoot">
+              {<button type="button" className="cr-vb__chip" onClick={another} title="Suggested for this lesson – show a different one">↻ Another</button>}
+            </div>
+          )}
+        </>) : <small className="cr-vb__soon">Coming soon…</small>}
       </motion.section>
-      <motion.section initial={still ? false : { x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.62, type: 'spring', stiffness: 160, damping: 18 }} className={`cr-vb__slot is-phrase${week.length ? '' : ' is-empty'}`}>
-        <b><Art name="energy" className="cr-art cr-art--xs" />Phrases of the week</b>
-        {week.length ? week.map((x) => (
-          <motion.button key={x.id + (open[x.id] ? 'b' : 'a')} initial={still ? false : { rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ duration: 0.35 }} type="button" onClick={() => flip(x.id)}>
+      <motion.section {...enter(1)} className={`cr-vb__slot is-phrase${week.length ? '' : ' is-empty'}`}>
+        <span className="cr-vb__tape p-dots" aria-hidden />
+        <header className="cr-vb__slothead"><span className="cr-vb__tile"><Art name="chat" className="cr-art" /></span><b>Phrases of the week</b></header>
+        {!picked.length && week.length > 0 && <em className="cr-vb__theme">{theme}</em>}
+        {week.length ? week.map((x, i) => (
+          <motion.button key={x.id + (open[x.id] ? 'b' : 'a')} className={`cr-vb__bubble b-${i % 3}`} initial={still ? false : { scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: still ? 0 : 0.8 + i * 0.12, type: 'spring', stiffness: 260, damping: 18 }} type="button" onClick={() => flip(x.id)}>
             <strong>{x.en}</strong>{open[x.id] && x.hu && <small>{x.hu}</small>}
           </motion.button>
-        )) : <small>Coming soon…</small>}
+        )) : <small className="cr-vb__soon">Coming soon…</small>}
       </motion.section>
-      <motion.section initial={still ? false : { x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.74, type: 'spring', stiffness: 160, damping: 18 }} className={`cr-vb__slot is-fact${fact ? '' : ' is-empty'}`}>
-        <b><Art name="question" className="cr-art cr-art--xs" />Did you know…?</b>
-        {fact ? <p>{fact.t}</p> : <small>Coming soon…</small>}
+      <motion.section {...enter(2)} className={`cr-vb__slot is-fact${fact ? '' : ' is-empty'}`}>
+        <span className="cr-vb__tape p-stripes" aria-hidden />
+        <header className="cr-vb__slothead"><span className="cr-vb__tile"><Art name="bulb" className="cr-art" /></span><b>Did you know…?</b><span className="cr-vb__date2">{dayText}</span></header>
+        {fact ? <p className="cr-vb__fact">{fact.t}</p> : <small className="cr-vb__soon">Coming soon…</small>}
       </motion.section>
+      {big && idiom && <IdiomScreen x={idiom} onClose={() => setBig(false)} onShown={() => { if (update && sel?.st !== 'shown') setLesson(update, lessonKey, { id: idiom.id, st: 'shown' }) }} />}
     </aside>
   )
 }
@@ -237,5 +388,19 @@ function PathArrows({ n, still }) {
         <motion.path key={k + d.slice(0, 12)} d={d} markerEnd="url(#vb-arrow)" initial={still ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay: 0.5 + k * 0.13, duration: 0.5 }} />
       ))}
     </svg>
+  )
+}
+
+// varázspálca-csillámok a vetítésre váltáskor
+const SPARKS = Array.from({ length: 26 }, (_, i) => ({ x: (i * 37 + 11) % 100, y: (i * 53 + 7) % 100, d: (i % 9) * 0.06, s: 14 + (i * 7) % 22 }))
+function Magic({ onDone }) {
+  return (
+    <div className="cr-vb__magic" aria-hidden onAnimationEnd={(e) => { if (e.target === e.currentTarget) onDone() }}>
+      {SPARKS.map((p, i) => (
+        <svg key={i} viewBox="0 0 24 24" style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.s, height: p.s, animationDelay: `${0.15 + p.d + p.x / 250}s` }}>
+          <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill={['#FFD25A', '#FFFFFF', '#F4AFC4', '#A9C8F0'][i % 4]} />
+        </svg>
+      ))}
+    </div>
   )
 }

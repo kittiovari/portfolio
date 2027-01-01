@@ -61,7 +61,7 @@ export function cardStatus(doc, id) {
 }
 
 // az óra kártyája: a mentett, vagy az unit következő még nem használt kártyája
-function autoPick(doc, list, unit, key, after = null) {
+export function autoPick(doc, list, unit, key, after = null) {
   const used = new Set(Object.entries(idState(doc).byLesson).filter(([k, v]) => k !== key && v.st !== 'skipped' && v.st !== 'planned').map(([, v]) => v.id))
   const pool = list.filter((x) => !used.has(x.id))
   const inUnit = pool.filter((x) => x.unit === unit).sort((a, b) => a.order - b.order)
@@ -73,7 +73,7 @@ function autoPick(doc, list, unit, key, after = null) {
   return order[(i + 1) % order.length]
 }
 
-const setLesson = (update, key, val) => update((d) => {
+export const setLesson = (update, key, val) => update((d) => {
   const st = idState(d)
   const byLesson = { ...st.byLesson }
   if (val) byLesson[key] = { ...val, at: new Date().toISOString() }
