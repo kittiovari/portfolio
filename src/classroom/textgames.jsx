@@ -546,14 +546,14 @@ function useTeams(doc, day) {
   const ts = useTeamScore(doc, day, { forms: ['teams'] })
   return { ts, byId: ts.byId, split: ts.split || [], keep: ts.save }
 }
-function useFinale(doc, byId, split, game, onWin, onClose) {
+function useFinale(doc, byId, split, game, onWin, onClose, nm = (t) => TEAM_COLORS[t % TEAM_COLORS.length][0]) {
   const [given, setGiven] = useState(false)
   const show = (scores, { onBack, onNew }) => {
     const top = Math.max(...scores)
     const win = top > 0 ? scores.map((s, t) => (s === top ? t : -1)).filter((t) => t >= 0) : []
     return (
-      <Finale title={game} teams={split.map((ids, t) => ({ name: TEAM_COLORS[t][0], color: TEAM_COLORS[t][1], score: scores[t], ids }))} byId={byId} nameOf={(st) => projName(st, doc.students)}
-        given={given} onGive={() => { if (given || !win.length) return; onWin?.(win.flatMap((t) => split[t]), `${game} · ${win.map((t) => TEAM_COLORS[t][0]).join(' & ')}`); setGiven(true) }}
+      <Finale title={game} teams={split.map((ids, t) => ({ name: nm(t), color: TEAM_COLORS[t][1], score: scores[t], ids }))} byId={byId} nameOf={(st) => projName(st, doc.students)}
+        given={given} onGive={() => { if (given || !win.length) return; onWin?.(win.flatMap((t) => split[t]), `${game} · ${win.map((t) => nm(t)).join(' & ')}`); setGiven(true) }}
         onBack={onBack} onNew={() => { setGiven(false); onNew() }} onClose={onClose} />
     )
   }
@@ -569,6 +569,7 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
   const [count, setCount] = useKept('count', 8)
   const teams = useTeams(doc, day)
   const { byId, split } = teams
+  const TN = teams.ts.name
   const [deck, setDeck] = useKept('deck', null) // [{ g, wrong, buyer, price }]
   const [i, setI] = useKept('i', 0)
   const [team, setTeam] = useKept('team', null)
@@ -576,7 +577,7 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
   const [stage, setStage] = useKept('stage', 'bid') // bid | reveal | end
   const [shown, setShown] = useKept('shown', 0)
   const [burst, fire] = useBurst()
-  const finale = useFinale(doc, byId, split, 'Sentence auction', onWin, onClose)
+  const finale = useFinale(doc, byId, split, 'Sentence auction', onWin, onClose, TN)
   const start = () => {
     const pool = shuffle(bank).slice(0, count)
     const flags = shuffle(pool.map((_, k) => k < Math.ceil(pool.length / 2)))
@@ -585,14 +586,14 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
   const money = (t) => 100 - (deck || []).filter((d) => d.buyer === t).reduce((a, d) => a + d.price, 0)
   const sell = (buyer) => {
     setDeck((d) => d.map((x, k) => (k === i ? { ...x, buyer, price: buyer == null ? 0 : bid } : x)))
-    if (buyer != null) { play('pick'); fire('yes', `Sold to ${TEAM_COLORS[buyer][0]}!`) }
+    if (buyer != null) { play('pick'); fire('yes', `Sold to ${TN(buyer)}!`) }
     setTeam(null)
     if (i < deck.length - 1) setI(i + 1); else setStage('reveal')
   }
   const reveal = () => {
     if (shown >= deck.length) return
     const d = deck[shown]; setShown(shown + 1)
-    if (d.buyer != null) fire(d.wrong ? 'oops' : 'yes', d.wrong ? 'Wrong – money lost!' : `+1 ${TEAM_COLORS[d.buyer][0]}`)
+    if (d.buyer != null) fire(d.wrong ? 'oops' : 'yes', d.wrong ? 'Wrong – money lost!' : `+1 ${TN(d.buyer)}`)
   }
   useSpace(reveal, stage === 'reveal')
   const scores = split.map((_, t) => (deck || []).slice(0, stage === 'end' ? deck.length : shown).filter((d) => d.buyer === t && !d.wrong).length)
@@ -614,7 +615,7 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
     <div className="cr-tx__wallets">
       {split.map((_, t) => (
         <button key={t} className={team === t ? 'is-on' : ''} style={{ '--tc': TEAM_COLORS[t][1] }} disabled={stage !== 'bid' || money(t) < bid} onClick={() => setTeam(t)}>
-          <b>{TEAM_COLORS[t][0]}</b>
+          <b>{TN(t)}</b>
           <em>{money(t)}</em>
           <small>{deck.filter((d) => d.buyer === t).length} bought{stage === 'reveal' ? ` · ${scores[t]} correct` : ''}</small>
         </button>
@@ -631,7 +632,7 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
               <li key={k} className={k < shown ? (d.wrong ? 'is-bad' : 'is-ok') : ''}>
                 <span className="mark">{k < shown ? (d.wrong ? '✗' : '✓') : k + 1}</span>
                 <span className="txt">{d.wrong ? d.g.bad : d.g.ok}{k < shown && d.wrong && <small>{d.g.ok}</small>}</span>
-                {d.buyer != null ? <span className="who" style={{ '--tc': TEAM_COLORS[d.buyer][1] }}>{TEAM_COLORS[d.buyer][0]} · {d.price}</span> : <span className="who is-none">not sold</span>}
+                {d.buyer != null ? <span className="who" style={{ '--tc': TEAM_COLORS[d.buyer][1] }}>{TN(d.buyer)} · {d.price}</span> : <span className="who is-none">not sold</span>}
               </li>
             ))}
           </ul>
@@ -658,7 +659,7 @@ function SentenceAuction({ doc, day, onClose, onWin }) {
         <Chips label="Bid" items={BIDS.map((b) => [b, String(b)])} on={bid} set={setBid} />
         {wallets}
         <div className="cr-cm__btns">
-          <button className="cr-cm__go" disabled={team == null || money(team) < bid} onClick={() => sell(team)}>{team == null ? 'Pick the highest bidder' : `Sold to ${TEAM_COLORS[team][0]} for ${bid}!`}</button>
+          <button className="cr-cm__go" disabled={team == null || money(team) < bid} onClick={() => sell(team)}>{team == null ? 'Pick the highest bidder' : `Sold to ${TN(team)} for ${bid}!`}</button>
           <button className="cr-tx__soft" onClick={() => sell(null)}>No sale</button>
         </div>
       </div>
@@ -674,6 +675,7 @@ function VerbTennis({ doc, day, onClose, onWin }) {
   const [secs, setSecs] = useKept('secs', 5)
   const teams = useTeams(doc, day)
   const { byId, split } = teams
+  const TN = teams.ts.name
   const N = Math.max(2, split.length)
   const [deck, setDeck] = useKept('deck', null)
   const [i, setI] = useKept('i', 0)
@@ -683,17 +685,17 @@ function VerbTennis({ doc, day, onClose, onWin }) {
   const [hit, setHit] = useKept('hit', 0) // a labda most kinél van (adogató, aztán a lopó csapatok)
   const [conv, setConv] = useKept('conv', null) // „You got me!”: a csapatválasztó nyitva / már kiosztva ('done')
   const [burst, fire] = useBurst()
-  const finale = useFinale(doc, byId, split, 'Verb tennis', onWin, onClose)
+  const finale = useFinale(doc, byId, split, 'Verb tennis', onWin, onClose, TN)
   const point = (t, why) => {
     setScore((s) => { const x = [...s]; while (x.length < N) x.push(0); x[t] += 1; return x })
     setStage('point')
-    fire('yes', why || `Point ${TEAM_COLORS[t][0]}!`)
+    fire('yes', why || `Point ${TN(t)}!`)
   }
   // kihagyta / lejárt az idő: a következő csapat lophat; ha körbeért, senki nem kap pontot
   const miss = () => {
     const t = (hit + 1) % N
     if (t === serve) { setStage('point'); fire('oops', 'Nobody got it!'); return }
-    setHit(t); setStage('steal'); fire('oops', `${TEAM_COLORS[t][0]} can steal!`); clock.restart()
+    setHit(t); setStage('steal'); fire('oops', `${TN(t)} can steal!`); clock.restart()
   }
   const clock = useCountdown(secs, () => miss('Time!'))
   const go = () => { setHit(serve); setStage('rally'); clock.restart() }
@@ -719,7 +721,7 @@ function VerbTennis({ doc, day, onClose, onWin }) {
         <div className="cr-tx__court" style={{ '--n': N }}>
           {split.map((_, t) => (
             <div key={t} className={(stage === 'steal' ? hit : serve) === t ? 'is-serve' : ''} style={{ '--tc': TEAM_COLORS[t][1] }}>
-              <b>{TEAM_COLORS[t][0]}</b><em>{score[t] || 0}</em>
+              <b>{TN(t)}</b><em>{score[t] || 0}</em>
               {(stage === 'steal' ? hit : serve) === t && <motion.span className="ball" layoutId="ball" transition={{ type: 'spring', stiffness: 200, damping: 14 }} />}
             </div>
           ))}
@@ -731,13 +733,13 @@ function VerbTennis({ doc, day, onClose, onWin }) {
           </motion.div>
         </AnimatePresence>
         {(stage === 'rally' || stage === 'steal') && <Clock left={clock.left} total={secs} />}
-        {stage === 'steal' && <p className="cr-ts__turn is-steal" style={{ '--tc': TEAM_COLORS[hit][1] }}>{TEAM_COLORS[hit][0]} – steal it!</p>}
+        {stage === 'steal' && <p className="cr-ts__turn is-steal" style={{ '--tc': TEAM_COLORS[hit][1] }}>{TN(hit)} – steal it!</p>}
         <div className="cr-cm__btns">
-          {stage === 'ready' && <button className="cr-cm__go" onClick={go}>Serve · {TEAM_COLORS[serve][0]} <Kbd /></button>}
-          {(stage === 'rally' || stage === 'steal') && <><button className="cr-cm__go" onClick={() => { clock.pause(); point(hit, stage === 'rally' ? 'Ace!' : `Stolen! +1 ${TEAM_COLORS[hit][0]}`) }}>✓ Right</button><button className="cr-tx__soft" onClick={() => { clock.pause(); miss('Out!') }}>✗ Out</button></>}
-          {stage === 'point' && <button className="cr-cm__go" data-swipe-next onClick={next}>Next verb · {TEAM_COLORS[(serve + 1) % N][0]} serves <Kbd /></button>}
+          {stage === 'ready' && <button className="cr-cm__go" onClick={go}>Serve · {TN(serve)} <Kbd /></button>}
+          {(stage === 'rally' || stage === 'steal') && <><button className="cr-cm__go" onClick={() => { clock.pause(); point(hit, stage === 'rally' ? 'Ace!' : `Stolen! +1 ${TN(hit)}`) }}>✓ Right</button><button className="cr-tx__soft" onClick={() => { clock.pause(); miss('Out!') }}>✗ Out</button></>}
+          {stage === 'point' && <button className="cr-cm__go" data-swipe-next onClick={next}>Next verb · {TN((serve + 1) % N)} serves <Kbd /></button>}
           {stage === 'point' && conv !== 'done' && (conv === 'open'
-            ? <span className="cr-ts__convpick is-inline">{split.map((_, t) => <button key={t} style={{ '--tc': TEAM_COLORS[t][1] }} onClick={() => { setConv('done'); setScore((s) => { const x = [...s]; while (x.length < N) x.push(0); x[t] += 1; return x }); teams.ts.pileOn(t, `Fair point! +1 ${TEAM_COLORS[t][0]}`) }}>{TEAM_COLORS[t][0]}</button>)}</span>
+            ? <span className="cr-ts__convpick is-inline">{split.map((_, t) => <button key={t} style={{ '--tc': TEAM_COLORS[t][1] }} onClick={() => { setConv('done'); setScore((s) => { const x = [...s]; while (x.length < N) x.push(0); x[t] += 1; return x }); teams.ts.pileOn(t, `Fair point! +1 ${TN(t)}`) }}>{TN(t)}</button>)}</span>
             : <button className="cr-ts__conv" onClick={() => setConv('open')} title="Another form is fine too (learnt / learned)">You got me! +1 <Art name="blush" className="cr-art cr-art--xs" /></button>)}
           <button className="cr-cm__ghost" onClick={() => { clock.pause(); setStage('end') }}>Finish</button>
         </div>

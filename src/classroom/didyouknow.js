@@ -1,3 +1,36 @@
 // „Did you know…?” – napi érdekesség a vision boardon. CSAK a tanár által átnézett és jóváhagyott tételek kerülnek ide
-// (kulcs: 'MM-DD'; t: angol, B1-es mondat a diákoknak; src: forrás). Amíg egy napra nincs tétel, a kártya nem jelenik meg.
-export const DID_YOU_KNOW = {}
+// (kulcs: 'MM-DD'; t: angol, B1-es mondat a diákoknak; src: forrás). Amíg egy napra nincs tétel, a helyén „Coming soon…” áll.
+export const DID_YOU_KNOW = {
+  // január
+  '01-01': { t: 'On 1 January 1995 the World Trade Organization started its work.', src: 'https://en.wikipedia.org/wiki/World_Trade_Organization' },
+  '01-02': { t: 'On 2 January 1959 the Soviet Union launched Luna 1 – the first spacecraft to fly past the Moon.', src: 'https://en.wikipedia.org/wiki/Luna_1' },
+  '01-03': { t: 'J. R. R. Tolkien, the writer of The Hobbit, was born on 3 January 1892.', src: 'https://en.wikipedia.org/wiki/J._R._R._Tolkien' },
+  '01-04': { t: 'Louis Braille, who invented a writing system for blind people, was born on 4 January 1809.', src: 'https://en.wikipedia.org/wiki/Louis_Braille' },
+  '01-05': { t: 'Work on the Golden Gate Bridge in San Francisco began on 5 January 1933.', src: 'https://en.wikipedia.org/wiki/Golden_Gate_Bridge' },
+  '01-06': { t: 'On 6 January 1838 Samuel Morse showed his electric telegraph to the public for the first time.', src: 'https://en.wikipedia.org/wiki/Samuel_Morse' },
+  '01-07': { t: 'On 7 January 1610 Galileo saw the moons of Jupiter through his telescope.', src: 'https://en.wikipedia.org/wiki/Galilean_moons' },
+  '01-08': { t: 'The scientist Stephen Hawking was born on 8 January 1942.', src: 'https://en.wikipedia.org/wiki/Stephen_Hawking' },
+  '01-09': { t: 'Steve Jobs presented the first iPhone on 9 January 2007.', src: 'https://en.wikipedia.org/wiki/IPhone_(1st_generation)' },
+  '01-10': { t: "The world's first underground railway opened in London on 10 January 1863.", src: 'https://en.wikipedia.org/wiki/Metropolitan_Railway' },
+  '01-11': { t: 'On 11 January 1922 a boy in Toronto was the first person to get insulin for diabetes.', src: 'https://en.wikipedia.org/wiki/Insulin#History' },
+  '01-12': { t: 'Jack London, the writer of White Fang, was born on 12 January 1876.', src: 'https://en.wikipedia.org/wiki/Jack_London' },
+  '01-13': { t: 'On 13 January 1910 people heard an opera on the radio – one of the first public radio broadcasts.', src: 'https://en.wikipedia.org/wiki/Enrico_Caruso' },
+  '01-14': { t: 'Albert Schweitzer, a doctor who won the Nobel Peace Prize, was born on 14 January 1875.', src: 'https://en.wikipedia.org/wiki/Albert_Schweitzer' },
+  '01-15': { t: 'Wikipedia went online on 15 January 2001.', src: 'https://en.wikipedia.org/wiki/Wikipedia' },
+  '01-16': { t: "On 16 January 1909 explorers from Shackleton's team reached the South Magnetic Pole.", src: 'https://en.wikipedia.org/wiki/Nimrod_Expedition' },
+  '01-17': { t: 'Benjamin Franklin was born on 17 January 1706.', src: 'https://en.wikipedia.org/wiki/Benjamin_Franklin' },
+  '01-18': { t: 'A. A. Milne, who wrote Winnie-the-Pooh, was born on 18 January 1882.', src: 'https://en.wikipedia.org/wiki/A._A._Milne' },
+  '01-19': { t: 'James Watt, the engineer who made the steam engine much better, was born on 19 January 1736.', src: 'https://en.wikipedia.org/wiki/James_Watt' },
+  '01-20': { t: 'Buzz Aldrin, the second person to walk on the Moon, was born on 20 January 1930.', src: 'https://en.wikipedia.org/wiki/Buzz_Aldrin' },
+  '01-21': { t: 'Concorde, the supersonic passenger plane, started flying passengers on 21 January 1976.', src: 'https://en.wikipedia.org/wiki/Concorde' },
+  '01-22': { t: 'Ferenc Kölcsey finished the Hungarian national anthem on 22 January 1823 – today is Hungarian Culture Day.', src: 'https://en.wikipedia.org/wiki/Himnusz' },
+  '01-23': { t: 'On 23 January 1960 two men in the submarine Trieste reached the deepest point of the ocean.', src: 'https://en.wikipedia.org/wiki/Bathyscaphe_Trieste' },
+  '01-24': { t: 'On 24 January 1848 gold was found in California – and the Gold Rush began.', src: 'https://en.wikipedia.org/wiki/California_gold_rush' },
+  '01-25': { t: 'The writer Virginia Woolf was born on 25 January 1882.', src: 'https://en.wikipedia.org/wiki/Virginia_Woolf' },
+  '01-26': { t: 'John Logie Baird showed a working television for the first time on 26 January 1926.', src: 'https://en.wikipedia.org/wiki/John_Logie_Baird' },
+  '01-27': { t: 'Wolfgang Amadeus Mozart was born on 27 January 1756.', src: 'https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart' },
+  '01-28': { t: "Jane Austen's Pride and Prejudice came out on 28 January 1813.", src: 'https://en.wikipedia.org/wiki/Pride_and_Prejudice' },
+  '01-29': { t: 'On 29 January 1886 Karl Benz applied for a patent for his motor car.', src: 'https://en.wikipedia.org/wiki/Benz_Patent-Motorwagen' },
+  '01-30': { t: 'The Beatles played their last public concert on a London rooftop on 30 January 1969.', src: 'https://en.wikipedia.org/wiki/The_Beatles%27_rooftop_concert' },
+  '01-31': { t: 'Explorer 1, the first American satellite, went into space on 31 January 1958.', src: 'https://en.wikipedia.org/wiki/Explorer_1' },
+}

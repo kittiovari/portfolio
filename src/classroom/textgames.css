@@ -320,3 +320,9 @@
 .cr-full .cr-tx__teamb.is-on { box-shadow: 0 0 0 4px #fff; }
 .cr-ts__convpick.is-inline { position: static; translate: none; }
 .cr-tx__whoteam { font-style: normal; font-weight: 800; font-size: 0.85rem; color: #fff; background: var(--tc); border-radius: 999px; padding: 0.15rem 0.7rem; }
+/* telefonon 3+ csapatnál a pálya-kártyák férjenek ki: kisebb rés, a név tördelhető, a pont alá kerül */
+@media (max-width: 700px) {
+  .cr-tx__court { gap: 0.4rem; }
+  .cr-tx__court > div { flex-direction: column; padding-left: 0.4rem; padding-right: 0.4rem; min-width: 0; }
+  .cr-tx__court > div b { font-size: 0.7rem; overflow-wrap: anywhere; }
+}

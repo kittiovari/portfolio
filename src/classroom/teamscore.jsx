@@ -365,7 +365,8 @@ function GroupList({ groups, ts, doc, label }) {
 }
 
 // az indítóképernyő közös része: munkaforma + csapatok / párok / csoportok
-export function GameStart({ ts, doc }) {
+export function GameStart({ ts, doc, lite = false }) {
+  // lite: saját körökkel/idővel dolgozó játék (Jeopardy) – csak a csapatok, a beosztás és a kezdő csapat
   const [gn, setGn] = useState(4)
   if (!ts) return null
   const d = doc || { students: ts.present }
@@ -387,6 +388,7 @@ export function GameStart({ ts, doc }) {
           </div>
           <TeamCols ts={ts} doc={d} />
           <FirstTurn ts={ts} />
+          {!lite && <>
           <div className="cr-cm__row is-how">
             <span className="cr-cm__lbl">Answer time</span>
             {[0, 10, 20, 30].map((k) => <button key={k} type="button" className={`cr-cm__chip${(ts.atime || 0) === k ? ' is-on' : ''}`} onClick={() => ts.setAtime(k)}>{k ? `${k} s` : 'Off'}</button>)}
@@ -397,6 +399,7 @@ export function GameStart({ ts, doc }) {
             {[[true, 'Automatic · 3 s'], [false, 'When I tap Next']].map(([v, l]) => <button key={l} type="button" className={`cr-cm__chip${ts.autoNext === v ? ' is-on' : ''}`} onClick={() => ts.setAutoNext(v)}>{l}</button>)}
             <span className="cr-ts__hint">any tap stops the countdown</span>
           </div>
+          </>}
           <p className="cr-ts__hint is-how">The teams take turns{ts.steal ? ' – a wrong answer: the next team can steal' : ''}.</p>
         </>
       )}
