@@ -235,3 +235,12 @@ body.has-side-sheet .cr-dock { left: calc((100vw - var(--side-w)) / 2); max-widt
 body::before { content: ''; position: fixed; inset: 0; z-index: 999; background: rgba(36, 20, 34, 0.16); opacity: 0; pointer-events: none; transition: opacity 0.32s ease; }
 body.has-side-sheet::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { body::before { transition: none; } }
+/* a teljes képernyős nézetek bezáró gombja görgetéskor is a helyén marad (a kis lebegő panel kivétel) */
+.cr-full:not(.is-compact) > .cr-full__close { position: fixed; z-index: 50; }
+/* nagyobb, könnyen eltalálható ikongombok (kivetítő, érintés) */
+.cr-sheet .cr-sheet__close, .cr-full .cr-full__close { width: 56px; height: 56px; border-radius: 50%; }
+.cr-sheet .cr-sheet__close svg, .cr-full .cr-full__close svg { width: 26px; height: 26px; }
+@media (max-width: 760px) {
+  .cr-sheet .cr-sheet__close, .cr-sheet .cr-sheet__hero ~ .cr-sheet__close, .cr-full .cr-full__close { width: 46px; height: 46px; }
+  .cr-sheet .cr-sheet__close svg, .cr-full .cr-full__close svg { width: 22px; height: 22px; }
+}
