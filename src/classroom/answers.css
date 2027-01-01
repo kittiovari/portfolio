@@ -14,5 +14,5 @@
   .cr-ans .cr-btn { display: none; }
 }
 /* ▶ Play a tervkártyán: a sárga elsődleges gomb */
-.cr-btn.cr-lcard__play { background: #FFD25A; color: #241422; border-radius: 999px; box-shadow: 0 8px 16px -10px rgba(160, 110, 0, 0.7); }
-.cr-btn.cr-lcard__play:hover { background: #FFC93A; }
+.cr-btn.cr-lcard__play { background: #FFD25A; border-color: #FFD25A; color: #241422 !important; font-weight: 800; border-radius: 999px; box-shadow: 0 8px 16px -10px rgba(160, 110, 0, 0.7); }
+.cr-btn.cr-lcard__play:hover:not(:disabled) { background: #FFC93A; border-color: #FFC93A; }
