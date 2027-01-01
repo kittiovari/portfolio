@@ -380,15 +380,15 @@ function storyStart(md, unit) {
   return h?.id || null
 }
 
-export function DossierButton({ unit, className = '' }) {
+export function DossierButton({ unit, className = '', upload = false }) {
   const md = useDossier(unit)
   const [open, setOpen] = useState(false)
-  if (md === undefined) return null
+  if (md === undefined || (!md && !upload)) return null
   if (!md) return <UploadButton unit={unit} label="Tanári dosszié feltöltése" className={`cr-slbtn cr-dosbtn is-empty ${className}`} />
   return (
     <>
       <button type="button" className={`cr-slbtn cr-dosbtn ${className}`} onClick={() => setOpen(true)} title="Csak te látod">
-        <Art name="file" className="cr-art" />Tanári dosszié
+        <Art name="file" className="cr-art" />Dosszié
       </button>
       <AnimatePresence>{open && <DossierReader unit={unit} md={md} onClose={() => setOpen(false)} />}</AnimatePresence>
     </>
@@ -396,10 +396,10 @@ export function DossierButton({ unit, className = '' }) {
 }
 
 // Sztoribank gomb a Prep lapon: egy közös fájl minden unithoz – megnyitáskor az adott unit részéhez ugrik
-export function StoryButton({ unit, className = '' }) {
+export function StoryButton({ unit, className = '', upload = false }) {
   const md = useDossier(STORY)
   const [open, setOpen] = useState(false)
-  if (md === undefined) return null
+  if (md === undefined || (!md && !upload)) return null
   if (!md) return <UploadButton story unit={unit} label="Sztoribank feltöltése" className={`cr-slbtn cr-dosbtn is-empty ${className}`} />
   return (
     <>
@@ -516,6 +516,50 @@ export function StorySnips({ codes }) {
         <h4>Saját sztori <small>{codes.join(', ')} · csak te látod</small></h4>
       </header>
       <ul>{items.map((x, i) => <StoryItem key={i} x={x} />)}</ul>
+    </section>
+  )
+}
+
+// ── Tanári fájlok (Class settings): egy helyen, egy mozdulattal a 8 unit dossziéja és a közös sztoribank ──
+function FileDot({ unit, label }) {
+  const md = useDossier(unit)
+  const st = md === undefined ? 'wait' : md ? 'ok' : 'none'
+  return <li className={`cr-tf__dot is-${st}`} title={st === 'ok' ? 'Feltöltve' : st === 'none' ? 'Még nincs feltöltve' : ''}><b>{label}</b><span>{st === 'ok' ? '✓' : st === 'none' ? '–' : '…'}</span></li>
+}
+export function TeacherFiles() {
+  const ref = useRef(null)
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const pick = async (e) => {
+    const fs = [...(e.target.files || [])]; e.target.value = ''
+    if (!fs.length) return
+    setBusy(true)
+    const ok = []; const bad = []
+    for (const f of fs) {
+      if (!/story_bank/i.test(f.name) && !/_U\d+\.md$/i.test(f.name)) { bad.push(`${f.name}: a névből nem derül ki a unit`); continue }
+      try { const n = await uploadDossier(f, null); ok.push(n === STORY ? 'Sztoribank' : `U${n}`) } catch (err) { bad.push(`${f.name}: ${err.message}`) }
+    }
+    setBusy(false)
+    setMsg([ok.length ? `Feltöltve: ${ok.join(', ')} ✓` : '', ...bad].filter(Boolean).join(' · '))
+  }
+  return (
+    <section className="cr-tf">
+      <div className="cr-tf__head">
+        <span className="cr-tf__tile"><Art name="file" className="cr-art" /></span>
+        <div>
+          <h3>Tanári dosszié és sztoribank</h3>
+          <p>Csak te látod, titkosítva tároljuk. Egyszerre kijelölheted mind a 9 fájlt: 27_teacher_dossier_U1.md … U8.md és 28_teacher_story_bank.md. Új verziót ugyanígy tölthetsz fel.</p>
+        </div>
+      </div>
+      <ul className="cr-tf__dots">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <FileDot key={n} unit={n} label={`U${n}`} />)}
+        <FileDot unit={STORY} label="Sztoribank" />
+      </ul>
+      <div className="cr-tf__go">
+        <button type="button" className="cr-tf__btn" disabled={busy} onClick={() => ref.current?.click()}>{busy ? 'Feltöltés…' : 'Fájlok feltöltése (.md)'}</button>
+        {msg && <span className="cr-tf__msg" role="status">{msg}</span>}
+      </div>
+      <input ref={ref} type="file" accept=".md,text/markdown,text/plain" multiple hidden onChange={pick} />
     </section>
   )
 }

@@ -91,13 +91,41 @@ function NoteRow({ x, showLesson }) {
   )
 }
 
-function Pair({ g }) {
-  return (
+// reveal: először csak a hibás mondat – a javítást koppintásra mutatja (így gyakorlásnak is jó)
+function Pair({ g, reveal = false }) {
+  const [shown, setShown] = useState(!reveal)
+  if (!reveal) return (
     <li className="cr-prep__pair">
       <span className="cr-prep__pt">{g.pt}</span>
       <s>{g.bad}</s>
       <span>{g.ok}</span>
     </li>
+  )
+  return (
+    <li className={`cr-prep__pair is-reveal${shown ? ' is-shown' : ''}`}>
+      <button type="button" onClick={() => setShown((x) => !x)} aria-expanded={shown}>
+        <span className="cr-prep__pt">{g.pt}</span>
+        <span className="cr-prep__bad">{shown ? <s>{g.bad}</s> : g.bad}</span>
+        <AnimatePresence initial={false}>
+          {shown
+            ? <motion.span key="ok" className="cr-prep__ok" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{g.ok}</motion.span>
+            : <motion.small key="tap" className="cr-prep__tap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>How do you fix it? · tap</motion.small>}
+        </AnimatePresence>
+      </button>
+    </li>
+  )
+}
+
+// csukható szekció a Lesson fülön: a fejléc mutatja, mi van benne és hány darab
+function Fold({ id, title, sub, count, open, onToggle, children }) {
+  return (
+    <section id={`prep-${id}`} className={`cr-fold${open ? ' is-open' : ''}`}>
+      <button type="button" className="cr-fold__head" aria-expanded={open} onClick={onToggle}>
+        <b>{title}</b>{count != null && <em>{count}</em>}{sub && <small>{sub}</small>}
+        <svg viewBox="0 0 24 24" aria-hidden><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      <div className="cr-fold__body"><div>{children}</div></div>
+    </section>
   )
 }
 
@@ -156,9 +184,13 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
 
   const title = first ? `Prep for ${codes.join(', ')}` : 'Prep & look-up'
   const still = useReducedMotion()
+  const [opened, setOpened] = useState({ mistakes: true })
+  const toggle = (k) => setOpened((o) => ({ ...o, [k]: !o[k] }))
+  const jump = (k) => { setOpened((o) => ({ ...o, [k]: true })); setTimeout(() => document.getElementById(`prep-${k}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }
   // a unit anyagai (diák, dosszié, sztorik, diákoknak) – a Lesson fülön, lecke nélkül a választó alatt
   const res = chipUnit && (
     <div className="cr-prep__res">
+      <span className="cr-prep__reslbl">Materials</span>
       <UnitSlidesButton unit={chipUnit.n} />
       <DossierButton unit={chipUnit.n} />
       <StoryButton unit={chipUnit.n} />
@@ -224,9 +256,18 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
       <motion.div key={tab} className="cr-prep__pane" initial={still ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
       {tab === 'practice' && <PracticeCards codes={codes} unit={lessons[0]?.u?.n ?? chipUnit?.n ?? null} />}
       {tab === 'ideas' && (update ? <LessonMethods doc={doc} update={update} lessonKey={lessonKey} codes={codes} /> : <p className="cr-muted">No ideas for this lesson yet.</p>)}
-      {tab === 'lesson' && (
+      {tab === 'lesson' && (() => {
+        const mist = pairs.length ? pairs : unitPairs
+        const noteKinds = ['pron', 'text', 'idiom', 'name', 'culture'].map((t) => [t, notes.filter((x) => x.t === t)]).filter(([, l]) => l.length)
+        const sum = [
+          mist.length && ['mistakes', `${mist.length} ${pairs.length ? 'typical mistakes' : 'grammar sentences'}`],
+          core.length && ['words', `${core.length} words`],
+          notes.length && ['notes', `${notes.length} notes`],
+          (extra.length + b12.length) && ['extra', `${extra.length + b12.length} extra words`],
+          before.length && ['earlier', `${before.length} earlier`],
+        ].filter(Boolean)
+        return (
         <>
-          {res}
           {lessons.map((x) => x.t && (
             <div key={x.code} className="cr-prep__focus">
               <span className="cr-prep__code">{x.code}</span>
@@ -234,54 +275,51 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
               <UnitSlidesButton unit={x.u.n} lesson={x.code} label="Slides for this lesson" className="cr-prep__slides" />
             </div>
           ))}
+          {res}
+          {sum.length > 0 && (
+            <div className="cr-prep__sum" aria-label="In this lesson">
+              {sum.map(([k, label]) => <button key={k} type="button" onClick={() => jump(k)}>{label}</button>)}
+            </div>
+          )}
+          {mist.length > 0 && (
+            <Fold id="mistakes" title={pairs.length ? 'Typical mistakes' : `Grammar so far in Unit ${first.u.n}`} sub="tap to see the fix" count={mist.length} open={!!opened.mistakes} onToggle={() => toggle('mistakes')}>
+              <ul className="cr-prep__pairs">{mist.map((g, i) => <Pair key={i} g={g} reveal />)}</ul>
+            </Fold>
+          )}
+          {core.length > 0 && (
+            <Fold id="words" title="Words in this lesson" count={core.length} open={!!opened.words} onToggle={() => toggle('words')}>
+              <ul className="cr-prep__words">{core.map((w, i) => <WordRow key={i} w={w} />)}</ul>
+            </Fold>
+          )}
+          {noteKinds.length > 0 && (
+            <Fold id="notes" title="Notes" sub={noteKinds.map(([t]) => NOTE_KIND[t]).join(' · ')} count={notes.length} open={!!opened.notes} onToggle={() => toggle('notes')}>
+              {noteKinds.map(([t, list]) => (
+                <div key={t} className="cr-fold__sub">
+                  <h5>{NOTE_KIND[t]} <small>{t === 'pron' ? 'often mispronounced' : t === 'text' ? 'rare words in the reading and audio texts' : t === 'idiom' ? 'in the texts' : 'from the Teacher’s Guide'}</small></h5>
+                  <ul className="cr-prep__notes">{list.map((x, i) => <NoteRow key={i} x={x} />)}</ul>
+                </div>
+              ))}
+              {isReading && <p className="cr-prep__reading">If a word still surprises you: “Let’s check it together.”</p>}
+            </Fold>
+          )}
+          {(extra.length + b12.length) > 0 && (
+            <Fold id="extra" title="Extra words" sub="Booster, Real English, B1–B2" count={extra.length + b12.length} open={!!opened.extra} onToggle={() => toggle('extra')}>
+              {extra.length > 0 && <div className="cr-fold__sub"><h5>Booster & Real English <small>students may ask about these</small></h5><ul className="cr-prep__words">{extra.map((w, i) => <WordRow key={i} w={w} />)}</ul></div>}
+              {b12.length > 0 && <div className="cr-fold__sub"><h5>B1–B2 words <small>not in the Student’s Book</small></h5><ul className="cr-prep__words">{b12.map((w, i) => <WordRow key={i} w={w} />)}</ul></div>}
+            </Fold>
+          )}
+          {before.length > 0 && (
+            <Fold id="earlier" title={`Earlier in Unit ${first.u.n}`} sub="may come up again" count={before.length} open={!!opened.earlier} onToggle={() => toggle('earlier')}>
+              <ul className="cr-prep__chips">{before.map((w, i) => <li key={i} title={`${w.l} · ${w.c}`}><b>{w.w}</b> {w.hu}</li>)}</ul>
+            </Fold>
+          )}
           {lessons[0]?.u && <DossierSnips unit={lessons[0].u.n} codes={codes} />}
           <StorySnips codes={codes} />
           {update && <LessonLearn doc={doc} update={update} codes={codes} />}
-          {['pron', 'text', 'idiom', 'name', 'culture'].map((t) => {
-            const list = notes.filter((x) => x.t === t)
-            return list.length > 0 && (
-              <section key={t}>
-                <h4>{NOTE_KIND[t]} <small>{t === 'pron' ? 'often mispronounced' : t === 'text' ? 'rare words in the reading and audio texts' : t === 'idiom' ? 'in the texts' : 'from the Teacher’s Guide'}</small></h4>
-                <ul className="cr-prep__notes">{list.map((x, i) => <NoteRow key={i} x={x} />)}</ul>
-              </section>
-            )
-          })}
-          {isReading && (
-            <p className="cr-prep__reading">Rare words and names from the reading text are listed above. If a word still surprises you: “Let’s check it together.”</p>
-          )}
-          {core.length > 0 && (
-            <section>
-              <h4>Words in this lesson <small>{core.length}</small></h4>
-              <ul className="cr-prep__words">{core.map((w, i) => <WordRow key={i} w={w} />)}</ul>
-            </section>
-          )}
-          {extra.length > 0 && (
-            <section>
-              <h4>Booster & Real English <small>students may ask about these</small></h4>
-              <ul className="cr-prep__words">{extra.map((w, i) => <WordRow key={i} w={w} />)}</ul>
-            </section>
-          )}
-          {b12.length > 0 && (
-            <section>
-              <h4>B1–B2 words for this lesson <small>extra vocabulary – not in the Student’s Book</small></h4>
-              <ul className="cr-prep__words">{b12.map((w, i) => <WordRow key={i} w={w} />)}</ul>
-            </section>
-          )}
-          {(pairs.length > 0 || unitPairs.length > 0) && (
-            <section>
-              <h4>{pairs.length ? 'Typical mistakes' : `Grammar so far in Unit ${first.u.n}`} <small>wrong → right</small></h4>
-              <ul className="cr-prep__pairs">{(pairs.length ? pairs : unitPairs).map((g, i) => <Pair key={i} g={g} />)}</ul>
-            </section>
-          )}
-          {before.length > 0 && (
-            <section>
-              <h4>Earlier in Unit {first.u.n} <small>may come up again</small></h4>
-              <ul className="cr-prep__chips">{before.map((w, i) => <li key={i} title={`${w.l} · ${w.c}`}><b>{w.w}</b> {w.hu}</li>)}</ul>
-            </section>
-          )}
           <p className="cr-prep__note">Hungarian meanings were written with AI help – check anything that looks odd.</p>
         </>
-      )}
+        )
+      })()}
       </motion.div>
       )}
       </AnimatePresence>

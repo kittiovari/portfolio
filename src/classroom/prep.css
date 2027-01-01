@@ -134,3 +134,42 @@
 .cr-prep .cr-pc__top p { font-size: 0.85rem; }
 .cr-prep section.cr-pc { padding: 1rem 1.1rem 1.1rem; }
 @media (max-width: 720px) { .cr-prep .cr-prep__codes { margin: 0; padding: 0.15rem 0.2rem; max-width: none; } .cr-prep .cr-prep__row select { flex: none; max-width: 42%; } }
+
+/* ── Lesson fül: anyagok egy sorban, összefoglaló, csukható szekciók ── */
+.cr-prep .cr-prep__res { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0.4rem; padding: 0.1rem 0 0.2rem; margin: 0 0 0.8rem; }
+.cr-prep .cr-prep__res::-webkit-scrollbar { display: none; }
+.cr-prep .cr-prep__res > * { flex: none; white-space: nowrap; }
+.cr-prep__reslbl { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8A7C88; margin-right: 0.1rem; }
+.cr-prep .cr-prep__res .cr-slbtn { background: #F6F2EC; font-size: 0.88rem; padding: 0.3rem 0.8rem 0.3rem 0.35rem; }
+.cr-prep .cr-prep__res .cr-slbtn:hover { background: #FFF1C9; }
+.cr-prep .cr-prep__res .cr-slbtn svg.cr-art { width: 24px; height: 24px; }
+.cr-prep .cr-prep__res .cr-slbtn small { background: #fff; }
+.cr-prep__sum { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.8rem 0 0.6rem; }
+.cr-prep__sum button { border: 0; border-radius: 999px; padding: 0.3rem 0.75rem; background: #EEF5F5; color: #2F5F62; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+.cr-prep__sum button:hover { background: #DDEDEC; }
+.cr-prep section.cr-fold { margin: 0.5rem 0 0; border-radius: 20px; background: #FAF7F4; transition: background 0.25s; scroll-margin-top: 4.5rem; }
+.cr-prep section.cr-fold.is-open { background: #fff; box-shadow: 0 12px 28px -22px rgba(36, 20, 34, 0.5); }
+.cr-fold__head { width: 100%; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.5rem; padding: 0.8rem 2.6rem 0.8rem 1rem; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; position: relative; border-radius: 20px; color: #241422; }
+.cr-fold__head b { font-family: var(--font-heading); font-size: 1.02rem; }
+.cr-fold__head em { font-style: normal; font-size: 0.75rem; font-weight: 800; padding: 0.05rem 0.5rem; border-radius: 999px; background: #EEF5F5; color: #2F6F73; }
+.cr-fold__head small { flex-basis: 100%; font-size: 0.78rem; color: #8A7C88; }
+.cr-fold__head svg { position: absolute; right: 0.9rem; top: 0.85rem; width: 22px; height: 22px; color: #7C6F7A; transition: transform 0.25s; }
+.cr-fold.is-open .cr-fold__head svg { transform: rotate(180deg); }
+.cr-fold__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+.cr-fold.is-open .cr-fold__body { grid-template-rows: 1fr; }
+.cr-fold__body > div { overflow: hidden; min-height: 0; padding: 0 0.8rem; }
+.cr-fold.is-open .cr-fold__body > div { padding-bottom: 0.9rem; }
+.cr-fold__sub + .cr-fold__sub { margin-top: 0.8rem; }
+.cr-fold__sub h5 { margin: 0.2rem 0 0.4rem; font-size: 0.85rem; color: #4B3D49; }
+.cr-fold__sub h5 small { font-weight: 600; color: #8A7C88; }
+@media (prefers-reduced-motion: reduce) { .cr-fold__body, .cr-fold__head svg { transition: none; } }
+/* hibapár koppintásra */
+.cr-prep__pair.is-reveal { padding: 0; background: #F7F3F6; display: block; }
+.cr-prep__pair.is-reveal > button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 0.6rem 0.8rem; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; border-radius: 14px; }
+.cr-prep__pair.is-reveal .cr-prep__pt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: #8A7C88; }
+.cr-prep__bad { color: #8E3B33; font-weight: 600; }
+.cr-prep__bad s { color: #B4443B; font-weight: 400; text-decoration-thickness: 1.5px; }
+.cr-prep__ok { color: #1E6B3A; font-weight: 700; }
+.cr-prep__tap { color: #9A8A96; font-size: 0.76rem; font-weight: 700; }
+.cr-prep__pair.is-reveal.is-shown { background: #EEF7F0; }
+.cr-fold .cr-prep__word:nth-child(odd), .cr-fold .cr-prep__note-row { background: #FAF7F4; }
