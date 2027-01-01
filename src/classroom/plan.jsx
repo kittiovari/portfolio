@@ -99,7 +99,7 @@ export const ytId = (u) => { try { const x = new URL(u); if (/youtu\.be$/.test(x
 const fmtSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} kB`)
 
 // Nagyítás: kép vagy PDF teljes méretben (a PDF-et a böngésző beépített nézegetője mutatja); Esc / háttér / X zár
-function Lightbox({ url, mime, name, onClose }) {
+export function Lightbox({ url, mime = '', name, onClose, yt = null, file = true }) {
   useBackClose(onClose)
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
@@ -107,19 +107,55 @@ function Lightbox({ url, mime, name, onClose }) {
     lockBody()
     return () => { document.removeEventListener('keydown', esc, true); unlockBody() }
   }, [onClose])
+  let media
+  if (yt) media = <iframe className="cr-lightbox__yt" src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`} title={name || 'YouTube video'} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+  else if (mime.startsWith('image/')) media = <img src={url} alt={name || ''} />
+  else if (mime.startsWith('audio/')) media = <div className="cr-lightbox__audio"><Art name="headphones" className="cr-art" /><b>{name}</b><audio controls autoPlay src={url} /></div>
+  else if (mime.startsWith('video/')) media = <video className="cr-lightbox__video" controls autoPlay src={url} />
+  else media = <iframe src={url} title={name || 'PDF'} />
   return createPortal(
     <div className="cr-lightbox" role="dialog" aria-label={name || 'Preview'} onClick={onClose}>
       <div className="cr-lightbox__bar" onClick={(e) => e.stopPropagation()}>
         <b>{name}</b>
         <span className="cr-spacer" />
-        <a className="cr-btn cr-btn--sm" href={url} download={name || true}><Icon.download />Download</a>
+        {file ? <a className="cr-btn cr-btn--sm" href={url} download={name || true}><Icon.download />Download</a> : <a className="cr-btn cr-btn--sm" href={url} target="_blank" rel="noopener noreferrer">Open on YouTube</a>}
         <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={onClose} aria-label="Close"><Icon.close /></button>
       </div>
-      <div className="cr-lightbox__body" onClick={(e) => e.stopPropagation()}>
-        {mime.startsWith('image/') ? <img src={url} alt={name || ''} /> : <iframe src={url} title={name || 'PDF'} />}
-      </div>
+      <div className={`cr-lightbox__body${yt || mime.startsWith('video/') ? ' is-video' : ''}`} onClick={(e) => e.stopPropagation()}>{media}</div>
     </div>,
     document.body,
+  )
+}
+
+// Cetli-előnézet a tábla cetlijein: legfeljebb 3 kis bélyeg (videó, kép, hang, PDF, link); koppintásra nagyban nyílik
+export function NoteMedia({ resources, cls }) {
+  const [open, setOpen] = useState(null)
+  const list = (resources || []).slice(0, 3)
+  if (!list.length) return null
+  const more = (resources || []).length - list.length
+  const stop = (e) => e.stopPropagation()
+  return (
+    <span className="cr-nmedia" onPointerDown={stop} onClick={stop}>
+      {list.map((r) => {
+        const url = r.type === 'file' ? fileUrl(r.cls || cls, r.fileId) : r.url
+        const mime = r.mime || ''
+        const yt = r.type !== 'file' ? ytId(url) : null
+        const viewable = yt || (r.type === 'file' && /^(image|audio|video)\/|^application\/pdf$/.test(mime))
+        let inner
+        if (yt) inner = <><img src={`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden" }} /><i className="cr-nmedia__play" aria-hidden><Icon.play /></i></>
+        else if (r.type === 'file' && mime.startsWith('image/')) inner = <img src={url} alt="" loading="lazy" />
+        else if (r.type === 'file' && mime.startsWith('video/')) inner = <><Art name="video" className="cr-art" /><i className="cr-nmedia__play" aria-hidden><Icon.play /></i></>
+        else if (r.type === 'file' && mime.startsWith('audio/')) inner = <Art name="headphones" className="cr-art" />
+        else if (r.type === 'file') inner = <Art name={fileArt(mime)} className="cr-art" />
+        else inner = <Art name="link" className="cr-art" />
+        const label = `${viewable ? 'Show' : 'Open'} ${r.name || (yt ? 'YouTube video' : 'attachment')}`
+        return viewable
+          ? <button key={r.id} type="button" className={`cr-nmedia__t${yt || mime.startsWith('image/') ? ' is-pic' : ''}`} aria-label={label} title={r.name} onClick={() => setOpen({ url, mime, name: r.name || (yt ? 'YouTube video' : ''), yt, file: r.type === 'file' })}>{inner}</button>
+          : <a key={r.id} className="cr-nmedia__t" href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={r.name || hostOf(url)}>{inner}</a>
+      })}
+      {more > 0 && <span className="cr-nmedia__more">+{more}</span>}
+      {open && <Lightbox {...open} onClose={() => setOpen(null)} />}
+    </span>
   )
 }
 
@@ -809,7 +845,11 @@ function OrgPicker({ item, onChange }) {
 
 // ── Osztálybeállítások: heti órarend (csengetési rend alapján), rövidített napok, tanév rendje ──
 const SETTINGS_TABS = [
-  { id: 'calendar', label: 'Calendar' }, { id: 'syllabus', label: 'Syllabus' }, { id: 'units', label: 'Units & tests' }, { id: 'access', label: 'Access & data' }, { id: 'files', label: 'Teacher files' },
+  { id: 'calendar', label: 'Calendar', art: 'calendar', hint: 'Timetable, school year, breaks' },
+  { id: 'syllabus', label: 'Syllabus', art: 'reading', hint: 'Units across the year' },
+  { id: 'units', label: 'Units & tests', art: 'quiz', hint: 'Unit dates, Quizlet, tests' },
+  { id: 'access', label: 'Access & data', art: 'lock', hint: 'Name, address, password, backup' },
+  { id: 'files', label: 'Teacher files', art: 'pack', hint: 'Dossiers, story bank' },
 ]
 export function ClassSettings({ doc, update, onClose, className = '', cls, onReload, meta, onClassesChanged, initialTab = 'calendar' }) {
   const [tab, setTab] = useState(initialTab)
@@ -825,12 +865,20 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
 
   return (
     <Sheet title={`${className ? `${className} – ` : ''}Class settings`} onClose={onClose} wide className="cr-settings">
-      <div className="cr-seg cr-settings__tabs" role="tablist" aria-label="Settings">
-        {SETTINGS_TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'is-active' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}
-      </div>
-      {tab === 'syllabus' && <SyllabusPlanner doc={doc} update={update} cls={cls} />}
-      {tab === 'files' && <TeacherFiles />}
+      <div className="cr-set">
+      <nav className="cr-set__nav" role="tablist" aria-label="Settings">
+        {SETTINGS_TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`cr-set__tab${tab === t.id ? ' is-active' : ''}`} onClick={() => setTab(t.id)}>
+            <span className="cr-set__tile"><Art name={t.art} className="cr-art" /></span>
+            <span className="cr-set__tl"><b>{t.label}</b><small>{t.hint}</small></span>
+          </button>
+        ))}
+      </nav>
+      <div className="cr-set__main" role="tabpanel">
+      {tab === 'syllabus' && <section className="cr-set__card c-plain"><SyllabusPlanner doc={doc} update={update} cls={cls} /></section>}
+      {tab === 'files' && <section className="cr-set__card c-plain"><TeacherFiles /></section>}
       {tab === 'calendar' && (<>
+      <section className="cr-set__card c-sun">
       <h3 className="cr-settings__h">Weekly timetable <small className="cr-muted">· {count} lesson{count === 1 ? '' : 's'} a week</small></h3>
       <TimetableGrid schedule={sched} onToggle={(day, p) => update((d) => toggleSlot(d, day, p))} others={others} ownLabel={className} />
 
@@ -846,6 +894,8 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         </div>
       )}
 
+      </section>
+      <section className="cr-set__card c-sky">
       <h3 className="cr-settings__h">Earlier timetables <small className="cr-muted">· if the timetable changed, set the old one for the past weeks</small></h3>
       {sortedHist(doc).map((h) => (
         <div key={h.id} className="cr-hist">
@@ -864,6 +914,8 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         <button className="cr-btn cr-btn--sm" type="submit" disabled={!histUntil}><Icon.plus />Add earlier timetable</button>
       </form>
 
+      </section>
+      <section className="cr-set__card c-rose">
       <h3 className="cr-settings__h">Shortened days <small className="cr-muted">· 35-minute lessons · shared by all classes</small></h3>
       <div className="cr-chiplist">
         {shortDays.map((d) => (
@@ -878,6 +930,8 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         </form>
       </div>
 
+      </section>
+      <section className="cr-set__card c-mint">
       <h3 className="cr-settings__h">School year <span className="cr-muted">· shared by all classes</span></h3>
       <div className="cr-year">
         <label className="cr-year__f"><span>First day</span><input type="date" value={cal.start || ''} onChange={(e) => setCal({ start: e.target.value })} /></label>
@@ -898,8 +952,10 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         <Icon.plus />Add break / day off
       </button>
 
+      </section>
       </>)}
       {tab === 'units' && (<>
+      <section className="cr-set__card c-lilac">
       <h3 className="cr-settings__h">Units <small className="cr-muted">· the end date is optional: a unit runs until the next one starts</small></h3>
       <ul className="cr-breaks">
         {[...(doc.units || [])].sort((a, b) => ((a.from || '9') < (b.from || '9') ? -1 : 1)).map((u) => (
@@ -916,15 +972,18 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         <Icon.plus />Add unit
       </button>
 
-      <QuizletSettings doc={doc} update={update} />
-      <TestsSettings doc={doc} update={update} />
+      </section>
+      <section className="cr-set__card c-sky"><QuizletSettings doc={doc} update={update} /></section>
+      <section className="cr-set__card c-sun"><TestsSettings doc={doc} update={update} /></section>
       </>)}
       {tab === 'access' && (<>
-      <AccessPanel cls={cls} meta={meta} onChanged={onClassesChanged} />
-      <YearPanel doc={doc} cls={cls} onReload={() => { onClose(); onReload?.() }} />
-      <FilesPanel doc={doc} cls={cls} />
+      <section className="cr-set__card c-sky"><AccessPanel cls={cls} meta={meta} onChanged={onClassesChanged} /></section>
+      <section className="cr-set__card c-mint"><YearPanel doc={doc} cls={cls} onReload={() => { onClose(); onReload?.() }} /></section>
+      <section className="cr-set__card c-sun"><FilesPanel doc={doc} cls={cls} /></section>
       <DeleteClassPanel cls={cls} meta={meta} onDeleted={async () => { onClose(); await onClassesChanged?.() }} />
       </>)}
+      </div>
+      </div>
     </Sheet>
   )
 }
