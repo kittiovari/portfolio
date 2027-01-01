@@ -342,7 +342,8 @@ export default function Classroom({ clsId = null }) {
 
   const groupsToday = doc?.groups || []
 
-  const closeModal = () => setModal(null)
+  // a vision board cetlijéből nyitott játék bezárása / „vissza” a vision boardra visz
+  const closeModal = () => setModal((m) => (m?.from === 'vision' ? { kind: 'tool', id: 'vision' } : null))
   const GAME_TOOLS = ['words', 'text', 'correct', 'speak', 'game', 'act', 'board', 'quick']
   // óra előtti próbaüzemben (▶ Play a tervkártyáról, az óra kezdete előtt) a győzelem nem ad pontot
   const gameWin = (ids, note) => {
@@ -623,7 +624,7 @@ export default function Classroom({ clsId = null }) {
         )}
         {modal?.kind === 'tool' && modal.id === 'board' && !modal.mode && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
         {modal?.kind === 'tool' && modal.id === 'vision' && <VisionBoard key="vision" doc={doc} update={update} lessonKey={markLesson} onClose={closeModal}
-          onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key) })} />}
+          onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key), from: 'vision' })} />}
         {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
@@ -642,7 +643,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && (
           <GameSave key={`save-${modal.id}-${modal.mode || ''}-${modal.itemId || ''}`} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)}
             itemId={modal.itemId || null} saved={modal.saved || null} fix={Boolean(modal.fix)} practice={Boolean(modal.practice)} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}
-            onBack={() => setModal({ kind: 'skill', skill: modal.skill || gameSkill(modal.id, modal.mode) })} backLabel={skillLabel(modal.skill || gameSkill(modal.id, modal.mode))}>
+            onBack={() => setModal(modal.from === 'vision' ? { kind: 'tool', id: 'vision' } : { kind: 'skill', skill: modal.skill || gameSkill(modal.id, modal.mode) })} backLabel={modal.from === 'vision' ? 'Vision board' : skillLabel(modal.skill || gameSkill(modal.id, modal.mode))}>
           <GameEnv.Provider value={{ doc, update: modal.practice ? () => {} : update, lesson: markLesson }}>
           {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'board' && <BoardGameTool key={`board-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
