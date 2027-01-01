@@ -178,7 +178,6 @@
   .cr-cpick__scene { height: 210px; }
   .cr-cpick__kid { width: clamp(26px, calc(480px / var(--n)), 40px); }
   .cr-cpick__towerwrap { width: 80px; margin-left: -40px; }
-  .cr-cpick__hoop { height: 110px; } .t-ball .cr-cpick__mascot { width: 56px; height: 56px; }
   .t-pisa .cr-cpick__kid { width: clamp(30px, calc(560px / var(--n)), 44px); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -190,3 +189,22 @@
 .cr.cr--normal { padding-top: 66px; }
 @media (max-width: 760px) { .cr.cr--normal { padding-top: 56px; } }
 .cr-cpick__ball svg { animation: crSpin 1.2s linear infinite; }
+
+/* kiválasztáskor felderengenek a zászló színei (9B olasz, 9D spanyol) */
+.cr-cpick__cell { display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+.cr-cpick__cell > .cr-cpick__card { width: 100%; }
+.cr-cpick__card { position: relative; overflow: hidden; isolation: isolate; }
+.cr-cpick__flag { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+.cr-cpick__flag.f-pisa { background: linear-gradient(90deg, #8FCB9B 0 33.3%, #FFFDF8 33.3% 66.6%, #F29A93 66.6%); }
+.cr-cpick__flag.f-ball { background: linear-gradient(180deg, #F29A93 0 25%, #FFDF7E 25% 75%, #F29A93 75%); }
+.cr-cpick__card:hover .cr-cpick__flag, .cr-cpick__card:focus-visible .cr-cpick__flag { opacity: .35; }
+.cr-cpick__card.is-chosen .cr-cpick__flag { opacity: .85; animation: crFlagGlow .65s ease-out both; }
+@keyframes crFlagGlow { 0% { opacity: .35; filter: brightness(1.15); } 60% { opacity: .9; filter: brightness(1.05) saturate(1.2); } 100% { opacity: .85; } }
+.cr-cpick__card.is-chosen { box-shadow: 0 0 0 0 rgba(255,210,90,.0), 0 30px 60px -24px rgba(36,20,34,.6); }
+.cr-cpick__edit { padding: .5rem 1rem; border: 0; border-radius: 999px; background: rgba(255,255,255,.85); color: #241422; font: 800 .95rem/1 var(--font-heading); cursor: pointer; box-shadow: 0 8px 18px -14px rgba(36,20,34,.6); }
+.cr-cpick__edit:hover { background: #fff; }
+.cr-cpick__edit:focus-visible { outline: 3px solid #4C8FE0; outline-offset: 2px; }
+/* az osztálybeállítások teljes képernyős rétegként nyílnak */
+.cr-overlay:has(> .cr-sheet.cr-settings) { padding: 0 !important; z-index: 1300; }
+.cr-sheet.cr-settings { width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important; border-radius: 0 !important; margin: 0 !important; }
+.cr-sheet.cr-settings { padding-inline: max(1.2rem, calc((100vw - 1000px) / 2)) !important; }

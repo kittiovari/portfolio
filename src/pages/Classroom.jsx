@@ -175,6 +175,8 @@ export default function Classroom({ clsId = null }) {
   useEffect(() => { try { sessionStorage.setItem('cr-flow', JSON.stringify({ cls, stage })) } catch { /* */ } }, [cls, stage])
   const goFlow = useCallback((d) => { const i = STAGES.indexOf(stage); const n = STAGES[Math.max(0, Math.min(STAGES.length - 1, i + d))]; if (n !== stage) setStage(n) }, [stage, setStage])
   useFlowKeys(goFlow, !modal)
+  // egy másik osztály „Edit class” gombjáról érkeztünk: nyíljanak meg a beállításai
+  useEffect(() => { if (!doc) return; try { if (sessionStorage.getItem('cr-open-settings')) { sessionStorage.removeItem('cr-open-settings'); setModal({ kind: 'settings', tab: 'access' }) } } catch { /* */ } }, [doc ? cls : null]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice(null), 2600); return () => clearTimeout(id) }, [notice])
   if (!meta) return <Navigate to="/classroom" replace />
 
@@ -595,6 +597,7 @@ export default function Classroom({ clsId = null }) {
             initial={{ opacity: 0, scale: 1.12 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.18 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
             <ClassPicker classes={classList.filter((c) => !c.archived)} currentId={cls} currentDoc={doc} dateText={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
               onAdd={() => setModal({ kind: 'addclass' })}
+              onEdit={(id) => { if (id === cls) setModal({ kind: 'settings', tab: 'access' }); else { try { sessionStorage.setItem('cr-flow', JSON.stringify({ cls: id, stage: 'pick' })); sessionStorage.setItem('cr-open-settings', '1') } catch { /* */ } navigate(`/classroom/${classSlugOf(id)}`) } }}
               onPick={(id) => { if (id === cls) setStage('welcome'); else { try { sessionStorage.setItem('cr-flow', JSON.stringify({ cls: id, stage: 'welcome' })) } catch { /* */ } navigate(`/classroom/${classSlugOf(id)}`) } }} />
           </motion.div>
         )}

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { seasonOf } from './SeasonScene.jsx'
-import { classArt } from '../components/AreaIllustrations.jsx'
 import { lessonTimeline, pickName } from './model.js'
 import './flow.css'
 
@@ -225,32 +224,38 @@ function ballPos(n) {
     return { x: 7 + (n <= 1 ? 0 : (k / (n - 1)) * 74), b: row ? 64 : 4, row }
   })
 }
+const RIM_X = 'calc(97% - 45px)' // a gyűrű közepe (lásd .cr-cpick__hoop)
 const BALL = <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#F6A05A" stroke={INK} strokeWidth="1.8" /><path d="M2 12h20M12 2v20M5 5c4 4 4 10 0 14M19 5c-4 4-4 10 0 14" fill="none" stroke={INK} strokeWidth="1.3" /></svg>
 
-function ClassCard({ c, students, onPick, i }) {
+function ClassCard({ c, students, onPick, onEdit, i }) {
+  const [chosen, setChosen] = useState(false)
   const theme = themeOfClass(c)
-  const Art = classArt(c.area)
   const still = useReducedMotion()
   const kids = (students || []).slice(0, 22)
   const n = kids.length
   const pos = theme === 'pisa' ? pisaPos(n) : theme === 'ball' ? ballPos(n) : pisaPos(n)
   // labda: passz ívben a következő gyerekhez, a végén dobás a gyűrűbe
-  const seg = 0.42, T = (2 * n + 1) * seg
+  const seg = 0.42, T = (2 * n + 4) * seg
   let frames = ''
   if (theme === 'ball' && n > 1) {
     const pts = []
     pos.forEach((q, k) => {
-      pts.push([q.x, q.b + 44])
-      const r = pos[k + 1] || { x: 92, b: 150 }
-      pts.push([(q.x + r.x) / 2, Math.max(q.b, r.b) + (pos[k + 1] ? 70 : 180)])
+      pts.push([`${q.x}%`, q.b + 44])
+      const r = pos[k + 1]
+      if (r) pts.push([`${(q.x + r.x) / 2}%`, Math.max(q.b, r.b) + 70])
     })
-    pts.push([92, 150])
-    frames = pts.map(([x, y], k) => `${((k / pts.length) * 100).toFixed(2)}%{left:${x}%;bottom:${y}px;opacity:1}`).join('') + '99.5%{left:92%;bottom:60px;opacity:0}100%{opacity:0}'
+    // dobás: magas ív → a gyűrű fölé → át a gyűrűn → le a hálón át
+    const last = pos[n - 1]
+    pts.push([`calc(${(last.x + 97) / 2}% - 20px)`, 250], [RIM_X, 200], [RIM_X, 178], [RIM_X, 140])
+    frames = pts.map(([x, y], k) => `${((k / (pts.length + 1)) * 100).toFixed(2)}%{left:${x};bottom:${y}px;opacity:1}`).join('') + `99%{left:${RIM_X};bottom:96px;opacity:0}100%{left:${RIM_X};bottom:96px;opacity:0}`
   }
   return (
-    <motion.button type="button" className={`cr-cpick__card t-${theme}`} onClick={() => onPick(c.id)}
+    <span className="cr-cpick__cell">
+    <motion.button type="button" className={`cr-cpick__card t-${theme}${chosen ? ' is-chosen' : ''}`}
+      onClick={() => { if (chosen) return; setChosen(true); setTimeout(() => onPick(c.id), still ? 0 : 650) }}
       initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 + i * 0.12, type: 'spring', stiffness: 150, damping: 16 }}
       whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }} aria-label={`Open ${c.label}`}>
+      <span className={`cr-cpick__flag f-${theme}`} aria-hidden />
       <span className="cr-cpick__scene" style={{ '--n': n, '--T': `${T}s`, '--seg': `${seg}s` }}>
         {theme === 'ball' && <span className="cr-cpick__court" aria-hidden><span className="cr-cpick__hoop"><i /></span></span>}
         {theme === 'pisa' && <span className="cr-cpick__towerwrap"><PisaTower /></span>}
@@ -259,7 +264,6 @@ function ClassCard({ c, students, onPick, i }) {
             <span className="cr-cpick__kidin"><Avatar a={st.avatar} /></span>
           </span>
         ))}
-        {theme !== 'pisa' && <span className={`cr-cpick__mascot pw-profile__circle--${c.area}`}>{Art && <Art />}</span>}
         {frames && (
           <>
             <style>{`@keyframes crPass-${c.id}{${frames}}`}</style>
@@ -270,10 +274,12 @@ function ClassCard({ c, students, onPick, i }) {
       <b className="cr-cpick__name">{c.label}</b>
       <small className="cr-cpick__meta">{students ? `${students.length} students` : 'Loading…'}</small>
     </motion.button>
+    {onEdit && <button type="button" className="cr-cpick__edit" onClick={() => onEdit(c.id)} aria-label={`Edit ${c.label} – class details, timetable, students`}>✎ Edit class</button>}
+    </span>
   )
 }
 
-export function ClassPicker({ classes, currentId, currentDoc, dateText, onPick, onAdd }) {
+export function ClassPicker({ classes, currentId, currentDoc, dateText, onPick, onAdd, onEdit }) {
   const season = seasonOf()
   const rosters = useRosters(classes, currentId, currentDoc)
   return (
@@ -284,7 +290,7 @@ export function ClassPicker({ classes, currentId, currentDoc, dateText, onPick, 
         <p>{dateText} · Which class are we teaching?</p>
       </header>
       <div className="cr-cpick__grid">
-        {classes.map((c, i) => <ClassCard key={c.id} c={c} i={i} students={rosters[c.id]} onPick={onPick} />)}
+        {classes.map((c, i) => <ClassCard key={c.id} c={c} i={i} students={rosters[c.id]} onPick={onPick} onEdit={onEdit} />)}
       </div>
       {onAdd && <button type="button" className="cr-cpick__add" onClick={onAdd}>＋ Add a class</button>}
       <div className={`cr-ground is-${season}`} aria-hidden="true" />
