@@ -10,21 +10,33 @@ import './gamesave.css'
 // A játékok a megőrzendő állapotukat useKept-tel tartják (mint a useState), a provider ebből készít pillanatképet.
 const Ctx = createContext(null)
 
+// Kilépés előtti kérdés: ha a játékban már történt valami (van visszavonható lépés), rákérdezünk, mielőtt
+// a folyamatban lévő kör elveszne (bezárás, „vissza” gomb, böngésző vissza). A már kiosztott pontok megmaradnak.
+let leaveGuard = null
+export function okToLeave() { return !leaveGuard || leaveGuard() }
+
 export function GameSave({ doc, update, lessonKey, itemId = null, saved = null, tool, mode, label, onBack, backLabel = 'Games', fix = false, practice = false, children }) {
   const bag = useRef({})
   const value = useRef(null)
   if (!value.current) value.current = makeUndo({ bag, saved })
   const undo = useUndoKeys(value.current)
   useAutoFix({ on: fix && !saved && doc && update && lessonKey && itemId, bag, update, lessonKey, itemId, tool, mode, label })
+  useEffect(() => {
+    const c = value.current
+    const g = () => !c.hist.length || window.confirm('Leave this game? The round in progress will not be kept. (Points already given stay.)')
+    leaveGuard = g
+    return () => { if (leaveGuard === g) leaveGuard = null }
+  }, [])
+  const goBack = () => { if (okToLeave()) onBack?.() }
   // böngésző / telefon „vissza”: a játékból a skill játéklistájára lép (ahonnan jöttünk), nem zárja be az egészet
-  useBackClose(() => onBack?.(), Boolean(onBack))
+  useBackClose(goBack, Boolean(onBack))
   return (
     <Ctx.Provider value={value.current}>
       {children}
       {(onBack || (doc && update && lessonKey) || undo.n > 0) && createPortal(
         <div className="cr-gsave">
           {onBack && (
-            <button type="button" className="cr-gsave__btn cr-gsave__back" onClick={onBack} title="Back to the games of this skill">
+            <button type="button" className="cr-gsave__btn cr-gsave__back" onClick={goBack} title="Back to the games of this skill">
               <svg viewBox="0 0 24 24" aria-hidden><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
               {backLabel}
             </button>

@@ -231,3 +231,7 @@
 .cr-sheet--side .cr-sheet__body { flex: 1; min-height: 0; padding: 1rem 1.2rem 1.4rem; }
 body.has-side-sheet .cr-main { margin-right: calc(var(--side-w) + 8px); margin-left: 0; width: auto; max-width: calc(100vw - var(--side-w) - 8px); transition: margin 0.3s; }
 body.has-side-sheet .cr-dock { left: calc((100vw - var(--side-w)) / 2); max-width: calc(100vw - var(--side-w) - 24px); }
+/* oldalsáv mögött finom árnyékolás – beúszik és elhalványul; a terv mögötte kattintható marad */
+body::before { content: ''; position: fixed; inset: 0; z-index: 999; background: rgba(36, 20, 34, 0.16); opacity: 0; pointer-events: none; transition: opacity 0.32s ease; }
+body.has-side-sheet::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { body::before { transition: none; } }

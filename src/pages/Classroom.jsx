@@ -15,7 +15,7 @@ import { BoardGameTool } from '../classroom/boardgames.jsx'
 import { QuickTool } from '../classroom/quickgames.jsx'
 import { VisionBoard } from '../classroom/vision.jsx'
 import { GamesMenu, SkillGames, gameLabel, gameSkill, skillLabel } from '../classroom/games.jsx'
-import { GameSave } from '../classroom/gamesave.jsx'
+import { okToLeave, GameSave } from '../classroom/gamesave.jsx'
 import { GameEnv } from '../classroom/teamscore.jsx'
 import { WordScreenTool } from '../classroom/wordscreen.jsx'
 import { TextGameTool } from '../classroom/textgames.jsx'
@@ -343,8 +343,12 @@ export default function Classroom({ clsId = null }) {
   const groupsToday = doc?.groups || []
 
   // a vision board cetlijéből nyitott játék bezárása / „vissza” a vision boardra visz
-  const closeModal = () => setModal((m) => (m?.from === 'vision' ? { kind: 'tool', id: 'vision' } : null))
   const GAME_TOOLS = ['words', 'text', 'correct', 'speak', 'game', 'act', 'board', 'quick']
+  // játékból kilépéskor rákérdez, ha a folyamatban lévő kör elveszne
+  const closeModal = () => {
+    if (modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && !okToLeave()) return
+    setModal((m) => (m?.from === 'vision' ? { kind: 'tool', id: 'vision' } : null))
+  }
   // óra előtti próbaüzemben (▶ Play a tervkártyáról, az óra kezdete előtt) a győzelem nem ad pontot
   const gameWin = (ids, note) => {
     if (modal?.practice) { setNotice('Practice run – no points were given'); return }

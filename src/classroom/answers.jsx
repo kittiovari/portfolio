@@ -63,7 +63,7 @@ export function AnswersSheet({ item, onClose }) {
   const g = item.game
   const ls = read(g)
   return (
-    <Sheet title={`Answers · ${g.label}`} color="#7A9A5B" icon={<span className="cr-herotile"><Art name={gameArt(g.tool, g.mode)} className="cr-art" /></span>} onClose={onClose} wide className="cr-ans">
+    <Sheet title={`Answers · ${g.label}`} color="#7A9A5B" icon={<span className="cr-herotile"><Art name={gameArt(g.tool, g.mode)} className="cr-art" /></span>} onClose={onClose} wide side className="cr-ans">
       <p className="cr-ans__sub">{item.aim || g.label} · exactly what the game shows when you open it from this card{g.fixed ? '' : ' (as saved)'}</p>
       {ls.map((l, k) => (
         <section key={k} className="cr-ans__list">

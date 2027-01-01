@@ -64,7 +64,7 @@ export function QuizBuilder({ doc, update, lessonKey, unitNow = null, onClose })
   if (quiz) return <ProjectView doc={doc} update={update} lessonKey={lessonKey} quiz={quiz} mins={mins} onSwap={swap} snap={snap} hu={hu} setHu={setHu} onPrint={() => setPrinting(true)} onNew={go} onClose={() => setQuiz(null)} />
 
   return (
-    <Sheet title="Quiz builder" color="#3B4A7A" icon={<span className="cr-herotile"><Art name="quiz" className="cr-art" /></span>} wide onClose={onClose} className="cr-qb">
+    <Sheet title="Quiz builder" color="#3B4A7A" icon={<span className="cr-herotile"><Art name="quiz" className="cr-art" /></span>} wide side onClose={onClose} className="cr-qb">
       {!units && <p className="cr-muted">Loading the book data…</p>}
       {units && (
         <div className="cr-qb__flow">
