@@ -14,6 +14,7 @@ import { useBook } from './syllabus.jsx'
 import { BankIcon, BankSheet } from './bank.jsx'
 import { PasteIcon, PlanPaste } from './planpasteui.jsx'
 import { gameArt } from './games.jsx'
+import { NoteMedia } from './plan.jsx'
 import { DID_YOU_KNOW } from './didyouknow.js'
 import { autoPick, IdiomPic, IdiomScreen, setLesson, useIdioms } from './idiom.jsx'
 import { CLASS_LANG, LANG_CATS, langById } from './classlang.js'
@@ -138,6 +139,7 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
       {canPlay(it) && <span className="cr-vb__play"><Art name={it.game ? gameArt(it.game.tool, it.game.mode) : readyGame({ id: it.mb }).art} className="cr-art cr-art--xs" />▶ Play</span>}
       {fit[i] === 'out' && <em>won’t fit</em>}
     </button>
+    {!ed && it.resources?.length > 0 && <NoteMedia resources={it.resources} cls={cls} />}
   </>)
   const board = lessonKey ? doc.vision?.boards?.[lessonKey] : null
   // telefonon a szabad tábla túl apró lenne: ott marad az ösvény (a tervezőgombok szerkesztéskor ott is elérhetők)

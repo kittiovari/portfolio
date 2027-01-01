@@ -2149,3 +2149,7 @@ svg.cr-art.is-down { transform: rotate(180deg) scaleX(-1); }
   .cr-set__tl b { font-size: 0.95rem; white-space: nowrap; }
   .cr-set__card { padding: 0.9rem 0.9rem 1rem; border-radius: 22px; }
 }
+.cr-lightbox__body.is-video iframe, .cr-lightbox__yt, .cr-lightbox__video { width: min(1280px, 100%, calc((100dvh - 6rem) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000; }
+.cr-lightbox__audio { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; width: min(520px, 100%); padding: 1.6rem 1.4rem; border-radius: 26px; background: #FFF6DC; color: #241422; text-align: center; }
+.cr-lightbox__audio .cr-art { width: 72px; height: 72px; }
+.cr-lightbox__audio audio { width: 100%; }

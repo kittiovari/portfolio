@@ -99,7 +99,7 @@ export const ytId = (u) => { try { const x = new URL(u); if (/youtu\.be$/.test(x
 const fmtSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} kB`)
 
 // Nagyítás: kép vagy PDF teljes méretben (a PDF-et a böngésző beépített nézegetője mutatja); Esc / háttér / X zár
-function Lightbox({ url, mime, name, onClose }) {
+export function Lightbox({ url, mime = '', name, onClose, yt = null, file = true }) {
   useBackClose(onClose)
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
@@ -107,19 +107,55 @@ function Lightbox({ url, mime, name, onClose }) {
     lockBody()
     return () => { document.removeEventListener('keydown', esc, true); unlockBody() }
   }, [onClose])
+  let media
+  if (yt) media = <iframe className="cr-lightbox__yt" src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`} title={name || 'YouTube video'} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+  else if (mime.startsWith('image/')) media = <img src={url} alt={name || ''} />
+  else if (mime.startsWith('audio/')) media = <div className="cr-lightbox__audio"><Art name="headphones" className="cr-art" /><b>{name}</b><audio controls autoPlay src={url} /></div>
+  else if (mime.startsWith('video/')) media = <video className="cr-lightbox__video" controls autoPlay src={url} />
+  else media = <iframe src={url} title={name || 'PDF'} />
   return createPortal(
     <div className="cr-lightbox" role="dialog" aria-label={name || 'Preview'} onClick={onClose}>
       <div className="cr-lightbox__bar" onClick={(e) => e.stopPropagation()}>
         <b>{name}</b>
         <span className="cr-spacer" />
-        <a className="cr-btn cr-btn--sm" href={url} download={name || true}><Icon.download />Download</a>
+        {file ? <a className="cr-btn cr-btn--sm" href={url} download={name || true}><Icon.download />Download</a> : <a className="cr-btn cr-btn--sm" href={url} target="_blank" rel="noopener noreferrer">Open on YouTube</a>}
         <button type="button" className="cr-iconbtn cr-iconbtn--sm" onClick={onClose} aria-label="Close"><Icon.close /></button>
       </div>
-      <div className="cr-lightbox__body" onClick={(e) => e.stopPropagation()}>
-        {mime.startsWith('image/') ? <img src={url} alt={name || ''} /> : <iframe src={url} title={name || 'PDF'} />}
-      </div>
+      <div className={`cr-lightbox__body${yt || mime.startsWith('video/') ? ' is-video' : ''}`} onClick={(e) => e.stopPropagation()}>{media}</div>
     </div>,
     document.body,
+  )
+}
+
+// Cetli-előnézet a tábla cetlijein: legfeljebb 3 kis bélyeg (videó, kép, hang, PDF, link); koppintásra nagyban nyílik
+export function NoteMedia({ resources, cls }) {
+  const [open, setOpen] = useState(null)
+  const list = (resources || []).slice(0, 3)
+  if (!list.length) return null
+  const more = (resources || []).length - list.length
+  const stop = (e) => e.stopPropagation()
+  return (
+    <span className="cr-nmedia" onPointerDown={stop} onClick={stop}>
+      {list.map((r) => {
+        const url = r.type === 'file' ? fileUrl(r.cls || cls, r.fileId) : r.url
+        const mime = r.mime || ''
+        const yt = r.type !== 'file' ? ytId(url) : null
+        const viewable = yt || (r.type === 'file' && /^(image|audio|video)\/|^application\/pdf$/.test(mime))
+        let inner
+        if (yt) inner = <><img src={`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden" }} /><i className="cr-nmedia__play" aria-hidden><Icon.play /></i></>
+        else if (r.type === 'file' && mime.startsWith('image/')) inner = <img src={url} alt="" loading="lazy" />
+        else if (r.type === 'file' && mime.startsWith('video/')) inner = <><Art name="video" className="cr-art" /><i className="cr-nmedia__play" aria-hidden><Icon.play /></i></>
+        else if (r.type === 'file' && mime.startsWith('audio/')) inner = <Art name="headphones" className="cr-art" />
+        else if (r.type === 'file') inner = <Art name={fileArt(mime)} className="cr-art" />
+        else inner = <Art name="link" className="cr-art" />
+        const label = `${viewable ? 'Show' : 'Open'} ${r.name || (yt ? 'YouTube video' : 'attachment')}`
+        return viewable
+          ? <button key={r.id} type="button" className={`cr-nmedia__t${yt || mime.startsWith('image/') ? ' is-pic' : ''}`} aria-label={label} title={r.name} onClick={() => setOpen({ url, mime, name: r.name || (yt ? 'YouTube video' : ''), yt, file: r.type === 'file' })}>{inner}</button>
+          : <a key={r.id} className="cr-nmedia__t" href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={r.name || hostOf(url)}>{inner}</a>
+      })}
+      {more > 0 && <span className="cr-nmedia__more">+{more}</span>}
+      {open && <Lightbox {...open} onClose={() => setOpen(null)} />}
+    </span>
   )
 }
 
