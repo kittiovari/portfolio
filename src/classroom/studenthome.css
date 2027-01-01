@@ -151,3 +151,37 @@
 /* Az évszakos tájkép saját helyet kap a lap alján – a tartalom sosem csúszik rá (élesben ez a fájl később töltődik be) */
 .cr.cr-board.cr-sh { padding-bottom: 270px; }
 .cr.cr-board.cr-sh > :not(.season) { position: relative; z-index: 1; }
+
+/* „Tovább” gombok: illusztrált kártyagombok a szürke szegmens helyett */
+.cr-shmore { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.6rem; margin: 1rem 0 0.6rem; }
+.cr-shmore__b { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.9rem 0.6rem 0.6rem; border: 0; border-radius: 22px; background: #FFF6DC; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform .15s; }
+.cr-shmore__b:nth-child(2) { background: #EAF3FC; }
+.cr-shmore__b:hover { transform: translateY(-2px); }
+.cr-shmore__b:focus-visible { outline: 3px solid #4C8FE0; outline-offset: 2px; }
+.cr-shmore__tile { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: #fff; box-shadow: 0 6px 14px -10px rgba(36,20,34,.5); }
+.cr-shmore__tile .cr-art { width: 34px; height: 34px; }
+.cr-shmore__t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.cr-shmore__t b { font: 800 1.02rem/1.2 var(--font-heading); }
+.cr-shmore__t small { color: var(--muted); font-size: 0.82rem; }
+.cr-shmore__b i { font-style: normal; color: var(--muted); }
+/* Up next: telefonon két oszlopban, nem rejtett vízszintes görgetés */
+@media (max-width: 560px) {
+  .cr-next { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; padding: 0; }
+  .cr-next__item { min-width: 0; max-width: none; align-items: flex-start; }
+  .cr-next__item:only-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .cr-next__txt b, .cr-next__txt small { white-space: normal; overflow: visible; }
+  .cr-next__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* „Our line”: a most/következő megálló egységben tördelődik */
+.cr-near__now { column-gap: 1rem; row-gap: 0.25rem; }
+.cr-near__seg { display: inline-flex; align-items: center; gap: 0.35rem; }
+.cr-near__next { color: var(--muted); }
+.cr-near__next b { color: var(--ink); }
+@media (max-width: 560px) {
+  .cr-near__head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; }
+  .cr-near__head .cr-near__rules { margin-left: auto; padding: 0.3rem 0.8rem; border-radius: 999px; background: #F3EEE8; font-size: 0.85rem; text-decoration: none; }
+  .cr-near__now { flex-direction: column; margin-left: 0; text-align: center; }
+  .cr-near__next { display: block; }
+}

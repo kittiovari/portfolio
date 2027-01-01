@@ -2153,3 +2153,5 @@ svg.cr-art.is-down { transform: rotate(180deg) scaleX(-1); }
 .cr-lightbox__audio { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; width: min(520px, 100%); padding: 1.6rem 1.4rem; border-radius: 26px; background: #FFF6DC; color: #241422; text-align: center; }
 .cr-lightbox__audio .cr-art { width: 72px; height: 72px; }
 .cr-lightbox__audio audio { width: 100%; }
+.cr-insset p { margin: 0.2rem 0 0.6rem; }
+.cr-insset__acts { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }

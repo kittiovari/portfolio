@@ -181,7 +181,7 @@
 .cr-vb__num em { font-style: normal; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .cr-vb__note.is-now .cr-vb__num { background: #FFD25A; color: #241422; }
 .cr-vb__note.is-now .cr-vb__body { animation: vb-breathe 2.6s ease-in-out infinite; }
-@keyframes vb-breathe { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(0.8deg); } }
+@keyframes vb-breathe { 0%, 100% { box-shadow: 0 30px 40px -18px rgba(0,0,0,.65), 0 0 0 0 rgba(255,210,90,0); } 50% { box-shadow: 0 30px 40px -18px rgba(0,0,0,.65), 0 0 0 7px rgba(255,210,90,.55); } }
 .cr-vb__note .cr-vb__body small { padding-left: 1.2rem; }
 
 /* kipipálva: „Done!” pecsét */
@@ -279,3 +279,37 @@
 .cr-nmedia__more { padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(255,255,255,.85); font: 800 0.72rem var(--font-body, Inter, sans-serif); color: #241422; }
 .cr-vb__note:has(.cr-nmedia) .cr-vb__body { padding-bottom: 3.2rem; }
 .cr-vb.is-present .cr-nmedia__t, .cr-vb .cr-bd__noteinner .cr-nmedia__t { width: 52px; height: 38px; }
+
+/* ── Csoportfókusz fiók (tanári, magyar) ── */
+.cr-ins .cr-sheet__body { display: flex; flex-direction: column; gap: 0.75rem; }
+.cr-ins__sub { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.cr-ins__cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.4rem; }
+.cr-ins__cta .cr-art { width: 22px; height: 22px; }
+.cr-ins__card { padding: 0.8rem 1rem; border-radius: 20px; background: #fff; }
+.cr-ins__card h4, .cr-ins__areas h4 { margin: 0 0 0.35rem; font: 800 1rem var(--font-heading); }
+.cr-ins__card h4 small { font: 600 0.8rem var(--font-body, Inter, sans-serif); color: var(--muted); }
+.cr-ins__card p { margin: 0.15rem 0; font-size: 0.92rem; line-height: 1.4; }
+.cr-ins__card.c-lilac { background: #F1ECF8; } .cr-ins__card.c-rose { background: #FDEDEF; } .cr-ins__card.c-mint { background: #E9F5EC; }
+.cr-ins__card.c-sky { background: #EAF3FC; } .cr-ins__card.c-sun { background: #FFF6DC; }
+.cr-ins__areas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.cr-ins__area { display: grid; grid-template-columns: auto 1fr; column-gap: 0.6rem; row-gap: 0.15rem; align-items: baseline; padding: 0.65rem 0.85rem; border-radius: 18px; background: #F7F4F1; }
+.cr-ins__area b { font-size: 0.95rem; }
+.cr-ins__area p { grid-column: 2; margin: 0; font-size: 0.88rem; line-height: 1.4; }
+.cr-ins__ev { color: var(--muted); }
+.cr-ins__todo { color: #241422; }
+.cr-ins__lv { padding: 0.1rem 0.55rem; border-radius: 999px; font: 800 0.72rem var(--font-body, Inter, sans-serif); color: #fff; }
+.l-high .cr-ins__lv { background: #C8553D; } .l-mid .cr-ins__lv { background: #D99A2B; } .l-low .cr-ins__lv { background: #3B8A4F; }
+.cr-ins__area.l-high { background: #FDEDEA; }
+.cr-ins__pace { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; }
+.cr-ins__obs { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.cr-ins__obs li { position: relative; padding-left: 1.3rem; margin: 0.25rem 0; line-height: 1.4; }
+.cr-ins__obs li::before { position: absolute; left: 0.1rem; font-weight: 900; }
+.cr-ins__obs li.is-ok::before { content: '✓'; color: #3B8A4F; } .cr-ins__obs li.is-bad::before { content: '!'; color: #C8553D; left: 0.35rem; }
+.cr-ins__prof { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem 1rem; }
+.cr-ins__prof span { font: 800 0.75rem var(--font-body, Inter, sans-serif); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.cr-ins__prof ol { list-style: none; margin: 0.2rem 0 0; padding: 0; font-size: 0.88rem; }
+.cr-ins__prof li b { display: inline-block; min-width: 1.6rem; color: #6A4BC4; }
+.cr-ins__cta { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.1rem 0.6rem 0.7rem; border: 0; border-radius: 999px; background: #FFD25A; color: #241422; font: 800 0.92rem var(--font-body, Inter, sans-serif); text-align: left; cursor: pointer; box-shadow: 0 8px 18px -12px rgba(36,20,34,.6); }
+.cr-ins__cta:hover { background: #FFC93A; }
+.cr-ins__cta:focus-visible { outline: 3px solid #4C8FE0; outline-offset: 2px; }
+.cr-ins__cta .cr-art { width: 26px; height: 26px; padding: 2px; border-radius: 50%; background: #fff; }

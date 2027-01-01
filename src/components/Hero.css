@@ -415,3 +415,5 @@ a.bento-card:hover .bento-card__arrow {
   transition: color 0.18s;
 }
 .bento-back:hover { color: var(--text-primary); }
+/* nagyobb érintési felület a vissza-linknek */
+.bento-back { min-height: 40px; padding-block: 0.45rem; display: inline-flex; align-items: center; }

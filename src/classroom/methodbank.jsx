@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { focusLabel, focusSkills } from './insight.jsx'
 import { Sheet } from './ui.jsx'
 import { Art } from './art.jsx'
 import { tagOf, ORG_FORMS, getPlan, lessonTimeline, lessonLabel, newItem, withSkeleton } from './model.js'
@@ -133,15 +134,19 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
       && (!s || `${m.n} ${m.fit} ${m.how}`.toLowerCase().includes(s)))
   }, [list, code, skill, used, type, max, still, noPrep, ready, q])
   // csoportok: elöl a leckéhez legjobban illők, utána típusonként
+  const focus = useMemo(() => focusSkills(doc, lessonKey), [doc, lessonKey])
   const sections = useMemo(() => {
-    const best = ranked.filter((r) => r.score >= 6 && r.ago !== 1)
-    const rest = ranked.filter((r) => !best.includes(r))
+    // a csoport gyenge pontjai (feltöltött csoportteljesítmény alapján) – legelöl
+    const foc = focus.length ? ranked.filter((r) => r.ago !== 1 && r.m.tags.some((t) => focus.includes(t))).slice(0, 8) : []
+    const best = ranked.filter((r) => r.score >= 6 && r.ago !== 1 && !foc.includes(r))
+    const rest = ranked.filter((r) => !best.includes(r) && !foc.includes(r))
     const out = []
+    if (foc.length) out.push({ id: 'focus', label: `Class focus · ${focusLabel(focus)}`, items: foc, def: 'open' })
     if (best.length) out.push({ id: 'best', label: code ? `Made for ${code}` : 'Best fits', items: best, def: 'open' })
     if (type || q.trim()) { if (rest.length) out.push({ id: 'rest', label: best.length ? 'More ideas' : 'Ideas', items: rest, def: 'open' }) }
     else METHOD_TYPES.forEach((t) => { const it = rest.filter((r) => r.m.type === t.id); if (it.length) out.push({ id: t.id, label: `${t.label}s`, items: it, def: out.length ? 'closed' : 'open' }) })
     return out
-  }, [ranked, code, type, q])
+  }, [ranked, code, type, q, focus])
   const unit = unitOn(doc, lessonKey.slice(0, 10))
   const title = `${type ? METHOD_TYPES.find((t) => t.id === type).label + 's' : 'Ideas'}${code ? ` for ${code}` : ''}`
   const extra = [max && { k: 'max', l: `≤ ${max} min`, off: () => setMax(null) }, still && { k: 'still', l: 'Seated', off: () => setStill(false) }, noPrep && { k: 'np', l: 'Nothing to prepare', off: () => setNoPrep(false) }, ready && { k: 'rd', l: '▶ Ready to play', off: () => setReady(false) }].filter(Boolean)
@@ -212,7 +217,7 @@ export function MethodBank({ doc, lessonKey, initialType = null, mode = 'add', o
           const st = groups[g.id] || g.def
           const shown = st === 'closed' ? [] : st === 'all' ? g.items : g.items.slice(0, FIRST)
           return (
-            <section key={g.id} className={`cr-mb__group${g.id === 'best' ? ' is-best' : ''}`}>
+            <section key={g.id} className={`cr-mb__group${g.id === 'best' ? ' is-best' : ''}${g.id === 'focus' ? ' is-focus' : ''}`}>
               <button type="button" className="cr-mb__ghead" aria-expanded={st !== 'closed'} onClick={() => setGroups((x) => ({ ...x, [g.id]: st === 'closed' ? 'open' : 'closed' }))}>
                 <span>{g.label}</span><small>{g.items.length}</small><i aria-hidden>{st === 'closed' ? '▸' : '▾'}</i>
               </button>

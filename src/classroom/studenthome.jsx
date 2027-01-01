@@ -65,8 +65,8 @@ export function NearRace({ st, avatar, metro, onRules }) {
       </ol>
       <p className="cr-near__now">
         {metro ? (
-          <><span className="cr-near__roundel" aria-hidden="true"><i /></span>Now at <b>{STATIONS[Math.min(STEPS, Math.floor(st.pos))]}</b>
-            {st.pos < STEPS && <> · next stop: <b>{STATIONS[Math.min(STEPS, Math.floor(st.pos) + 1)]}</b></>}</>
+          <><span className="cr-near__seg"><span className="cr-near__roundel" aria-hidden="true"><i /></span>Now at <b>{STATIONS[Math.min(STEPS, Math.floor(st.pos))]}</b></span>
+            {st.pos < STEPS && <span className="cr-near__seg cr-near__next">Next stop: <b>{STATIONS[Math.min(STEPS, Math.floor(st.pos) + 1)]}</b></span>}</>
         ) : <><Art name="shoe" className="cr-art cr-art--xs" /> <b>{fmtSteps(st.pos)} km</b> of {STEPS} · {fmtSteps(Math.max(0, STEPS - st.pos))} km to the finish</>}
       </p>
     </section>

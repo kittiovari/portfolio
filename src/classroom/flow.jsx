@@ -285,7 +285,6 @@ export function ClassPicker({ classes, currentId, currentDoc, dateText, onPick, 
   const rosters = useRosters(classes, currentId, currentDoc)
   return (
     <div className={`cr-cpick is-${season}`}>
-      <Doodles season={season} count={6} />
       <header className="cr-cpick__head">
         <motion.h1 initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}>Good to see you!</motion.h1>
         <p>{dateText} · Which class are we teaching?</p>
