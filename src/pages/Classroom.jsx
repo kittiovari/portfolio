@@ -13,6 +13,7 @@ import { SpeakingTool } from '../classroom/speaking.jsx'
 import { CorrectMeTool } from '../classroom/correctme.jsx'
 import { BoardGameTool } from '../classroom/boardgames.jsx'
 import { QuickTool } from '../classroom/quickgames.jsx'
+import { VisionBoard } from '../classroom/vision.jsx'
 import { GamesMenu, SkillGames, gameLabel, gameSkill, skillLabel } from '../classroom/games.jsx'
 import { GameSave } from '../classroom/gamesave.jsx'
 import { GameEnv } from '../classroom/teamscore.jsx'
@@ -574,6 +575,7 @@ export default function Classroom({ clsId = null }) {
       <nav className="cr-dock" aria-label="Tools">
         {(
           <>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'vision' })} title="Vision board – today’s lesson on the board: tasks as sticky notes, time, date"><Icon.board />Vision</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'games' })} title="Class games – team game, speaking time, word screen, Correct me!"><Icon.trophy />Games</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'dice' })} title="Dice – numbers, speaking topics, irregular verbs, unit words, question words, quiz questions"><Icon.dice />Dice</button>
@@ -620,6 +622,8 @@ export default function Classroom({ clsId = null }) {
             onStart={(s) => { setSession(s); closeModal() }} />
         )}
         {modal?.kind === 'tool' && modal.id === 'board' && !modal.mode && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
+        {modal?.kind === 'tool' && modal.id === 'vision' && <VisionBoard key="vision" doc={doc} update={update} lessonKey={markLesson} onClose={closeModal}
+          onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key) })} />}
         {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
