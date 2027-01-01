@@ -126,9 +126,9 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
         const f = DID_YOU_KNOW[`${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`]
         return f ? <aside className="cr-vb__dyk"><b>Did you know…?</b><p>{f.t}</p></aside> : null
       })()}
-      <div className="cr-vb__bgs">
-        <button type="button" className="cr-vb__bgbtn" onClick={() => setPick((o) => !o)}>🎨 Background</button>
-        {pick && VISION_BGS.map((b) => <button key={b.id} type="button" className={`cr-vb__sw is-${b.id}${bg === b.id ? ' is-on' : ''}`} onClick={() => setBg(b.id)} title={b.label} aria-label={b.label} />)}
+      <div className={`cr-vb__bgs${pick ? ' is-open' : ''}`}>
+        <button type="button" className="cr-vb__bgbtn" onClick={() => setPick((o) => !o)} aria-expanded={pick} aria-label="Background" title="Background">{pick ? '✕' : '🎨'}</button>
+        {pick && VISION_BGS.map((b) => <button key={b.id} type="button" className={`cr-vb__sw is-${b.id}${bg === b.id ? ' is-on' : ''}`} onClick={() => { setBg(b.id); setPick(false) }} title={b.label} aria-label={b.label} />)}
       </div>
     </FullScreen>
   )
