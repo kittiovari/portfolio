@@ -208,3 +208,25 @@
 .cr-overlay:has(> .cr-sheet.cr-settings) { padding: 0 !important; z-index: 1300; }
 .cr-sheet.cr-settings { width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important; border-radius: 0 !important; margin: 0 !important; }
 .cr-sheet.cr-settings { padding-inline: max(1.2rem, calc((100vw - 1000px) / 2)) !important; }
+
+/* kártyahátlap nélkül: a jelenetek közvetlenül az évszakos háttéren állnak, több levegővel */
+.cr-cpick__grid { gap: clamp(2rem, 6vw, 6rem); width: min(1320px, 100%); }
+.cr-cpick__card { background: transparent !important; box-shadow: none !important; padding: 1rem .5rem .6rem; overflow: visible; border-radius: 40px; }
+.cr-cpick__card:focus-visible { outline-offset: 0; }
+.cr-cpick__scene { width: min(100%, 600px); height: 320px; }
+.cr-cpick__flag { inset: 4% 2% 18%; border-radius: 50%; filter: blur(34px); }
+.cr-cpick__card:hover .cr-cpick__flag, .cr-cpick__card:focus-visible .cr-cpick__flag { opacity: .5; }
+.cr-cpick__card.is-chosen .cr-cpick__flag { opacity: 1; }
+@keyframes crFlagGlow { 0% { opacity: .5; transform: scale(.9); } 60% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1.04); } }
+.cr-cpick__court { background: linear-gradient(rgba(244,217,174,.75), rgba(239,203,148,.75)); }
+.cr-cpick .cr-doodle { opacity: .35; }
+.cr-cpick .cr-doodle.k-heart, .cr-cpick .cr-doodle.k-star, .cr-cpick .cr-doodle.k-plane { opacity: .55; }
+.cr-cpick__edit { background: rgba(255,255,255,.7); }
+@media (max-width: 760px) { .cr-cpick__scene { height: 230px; } .cr-cpick__grid { gap: 2.4rem; } }
+.t-pisa .cr-cpick__kid { width: clamp(42px, calc(860px / var(--n)), 56px); }
+.cr-cpick__kid { width: clamp(36px, calc(720px / var(--n)), 52px); }
+.t-pisa .cr-cpick__scene::after { background: rgba(36,20,34,.06); }
+.cr-cpick__head h1 { font-weight: 800; font-size: clamp(1.9rem, 3.8vw, 3.2rem); }
+.cr-cpick__head p { font-weight: 700; opacity: .8; }
+.cr-cpick__name { font-weight: 800; font-size: clamp(1.4rem, 2.1vw, 1.9rem); letter-spacing: .02em; }
+@media (max-width: 760px) { .t-pisa .cr-cpick__kid { width: clamp(28px, calc(500px / var(--n)), 38px); } .cr-cpick__kid { width: clamp(24px, calc(440px / var(--n)), 34px); } }

@@ -212,8 +212,8 @@ function pisaPos(n) {
   return Array.from({ length: n }, (_, k) => {
     const left = k < nl, j = left ? k : k - nl, side = left ? nl : n - nl
     const row = j % 2, col = Math.floor(j / 2)
-    const gap = Math.min(8.2, 36 / Math.max(1, Math.ceil(side / 2)))
-    const dx = 9 + col * gap + row * gap * 0.5
+    const gap = Math.min(11, 40 / Math.max(1, Math.ceil(side / 2)))
+    const dx = 9.5 + col * gap + row * gap * 0.5
     return { x: left ? 50 - dx : 50 + dx, b: row ? 30 : 0, row, left, near: col === 0 }
   })
 }
@@ -221,7 +221,7 @@ function pisaPos(n) {
 function ballPos(n) {
   return Array.from({ length: n }, (_, k) => {
     const row = k % 2
-    return { x: 7 + (n <= 1 ? 0 : (k / (n - 1)) * 74), b: row ? 64 : 4, row }
+    return { x: 5 + (n <= 1 ? 0 : (k / (n - 1)) * 78), b: row ? 70 : 4, row }
   })
 }
 const RIM_X = 'calc(97% - 45px)' // a gyűrű közepe (lásd .cr-cpick__hoop)
@@ -284,7 +284,7 @@ export function ClassPicker({ classes, currentId, currentDoc, dateText, onPick, 
   const rosters = useRosters(classes, currentId, currentDoc)
   return (
     <div className={`cr-cpick is-${season}`}>
-      <Doodles season={season} count={10} />
+      <Doodles season={season} count={6} />
       <header className="cr-cpick__head">
         <motion.h1 initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}>Good to see you!</motion.h1>
         <p>{dateText} · Which class are we teaching?</p>
