@@ -1,3 +1,4 @@
+import { Art } from './art.jsx'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -72,7 +73,7 @@ export default function CardFlash({ students, onDone }) {
             {CARD_PER_ONE}th yellow card – grade 1 for classwork{many ? `: ${ones.map((s) => s.name).join(', ')}` : ''}
           </motion.p>
         )}
-        <p>No classwork 👍 this lesson – nobody steps back on the track.</p>
+        <p>No classwork <Art name="thumb" className="cr-art cr-art--xs" /> this lesson – nobody steps back on the track.</p>
       </motion.div>
     </motion.div>,
     document.body,

@@ -358,7 +358,7 @@ function Collector({ present, students }) {
       <div className={`cr-pm__who${done ? ' is-done' : ''}`}>
         {s && <><Avatar a={s.avatar} /><b>{projName(s, students)}</b></>}
       </div>
-      <p>{done ? 'Collect all the tests and bring them to me. Thank you! 🙌' : '…'}</p>
+      <p>{done ? 'Collect all the tests and bring them to me. Thank you!' : '…'}</p>
       {done && <button type="button" className="cr-pm__ghost is-dark" onClick={() => setRound((r) => r + 1)}>↻ Someone else</button>}
     </div>
   )

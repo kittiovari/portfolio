@@ -169,7 +169,7 @@ export function useTeamScore(doc, day, rules = {}) {
     // „You got me!”: a meggyőző csapat kap egy pontot (kérdésenként egyszer)
     convince: (t) => {
       if (q.conv) return
-      if (on) { setScore((sc) => { const x = [...sc]; while (x.length <= t) x.push(0); x[t] += 1; return x }); pileOn(t, `Fair point! +1 ${name(t)}`) } else pileOn(null, 'Fair point! 🙌')
+      if (on) { setScore((sc) => { const x = [...sc]; while (x.length <= t) x.push(0); x[t] += 1; return x }); pileOn(t, `Fair point! +1 ${name(t)}`) } else pileOn(null, 'Fair point!')
       setQ((x) => ({ ...x, conv: true }))
     },
     pileOn,
@@ -222,7 +222,7 @@ function WhoAnswers({ ts }) {
   }
   return (
     <span className="cr-ts__who">
-      <button type="button" className="cr-ts__die" onClick={roll} title="Roll: who answers in this team?" aria-label="Who answers?">🎲</button>
+      <button type="button" className="cr-ts__die" onClick={roll} title="Roll: who answers in this team?" aria-label="Who answers?"><Art name="dice" className="cr-art" /></button>
       {hop && (
         <span className={`cr-ts__whopop${hop.done ? ' is-done' : ''}`}>
           {hop.done
@@ -255,7 +255,7 @@ function FirstTurn({ ts }) {
           <Mascot name={ts.name(t)} color={ts.color(t)} size={22} /> {ts.name(t)}
         </button>
       ))}
-      <button type="button" className="cr-cm__chip" disabled={Boolean(hop)} onClick={() => { const land = Math.floor(Math.random() * n); setHop({ at: ts.first % n, left: n * 3 + ((land - ts.first % n + n) % n) }) }}>🎲 Roll</button>
+      <button type="button" className="cr-cm__chip" disabled={Boolean(hop)} onClick={() => { const land = Math.floor(Math.random() * n); setHop({ at: ts.first % n, left: n * 3 + ((land - ts.first % n + n) % n) }) }}><Art name="dice" className="cr-art cr-art--xs" /> Roll</button>
     </div>
   )
 }
@@ -473,11 +473,11 @@ export function Judge({ ts, shown, onShow, showLabel = 'Show the answer', convin
 // „You got me! +1” – egy csapatnál rögtön, több csapatnál a csapat kiválasztásával
 export function Convince({ ts }) {
   const [open, setOpen] = useState(false)
-  if (ts.q.conv) return <span className="cr-ts__conv is-done">Fair point given 🙌</span>
-  if (!ts.on) return <button type="button" className="cr-ts__conv" onClick={() => ts.convince(0)}>You got me! 🙈</button>
+  if (ts.q.conv) return <span className="cr-ts__conv is-done">Fair point given <Art name="clap" className="cr-art cr-art--xs" /></span>
+  if (!ts.on) return <button type="button" className="cr-ts__conv" onClick={() => ts.convince(0)}>You got me! <Art name="blush" className="cr-art cr-art--xs" /></button>
   return (
     <span className="cr-ts__convwrap">
-      <button type="button" className="cr-ts__conv" onClick={() => setOpen((o) => !o)} title="A team convinced you – their answer counts too">You got me! +1 🙈</button>
+      <button type="button" className="cr-ts__conv" onClick={() => setOpen((o) => !o)} title="A team convinced you – their answer counts too">You got me! +1 <Art name="blush" className="cr-art cr-art--xs" /></button>
       {open && (
         <span className="cr-ts__convpick">
           {ts.split.map((_, t) => <button key={t} type="button" style={{ '--tc': ts.color(t) }} onClick={() => { ts.convince(t); setOpen(false) }}>{ts.name(t)}</button>)}

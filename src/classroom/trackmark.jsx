@@ -14,7 +14,7 @@ export const MARKS = [
   { id: 'hw', label: 'Homework done', gain: '+½', hint: 'Homework done – half a step' },
   { id: 'hwperfect', label: 'Flawless homework', gain: '+1', hint: 'Homework without mistakes – half a step more (+1 in all)' },
   { id: 'nohw', label: 'Missing homework', gain: '', hint: 'Just counted – no points taken' },
-  { id: 'point', label: 'Classwork', gain: '+1', hint: '👍 for the lesson – not with a yellow card', star: true },
+  { id: 'point', label: 'Classwork', gain: '+1', hint: 'Thumbs-up for the lesson – not with a yellow card', star: true },
   { id: 'extra', label: 'Extra work', gain: '+½ / +1', hint: 'Joker – you can give it several times, with a note', note: true },
   { id: 'game', label: 'Game win', gain: `+${fmtSteps(GAME_STEP)}`, hint: 'Winning team of a class game – no limit, with a note (e.g. Jeopardy)', note: true },
   { id: 'excel', label: 'Excellence', gain: `+${fmtSteps(EXCEL_STEP)}`, hint: `Attitude, behaviour, helping the group and the work – one per lesson, every ${PRAISE_AT}th is a ${PRAISE_LABEL.toLowerCase()}, cancels a yellow card` },

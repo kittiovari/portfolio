@@ -350,6 +350,149 @@ export const ART = {
       <path d="M13.5 13.5c.8-2.6 3-4.4 5.5-4.7" stroke={C.paper} strokeWidth="2" />
     </>
   ),
+  dice: (
+    <>
+      <rect x="7" y="7" width="26" height="26" rx="6" fill={C.paper} transform="rotate(-8 20 20)" />
+      <Dot cx="14" cy="15" r="2.2" /><Dot cx="20.5" cy="20" r="2.2" /><Dot cx="27" cy="25" r="2.2" /><Dot cx="26" cy="14" r="2.2" /><Dot cx="14.5" cy="26" r="2.2" />
+    </>
+  ),
+  speaker: (
+    <>
+      <path d="M7 16h6l8-7v22l-8-7H7z" fill={C.sky} />
+      <path d="M26 15c2 2.8 2 7.2 0 10M30 11c4 5 4 13 0 18" />
+    </>
+  ),
+  snow: (
+    <>
+      <circle cx="20" cy="20" r="15" fill={C.sky} stroke="none" />
+      <path d="M20 8v24M9.6 14l20.8 12M9.6 26l20.8-12" />
+      <path d="M17 10l3 3 3-3M17 30l3-3 3 3M10.5 18l4 1-1 4M29.5 22l-4-1 1-4M10.5 22l4-1-1-4M29.5 18l-4 1 1 4" strokeWidth="1.4" />
+    </>
+  ),
+  medal: (
+    <>
+      <path d="M13 4l5 13M27 4l-5 13" strokeWidth="4" stroke={C.red} />
+      <circle cx="20" cy="25" r="10" fill={C.gold} />
+      <circle cx="20" cy="25" r="5.5" fill={C.butter} strokeWidth="1.3" />
+    </>
+  ),
+  party: (
+    <>
+      <path d="M8 34l6-20 12 12z" fill={C.butter} />
+      <path d="M11 24l6 6M13 18l8 8" strokeWidth="1.3" />
+      <path d="M24 8c1 3 4 3 5 1M30 16c3-1 5 1 5 3M20 6l1 3" stroke={C.red} />
+      <circle cx="31" cy="8" r="1.6" fill={C.blue} strokeWidth="1" /><circle cx="34" cy="26" r="1.6" fill={C.green} strokeWidth="1" /><circle cx="26" cy="5" r="1.2" fill={C.gold} strokeWidth="1" />
+    </>
+  ),
+  clap: (
+    <>
+      <path d="M11 33c-4-4-4-9-1-13l6-8c1-1.4 3-1 3 .8L18 19l7-9c1.2-1.5 3.4-.2 2.6 1.6l-4 7 5-4.5c1.3-1.2 3.2.4 2.2 1.9l-6 8c-3 4-8 7-13.8 9z" fill={C.peach} />
+      <path d="M8 10l-2-3M12 7l-.5-3.5M5 15l-3.5-1" stroke={C.gold} />
+    </>
+  ),
+  fire: (
+    <>
+      <path d="M20 35c-7 0-11-4.5-11-10.5 0-5 3-8 5-11 .5 3 2 4.5 3.5 5 0-6 3-11 7-13.5-.5 4 1.5 7 4 9.5 2.5 2.5 3.5 5.5 3.5 9.5C32 30.5 27 35 20 35z" fill={C.peach} />
+      <path d="M20 35c-3 0-5-2-5-5 0-3 2.5-4.5 3.5-7 1.5 2 5 3.5 5 7.5 0 2.5-1.5 4.5-3.5 4.5z" fill={C.butter} strokeWidth="1.4" />
+    </>
+  ),
+  wing: (
+    <>
+      <path d="M6 28c2-10 10-18 28-20-2 5-5 7-9 8 3 0 5 0 7-1-2 4-5 6-10 7 2 .5 4 .5 6 0-4 5-11 7-22 6z" fill={C.paper} />
+      <path d="M12 24c5-4 11-7 17-9M14 27c4-1.5 8-3 11-5" strokeWidth="1.2" opacity=".6" />
+    </>
+  ),
+  chat: (
+    <>
+      <path d="M6 9h28v17H18l-7 6v-6H6z" fill={C.lilac} />
+      <path d="M11 15h18M11 20h12" strokeWidth="1.4" />
+    </>
+  ),
+  teacher: (
+    <>
+      <rect x="4" y="6" width="32" height="18" rx="2" fill={C.sage} />
+      <path d="M8 11h10M8 15.5h7" stroke={C.paper} strokeWidth="1.6" />
+      <circle cx="27" cy="20" r="5" fill={C.peach} />
+      <path d="M18 35c1-5 4.5-8 9-8s8 3 9 8z" fill={C.blue} />
+      <path d="M24 19.5h2M28 19.5h2" strokeWidth="1.2" />
+    </>
+  ),
+  banana: (
+    <>
+      <path d="M8 12c-1 11 7 21 22 20 2 0 3-2 1-3-10-1-16-8-17-17z" fill={C.butter} />
+      <path d="M8 12l-1-3M30 32l2 1.5" strokeWidth="2.2" />
+    </>
+  ),
+  avocado: (
+    <>
+      <path d="M20 4c-4 0-5 5-7 10-2 4-5 7-5 12 0 6 5 10 12 10s12-4 12-10c0-5-3-8-5-12-2-5-3-10-7-10z" fill={C.green} />
+      <path d="M20 9c-3 0-4 4-5.5 8-1.5 3-3.5 5.5-3.5 9 0 4.5 4 7 9 7s9-2.5 9-7c0-3.5-2-6-3.5-9C24 13 23 9 20 9z" fill={C.cream} strokeWidth="1.2" />
+      <circle cx="20" cy="25" r="5" fill={C.bronze} />
+    </>
+  ),
+  wand: (
+    <>
+      <path d="M8 34l17-17" strokeWidth="3.4" />
+      <path d="M8 34l17-17" stroke={C.lilac} strokeWidth="1.6" />
+      <path d="M29 5l1.6 4.2 4.4.4-3.4 2.9 1 4.3L29 14.5l-3.6 2.3 1-4.3-3.4-2.9 4.4-.4z" fill={C.gold} strokeWidth="1.3" />
+    </>
+  ),
+  twist: (
+    <>
+      <circle cx="20" cy="20" r="15" fill={C.lilac} stroke="none" />
+      <path d="M20 20c0-2 2-3 3.5-2s1.5 4-1 5.5-6.5 0-7-3.5 2.5-8 7-8 9 4 8.5 9-5.5 10-11 9.5" />
+    </>
+  ),
+  shoe: (
+    <>
+      <path d="M5 30v-6l6-10h6l2 5c4 1 9 2 12 4 3 2 4 4 4 7z" fill={C.sky} />
+      <path d="M5 30h30" strokeWidth="3" />
+      <path d="M12 19l3 1M11 22.5l3 1" strokeWidth="1.3" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M9 36V5" strokeWidth="2.4" />
+      <path d="M9 6h24v16H9z" fill={C.paper} />
+      <path d="M9 6h6v5.3H9zM21 6h6v5.3h-6zM15 11.3h6v5.3h-6zM27 11.3h6v5.3h-6zM9 16.6h6V22H9zM21 16.6h6V22h-6z" fill={INK} strokeWidth="0" />
+    </>
+  ),
+  video: (
+    <>
+      <rect x="6" y="15" width="28" height="19" rx="2" fill={C.peach} />
+      <path d="M6 9.5l27-4 1 6-27 4z" fill={C.paper} />
+      <path d="M12 8.6l3 5.2M19 7.6l3 5.2M26 6.6l3 5.2" strokeWidth="1.3" />
+      <path d="M17 20v8l7-4z" fill={C.paper} strokeWidth="1.3" />
+    </>
+  ),
+  happy: (
+    <>
+      <circle cx="20" cy="20" r="15" fill={C.butter} />
+      <Dot cx="15" cy="17" /><Dot cx="25" cy="17" />
+      <path d="M13.5 23c3.5 5 9.5 5 13 0" />
+    </>
+  ),
+  sad: (
+    <>
+      <circle cx="20" cy="20" r="15" fill={C.sky} />
+      <Dot cx="15" cy="17" /><Dot cx="25" cy="17" />
+      <path d="M14 28c3.5-4.5 8.5-4.5 12 0" />
+    </>
+  ),
+  blush: (
+    <>
+      <circle cx="20" cy="20" r="15" fill={C.butter} />
+      <path d="M12 17c1.5-1.5 3.5-1.5 5 0M23 17c1.5-1.5 3.5-1.5 5 0" />
+      <ellipse cx="12.5" cy="22.5" rx="3" ry="1.8" fill={C.rose} stroke="none" /><ellipse cx="27.5" cy="22.5" rx="3" ry="1.8" fill={C.rose} stroke="none" />
+      <path d="M16.5 25.5c2 2 5 2 7 0" />
+    </>
+  ),
+  thumb: (
+    <>
+      <path d="M14 17l5.5-10c.5-1 1.6-1.4 2.6-1 2 .7 3.2 2.8 2.7 4.9l-1 4.1h7.4c2.2 0 3.8 2 3.3 4.2l-2.6 11c-.4 1.6-1.8 2.8-3.4 2.8H14z" fill={C.butter} />
+      <rect x="5" y="16.5" width="7" height="17" rx="2" fill={C.gold} />
+    </>
+  ),
   star: <path d="M20 5l4.4 9 9.9 1.4-7.2 7 1.7 9.8L20 27.6l-8.8 4.6 1.7-9.8-7.2-7 9.9-1.4z" fill={C.gold} />,
   warning: (
     <>
@@ -434,11 +577,11 @@ export const ART = {
 }
 
 
-export function Art({ name, className = 'cr-art', title }) {
+export function Art({ name, className = 'cr-art', title, ...rest }) {
   const g = ART[name]
   if (!g) return null
   return (
-    <svg className={className} viewBox="0 0 40 40" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} aria-label={title}>
+    <svg {...rest} className={className} viewBox="0 0 40 40" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} aria-label={title}>
       {g}
     </svg>
   )

@@ -1,3 +1,4 @@
+import { Art } from './art.jsx'
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
@@ -9,7 +10,7 @@ import { projName } from './model.js'
 // Páratlan létszámnál a tanár áll be a külső körbe.
 const LABELS = {
   num: [{ n: '1s', icon: '1' }, { n: '2s', icon: '2' }],
-  fruit: [{ n: 'Bananas', icon: '🍌' }, { n: 'Avocados', icon: '🥑' }],
+  fruit: [{ n: 'Bananas', icon: <Art name="banana" className="cr-art cr-art--xs" /> }, { n: 'Avocados', icon: <Art name="avocado" className="cr-art cr-art--xs" /> }],
 }
 const shuffle = (a) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]] } return x }
 const split = (ids) => { const s = shuffle(ids); const k = Math.ceil(s.length / 2); return { inner: s.slice(0, k), outer: s.slice(k) } }
@@ -30,14 +31,14 @@ export function SpeedCircle({ present, students, round = 0 }) {
   if (n < 2) return null
   const shift = round % n
   const pos = (i, r) => { const a = (i / n) * 2 * Math.PI - Math.PI / 2; return { left: `${50 + r * Math.cos(a)}%`, top: `${50 + r * Math.sin(a)}%` } }
-  const who = (id) => (id === 'teacher' ? <><span className="cr-sc__teacher">🧑‍🏫</span><b>Teacher</b></> : <><Avatar a={byId[id]?.avatar} /><b>{projName(byId[id], students)}</b></>)
+  const who = (id) => (id === 'teacher' ? <><span className="cr-sc__teacher"><Art name="teacher" className="cr-art" /></span><b>Teacher</b></> : <><Avatar a={byId[id]?.avatar} /><b>{projName(byId[id], students)}</b></>)
   return (
     <div className="cr-sc">
       <div className="cr-sc__head">
         <span className="cr-sc__key is-in">{L[0].icon} {L[0].n} <small>inner circle</small></span>
         <span className="cr-sc__key is-out">{L[1].icon} {L[1].n} <small>outside, facing them</small></span>
         <span className="cr-sc__tools">
-          <button type="button" className={lab === 'fruit' ? 'is-on' : ''} onClick={() => setLab('fruit')}>🍌 / 🥑</button>
+          <button type="button" className={lab === 'fruit' ? 'is-on' : ''} onClick={() => setLab('fruit')}><Art name="banana" className="cr-art cr-art--xs" /> / <Art name="avocado" className="cr-art cr-art--xs" /></button>
           <button type="button" className={lab === 'num' ? 'is-on' : ''} onClick={() => setLab('num')}>1 / 2</button>
           <button type="button" onClick={() => setRing(split(ids))}>↻ New split</button>
         </span>

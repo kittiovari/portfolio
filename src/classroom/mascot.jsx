@@ -1,3 +1,5 @@
+import { Art } from './art.jsx'
+
 // csapatkabala: babszem a csapat színében; az arca a név mellékneve, a kezében a főnév tárgya
 const MOOD = {
   cool: ['Confident', 'Spectacular', 'Brave', 'Independent', 'Incredible', 'Valuable'],
@@ -11,16 +13,15 @@ const MOOD = {
   grumpy: ['Rude'],
 }
 const moodOf = (adj) => Object.keys(MOOD).find((m) => MOOD[m].includes(adj)) || 'happy'
+// a kezében lévő tárgy a saját rajzolt ikonjainkból (art.jsx); ahol nincs illő rajz, üres kézzel áll
 const THING = {
-  Beards: '🧔', Cardigans: '🧥', Scarves: '🧣', Islands: '🏝️', Celebrities: '⭐', Novels: '📖',
-  Suncreams: '🧴', 'Audio Guides': '🎧', Ferries: '⛴️', Passengers: '🧳', Caves: '🔦', Tunnels: '🚇',
-  Mops: '🧽', 'Washing Lines': '🧺', Brooms: '🧹', Buckets: '🪣', Chimneys: '🏭', Wardrobes: '🚪',
-  Pineapples: '🍍', Smoothies: '🥤', Broccolis: '🥦', 'Veggie Burgers': '🍔', Helmets: '⛑️', Treadmills: '👟',
-  Tornadoes: '🌪️', Avalanches: '🏔️', Rainbows: '🌈', Glaciers: '🧊', Hurricanes: '🌀', Blizzards: '❄️',
-  Choirs: '🎤', Canteens: '🍽️', Orchestras: '🎻', Flutes: '🪈', Costumes: '🎭', Essays: '📝',
-  'Bungee Jumps': '🪢', Teenagers: '🛹', Queues: '🎟️', Twins: '👯', Relatives: '👪', Lectures: '🎓',
-  Astronauts: '🧑‍🚀', Asteroids: '☄️', Satellites: '🛰️', Spacesuits: '🥽', Thermometers: '🌡️', Spaceships: '🚀',
-  Lifeguards: '🛟', 'Shop Assistants': '🛍️', Caretakers: '🔧', Checkouts: '🧾', 'Team Leaders': '📋', CVs: '📄',
+  Scarves: 'snow', Islands: 'holiday', Celebrities: 'star', Novels: 'reading', Suncreams: 'holiday', 'Audio Guides': 'headphones',
+  Ferries: 'directions', Passengers: 'bag', Caves: 'search', Tunnels: 'directions', Pineapples: 'banana', Smoothies: 'banana',
+  Broccolis: 'avocado', 'Veggie Burgers': 'avocado', Treadmills: 'shoe', Tornadoes: 'twist', Avalanches: 'snow', Rainbows: 'creative',
+  Glaciers: 'snow', Hurricanes: 'twist', Blizzards: 'snow', Choirs: 'speaking', Orchestras: 'listening', Flutes: 'listening',
+  Costumes: 'act', Essays: 'writing', 'Bungee Jumps': 'energy', Teenagers: 'shoe', Queues: 'ticket', Lectures: 'teacher',
+  Astronauts: 'star', Asteroids: 'fire', Satellites: 'star', Thermometers: 'snow', Spaceships: 'energy', 'Shop Assistants': 'bag',
+  Checkouts: 'ticket', 'Team Leaders': 'sheet', CVs: 'doc',
 }
 const INK = '#241422'
 
@@ -53,7 +54,8 @@ export function Mascot({ name = '', color = '#888', size = 40, className = '' })
       <Face mood={rest.length ? moodOf(adj) : 'happy'} />
       {thing && <>
         <path d="M49 40 q5 1 7 5" stroke={INK} strokeWidth="2.4" fill="none" strokeLinecap="round" />
-        <text x="53" y="58" fontSize="21" textAnchor="middle">{thing}</text>
+        <circle cx="53" cy="50" r="10.5" fill="#fff" stroke={INK} strokeWidth="1.6" />
+        <Art name={thing} className="cr-mascot__thing" x="44.5" y="41.5" width="17" height="17" />
       </>}
     </svg>
   )

@@ -254,10 +254,10 @@ export default function Classroom({ clsId = null }) {
         if (kind === 'excel') {
           excelInfo[id] = { n: (b.excels % PRAISE_AT) || (b.excels ? PRAISE_AT : 0), praise: b.praises > a.praises, cancel: b.cardsCancelled > a.cardsCancelled ? b.cardCount : null }
           if (b.cardsCancelled > a.cardsCancelled) msgs.push(`${nm(id)}: excellence cancels a yellow card – now ${b.cardCount}/${CARD_PER_ONE}`)
-          if (b.praises > a.praises) msgs.push(`🏅 ${nm(id)}: ${PRAISE_AT}th excellence – ${PRAISE_LABEL.toLowerCase()} added to To-do`)
+          if (b.praises > a.praises) msgs.push(`${nm(id)}: ${PRAISE_AT}th excellence – ${PRAISE_LABEL.toLowerCase()} added to To-do`)
           else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${PRAISE_AT} excellence`)
         }
-        if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
+        if (b.finishes > a.finishes) msgs.push(`${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
         if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses} missing homework so far (just counted)`)
         if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${'level'}`)
       }
@@ -280,10 +280,10 @@ export default function Classroom({ clsId = null }) {
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
       setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     }
-    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', cardminus: 'Yellow card removed', hw: 'Homework done', hwperfect: 'Flawless homework', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', game: 'Class game win', excel: cancel ? 'Excellence – yellow card cancelled' : `Excellence +${fmtSteps(EXCEL_STEP)}`, card: 'Yellow card' }[kind]
+    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', cardminus: 'Yellow card removed', hw: 'Homework done', hwperfect: 'Flawless homework', nohw: 'Missing homework', point: 'Classwork', extra: 'Extra work joker', game: 'Class game win', excel: cancel ? 'Excellence – yellow card cancelled' : `Excellence +${fmtSteps(EXCEL_STEP)}`, card: 'Yellow card' }[kind]
     const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
     const tail = [
-      ...(blocked.length ? [`no classwork 👍 with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
+      ...(blocked.length ? [`no classwork thumbs-up with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
       ...(noExcel.length ? [`points frozen this lesson (3 yellow cards): ${noExcel.map(nm).join(', ')}`] : []),
       ...(lostExcel.length ? [`excellence frozen (3rd yellow card): ${lostExcel.map(nm).join(', ')}`] : []),
       ...(maxed.length ? [`already ${CARDS_MAX} yellow cards this lesson: ${maxed.map(nm).join(', ')}`] : []),
@@ -308,12 +308,12 @@ export default function Classroom({ clsId = null }) {
     if (pick === 'buy') {
       if (st.pos < QUIZ_STEPS) return
       ev = fixEvent({ s: id, slot: 'qs', l, val: 'steps', at })
-      msg = `🎟 ${nm}: ${QUIZ_STEPS} steps swapped for a mini test retake`
+      msg = `${nm}: ${QUIZ_STEPS} steps swapped for a mini test retake`
     } else if (pick === 'use') {
       const k = st.skips.find((x) => !x.used)
       if (!k) return
       ev = fixEvent({ s: id, slot: 'qu', ref: k.key, val: 'used', l })
-      msg = `🎟 ${nm} retakes today’s mini test · ${st.skipsLeft - 1} left`
+      msg = `${nm} retakes today’s mini test · ${st.skipsLeft - 1} left`
     } else if (pick === 'giveback') {
       // a legutóbb szerzett, fel nem használt kihagyás visszaadása: 10 lépés vissza a pályára
       const k = [...st.skips].reverse().find((x) => !x.used)
@@ -335,7 +335,7 @@ export default function Classroom({ clsId = null }) {
       setChoice((q) => q.filter((c) => !(c.id === id && c.mode === 'quiz')))
       const x = doc.students.find((y) => y.id === id)
       pushFlash({ type: 'finish', students: [{ id, avatar: x?.avatar, name: nm, finishes: after.finishes }], metro: trackTheme(doc, cls) !== 'run' })
-      msg += ` · 🎉 reached the finish – grade 5 added to To-do (e-KRÉTA)`
+      msg += ` · reached the finish – grade 5 added to To-do (e-KRÉTA)`
     } else play('positive')
     setNotice(msg)
   }

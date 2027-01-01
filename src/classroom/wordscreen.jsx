@@ -383,7 +383,7 @@ function Hangman({ word, guess, setGuess, hint, onHint, giveUp, onGiveUp, onNext
                 : <><circle cx="131" cy="66" r="3.2" className="face" /><circle cx="149" cy="66" r="3.2" className="face" /><path d={miss >= LIVES - 2 ? 'M131 82 q9 -6 18 0' : 'M131 78 q9 7 18 0'} className="man" style={{ strokeWidth: 3 }} /></>}
             </motion.g>
             : <motion.path key={k} d={d} className={kind} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, ease: 'easeOut' }} />))}
-          {won && <motion.g initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><text x="95" y="120" textAnchor="middle" fontSize="54">🎉</text></motion.g>}
+          {won && <motion.g initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><Art name="party" className="cr-art" x="65" y="70" width="60" height="60" /></motion.g>}
         </svg>
       </div>
       <div className="cr-hm__main">

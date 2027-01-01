@@ -1,3 +1,4 @@
+import { Art } from './art.jsx'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { Icon } from './ui.jsx'
@@ -146,10 +147,10 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
         </div>
         {false && <div className="cr-lanes__cols">
           <Tip head="Homework" lines={['Done +½ · flawless +1 · missing: just counted, no points taken']}><HwIcon /></Tip>
-          <Tip head="Classwork 👍 · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
+          <Tip head="Classwork · +1" lines={['One per lesson, not with a yellow card']}><StarMark /></Tip>
           <Tip head="Extra work joker · +½ / +1" lines={[`More than one per lesson is fine · max ${JOKER_CAP} per run`]}><SparkIcon /></Tip>
           <Tip head={`Excellence · +${fmtSteps(EXCEL_STEP)}`} lines={['The teacher’s bonus, with a note']}><CrownIcon /></Tip>
-          <Tip head="Yellow card" lines={['No classwork 👍 that lesson – never a step back']}><CardMark /></Tip>
+          <Tip head="Yellow card" lines={['No classwork thumbs-up that lesson – never a step back']}><CardMark /></Tip>
           <Tip head={`Mini test retake · ${QUIZ_STEPS} steps`} lines={[`Swap ${QUIZ_STEPS} steps of the current ${'level'} for a retake`, 'Saved until used · the better result counts']}><TicketIcon /></Tip>
         </div>}
       </header>
@@ -188,7 +189,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
               <button type="button" className="cr-lane__who" onClick={() => onOpen?.(s)} disabled={board} title={board ? undefined : 'Open the student’s page'}>
                 <span className="cr-lane__name"><b>{pickName(s, doc.students)}</b>
                   <small>{off ? 'absent' : <><span className="cr-lane__lvl" title={`${st.finishes} ${metro ? 'stamps' : 'medals'} so far`}>Level {st.run}</span>{st.jokers > 0 && <span className="cr-lane__jk" title={`Extra work jokers this ${'level'}: ${fmtSteps(st.jokers)} of ${JOKER_CAP}`}>{'\u00a0·\u00a0'}<SparkIcon on />{fmtSteps(st.jokers)}/{JOKER_CAP}</span>}</>}</small>
-                  {!off && frozen && <small className="cr-lane__frz">❄ Frozen this lesson</small>}
+                  {!off && frozen && <small className="cr-lane__frz"><Art name="snow" className="cr-art cr-art--xs" /> Frozen this lesson</small>}
                 </span>
               </button>
               {!board && !off && (freeDue.length > 0 || freeNew > 0) && (
@@ -242,11 +243,11 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
                     {st.misses > 0 && <i className="cr-lane__cc is-miss" title={`${st.misses} missing homework so far`}>{st.misses}</i>}
                   </button>
                 </Tip>
-                <Tip head="Classwork 👍 · +1" lines={[
-                  card ? 'Not possible: yellow card this lesson' : star ? '👍 Given this lesson' : 'Not given yet',
+                <Tip head="Classwork · +1" lines={[
+                  card ? 'Not possible: yellow card this lesson' : star ? 'Given this lesson' : 'Not given yet',
                   off ? 'Absent – can’t be marked' : card ? 'Remove the yellow card first' : star ? 'Click: remove' : 'Click: give (one per lesson)',
                 ]}>
-                  <button type="button" disabled={off || card} className={`cr-lane__btn cr-lane__star ${star ? 'is-on' : ''}`} aria-label="Classwork 👍"
+                  <button type="button" disabled={off || card} className={`cr-lane__btn cr-lane__star ${star ? 'is-on' : ''}`} aria-label="Classwork thumbs-up"
                     onClick={() => mark(star ? 'lpnone' : 'point')}><StarMark on={star} /></button>
                 </Tip>
                 <span className="cr-lane__popwrap">
@@ -275,7 +276,7 @@ export default function TrackLanes({ board = false, hold = false, onQuiz, onFree
                 <span className="cr-lane__popwrap">
                 <Tip off={pop?.sid === s.id && pop.kind === 'card'} head={`Yellow card · ${st.cardCount}/${CARD_PER_ONE}`} lines={[
                   card ? `${cardsNow.length} this lesson: ${cardsNow.map((x) => x.why || 'no reason').join(' · ')}` : 'Not given this lesson',
-                  `1st: no 👍 · 2nd: + free homework · 3rd: points frozen + free homework`,
+                  `1st: no thumbs-up · 2nd: + free homework · 3rd: points frozen + free homework`,
                   `Every ${CARD_PER_ONE}th yellow card = grade 1 for classwork${st.cardOnes ? ` (${st.cardOnes}× so far)` : ''}`,
                   `An excellence cancels one${st.cardsCancelled ? ` · ${st.cardsCancelled} cancelled so far` : ''}`,
                   off ? 'Absent – can’t be marked' : 'Click: give another or remove one',

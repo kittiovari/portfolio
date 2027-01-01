@@ -1,3 +1,4 @@
+import { Art } from './art.jsx'
 import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -162,7 +163,7 @@ export default function ExcelFlash({ students, onDone }) {
         )}
         {students.some((s) => s.praise) && (
           <motion.p className="cr-xflash__five" initial={still ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.7, type: 'spring', stiffness: 300, damping: 12 }}>
-            🏅 {PRAISE_AT}th excellence – {PRAISE_LABEL.toLowerCase()}!{many ? ` ${students.filter((s) => s.praise).map((s) => s.name).join(', ')}` : ''}
+            <Art name="medal" className="cr-art cr-art--xs" /> {PRAISE_AT}th excellence – {PRAISE_LABEL.toLowerCase()}!{many ? ` ${students.filter((s) => s.praise).map((s) => s.name).join(', ')}` : ''}
           </motion.p>
         )}
       </motion.div>

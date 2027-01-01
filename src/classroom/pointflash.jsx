@@ -37,7 +37,7 @@ export default function PointFlash({ students, onDone }) {
   const R = n === 1 ? 0 : Math.min(34, 12 + n * 1.6)
   const size = n === 1 ? 26 : Math.max(7, Math.min(16, (2 * Math.PI * R) / n * 0.62))
   return createPortal(
-    <motion.div className="cr-xflash cr-pflash" role="alert" aria-label={`Classwork 👍: ${students.map((s) => s.name).join(', ')}`} onClick={() => done.current()}
+    <motion.div className="cr-xflash cr-pflash" role="alert" aria-label={`Classwork thumbs-up: ${students.map((s) => s.name).join(', ')}`} onClick={() => done.current()}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.4 } }} transition={{ duration: 0.25 }}>
       <div className="cr-xflash__rays" aria-hidden="true" />
       {!still && (

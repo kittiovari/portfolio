@@ -109,7 +109,7 @@ export function PracticeCards({ codes = [], unit = null }) {
       </div>
       <div className="cr-pc__go">
         <span className="cr-pc__stat">
-          {chosen.length ? (todo.length ? <><b>{doneN}</b> / {chosen.length} done · {todo.length} to go</> : <><b>All {chosen.length} done</b> 🎉</>) : 'Pick a set of cards'}
+          {chosen.length ? (todo.length ? <><b>{doneN}</b> / {chosen.length} done · {todo.length} to go</> : <><b>All {chosen.length} done</b> <Art name="party" className="cr-art cr-art--xs" /></>) : 'Pick a set of cards'}
           {chosen.length > 0 && doneN > 0 && <button type="button" className="cr-pc__link" onClick={reset}>Start over</button>}
         </span>
         <span className="cr-pc__batch" role="radiogroup" aria-label="Cards per go">
@@ -216,7 +216,7 @@ function Deck({ cards, mode, known, tricky, setKnown, setTricky, onClose }) {
             <button type="button" className="cr-deck__yes" onClick={() => decide(true)}><span>✓</span>Got it</button>
           </footer>
         )}
-        {streak >= 3 && !doneRound && <motion.p key={streak} className="cr-deck__streak" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>🔥 {streak} in a row</motion.p>}
+        {streak >= 3 && !doneRound && <motion.p key={streak} className="cr-deck__streak" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><Art name="fire" className="cr-art cr-art--xs" /> {streak} in a row</motion.p>}
       </div>
     </FullScreen>
   )

@@ -1,3 +1,4 @@
+import { Art } from './art.jsx'
 import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -148,7 +149,7 @@ export default function DevilFlash({ students, onDone }) {
       </div>
       <motion.div className="cr-dflash__txt" initial={still ? false : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: third ? 2.4 : 2.1 }}>
         {third
-          ? <p><b>No points this lesson</b> – homework, 👍 and excellence are frozen.<br />Free homework for next lesson: it earns nothing – not done = another yellow card.</p>
+          ? <p><b>No points this lesson</b> – homework, <Art name="thumb" className="cr-art cr-art--xs" /> and excellence are frozen.<br />Free homework for next lesson: it earns nothing – not done = another yellow card.</p>
           : <p><b>Free homework</b> for next lesson – it earns nothing.<br />Not done = another yellow card. One more card today freezes the lesson.</p>}
         {students.some((s) => s.one) && <p className="cr-cflash__one">{CARD_PER_ONE}th yellow card – grade 1 for classwork</p>}
       </motion.div>

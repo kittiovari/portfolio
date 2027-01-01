@@ -345,7 +345,7 @@ function Snake({ m, unit, setUnit, data, doc, day, onClose, onWin, ts }) {
         </div>
         <aside className="cr-bg__side">
           {g.winner != null
-            ? <p className="cr-bg__turn" style={{ '--tc': TEAMC[g.winner][1] }}>{TEAMC[g.winner][0]} wins! 🏁</p>
+            ? <p className="cr-bg__turn" style={{ '--tc': TEAMC[g.winner][1] }}>{TEAMC[g.winner][0]} wins! <Art name="flag" className="cr-art cr-art--xs" /></p>
             : <p className="cr-bg__turn" style={{ '--tc': TEAMC[g.turn][1] }}>{TEAMC[g.turn][0]}{g.task ? '' : ' · roll!'}</p>}
           {g.roll && <p className="cr-bg__rolled">Rolled <b>{g.roll}</b></p>}
           {g.task && g.task.card && (
@@ -362,7 +362,7 @@ function Snake({ m, unit, setUnit, data, doc, day, onClose, onWin, ts }) {
               )}
             </div>
           )}
-          {!g.task && g.winner == null && <button className="cr-cm__go cr-bg__roll" onClick={roll}>🎲 Roll</button>}
+          {!g.task && g.winner == null && <button className="cr-cm__go cr-bg__roll" onClick={roll}><Art name="dice" className="cr-art cr-art--xs" /> Roll</button>}
           <div className="cr-bg__legend">{g.teams.map((ids, t) => <span key={t} style={{ '--tc': TEAMC[t][1] }}><i />{TEAMC[t][0]} · {g.pos[t]}</span>)}</div>
           <button className="cr-cm__ghost" onClick={() => setGame(null)}>Settings</button>
         </aside>

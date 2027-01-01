@@ -164,3 +164,48 @@
 .cr-vb__pick { flex: 1; min-width: 0; text-align: left; }
 .cr-vb__bgs.is-open { flex-wrap: nowrap; width: min(760px, calc(100vw - 6rem)); }
 @media (max-width: 700px) { .cr-vb__bgs.is-open { width: calc(100vw - 2rem); } }
+
+/* ── sorrend: számozott jelvény + nyilak ── */
+.cr-vb__note, .cr-vb__note.is-now, .cr-vb.n-bubble .cr-vb__note { transform: none; }
+.cr-vb__note:not(:last-child)::after { content: none; }
+.cr-vb__note.is-now::before { content: none; }
+.cr-vb.n-tape .cr-vb__note.is-now::before { content: ''; width: 46%; height: 22px; left: 50%; top: -10px; transform: translateX(-50%) rotate(-3deg); background: repeating-linear-gradient(45deg, var(--note) 0 6px, color-mix(in srgb, var(--note) 70%, #fff) 6px 12px); opacity: 0.9; }
+.cr-vb__path { position: relative; }
+.cr-vb__arrows { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.cr-vb__arrows path { fill: none; stroke: rgba(42,35,80,.5); stroke-width: 3.5; stroke-linecap: round; }
+.cr-vb__arrows marker path { fill: rgba(42,35,80,.6); stroke: none; }
+.cr-vb.is-chalk .cr-vb__arrows path, .cr-vb.is-space .cr-vb__arrows path, .cr-vb.is-aurora .cr-vb__arrows path, .cr-vb.is-ocean .cr-vb__arrows path, .cr-vb.is-wood .cr-vb__arrows path, .cr-vb.is-sunset .cr-vb__arrows path { stroke: rgba(255,255,255,.7); }
+.cr-vb.is-chalk .cr-vb__arrows marker path, .cr-vb.is-space .cr-vb__arrows marker path, .cr-vb.is-aurora .cr-vb__arrows marker path, .cr-vb.is-ocean .cr-vb__arrows marker path, .cr-vb.is-wood .cr-vb__arrows marker path, .cr-vb.is-sunset .cr-vb__arrows marker path { fill: rgba(255,255,255,.8); }
+.cr-vb__note { z-index: 1; }
+.cr-vb__num { position: absolute; top: -0.95rem; left: -0.85rem; z-index: 3; min-width: 2.3rem; height: 2.3rem; padding: 0 0.6rem; box-sizing: border-box; border-radius: 999px; background: #2A2350; color: #fff; font-weight: 900; font-size: 1.15rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; box-shadow: 0 4px 8px -3px rgba(0,0,0,.45); transform: rotate(-6deg); text-shadow: none; }
+.cr-vb__num em { font-style: normal; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.cr-vb__note.is-now .cr-vb__num { background: #FFD25A; color: #241422; }
+.cr-vb__note.is-now .cr-vb__body { animation: vb-breathe 2.6s ease-in-out infinite; }
+@keyframes vb-breathe { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(0.8deg); } }
+.cr-vb__note .cr-vb__body small { padding-left: 1.2rem; }
+
+/* kipipálva: „Done!” pecsét */
+.cr-vb__stamp { position: absolute; z-index: 3; left: 50%; top: 42%; margin-left: -3rem; width: 6rem; text-align: center; font-family: var(--font-heading); font-weight: 900; font-size: 1.35rem; letter-spacing: 0.05em; color: #2E9A5B; background: rgba(255,255,255,.9); border-radius: 12px; padding: 0.15rem 0; box-shadow: 0 0 0 3px rgba(46,154,91,.0), inset 0 0 0 3px #2E9A5B; pointer-events: none; text-shadow: none; }
+
+/* idősáv */
+.cr-vb__bar i { transition: width 1s linear; }
+.cr-vb__time em.is-hurry { background: #FFD25A; color: #241422; animation: vb-hurry 1.2s ease-in-out infinite; }
+@keyframes vb-hurry { 50% { transform: scale(1.1); } }
+.cr-vb__slot button { perspective: 600px; transform-origin: 50% 0; }
+
+/* élő hátterek */
+.cr-vb { isolation: isolate; }
+.cr-vb__deco { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: -1; }
+.cr-vb.is-space .cr-vb__deco::before, .cr-vb.is-aurora .cr-vb__deco::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 12% 18%, #fff 0 1.5px, transparent 2.5px) 0 0 / 170px 150px, radial-gradient(circle at 60% 40%, #fff 0 1.5px, transparent 2.5px) 0 0 / 230px 190px, radial-gradient(circle at 85% 75%, #FFF3B0 0 2px, transparent 3px) 0 0 / 300px 260px; animation: vb-twinkle 3.5s ease-in-out infinite alternate; }
+@keyframes vb-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+.cr-vb.is-aurora .cr-vb__deco::after { content: ''; position: absolute; left: -20%; right: -20%; top: -10%; height: 60%; background: radial-gradient(ellipse 40% 50% at 30% 50%, rgba(94,230,170,.35), transparent 70%), radial-gradient(ellipse 35% 45% at 70% 40%, rgba(160,110,255,.3), transparent 70%); filter: blur(10px); animation: vb-aurora 12s ease-in-out infinite alternate; }
+@keyframes vb-aurora { from { transform: translateX(-6%) skewX(-6deg); } to { transform: translateX(6%) skewX(6deg); } }
+.cr-vb.is-ocean .cr-vb__deco::before, .cr-vb.is-water .cr-vb__deco::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(100% + 120px); background: radial-gradient(ellipse 30px 6px at 50% 50%, rgba(255,255,255,.13) 0 60%, transparent 62%) 0 0 / 120px 70px; animation: vb-wave 7s linear infinite; }
+.cr-vb.is-water .cr-vb__deco::before { background: radial-gradient(ellipse 30px 6px at 50% 50%, rgba(110,156,203,.18) 0 60%, transparent 62%) 0 0 / 120px 70px; }
+@keyframes vb-wave { to { transform: translateX(-120px); } }
+.cr-vb.is-confetti .cr-vb__deco::before { content: ''; position: absolute; left: 0; right: 0; top: -300px; height: calc(100% + 300px); background: radial-gradient(circle at 30% 20%, #FF8FAB 0 4px, transparent 5px) 0 0 / 180px 150px, radial-gradient(circle at 70% 60%, #7EC8F2 0 3px, transparent 4px) 0 0 / 140px 170px, radial-gradient(circle at 50% 80%, #FFD25A 0 4px, transparent 5px) 0 0 / 210px 190px; opacity: 0.7; animation: vb-fall 14s linear infinite; }
+@keyframes vb-fall { to { transform: translateY(300px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cr-vb__deco::before, .cr-vb__deco::after, .cr-vb__note.is-now .cr-vb__body, .cr-vb__time em.is-hurry { animation: none !important; }
+  .cr-vb__bar i { transition: none; }
+}

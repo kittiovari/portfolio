@@ -2,6 +2,7 @@
 // Látszik: a szereplők száma, a visszaszámláló, a nyelvtani súgó és a pontszámláló.
 // A tanár telefonja a QR-kóddal csatlakozik (belépés nélkül, rövid kóddal) – az a vezérlő;
 // telefon nélkül a laptopról is vezérelhető, a kártya pedig egy külön ablakban 5 mp-re megnézhető.
+import { Art } from '../classroom/art.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FullScreen, play } from '../classroom/ui.jsx'
@@ -144,7 +145,7 @@ function ActStage({ code, doc, day, ts, tryCat, onWin, onClose, onSettings }) {
             <AnimatePresence mode="wait">
               {st.peeking && !st.revealed ? (
                 <motion.div key="peek" className="act-card act-card--peek" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }}>
-                  <span className="act-eyes" aria-hidden="true">🙈</span>
+                  <span className="act-eyes" aria-hidden="true"><Art name="blush" className="cr-art" /></span>
                   <b>Actors only – look at the laptop!</b>
                   <small>Everyone else: eyes on your desk.</small>
                 </motion.div>

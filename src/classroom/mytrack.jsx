@@ -1,3 +1,4 @@
+import { Art } from './art.jsx'
 import { useMemo, useState } from 'react'
 import Avatar from './Avatar.jsx'
 import { LEVELS } from './levels.js'
@@ -26,12 +27,12 @@ export function useMyTrack(doc, sid, own = null) {
 }
 
 const LINE = {
-  lesson: { label: 'Classwork 👍' },
+  lesson: { label: 'Classwork' },
   bonus: { label: 'Excellence' },
   game: { label: 'Class game win' },
   hw: { label: 'Homework done' },
   nohw: { label: 'Missing homework' },
-  card: { label: 'Yellow card', sub: 'No classwork 👍 that day' },
+  card: { label: 'Yellow card', sub: 'No classwork thumbs-up that day' },
   joker: { label: 'Extra work' },
 }
 
@@ -97,7 +98,7 @@ export function MyJourney({ doc, cls, sid, avatar, teacher = false, own = null, 
           <em className="cr-my__area">Behaviour</em>
           <small>Excellence</small>
           <span className="cr-my__dots">{Array.from({ length: PRAISE_AT }, (_, i) => <i key={i} className={i < st.excels % PRAISE_AT ? 'is-on is-crown' : ''} />)}</span>
-          <p><b>{st.excels % PRAISE_AT} of {PRAISE_AT}</b> · for attitude, behaviour, helping the group and the work · +1 step each · every {PRAISE_AT}th: {PRAISE_LABEL.toLowerCase()} 🏅 · cancels a yellow card{st.praises ? <><br />{PRAISE_LABEL} so far: {st.praises}</> : null}{st.excels > 0 && <><br />Wings to use on a quiz: <b>{st.wings ?? st.excels}</b> · one wing = +1 point on a quiz (max. 1 per quiz)</>}</p>
+          <p><b>{st.excels % PRAISE_AT} of {PRAISE_AT}</b> · for attitude, behaviour, helping the group and the work · +1 step each · every {PRAISE_AT}th: {PRAISE_LABEL.toLowerCase()} <Art name="medal" className="cr-art cr-art--xs" /> · cancels a yellow card{st.praises ? <><br />{PRAISE_LABEL} so far: {st.praises}</> : null}{st.excels > 0 && <><br />Wings to use on a quiz: <b>{st.wings ?? st.excels}</b> · one wing = +1 point on a quiz (max. 1 per quiz)</>}</p>
         </div>
         <div className="cr-my__stat is-hw">
           <em className="cr-my__area">Homework</em>

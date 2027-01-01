@@ -2098,3 +2098,13 @@ body:has(.cr-session--compact) .cr-stepsrun { padding-bottom: 230px; }
 .cr-lvtag { display: inline-block; margin-left: 0.4em; padding: 0.1em 0.5em; border-radius: 999px; background: #FFD25A; color: #241422; font: normal 800 0.62rem/1.35 'Inter', system-ui, sans-serif; letter-spacing: 0.02em; vertical-align: middle; white-space: nowrap; text-transform: none; }
 .cr-wc__w .cr-lvtag, .cr-ws__chip .cr-lvtag { background: #241422; color: #FFD25A; }
 .cr-lcard__wings { display: inline-flex; align-items: center; padding: 0.2rem 0.65rem; border-radius: 999px; background: #FFF1C2; color: #5A4300; font-size: 0.8rem; font-weight: 700; }
+/* rajzolt ikonok szövegben és gombokon (emoji helyett) */
+svg.cr-art.is-down { transform: rotate(180deg) scaleX(-1); }
+.cr-full .cr-cm__vote svg.cr-art { width: clamp(3rem, 6vw, 4.4rem); height: clamp(3rem, 6vw, 4.4rem); }
+.cr-ts__die svg.cr-art { width: 1.5em; height: 1.5em; vertical-align: middle; }
+.cr-sc__teacher svg.cr-art { width: 80%; height: 80%; }
+.cr-cel__clap svg.cr-art { width: 2.6rem; height: 2.6rem; }
+.cr-cel__face .cr-mascot { display: inline-block; }
+.cr-tx__say svg.cr-art { width: 1.6em; height: 1.6em; vertical-align: middle; }
+.act-eyes svg.cr-art { width: 5rem; height: 5rem; }
+.cr-sc__p i svg.cr-art { width: 1.1rem; height: 1.1rem; }

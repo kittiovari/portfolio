@@ -1,3 +1,4 @@
+import { Art } from './art.jsx'
 import { UnitSlidesButton } from './slides.jsx'
 import { useEffect, useState } from 'react'
 import './unitbar.css'
@@ -10,7 +11,8 @@ import './unitbar.css'
 const fmt = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 // a feladatkártyák címkeszínei (model.js TAGS)
 const SKILL_COLOR = { Reading: '#5B8DB8', Listening: '#8A6BBE', Speaking: '#D9774F', Writing: '#4E9A6A', Grammar: '#B5527A', Vocabulary: '#8F5A9E' }
-const KIND = { game: '🎲', video: '🎬', worksheet: '📄', project: '🧩', test: '📝', plan: '🗂' }
+const KIND = { game: 'dice', video: 'video', worksheet: 'doc', project: 'creative', test: 'quiz', plan: 'calendar' }
+const kindIcon = (k) => (KIND[k] ? <Art name={KIND[k]} className="cr-art cr-art--xs" /> : '•')
 
 // tanári oldal: a unit név alapján lekéri a tananyagot (egyszer unitonként)
 const cache = new Map()
@@ -55,8 +57,8 @@ export function UnitBar({ unit, info, current = '', className = '', teacher = fa
             <div className="cr-unit__mats">
               <small>Materials</small>
               {info.materials.map((m) => (m.url
-                ? <a key={m.title} href={m.url} target="_blank" rel="noopener noreferrer" className={m.teacher ? 'is-teacher' : ''}>{KIND[m.kind] || '•'} {m.title}{m.teacher ? ' · only you' : ''}</a>
-                : <span key={m.title}>{KIND[m.kind] || '•'} {m.title}</span>))}
+                ? <a key={m.title} href={m.url} target="_blank" rel="noopener noreferrer" className={m.teacher ? 'is-teacher' : ''}>{kindIcon(m.kind)} {m.title}{m.teacher ? ' · only you' : ''}</a>
+                : <span key={m.title}>{kindIcon(m.kind)} {m.title}</span>))}
             </div>
           )}
           {teacher && <div className="cr-unit__slides"><UnitSlidesButton unit={info.n} /></div>}
