@@ -44,6 +44,19 @@ function StampSvg({ k }) {
 }
 
 // a sáv mérete → méretarány (1600 egység = a sáv szélessége)
+// derékszögű nyíl útvonala lekerekített sarkokkal
+function orthoPath(pts, r) {
+  let d = `M ${pts[0][0]} ${pts[0][1]}`
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i - 1], [cx, cy] = pts[i], [nx, ny] = pts[i + 1]
+    const r1 = Math.min(r, Math.hypot(cx - px, cy - py) / 2, Math.hypot(nx - cx, ny - cy) / 2)
+    const ax = cx - Math.sign(cx - px) * r1, ay = cy - Math.sign(cy - py) * r1
+    const bx = cx + Math.sign(nx - cx) * r1, by = cy + Math.sign(ny - cy) * r1
+    d += ` L ${ax} ${ay} Q ${cx} ${cy} ${bx} ${by}`
+  }
+  const l = pts[pts.length - 1]
+  return `${d} L ${l[0]} ${l[1]}`
+}
 export function useBoardScale(ref) {
   const [s, setS] = useState(1)
   useLayoutEffect(() => {
@@ -91,15 +104,42 @@ const inkPath = (pts) => pts.length < 2 ? `M ${pts[0][0]} ${pts[0][1]} l 0.1 0` 
 
 // a terv cetlijei a board-on: a szöveg és a sorrend a tervből jön, a hely és a kinézet a board-ból
 const NOTE_W = 230, NOTE_H = 170, NOTE_KEYS = ['x', 'y', 'w', 'h', 'c', 'font', 'size', 'b', 'st', 'lock']
-export function placeNotes(planItems, notes = {}) {
+// a cetlik sosem takarhatják egymást: az ütköző cetlit a kisebb átfedés irányába eltoljuk (a „fix” cetlik maradnak)
+const GAP = 30
+export function unoverlap(list, fixed = new Set(), maxW = VW) {
+  const a = list.map((n) => ({ ...n }))
+  for (let it = 0; it < 400; it++) {
+    let moved = false
+    for (let i = 0; i < a.length; i++) {
+      for (let j = i + 1; j < a.length; j++) {
+        const p = a[i], q = a[j]
+        const ox = Math.min(p.x + p.w + GAP - q.x, q.x + q.w + GAP - p.x)
+        const oy = Math.min(p.y + p.h + GAP - q.y, q.y + q.h + GAP - p.y)
+        if (ox <= 0 || oy <= 0) continue
+        // melyik mozduljon: a nem rögzített, különben a későbbi
+        const m = fixed.has(q.id) && !fixed.has(p.id) ? p : q, o = m === p ? q : p
+        const mcx = m.x + m.w / 2, ocx = o.x + o.w / 2, mcy = m.y + m.h / 2, ocy = o.y + o.h / 2
+        const nx = mcx >= ocx ? o.x + o.w + GAP : o.x - m.w - GAP
+        const canX = nx >= 0 && nx + m.w <= maxW
+        if (canX && ox <= oy) m.x = nx
+        else m.y = mcy >= ocy || o.y - m.h - GAP < 0 ? o.y + o.h + GAP : o.y - m.h - GAP
+        if (m.x + m.w > maxW) m.x = Math.max(0, maxW - m.w)
+        moved = true
+      }
+    }
+    if (!moved) break
+  }
+  return a
+}
+export function placeNotes(planItems, notes = {}, maxW = VW) {
   let last = null
-  return planItems.map((it, i) => {
+  const placed0 = planItems.map((it, i) => {
     let n = notes[it.id]
     if (!n || n.x == null) {
       // új lépés (pl. a tervezőben adták hozzá): szabad helyre az előző mellé / alá, más cetlire nem kerülhet
       const w = last?.w || NOTE_W, h = last?.h || NOTE_H
       const placed = planItems.map((p) => notes[p.id]).filter((q) => q && q.x != null)
-      const free = (x, y) => x >= 0 && x + w <= VW && !placed.some((q) => x < q.x + (q.w || NOTE_W) + 30 && x + w + 30 > q.x && y < q.y + (q.h || NOTE_H) + 30 && y + h + 30 > q.y)
+      const free = (x, y) => x >= 0 && x + w <= maxW && !placed.some((q) => x < q.x + (q.w || NOTE_W) + 30 && x + w + 30 > q.x && y < q.y + (q.h || NOTE_H) + 30 && y + h + 30 > q.y)
       const bx = last ? last.x : 40, by = last ? last.y : 60
       const tries = [[bx + w + 90, by], [bx, by + h + 90]]
       for (let r = 0; r < 12; r++) for (let c = 0; c < 6; c++) tries.push([40 + c * (w + 90), by + r * (h + 90)])
@@ -112,6 +152,8 @@ export function placeNotes(planItems, notes = {}) {
     last = v
     return v
   })
+  // régi, egymásra csúszott cetlik szétrendezése (a terv sorrendjében az előbbi marad)
+  return unoverlap(placed0.map((n) => (n.x + n.w > maxW ? { ...n, x: Math.max(0, maxW - n.w) } : n)), new Set(), maxW)
 }
 const setBoard = (d, key, fn) => {
   const cur = d.vision?.boards?.[key] || emptyBoard
@@ -125,7 +167,17 @@ const setPlanItems = (d, key, fn) => {
 export function BoardLayer({ doc, update, lessonKey, edit, setEdit, scale, planItems = [], renderNote }) {
   const board = doc.vision?.boards?.[lessonKey] || emptyBoard
   const own = (board.items || []).filter((x) => x.t !== 'sticky' && x.t !== 'link')
-  const notes = board.layout ? placeNotes(planItems, board.notes || {}) : []
+  // a cetlik a polc (jobb oldali kártyák) elé nem mehetnek: a szabad szélesség a polc bal széléig tart
+  const [maxW, setMaxW] = useState(VW)
+  useLayoutEffect(() => {
+    const m = document.querySelector('.cr-vb__main'), sh = document.querySelector('.cr-vb__shelf')
+    if (!m || !sh || !scale) return
+    const f = () => { const d = sh.getBoundingClientRect().left - m.getBoundingClientRect().left; setMaxW(d < 100 ? VW : Math.round((d - 24) / scale)) }
+    f()
+    const ro = new ResizeObserver(f); ro.observe(m)
+    return () => ro.disconnect()
+  }, [scale])
+  const notes = board.layout ? placeNotes(planItems, board.notes || {}, maxW) : []
   const items = [...own, ...notes]
   const hist = useRef([])
   const [histN, setHistN] = useState(0)
@@ -133,7 +185,13 @@ export function BoardLayer({ doc, update, lessonKey, edit, setEdit, scale, planI
   // a teljes (saját + cetli) listán dolgozó módosítás: a cetlik helye/kinézete a board.notes-ba kerül
   const commit = useCallback((fn) => {
     snap()
-    const next = fn(items)
+    let next = fn(items)
+    const st = next.filter((x) => x.t === 'sticky')
+    if (st.length) {
+      const changed = new Set(st.filter((x) => { const o = items.find((y) => y.id === x.id); return !o || o.x !== x.x || o.y !== x.y || o.w !== x.w || o.h !== x.h }).map((x) => x.id))
+      const res = unoverlap(st, changed, maxW)
+      next = [...next.filter((x) => x.t !== 'sticky'), ...res.map((r) => ({ ...r, x: Math.round(r.x), y: Math.round(r.y) }))]
+    }
     const nItems = next.filter((x) => x.t !== 'sticky')
     const nNotes = { ...(board.notes || {}) }
     next.filter((x) => x.t === 'sticky').forEach((x) => { nNotes[x.pid] = Object.fromEntries(NOTE_KEYS.filter((k) => x[k] !== undefined).map((k) => [k, x[k]])) })
@@ -371,16 +429,20 @@ export function BoardLayer({ doc, update, lessonKey, edit, setEdit, scale, planI
             {links.map((l) => {
               const a = vis.find((x) => x.id === l.a), b = vis.find((x) => x.id === l.b)
               if (!a || !b) return null
-              const right = b.x >= a.x + a.w - 10, left = b.x + b.w <= a.x + 10
-              let d
+              // csak vízszintes és függőleges szakaszok, lekerekített törésekkel
+              const right = b.x >= a.x + a.w, left = b.x + b.w <= a.x
+              let pts
               if (right || left) {
-                const x0 = right ? a.x + a.w + 4 : a.x - 4, y0 = a.y + a.h / 2, x1 = right ? b.x - 10 : b.x + b.w + 10, y1 = b.y + b.h / 2
-                d = `M ${x0} ${y0} C ${(x0 + x1) / 2} ${y0 - 30}, ${(x0 + x1) / 2} ${y1 - 30}, ${x1} ${y1}`
+                const x0 = right ? a.x + a.w + 4 : a.x - 4, y0 = a.y + Math.min(a.h, b.h) / 2, x1 = right ? b.x - 12 : b.x + b.w + 12, y1 = b.y + Math.min(a.h, b.h) / 2
+                const mx = (x0 + x1) / 2
+                pts = Math.abs(y0 - y1) < 2 ? [[x0, y0], [x1, y0]] : [[x0, y0], [mx, y0], [mx, y1], [x1, y1]]
               } else {
                 const down = b.y >= a.y
                 const x0 = a.x + a.w / 2, y0 = down ? a.y + a.h + 4 : a.y - 4, x1 = b.x + b.w / 2, y1 = down ? b.y - 12 : b.y + b.h + 12
-                d = `M ${x0} ${y0} C ${x0 + 40} ${(y0 + y1) / 2}, ${x1 - 40} ${(y0 + y1) / 2}, ${x1} ${y1}`
+                const my = (y0 + y1) / 2
+                pts = Math.abs(x0 - x1) < 2 ? [[x0, y0], [x0, y1]] : [[x0, y0], [x0, my], [x1, my], [x1, y1]]
               }
+              const d = orthoPath(pts, 18)
               return <path key={l.id} d={d} markerEnd="url(#bd-arrow)" />
             })}
             {vis.filter((x) => x.t === 'ink').map((x) => <path key={x.id} d={inkPath(x.pts)} className={x.hl ? 'is-hl' : ''} style={{ stroke: x.c }} />)}
