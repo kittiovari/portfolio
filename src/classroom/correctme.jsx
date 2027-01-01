@@ -116,8 +116,8 @@ export function CorrectMeTool({ doc, day, onClose, onWin }) {
         {!ts.on && !shown
           ? <div className="cr-cm__btns">
             <Hints hints={hintsFor(cur)} keyId={i} />
-            <button className="cr-cm__vote" onClick={() => { setShown(true); ts.fire(cur.wrong ? 'oops' : 'yes', cur.wrong ? 'Wrong!' : 'Right!') }} aria-label="Right">👍<span>Right</span></button>
-            <button className="cr-cm__vote" onClick={() => { setShown(true); ts.fire(cur.wrong ? 'yes' : 'oops', cur.wrong ? 'Wrong!' : 'Right!') }} aria-label="Wrong">👎<span>Wrong</span></button>
+            <button className="cr-cm__vote" onClick={() => { setShown(true); ts.fire(cur.wrong ? 'oops' : 'yes', cur.wrong ? 'Wrong!' : 'Right!') }} aria-label="Right"><Art name="thumb" className="cr-art" /><span>Right</span></button>
+            <button className="cr-cm__vote" onClick={() => { setShown(true); ts.fire(cur.wrong ? 'yes' : 'oops', cur.wrong ? 'Wrong!' : 'Right!') }} aria-label="Wrong"><Art name="thumb" className="cr-art is-down" /><span>Wrong</span></button>
           </div>
           : <Judge ts={ts} shown={shown} onShow={() => setShown(true)} hints={hintsFor(cur)} hintKey={i} />}
         <div className="cr-cm__btns">

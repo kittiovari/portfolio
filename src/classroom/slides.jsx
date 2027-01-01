@@ -193,7 +193,7 @@ function Scale({ s }) {
   for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2))
   return (
     <div className="cr-sl__scale">
-      <div className="cr-sl__bar"><span>🙁 not enough</span><span>enough 🙂</span></div>
+      <div className="cr-sl__bar"><span><Art name="sad" className="cr-art cr-art--xs" /> not enough</span><span>enough <Art name="happy" className="cr-art cr-art--xs" /></span></div>
       {rows.map((r, i) => (
         <div key={i} className="cr-sl__scalerow">
           {[r.find((x) => x.neg), r.find((x) => !x.neg)].map((x, k) => x && (
@@ -243,8 +243,8 @@ function Debate({ s }) {
     <>
       {q && <p className="cr-sl__q">{q}</p>}
       <div className="cr-sl__debate">
-        <div className="is-for"><h3>FOR <span aria-hidden="true">👍</span></h3><ul>{side('FOR').map((x) => <li key={x}>{x}</li>)}</ul></div>
-        <div className="is-against"><h3>AGAINST <span aria-hidden="true">👎</span></h3><ul>{side('AGAINST').map((x) => <li key={x}>{x}</li>)}</ul></div>
+        <div className="is-for"><h3>FOR <Art name="thumb" className="cr-art cr-art--xs" /></h3><ul>{side('FOR').map((x) => <li key={x}>{x}</li>)}</ul></div>
+        <div className="is-against"><h3>AGAINST <Art name="thumb" className="cr-art cr-art--xs is-down" /></h3><ul>{side('AGAINST').map((x) => <li key={x}>{x}</li>)}</ul></div>
       </div>
     </>
   )

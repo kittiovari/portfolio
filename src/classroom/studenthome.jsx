@@ -67,7 +67,7 @@ export function NearRace({ st, avatar, metro, onRules }) {
         {metro ? (
           <><span className="cr-near__roundel" aria-hidden="true"><i /></span>Now at <b>{STATIONS[Math.min(STEPS, Math.floor(st.pos))]}</b>
             {st.pos < STEPS && <> · next stop: <b>{STATIONS[Math.min(STEPS, Math.floor(st.pos) + 1)]}</b></>}</>
-        ) : <>🏃 <b>{fmtSteps(st.pos)} km</b> of {STEPS} · {fmtSteps(Math.max(0, STEPS - st.pos))} km to the finish</>}
+        ) : <><Art name="shoe" className="cr-art cr-art--xs" /> <b>{fmtSteps(st.pos)} km</b> of {STEPS} · {fmtSteps(Math.max(0, STEPS - st.pos))} km to the finish</>}
       </p>
     </section>
   )
@@ -104,7 +104,7 @@ export function LessonLog({ st }) {
     <section className="cr-sh__block cr-log" aria-label="Class performance">
       <h3 className="cr-sh__h">Class performance</h3>
       <div className="cr-log__sum">
-        <span><StarMark on /><b>{pct(likes)}%</b><small>classwork 👍 · {likes} of {n} lessons</small></span>
+        <span><StarMark on /><b>{pct(likes)}%</b><small>classwork · {likes} of {n} lessons</small></span>
         {hwAll > 0 && <span><HwIcon state="done" /><b>{Math.round((hwDone / hwAll) * 100)}%</b><small>homework done · {hwDone} of {hwAll}</small></span>}
         <span><CrownIcon on /><b>{st.excels || 0}</b><small>excellence</small></span>
         <span><CardMark on /><b>{st.cardCount || 0}</b><small>yellow cards now</small></span>
@@ -114,12 +114,12 @@ export function LessonLog({ st }) {
           <li key={r.l} className={r.frozen ? 'is-frozen' : ''}>
             <span className="cr-log__d">{fmtD(dayOf(r.l))}</span>
             <span className="cr-log__marks">
-              <span title="Classwork 👍" className={r.lesson ? '' : 'is-off'}><StarMark on={r.lesson} /></span>
+              <span title="Classwork" className={r.lesson ? '' : 'is-off'}><StarMark on={r.lesson} /></span>
               <span title={r.hw ? `Homework: ${r.hw}` : 'No homework checked'} className={r.hw ? '' : 'is-off'}><HwIcon state={r.hw || 'off'} /></span>
               {r.extra > 0 && <span title="Extra work"><SparkIcon on />{r.extra > 1 && <i>×{r.extra}</i>}</span>}
               {r.excel > 0 && <span title="Excellence"><CrownIcon on /></span>}
               {r.cards > 0 && <span title={`${r.cards} yellow card${r.cards > 1 ? 's' : ''}`}><CardMark on />{r.cards > 1 && <i>×{r.cards}</i>}</span>}
-              {r.frozen && <em>❄ frozen</em>}
+              {r.frozen && <em><Art name="snow" className="cr-art cr-art--xs" /> frozen</em>}
             </span>
           </li>
         ))}
@@ -212,7 +212,7 @@ export function TestResults({ results = [], extras = [], onOpen = null }) {
                       )
                     })}
                   </ul>
-                  {t.note && <p className="cr-tres__note"><span aria-hidden="true">💬</span>{t.note}</p>}
+                  {t.note && <p className="cr-tres__note"><Art name="chat" className="cr-art cr-art--xs" />{t.note}</p>}
                 </li>
               )
             })}

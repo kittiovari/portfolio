@@ -198,3 +198,22 @@
   .cr-full .cr-ws__turn .cr-ts__judge button { font-size: 1rem; padding: 0.55rem 1rem; margin: 0; }
   .cr-full .cr-ws__turn .cr-ts__turn { font-size: 0.95rem; }
 }
+/* alacsony kivetítőn (720–820 px) a Kim-szavak férjenek el a pontsáv fölött */
+.cr-ws__kim li { font-size: min(clamp(1.8rem, 3.4vw, 3rem), 5.2vh); padding: min(0.8rem, 1.2vh) 1.3rem; }
+.cr-ws__kim.is-bingo li { font-size: min(clamp(1.4rem, 2.4vw, 2rem), 3.8vh); }
+@media (max-height: 820px) and (min-width: 701px) { .cr-full.cr-ws { gap: 0.9rem; } }
+@media (max-height: 820px) and (min-width: 701px) {
+  .cr-full.cr-ws { gap: 0.55rem; }
+  .cr-full.cr-ws h2 { font-size: clamp(1.6rem, 4.4vh, 2.4rem); margin: 0; }
+  .cr-full.cr-ws .cr-ws__lead { font-size: clamp(1.1rem, 3vh, 1.6rem); margin-top: 0; }
+  .cr-ws__kim li { font-size: min(clamp(1.6rem, 3vw, 2.6rem), 4.4vh); }
+}
+@media (max-height: 760px) and (min-width: 701px) {
+  .cr-full.cr-ws .cr-ws__title { font-size: clamp(1.4rem, 4vh, 2rem); margin: 0; }
+  .cr-full.cr-ws .cr-ws__title svg.cr-art { width: 40px; height: 40px; border-radius: 13px; padding: 4px; }
+  .cr-ws__kim li { font-size: min(clamp(1.5rem, 3vw, 2.4rem), 4vh); }
+  .cr-ws__kim { gap: 0.6rem; }
+}
+@media (max-height: 820px) and (min-width: 701px) {
+  .cr-full.cr-ws .cr-ws__wrap { gap: 0.6rem; padding-bottom: 0; }
+}

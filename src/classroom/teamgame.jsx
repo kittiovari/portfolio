@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useKept, useOnChange } from './gamesave.jsx'
-import { Hints, TEAMS, unitLabel, useLessonTeams, useUnits, wordHints } from './teamscore.jsx'
+import { useKept } from './gamesave.jsx'
+import { GameStart, Hints, unitLabel, useTeamScore, useUnits, wordHints } from './teamscore.jsx'
+import { Mascot } from './mascot.jsx'
 import Avatar from './Avatar.jsx'
 import { FullScreen } from './ui.jsx'
-import { isAbsent, makeGroupsByCount, projName, sortStudents } from './model.js'
+import { isAbsent, projName } from './model.js'
 import { Finale, useBurst } from './celebrate.jsx'
 import { unitOn, unitsSorted } from './quizlet.js'
 import './teamgame.css'
 
 // Csapatjáték (Jeopardy) a kivetítőre: a unit kérdései a szerverről (/api/curriculum?games=n),
 // a csapatok a mentett csoportokból vagy most sorsolva. A végén a győztes csapat jelenlévő tagjai +½ lépést kapnak (játékgyőzelem).
-const COLORS = TEAMS
 const SECONDS = 30
 const unitNo = (name) => Number(String(name || '').match(/(\d{1,2})/)?.[1]) || null
 
@@ -78,32 +78,23 @@ export function useGameData(n) {
 }
 
 export function TeamGameTool({ doc, day, onWin, onClose }) {
-  const present = useMemo(() => sortStudents(doc.students || []).filter((s) => !isAbsent(doc, s.id, day)), [doc, day])
   const byId = useMemo(() => Object.fromEntries((doc.students || []).map((s) => [s.id, s])), [doc])
   // a unit: a mai unit, ha van; különben a legutóbb elkezdett
   const units = [...new Set(unitsSorted(doc).map((u) => unitNo(u.name)).filter((n) => n >= 1 && n <= 8))]
   const now = unitNo(unitOn(doc, day)?.name)
   const [unit, setUnit] = useUnits(now >= 1 && now <= 8 ? now : units[units.length - 1] || 1)
   const [data, err] = useGameData(unit)
-  // csapatok: a mentett csoportok (ha 2–6 van), különben sorsolás
-  // az óra legutóbbi beosztása (csapatok / csoportok; párokból 4 csapat, a párok egyben)
-  const lt = useLessonTeams(day)
-  const presentIds = present.map((s) => s.id)
-  const lastN = lt.arr ? Math.min(6, Math.max(2, lt.arr.kind === 'pairs' ? 4 : lt.arr.groups.length)) : 0
-  const saved = (lt.arr && lt.fit(lastN, presentIds)) || []
-  const [source, setSource] = useKept('source', saved.length >= 2 ? 'saved' : 'draw')
-  const [count, setCount] = useKept('count', Math.min(4, Math.max(2, Math.round(present.length / 5))))
-  const [drawn, setDrawn] = useKept('drawn', () => makeGroupsByCount(present.map((s) => s.id), count))
-  useOnChange(count, () => setDrawn(makeGroupsByCount(present.map((s) => s.id), count)))
-  const teamsNow = (source === 'saved' && saved.length >= 2 ? saved : drawn).slice(0, 6)
-    .map((ids, i) => ({ id: i, name: COLORS[i][0], color: COLORS[i][1], ids: ids.filter((id) => byId[id] && !isAbsent(doc, id, day)), score: 0 }))
+  // a csapatok ugyanúgy, mint minden más játékban: az óra beosztása, 2–6 csapat, nevek + kabalák, kezdő csapat kockával
+  const ts = useTeamScore(doc, day, { forms: ['teams'], steal: true })
+  const teamsNow = (ts.split || []).slice(0, 6)
+    .map((ids, i) => ({ id: i, name: ts.name(i), color: ts.color(i), ids: ids.filter((id) => byId[id] && !isAbsent(doc, id, day)), score: 0 }))
 
   const [set, setSet] = useKept('set', 'mix') // book: a könyvi Jeopardy-sor · mix: minden játékra új tábla
   const [game, setGame] = useKept('game', null) // { teams, qs, turn, done, q: {cat, pts, ...}, ended }
 
   if (!game) {
     return (
-      <FullScreen color="#2A2350" onClose={onClose} className="cr-tg">
+      <FullScreen color="#2A2350" onClose={onClose} className="cr-tg cr-cm">
         <div className="cr-tg__setup">
           <p className="cr-full__kicker">Team game · Jeopardy</p>
           <div className="cr-tg__row">
@@ -120,24 +111,9 @@ export function TeamGameTool({ doc, day, onWin, onClose }) {
           <p className="cr-tg__meta">{err || (!data ? 'Loading questions…' : !data.jeopardy.length ? 'No questions for this unit yet.'
             : set === 'mix' ? `${data.title} · 3 random categories + “Say it in English” (${data.words.length} words) + “Correct it!” (${(data.grammar || []).length} sentences)`
               : `${data.title} · ${[...new Set(data.jeopardy.map((q) => q.cat))].length} categories · ${data.jeopardy.length} questions`)}</p>
-          <div className="cr-tg__row">
-            <span className="cr-tg__lbl">Teams</span>
-            {saved.length >= 2 && <button className={`cr-tg__chip${source === 'saved' ? ' is-on' : ''}`} onClick={() => setSource('saved')}>Last teams of this lesson ({saved.length})</button>}
-            {[2, 3, 4].map((n) => (
-              <button key={n} className={`cr-tg__chip${source === 'draw' && count === n ? ' is-on' : ''}`} onClick={() => { setSource('draw'); setCount(n) }}>{n} teams</button>
-            ))}
-            {source === 'draw' && <button className="cr-tg__chip is-ghost" onClick={() => setDrawn(makeGroupsByCount(present.map((s) => s.id), count))}>↻ Shuffle</button>}
-          </div>
-          <div className="cr-tg__teams">
-            {teamsNow.map((t) => (
-              <div key={t.id} className="cr-tg__team" style={{ '--tc': t.color }}>
-                <b>{t.name}</b>
-                <ul>{t.ids.map((id) => <li key={id}><Avatar a={byId[id].avatar} /><span>{projName(byId[id], doc.students)}</span></li>)}</ul>
-              </div>
-            ))}
-          </div>
+          <div className="cr-tg__start"><GameStart ts={ts} doc={doc} lite /></div>
           <button className="cr-tg__go" disabled={!data?.jeopardy.length || teamsNow.length < 2}
-            onClick={() => { lt.save(teamsNow.map((t) => t.ids)); setGame({ teams: teamsNow, qs: set === 'mix' ? mixBoard(data) : bookBoard(data), turn: 0, done: {}, q: null, ended: false }) }}>Start the game</button>
+            onClick={() => { ts.start(); setGame({ teams: teamsNow, qs: set === 'mix' ? mixBoard(data) : bookBoard(data), turn: ts.first % teamsNow.length, done: {}, q: null, ended: false }) }}>Start the game</button>
         </div>
       </FullScreen>
     )
@@ -208,7 +184,7 @@ function Scores({ teams, turn, byId = {} }) {
         <div key={t.id} className={`cr-tg__score${i === turn ? ' is-turn' : ''}`} style={{ '--tc': t.color }}>
           {i === turn && <span className="cr-tg__yourturn">Your turn!</span>}
           <span className="cr-tg__faces">{t.ids.slice(0, 4).filter((id) => byId[id]).map((id) => <Avatar key={id} a={byId[id].avatar} />)}{t.ids.length > 4 && <em>+{t.ids.length - 4}</em>}</span>
-          <span className="cr-tg__tname">{t.name.replace('Team ', '')}</span>
+          <span className="cr-tg__tname"><Mascot name={t.name} color={t.color} size={34} className="cr-tg__masc" />{t.name.replace('Team ', '')}</span>
           <b>{t.score}</b>
         </div>
       ))}

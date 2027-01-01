@@ -40,7 +40,7 @@ export function Burst({ kind, text, onDone }) {
         transition={{ duration: kind === 'yes' ? 0.55 : 0.7 }}>
         {text || (kind === 'yes' ? 'Yes!' : 'Oops!')}
       </motion.b>
-      {kind === 'oops' && <motion.span className="cr-cel__face" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }}>{['🙈', '😬', '🤭', '😵‍💫'][Math.floor(Math.random() * 4)]}</motion.span>}
+      {kind === 'oops' && <motion.span className="cr-cel__face" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }}><Mascot name={['Worried x', 'Confused x', 'Embarrassed x', 'Miserable x'][Math.floor(Math.random() * 4)]} color="#FFD25A" size={120} /></motion.span>}
     </div>,
     document.body,
   )
@@ -116,7 +116,7 @@ export function Finale({ title, teams, byId, nameOf = (s) => s.first, onGive, gi
         ) : <h2>Great game, everybody!</h2>}
         {second.length > 0 && (
           <motion.div className="cr-cel__second" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
-            <motion.span className="cr-cel__clap" animate={{ rotate: [0, -12, 12, -12, 0], scale: [1, 1.15, 1] }} transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 0.4 }}>👏</motion.span>
+            <motion.span className="cr-cel__clap" animate={{ rotate: [0, -12, 12, -12, 0], scale: [1, 1.15, 1] }} transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 0.4 }}><Art name="clap" className="cr-art" /></motion.span>
             <p>A big round of applause for {second.map((t) => <b key={t.name} style={{ '--tc': t.color }}>{t.name}</b>).reduce((a, x, i) => (i ? [...a, ' & ', x] : [x]), [])} – {second[0].score} point{second[0].score === 1 ? '' : 's'}!</p>
           </motion.div>
         )}
@@ -155,7 +155,7 @@ export function PileScene({ kids, color = '#FFD25A', text, onDone }) {
           </motion.span>
         ))}
         <motion.span className="cr-cel__teacher" animate={{ scaleY: [1, 1, 0.78, 0.86], scaleX: [1, 1, 1.12, 1.08] }} transition={{ duration: land + 0.3, times: [0, 0.2, 0.9, 1] }}>
-          <span aria-hidden>🧑‍🏫</span>
+          <Art name="teacher" className="cr-art" />
           <motion.i initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: land }}>oof!</motion.i>
         </motion.span>
       </div>

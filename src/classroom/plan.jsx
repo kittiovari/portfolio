@@ -1436,7 +1436,7 @@ export function LessonBoard({ doc, update, cls, onEdit, onCheckHomework, onTakeA
                     </button>
                   )}
                   {!it.moved && it.game?.wings?.length > 0 && (
-                    <span className="cr-lcard__wings" title="Wings used on this quiz (+1 point each)">🪽 Wings: {it.game.wings.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean).map((x) => projName(x, doc.students)).join(', ')}</span>
+                    <span className="cr-lcard__wings" title="Wings used on this quiz (+1 point each)"><Art name="wing" className="cr-art cr-art--xs" /> Wings: {it.game.wings.map((id) => doc.students.find((x) => x.id === id)).filter(Boolean).map((x) => projName(x, doc.students)).join(', ')}</span>
                   )}
                   {!it.moved && it.role !== 'attendance' && it.role !== 'reflection' && it.role !== 'extra' && (
                     <div className="cr-lcard__org" role="radiogroup" aria-label="Organisation form">
@@ -1680,7 +1680,7 @@ export function ExtraTasksPanel({ doc, cls, update }) {
                           <span className="cr-xtpick__chips">
                             <span className={`cr-xtpick__type is-${b.type}`}>{b.type === 'fun' ? 'Fun' : 'Practical'}</span>
                             <span title="Size">{b.size === 'S' ? 'Short' : b.size === 'M' ? 'Medium' : 'Long'}</span>
-                            <span title="Hand in on Teams">📎 {b.hand}</span>
+                            <span title="Hand in on Teams"><Art name="clip" className="cr-art cr-art--xs" /> {b.hand}</span>
                           </span>
                         </div>
                         <span className="cr-xtgain is-static">{fmtGain(b.gain)}</span>

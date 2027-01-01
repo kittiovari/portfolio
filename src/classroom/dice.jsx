@@ -222,7 +222,7 @@ export function DiceTool({ doc, day, onClose }) {
               <button type="button" onClick={() => setCount((c) => Math.min(3, c + 1))} disabled={count >= 3} aria-label="One more die">+</button>
             </span>
           )}
-          {kind === 'topic' && <button type="button" className={`cr-dice__pill${extra ? ' is-on' : ''}`} aria-pressed={extra} onClick={() => setExtra((x) => !x)}>⏱ Time die</button>}
+          {kind === 'topic' && <button type="button" className={`cr-dice__pill${extra ? ' is-on' : ''}`} aria-pressed={extra} onClick={() => setExtra((x) => !x)}><Art name="late" className="cr-art cr-art--xs" /> Time die</button>}
           {kind === 'wh' && <button type="button" className={`cr-dice__pill${extra ? ' is-on' : ''}`} aria-pressed={extra} onClick={() => setExtra((x) => !x)}>Aa Word die</button>}
           {needsData && (
             <span className="cr-dice__unitwrap">

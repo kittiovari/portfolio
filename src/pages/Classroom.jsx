@@ -13,6 +13,7 @@ import { SpeakingTool } from '../classroom/speaking.jsx'
 import { CorrectMeTool } from '../classroom/correctme.jsx'
 import { BoardGameTool } from '../classroom/boardgames.jsx'
 import { QuickTool } from '../classroom/quickgames.jsx'
+import { VisionBoard } from '../classroom/vision.jsx'
 import { GamesMenu, SkillGames, gameLabel, gameSkill, skillLabel } from '../classroom/games.jsx'
 import { GameSave } from '../classroom/gamesave.jsx'
 import { GameEnv } from '../classroom/teamscore.jsx'
@@ -253,10 +254,10 @@ export default function Classroom({ clsId = null }) {
         if (kind === 'excel') {
           excelInfo[id] = { n: (b.excels % PRAISE_AT) || (b.excels ? PRAISE_AT : 0), praise: b.praises > a.praises, cancel: b.cardsCancelled > a.cardsCancelled ? b.cardCount : null }
           if (b.cardsCancelled > a.cardsCancelled) msgs.push(`${nm(id)}: excellence cancels a yellow card – now ${b.cardCount}/${CARD_PER_ONE}`)
-          if (b.praises > a.praises) msgs.push(`🏅 ${nm(id)}: ${PRAISE_AT}th excellence – ${PRAISE_LABEL.toLowerCase()} added to To-do`)
+          if (b.praises > a.praises) msgs.push(`${nm(id)}: ${PRAISE_AT}th excellence – ${PRAISE_LABEL.toLowerCase()} added to To-do`)
           else msgs.push(`${nm(id)}: ${excelInfo[id].n}/${PRAISE_AT} excellence`)
         }
-        if (b.finishes > a.finishes) msgs.push(`🎉 ${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
+        if (b.finishes > a.finishes) msgs.push(`${nm(id)} reached the finish – grade 5 added to To-do (e-KRÉTA)`)
         if (kind === 'nohw' && b.misses !== a.misses) msgs.push(`${nm(id)}: ${b.misses} missing homework so far (just counted)`)
         if (kind === 'extra' && b.jokers === a.jokers && b.finishes === a.finishes) msgs.push(`${nm(id)}: joker limit reached on this ${'level'}`)
       }
@@ -279,10 +280,10 @@ export default function Classroom({ clsId = null }) {
       setFloats((f) => [...f, ...target.map((s) => ({ key: `${now}-${s}`, s, v: kind === 'nohw' || kind === 'card' ? -1 : 1, label: gain }))])
       setTimeout(() => setFloats((f) => f.filter((x) => !x.key.startsWith(`${now}-`))), 1400)
     }
-    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', cardminus: 'Yellow card removed', hw: 'Homework done', hwperfect: 'Flawless homework', nohw: 'Missing homework', point: 'Classwork 👍', extra: 'Extra work joker', game: 'Class game win', excel: cancel ? 'Excellence – yellow card cancelled' : `Excellence +${fmtSteps(EXCEL_STEP)}`, card: 'Yellow card' }[kind]
+    const what = { hwnone: 'Homework cleared', lpnone: 'Cleared', excelnone: 'Excellence removed', cardminus: 'Yellow card removed', hw: 'Homework done', hwperfect: 'Flawless homework', nohw: 'Missing homework', point: 'Classwork', extra: 'Extra work joker', game: 'Class game win', excel: cancel ? 'Excellence – yellow card cancelled' : `Excellence +${fmtSteps(EXCEL_STEP)}`, card: 'Yellow card' }[kind]
     const head = evs.length ? `${what} · ${evs.length === 1 ? nm(target[0]) : `${evs.length} students`}` : 'Nothing marked'
     const tail = [
-      ...(blocked.length ? [`no classwork 👍 with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
+      ...(blocked.length ? [`no classwork thumbs-up with a yellow card: ${blocked.map(nm).join(', ')}`] : []),
       ...(noExcel.length ? [`points frozen this lesson (3 yellow cards): ${noExcel.map(nm).join(', ')}`] : []),
       ...(lostExcel.length ? [`excellence frozen (3rd yellow card): ${lostExcel.map(nm).join(', ')}`] : []),
       ...(maxed.length ? [`already ${CARDS_MAX} yellow cards this lesson: ${maxed.map(nm).join(', ')}`] : []),
@@ -307,12 +308,12 @@ export default function Classroom({ clsId = null }) {
     if (pick === 'buy') {
       if (st.pos < QUIZ_STEPS) return
       ev = fixEvent({ s: id, slot: 'qs', l, val: 'steps', at })
-      msg = `🎟 ${nm}: ${QUIZ_STEPS} steps swapped for a mini test retake`
+      msg = `${nm}: ${QUIZ_STEPS} steps swapped for a mini test retake`
     } else if (pick === 'use') {
       const k = st.skips.find((x) => !x.used)
       if (!k) return
       ev = fixEvent({ s: id, slot: 'qu', ref: k.key, val: 'used', l })
-      msg = `🎟 ${nm} retakes today’s mini test · ${st.skipsLeft - 1} left`
+      msg = `${nm} retakes today’s mini test · ${st.skipsLeft - 1} left`
     } else if (pick === 'giveback') {
       // a legutóbb szerzett, fel nem használt kihagyás visszaadása: 10 lépés vissza a pályára
       const k = [...st.skips].reverse().find((x) => !x.used)
@@ -334,14 +335,15 @@ export default function Classroom({ clsId = null }) {
       setChoice((q) => q.filter((c) => !(c.id === id && c.mode === 'quiz')))
       const x = doc.students.find((y) => y.id === id)
       pushFlash({ type: 'finish', students: [{ id, avatar: x?.avatar, name: nm, finishes: after.finishes }], metro: trackTheme(doc, cls) !== 'run' })
-      msg += ` · 🎉 reached the finish – grade 5 added to To-do (e-KRÉTA)`
+      msg += ` · reached the finish – grade 5 added to To-do (e-KRÉTA)`
     } else play('positive')
     setNotice(msg)
   }
 
   const groupsToday = doc?.groups || []
 
-  const closeModal = () => setModal(null)
+  // a vision board cetlijéből nyitott játék bezárása / „vissza” a vision boardra visz
+  const closeModal = () => setModal((m) => (m?.from === 'vision' ? { kind: 'tool', id: 'vision' } : null))
   const GAME_TOOLS = ['words', 'text', 'correct', 'speak', 'game', 'act', 'board', 'quick']
   // óra előtti próbaüzemben (▶ Play a tervkártyáról, az óra kezdete előtt) a győzelem nem ad pontot
   const gameWin = (ids, note) => {
@@ -574,6 +576,7 @@ export default function Classroom({ clsId = null }) {
       <nav className="cr-dock" aria-label="Tools">
         {(
           <>
+            <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'vision' })} title="Vision board – today’s lesson on the board: tasks as sticky notes, time, date"><Icon.board />Vision</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'random' })} disabled={!doc.students.length}><Icon.shuffle />Random</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'games' })} title="Class games – team game, speaking time, word screen, Correct me!"><Icon.trophy />Games</button>
             <button className="cr-dockbtn" onClick={() => setModal({ kind: 'tool', id: 'dice' })} title="Dice – numbers, speaking topics, irregular verbs, unit words, question words, quiz questions"><Icon.dice />Dice</button>
@@ -620,6 +623,8 @@ export default function Classroom({ clsId = null }) {
             onStart={(s) => { setSession(s); closeModal() }} />
         )}
         {modal?.kind === 'tool' && modal.id === 'board' && !modal.mode && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
+        {modal?.kind === 'tool' && modal.id === 'vision' && <VisionBoard key="vision" doc={doc} update={update} lessonKey={markLesson} onClose={closeModal}
+          onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key), from: 'vision' })} />}
         {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
@@ -629,7 +634,7 @@ export default function Classroom({ clsId = null }) {
           <ClassLanguageScreen potw={doc.potw?.ids || []} onClose={closeModal}
             onToggle={(id) => update((d) => { const ids = d.potw?.ids || []; const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(-MAX_POTW); return { ...d, potw: { ids: next, at: new Date().toISOString().slice(0, 10) } } })} />
         )}
-        {modal?.kind === 'tool' && modal.id !== 'lang' && <PhraseCorner key="potw" ids={doc.potw?.ids || []} />}
+        {modal?.kind === 'tool' && modal.id !== 'lang' && modal.id !== 'vision' && <PhraseCorner key="potw" ids={doc.potw?.ids || []} />}
         {modal && <DictCorner key="dictcorner" />}
         {dictOpen && !modal && <Dictionary key="dict" onClose={() => setDictOpen(false)} />}
         {modal?.kind === 'idiom' && <IdiomSheet key="idiom" doc={doc} update={update} onClose={closeModal} />}
@@ -638,11 +643,11 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'tool' && GAME_TOOLS.includes(modal.id) && (
           <GameSave key={`save-${modal.id}-${modal.mode || ''}-${modal.itemId || ''}`} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)}
             itemId={modal.itemId || null} saved={modal.saved || null} fix={Boolean(modal.fix)} practice={Boolean(modal.practice)} tool={modal.id} mode={modal.mode} label={(m) => gameLabel(modal.id, m)}
-            onBack={() => setModal({ kind: 'skill', skill: modal.skill || gameSkill(modal.id, modal.mode) })} backLabel={skillLabel(modal.skill || gameSkill(modal.id, modal.mode))}>
+            onBack={() => setModal(modal.from === 'vision' ? { kind: 'tool', id: 'vision' } : { kind: 'skill', skill: modal.skill || gameSkill(modal.id, modal.mode) })} backLabel={modal.from === 'vision' ? 'Vision board' : skillLabel(modal.skill || gameSkill(modal.id, modal.mode))}>
           <GameEnv.Provider value={{ doc, update: modal.practice ? () => {} : update, lesson: markLesson }}>
           {modal?.kind === 'tool' && modal.id === 'words' && <WordScreenTool key={`words-${modal.mode}`} initialMode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'board' && <BoardGameTool key={`board-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
-          {modal?.kind === 'tool' && modal.id === 'quick' && <QuickTool key={`quick-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
+          {modal?.kind === 'tool' && modal.id === 'quick' && <QuickTool key={`quick-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'act' && <ActItOut doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'text' && <TextGameTool key={`text-${modal.mode}`} mode={modal.mode} doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}
           {modal?.kind === 'tool' && modal.id === 'correct' && <CorrectMeTool key="correct" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} onWin={gameWin} />}

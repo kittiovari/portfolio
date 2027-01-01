@@ -1,3 +1,4 @@
+import { Art } from './art.jsx'
 import { useBackClose } from '../backstack.js'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -76,9 +77,9 @@ export function RuleBook({ metro, perWeek = 5, left = null }) {
         <div className="cr-book__bad">
           {/* egy órán belül fokozódik: 1. → 2. → 3. lap */}
           <ol className="cr-book__ladder" aria-label="Yellow cards in one lesson">
-            <li style={{ '--lv': 1 }}><Cards n={1} /><small>1st card</small><b>no 👍</b></li>
+            <li style={{ '--lv': 1 }}><Cards n={1} /><small>1st card</small><b>no <Art name="thumb" className="cr-art cr-art--xs" /></b></li>
             <li style={{ '--lv': 2 }}><Cards n={2} /><small>2nd card</small><b>+ <FreeHwIcon className="cr-book__mini" /></b><em>free homework</em></li>
-            <li style={{ '--lv': 3 }}><Cards n={3} /><small>3rd card</small><b>❄ 0</b><em>frozen + free homework</em></li>
+            <li style={{ '--lv': 3 }}><Cards n={3} /><small>3rd card</small><b><Art name="snow" className="cr-art cr-art--xs" /> 0</b><em>frozen + free homework</em></li>
           </ol>
           <ul className="cr-book__rows cr-book__rows--one">
             <Row ic={<CardIcon />} out={<>×{CARD_PER_ONE} → <One /></>} note="all cards add up" chips={['across lessons']} bad />
@@ -142,7 +143,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
         <ul className="cr-rules__list">
           <li>
             <span className="cr-rules__ic"><StarMark on /></span>
-            <span><b>Classwork 👍 · +1 {step}</b><small>Great work in the lesson – flawless <i>or</i> the best in the group – <b>and</b> no yellow card. At most 1 per lesson.</small></span>
+            <span><b>Classwork <Art name="thumb" className="cr-art cr-art--xs" /> · +1 {step}</b><small>Great work in the lesson – flawless <i>or</i> the best in the group – <b>and</b> no yellow card. At most 1 per lesson.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><HwIcon state="done" /></span>
@@ -170,7 +171,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
         <ul className="cr-rules__list cr-rules__list--small">
           <li>
             <span className="cr-rules__ic"><CardIcon /></span>
-            <span><b>Yellow card</b><small>If you disturb the lesson, don’t work with the class, come late or forget your things (book, workbook…), you get a yellow card: no classwork 👍 that day. You can still earn an excellence. Nothing is taken away – you never move backwards. Every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
+            <span><b>Yellow card</b><small>If you disturb the lesson, don’t work with the class, come late or forget your things (book, workbook…), you get a yellow card: no classwork <Art name="thumb" className="cr-art cr-art--xs" /> that day. You can still earn an excellence. Nothing is taken away – you never move backwards. Every {CARD_PER_ONE}th yellow card is a <b>grade 1 for classwork</b>. Good news: <b>an excellence cancels one yellow card</b>.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><Cards n={2} /></span>
@@ -178,7 +179,7 @@ export default function TrackRules({ theme = 'metro', onClose, doc = null, left:
           </li>
           <li>
             <span className="cr-rules__ic"><Cards n={3} /></span>
-            <span><b>3rd yellow card in a lesson</b><small>Your points for that lesson <b>freeze</b>: no homework, 👍 or excellence step that day – plus another free homework.</small></span>
+            <span><b>3rd yellow card in a lesson</b><small>Your points for that lesson <b>freeze</b>: no homework, <Art name="thumb" className="cr-art cr-art--xs" /> or excellence step that day – plus another free homework.</small></span>
           </li>
           <li>
             <span className="cr-rules__ic"><HwIcon state="missing" /></span>

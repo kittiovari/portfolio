@@ -36,3 +36,5 @@
 .cr-full .cr-cm__vote:hover { transform: translateY(-3px) rotate(-2deg); }
 .cr-full .cr-cm__soft { border: 0; border-radius: 999px; padding: 0.9rem 1.8rem; background: rgba(0, 0, 0, 0.22); color: #fff; font-weight: 800; font-size: 1.15rem; cursor: pointer; margin-top: 0.4rem; }
 .cr-cm__said { margin: 0.3rem 0 0; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 700; opacity: 0.92; }
+/* alacsony kivetítőn a hosszú mondat se tolja a gombokat a pontsáv alá */
+@media (min-width: 701px) { .cr-cm__sent { font-size: min(clamp(2.6rem, 5.8vw, 5rem), 7.6vh); } }

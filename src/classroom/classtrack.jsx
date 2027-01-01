@@ -63,7 +63,7 @@ export default function ClassTrack({ doc, cls }) {
               <th scope="col" title={`Extra work jokers – at most ${JOKER_CAP} steps per ${trip}`}><span className="cr-ctrack__ic"><SparkIcon on />Jokers</span></th>
               {head('misses', <span className="cr-ctrack__ic"><HwIcon state="missing" />Missing hw</span>, 'Missing homework – just counted, no points taken · private, counts all year')}
               <th scope="col" title={`Excellence – every ${PRAISE_AT}th is a ${PRAISE_LABEL.toLowerCase()}`}><span className="cr-ctrack__ic"><CrownIcon on />Excellence</span></th>
-              <th scope="col" title={`Yellow cards – no classwork 👍 in that lesson; every ${CARD_PER_ONE}th is a grade 1 for classwork`}><span className="cr-ctrack__ic"><CardMark on />Cards</span></th>
+              <th scope="col" title={`Yellow cards – no classwork thumbs-up in that lesson; every ${CARD_PER_ONE}th is a grade 1 for classwork`}><span className="cr-ctrack__ic"><CardMark on />Cards</span></th>
             </tr>
           </thead>
           <tbody>

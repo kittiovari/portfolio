@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useKept, useOnChange } from './gamesave.jsx'
 import { FullScreen } from './ui.jsx'
 import { useGameData } from './teamgame.jsx'
-import { PhaseClock, unitLabel, useCurrentUnit, useUnits } from './teamscore.jsx'
+import { GameStart, Judge, PhaseClock, TeamScore, TurnBadge, nextLabel, unitLabel, useCurrentUnit, useTeamScore, useUnits } from './teamscore.jsx'
 import { useIdioms } from './idiom.jsx'
 import { useBurst } from './celebrate.jsx'
 import { Art } from './art.jsx'
@@ -44,7 +44,11 @@ function textWords(text, words) {
   return [...phrases.map((p) => ({ w: p, n: 2, unit: true })), ...Object.entries(freq).map(([w, n]) => ({ w, n, unit: unit.has(w) }))]
 }
 
-export function QuickTool({ mode = 'alpha', doc, day, onClose }) {
+// munkaforma játékonként: a versengő játékokban csapatok is (sorra jönnek, lopással);
+// a gyűjtő / író feladatokban egyedül · párban · csoportban (pont nélkül); az idióma (Catchphrase) nem ér pontot
+const FORMS_OF = { alpha: ['class', 'teams'], gaptitle: ['class', 'teams'], human: ['class', 'teams'], catch: ['class', 'groups'], lastunit: ['alone', 'pairs', 'groups'], braindump: ['alone', 'pairs', 'groups'], cloud: ['groups', 'pairs', 'class'], keywords: ['groups', 'pairs', 'class'] }
+
+export function QuickTool({ mode = 'alpha', doc, day, onClose, onWin }) {
   const m = QUICK_MODES.find((x) => x.id === mode) || QUICK_MODES[0]
   const now = Math.max(0, useCurrentUnit(doc, day))
   const [unit, setUnit] = useUnits(mode === 'lastunit' ? Math.max(0, now - 1) : now)
@@ -53,6 +57,7 @@ export function QuickTool({ mode = 'alpha', doc, day, onClose }) {
   const [round, setRound] = useKept('round', 0)
   const [pick, setPick] = useKept('pick', null) // szöveg / lecke választás
   const [on, setOn] = useKept('on', false)
+  const ts = useTeamScore(doc, day, { forms: FORMS_OF[mode] || ['class'], steal: true })
   useOnChange(unit.join(), () => { setOn(false); setPick(null) })
   const words = data?.words || []
   const texts = data?.texts || []
@@ -60,10 +65,10 @@ export function QuickTool({ mode = 'alpha', doc, day, onClose }) {
   const needsText = ['gaptitle', 'cloud', 'keywords'].includes(mode)
   const idiomList = (idioms || []).filter((i) => unit.includes(i.unit))
   const avail = mode === 'catch' ? idiomList.length : needsText ? texts.length : mode === 'human' ? (data?.grammar || []).length : words.length
-  const go = () => { setRound(round + 1); setOn(true); requestAnimationFrame(() => document.querySelector('.cr-full')?.scrollTo({ top: 0 })) }
+  const go = () => { setRound(round + 1); setOn(true); ts.start(); requestAnimationFrame(() => document.querySelector('.cr-full')?.scrollTo({ top: 0 })) }
   const ready = mode === 'catch' ? Boolean(idioms) : Boolean(data)
   return (
-    <FullScreen color={m.color} onClose={onClose} className="cr-cm cr-qk">
+    <FullScreen color={on && ts.on ? ts.color(ts.who) : m.color} onClose={onClose} className="cr-cm cr-qk">
       {!on ? (
         <div className="cr-cm__setup">
           <header className="cr-cm__head">
@@ -87,22 +92,26 @@ export function QuickTool({ mode = 'alpha', doc, day, onClose }) {
               {lessons.map((l, k) => <button key={l} className={`cr-cm__chip${(pick ?? 0) === k ? ' is-on' : ''}`} onClick={() => setPick(k)}>{l}</button>)}
             </div>
           )}
+          <GameStart ts={ts} doc={doc} />
           <button className="cr-cm__go" disabled={!avail} onClick={go}>{ready ? (avail ? 'Start' : 'Nothing for this unit yet') : 'Loading…'}</button>
         </div>
       ) : (
         <div className="cr-cm__play cr-qk__play" key={round}>
           <div className="cr-cm__top"><span>{unitLabel(unit)} · {m.label}</span></div>
-          {mode === 'alpha' && <Alpha words={words} round={round} />}
+          <TurnBadge ts={ts} />
+          {mode === 'alpha' && <Alpha words={words} round={round} ts={ts} />}
           {mode === 'lastunit' && <LastUnit words={words} round={round} />}
-          {mode === 'gaptitle' && <GapTitle text={texts[pick ?? 0]} round={round} />}
+          {mode === 'gaptitle' && <GapTitle text={texts[pick ?? 0]} round={round} ts={ts} texts={texts} />}
           {mode === 'cloud' && <Cloud text={texts[pick ?? 0]} words={words} round={round} />}
           {mode === 'keywords' && <KeyWords text={texts[pick ?? 0]} words={words} round={round} />}
           {mode === 'braindump' && <BrainDump lesson={lessons[pick ?? 0]} words={words} round={round} />}
-          {mode === 'human' && <Human grammar={data?.grammar || []} round={round} />}
+          {mode === 'human' && <Human grammar={data?.grammar || []} round={round} ts={ts} />}
           {mode === 'catch' && <Catch list={idiomList} round={round} />}
           <div className="cr-cm__btns">
             <button className="cr-cm__ghost" onClick={() => setOn(false)}>Settings</button>
+            {ts.on && <button className="cr-cm__ghost" onClick={() => ts.setStage('end')}>Finish · who won?</button>}
           </div>
+          <TeamScore ts={ts} turns doc={doc} day={day} game={m.label} onWin={onWin} />
         </div>
       )}
     </FullScreen>
@@ -110,12 +119,13 @@ export function QuickTool({ mode = 'alpha', doc, day, onClose }) {
 }
 
 // „before | ? | after”: a tippek ábécérendben a titkos szó két oldalán
-function Alpha({ words, round }) {
+function Alpha({ words, round, ts }) {
   const pool = words.map((w) => w.w).filter((w) => /^[a-z]+$/i.test(w) && w.length >= 4)
   const [secret, setSecret] = useKept(`a-secret${round}`, () => pool[Math.floor(Math.random() * pool.length)] || '')
   const [guesses, setGuesses] = useKept(`a-g${round}`, [])
   const [open, setOpen] = useKept(`a-open${round}`, false)
   const [txt, setTxt] = useState('')
+  const [n, setN] = useKept(`a-n${round}`, 0) // hányadik szó (a csapatok körbe)
   const [burst, fire] = useBurst()
   const s = secret.toLowerCase()
   const before = guesses.filter((g) => g < s).sort()
@@ -126,7 +136,8 @@ function Alpha({ words, round }) {
     const g = txt.trim().toLowerCase()
     if (!g || guesses.includes(g)) { setTxt(''); return }
     setGuesses([...guesses, g]); setTxt('')
-    if (g === s) { setOpen(true); fire('yes', 'You got it!') }
+    // csapatjátékban: minden tipp után a következő csapat jön; aki kitalálja, +1
+    if (g === s) { setOpen(true); if (ts?.on) ts.answer(true); else fire('yes', 'You got it!') } else if (ts?.on) ts.pass()
   }
   return (
     <>
@@ -143,8 +154,8 @@ function Alpha({ words, round }) {
         </form>
       )}
       <div className="cr-cm__btns">
-        {!won && !open && <button className="cr-cm__ghost" onClick={() => setOpen(true)}>Show the word</button>}
-        {(won || open) && <button className="cr-cm__go" onClick={() => { setSecret(pool[Math.floor(Math.random() * pool.length)] || ''); setGuesses([]); setOpen(false) }}>New word</button>}
+        {!won && !open && <button className="cr-cm__ghost" onClick={() => { setOpen(true); ts?.reveal() }}>Show the word</button>}
+        {(won || open) && <button className="cr-cm__go" data-swipe-next onClick={() => { setSecret(pool[Math.floor(Math.random() * pool.length)] || ''); setGuesses([]); setOpen(false); setN(n + 1); ts?.next(n + 1) }}>New word{ts ? nextLabel(ts, n + 1) : ''}</button>}
         <span className="cr-qk__count">{guesses.length} guess{guesses.length === 1 ? '' : 'es'}</span>
       </div>
     </>
@@ -178,21 +189,36 @@ function LastUnit({ words, round }) {
 }
 
 // a magánhangzók (és minden második mássalhangzó) helyén üres hely; koppintásra betűnként előjön
-function GapTitle({ text, round }) {
+function GapTitle({ text: first, round, ts, texts = [] }) {
+  const [k, setK] = useKept(`g-k${round}`, 0) // csapatjátékban: következő cím
+  const text = k ? texts[(texts.indexOf(first) + k) % texts.length] : first
   const title = text?.title || ''
   const hide = useMemo(() => [...title].map((c, k) => /[a-z]/i.test(c) && k > 0 && (/[aeiou]/i.test(c) || k % 3 === 0)), [title])
-  const [shown, setShown] = useKept(`g-shown${round}`, 0)
-  const [all, setAll] = useKept(`g-all${round}`, false)
+  const [shown, setShown] = useKept(`g-shown${round}-${k}`, 0)
+  const [all, setAll] = useKept(`g-all${round}-${k}`, false)
   const order = hide.map((h, k) => (h ? k : -1)).filter((k) => k >= 0)
   const open = new Set(all ? order : order.slice(0, shown))
   return (
     <>
       <p className="cr-qk__title">{[...title].map((c, k) => (hide[k] && !open.has(k) ? <span key={k} className="cr-qk__gap">_</span> : <span key={k} className={hide[k] ? 'is-new' : ''}>{c}</span>))}</p>
       <p className="cr-cm__ask">Guess the title – then: what is the text about?</p>
-      <div className="cr-cm__btns">
-        {!all && <button className="cr-cm__soft" onClick={() => setShown(shown + 1)} disabled={shown >= order.length}>💡 One more letter</button>}
-        {!all && <button className="cr-cm__go" onClick={() => setAll(true)}>Show the title</button>}
-      </div>
+      {ts?.on ? (
+        <>
+          {!all && !ts.q.done && <div className="cr-cm__btns"><button className="cr-ts__hintbtn" onClick={() => { setShown(shown + 1); ts.pass() }} disabled={shown >= order.length}><Art name="bulb" className="cr-art" />One more letter · next team</button></div>}
+          <Judge ts={ts} shown={all} onShow={() => setAll(true)} showLabel="Show the title" />
+          {ts.q.done && (
+            <div className="cr-cm__btns">
+              {!all && <button className="cr-cm__ghost" onClick={() => setAll(true)}>Show the title</button>}
+              {texts.length > 1 && <button className="cr-cm__go" data-swipe-next onClick={() => { setK(k + 1); ts.next(k + 1) }}>Next title{nextLabel(ts, k + 1)}</button>}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="cr-cm__btns">
+          {!all && <button className="cr-ts__hintbtn" onClick={() => setShown(shown + 1)} disabled={shown >= order.length}><Art name="bulb" className="cr-art" />One more letter</button>}
+          {!all && <button className="cr-cm__go" onClick={() => setAll(true)}>Show the title</button>}
+        </div>
+      )}
     </>
   )
 }
@@ -259,7 +285,7 @@ function BrainDump({ lesson, words, round }) {
   )
 }
 
-function Human({ grammar, round }) {
+function Human({ grammar, round, ts }) {
   const pool = grammar.filter((g) => g.ok && g.ok.split(' ').length >= 5 && g.ok.split(' ').length <= 11)
   const [k, setK] = useKept(`h-k${round}`, () => Math.floor(Math.random() * Math.max(1, pool.length)))
   const [open, setOpen] = useKept(`h-open${round}`, false)
@@ -276,11 +302,18 @@ function Human({ grammar, round }) {
           {(open ? parts : mix).map((p) => <motion.span layout key={p.i} transition={{ type: 'spring', stiffness: 260, damping: 22 }}>{p.w}</motion.span>)}
         </AnimatePresence>
       </div>
-      <p className="cr-cm__ask">Stand in the right order!</p>
-      <div className="cr-cm__btns">
-        {!open ? <button className="cr-cm__go" onClick={() => setOpen(true)}>Show the order</button>
-          : <button className="cr-cm__go" onClick={() => { setOpen(false); setK(k + 1) }}>Next sentence</button>}
-      </div>
+      <p className="cr-cm__ask">{ts?.on ? `${ts.name(ts.who)}: stand in the right order!` : 'Stand in the right order!'}</p>
+      {ts?.on ? (
+        <>
+          <Judge ts={ts} shown={open} onShow={() => setOpen(true)} showLabel="Show the order" />
+          {ts.q.done && <div className="cr-cm__btns"><button className="cr-cm__go" data-swipe-next onClick={() => { setOpen(false); setK(k + 1); ts.next(k + 1) }}>Next sentence{nextLabel(ts, k + 1)}</button></div>}
+        </>
+      ) : (
+        <div className="cr-cm__btns">
+          {!open ? <button className="cr-cm__go" onClick={() => setOpen(true)}>Show the order</button>
+            : <button className="cr-cm__go" onClick={() => { setOpen(false); setK(k + 1) }}>Next sentence</button>}
+        </div>
+      )}
     </>
   )
 }
