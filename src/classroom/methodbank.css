@@ -69,3 +69,39 @@
 .cr-sheet--side .cr-mb__card > .cr-mb__acts { grid-column: 2; margin: 0; padding: 0; gap: 0.4rem; }
 .cr-sheet--side .cr-mb__card:has(.cr-mb__more) > .cr-mb__meta { flex-wrap: wrap; -webkit-mask-image: none; mask-image: none; }
 .cr-sheet--side .cr-mb__filters input.cr-mb__q { height: 2.3rem; min-height: 0; padding: 0 0.85rem; border-radius: 999px; }
+/* csoportok ragadós fejléccel, „Show N more”, egy Filter gomb */
+.cr-mb__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; }
+.cr-mb__bar .cr-mb__q { flex: 1 1 10rem; min-width: 9rem; height: 2.3rem; min-height: 0; }
+.cr-mb__types { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.cr-mb__fbtn { display: inline-flex; align-items: center; gap: 0.35rem; height: 2.3rem; padding: 0 0.9rem 0 0.7rem; border: 1px solid rgba(36,20,34,.14); border-radius: 999px; background: #fff; color: var(--ink); font: 700 0.84rem var(--font-body, Inter, sans-serif); cursor: pointer; }
+.cr-mb__fbtn svg { width: 18px; height: 18px; }
+.cr-mb__fbtn.is-on, .cr-mb__fbtn[aria-expanded='true'] { background: #FBE8DA; border-color: transparent; color: #8A4314; }
+.cr-mb__fpanel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0 0 0.8rem; padding: 0.7rem 0.8rem; border-radius: 18px; background: #F7F4F1; }
+.cr-mb__flbl { flex-basis: 100%; font-size: 0.72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cr-mb__flbl + .cr-mb__f { margin-left: 0; }
+.cr-mb__active { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: -0.2rem 0 0.7rem; }
+.cr-mb__chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.7rem; border: 0; border-radius: 999px; background: #FBE8DA; color: #8A4314; font: 700 0.8rem var(--font-body, Inter, sans-serif); cursor: pointer; }
+.cr-mb__chip span { font-size: 1rem; line-height: 1; }
+.cr-mb__group { margin: 0 0 0.6rem; padding: 0; min-height: 0; }
+.cr-mb__ghead { position: sticky; top: -1px; z-index: 2; display: flex; align-items: center; gap: 0.5rem; width: 100%; margin: 0 0 0.45rem; padding: 0.55rem 0.2rem; border: 0; background: #fff; color: var(--ink); font: 800 1rem var(--font-heading); text-align: left; cursor: pointer; }
+.cr-mb__ghead small { padding: 0.05rem 0.5rem; border-radius: 999px; background: #F1ECF0; color: var(--muted); font: 700 0.75rem var(--font-body, Inter, sans-serif); }
+.cr-mb__ghead i { margin-left: auto; font-style: normal; color: var(--muted); }
+.cr-mb__group.is-best .cr-mb__ghead small { background: #C9682F; color: #fff; }
+.cr-mb__moreb { display: block; margin: 0.5rem auto 0; padding: 0.45rem 1rem; border: 0; border-radius: 999px; background: #F7F4F1; color: var(--ink); font: 700 0.84rem var(--font-body, Inter, sans-serif); cursor: pointer; }
+.cr-mb__moreb:hover { background: #EFEAE5; }
+.cr-mb__ghead:focus-visible, .cr-mb__moreb:focus-visible, .cr-mb__fbtn:focus-visible, .cr-mb__chip:focus-visible { outline: 3px solid #4C8FE0; outline-offset: 2px; }
+.cr-mb__bar { flex-wrap: nowrap; }
+.cr-mb__bar .cr-mb__q { flex: 1 1 6rem; min-width: 5rem; }
+.cr-mb__types { flex-wrap: nowrap; }
+.cr-mb__types .cr-mb__f, .cr-mb__fbtn { flex: none; white-space: nowrap; }
+@media (max-width: 560px) { .cr-mb__bar { flex-wrap: wrap; } .cr-mb__bar .cr-mb__q { flex-basis: 100%; } .cr-mb__types { overflow-x: auto; scrollbar-width: none; flex: 1; } }
+/* kereső külön sorban, alatta a típusok és a Filter; a ragadós fejléc a görgetősáv tetejéhez tapad */
+.cr-mb__bar { flex-wrap: wrap !important; }
+.cr-mb__bar .cr-mb__q { flex: 1 1 100% !important; }
+.cr-mb__types { flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+.cr-mb__types::-webkit-scrollbar { display: none; }
+.cr-mb__ghead { top: -1rem; }
+/* tömör kártyák mindenhol (oldalsáv és telefon): kép és teljes leírás csak a „More”-ra */
+.cr-mb__group .cr-mb__card:not(:has(.cr-mb__more)) .cr-mb__pic { display: none; }
+.cr-mb__group .cr-mb__card:not(:has(.cr-mb__more)) .cr-mb__how { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 760px) { .cr-mb__group .cr-mb__list { grid-template-columns: 1fr; gap: 0.5rem; } .cr-mb__group .cr-mb__card { padding: 0.65rem 0.8rem; } }

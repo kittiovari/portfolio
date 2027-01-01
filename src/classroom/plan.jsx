@@ -809,7 +809,11 @@ function OrgPicker({ item, onChange }) {
 
 // ── Osztálybeállítások: heti órarend (csengetési rend alapján), rövidített napok, tanév rendje ──
 const SETTINGS_TABS = [
-  { id: 'calendar', label: 'Calendar' }, { id: 'syllabus', label: 'Syllabus' }, { id: 'units', label: 'Units & tests' }, { id: 'access', label: 'Access & data' }, { id: 'files', label: 'Teacher files' },
+  { id: 'calendar', label: 'Calendar', art: 'calendar', hint: 'Timetable, school year, breaks' },
+  { id: 'syllabus', label: 'Syllabus', art: 'reading', hint: 'Units across the year' },
+  { id: 'units', label: 'Units & tests', art: 'quiz', hint: 'Unit dates, Quizlet, tests' },
+  { id: 'access', label: 'Access & data', art: 'lock', hint: 'Name, address, password, backup' },
+  { id: 'files', label: 'Teacher files', art: 'pack', hint: 'Dossiers, story bank' },
 ]
 export function ClassSettings({ doc, update, onClose, className = '', cls, onReload, meta, onClassesChanged, initialTab = 'calendar' }) {
   const [tab, setTab] = useState(initialTab)
@@ -825,12 +829,20 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
 
   return (
     <Sheet title={`${className ? `${className} – ` : ''}Class settings`} onClose={onClose} wide className="cr-settings">
-      <div className="cr-seg cr-settings__tabs" role="tablist" aria-label="Settings">
-        {SETTINGS_TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'is-active' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}
-      </div>
-      {tab === 'syllabus' && <SyllabusPlanner doc={doc} update={update} cls={cls} />}
-      {tab === 'files' && <TeacherFiles />}
+      <div className="cr-set">
+      <nav className="cr-set__nav" role="tablist" aria-label="Settings">
+        {SETTINGS_TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`cr-set__tab${tab === t.id ? ' is-active' : ''}`} onClick={() => setTab(t.id)}>
+            <span className="cr-set__tile"><Art name={t.art} className="cr-art" /></span>
+            <span className="cr-set__tl"><b>{t.label}</b><small>{t.hint}</small></span>
+          </button>
+        ))}
+      </nav>
+      <div className="cr-set__main" role="tabpanel">
+      {tab === 'syllabus' && <section className="cr-set__card c-plain"><SyllabusPlanner doc={doc} update={update} cls={cls} /></section>}
+      {tab === 'files' && <section className="cr-set__card c-plain"><TeacherFiles /></section>}
       {tab === 'calendar' && (<>
+      <section className="cr-set__card c-sun">
       <h3 className="cr-settings__h">Weekly timetable <small className="cr-muted">· {count} lesson{count === 1 ? '' : 's'} a week</small></h3>
       <TimetableGrid schedule={sched} onToggle={(day, p) => update((d) => toggleSlot(d, day, p))} others={others} ownLabel={className} />
 
@@ -846,6 +858,8 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         </div>
       )}
 
+      </section>
+      <section className="cr-set__card c-sky">
       <h3 className="cr-settings__h">Earlier timetables <small className="cr-muted">· if the timetable changed, set the old one for the past weeks</small></h3>
       {sortedHist(doc).map((h) => (
         <div key={h.id} className="cr-hist">
@@ -864,6 +878,8 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         <button className="cr-btn cr-btn--sm" type="submit" disabled={!histUntil}><Icon.plus />Add earlier timetable</button>
       </form>
 
+      </section>
+      <section className="cr-set__card c-rose">
       <h3 className="cr-settings__h">Shortened days <small className="cr-muted">· 35-minute lessons · shared by all classes</small></h3>
       <div className="cr-chiplist">
         {shortDays.map((d) => (
@@ -878,6 +894,8 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         </form>
       </div>
 
+      </section>
+      <section className="cr-set__card c-mint">
       <h3 className="cr-settings__h">School year <span className="cr-muted">· shared by all classes</span></h3>
       <div className="cr-year">
         <label className="cr-year__f"><span>First day</span><input type="date" value={cal.start || ''} onChange={(e) => setCal({ start: e.target.value })} /></label>
@@ -898,8 +916,10 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         <Icon.plus />Add break / day off
       </button>
 
+      </section>
       </>)}
       {tab === 'units' && (<>
+      <section className="cr-set__card c-lilac">
       <h3 className="cr-settings__h">Units <small className="cr-muted">· the end date is optional: a unit runs until the next one starts</small></h3>
       <ul className="cr-breaks">
         {[...(doc.units || [])].sort((a, b) => ((a.from || '9') < (b.from || '9') ? -1 : 1)).map((u) => (
@@ -916,15 +936,18 @@ export function ClassSettings({ doc, update, onClose, className = '', cls, onRel
         <Icon.plus />Add unit
       </button>
 
-      <QuizletSettings doc={doc} update={update} />
-      <TestsSettings doc={doc} update={update} />
+      </section>
+      <section className="cr-set__card c-sky"><QuizletSettings doc={doc} update={update} /></section>
+      <section className="cr-set__card c-sun"><TestsSettings doc={doc} update={update} /></section>
       </>)}
       {tab === 'access' && (<>
-      <AccessPanel cls={cls} meta={meta} onChanged={onClassesChanged} />
-      <YearPanel doc={doc} cls={cls} onReload={() => { onClose(); onReload?.() }} />
-      <FilesPanel doc={doc} cls={cls} />
+      <section className="cr-set__card c-sky"><AccessPanel cls={cls} meta={meta} onChanged={onClassesChanged} /></section>
+      <section className="cr-set__card c-mint"><YearPanel doc={doc} cls={cls} onReload={() => { onClose(); onReload?.() }} /></section>
+      <section className="cr-set__card c-sun"><FilesPanel doc={doc} cls={cls} /></section>
       <DeleteClassPanel cls={cls} meta={meta} onDeleted={async () => { onClose(); await onClassesChanged?.() }} />
       </>)}
+      </div>
+      </div>
     </Sheet>
   )
 }
