@@ -207,42 +207,63 @@ function PisaTower() {
   )
 }
 
-// a diákok félkörívben állnak a csoport avatarja körül (kézen fogva)
-const arcPos = (k, n) => {
-  const t = n <= 1 ? 0.5 : k / (n - 1)
-  const ang = Math.PI * (1.08 - 1.16 * t) // balról jobbra, kicsit a vízszintes alá is
-  return { x: 50 + 45 * Math.cos(ang), y: 14 + 74 * Math.sin(ang) } // % a jelenet szélességéhez / magasságához
+// 9B: a diákok két oldalról, két sorban, egymásnak feszülve támasztják a tornyot
+function pisaPos(n) {
+  const nl = Math.ceil(n / 2)
+  return Array.from({ length: n }, (_, k) => {
+    const left = k < nl, j = left ? k : k - nl, side = left ? nl : n - nl
+    const row = j % 2, col = Math.floor(j / 2)
+    const gap = Math.min(8.2, 36 / Math.max(1, Math.ceil(side / 2)))
+    const dx = 9 + col * gap + row * gap * 0.5
+    return { x: left ? 50 - dx : 50 + dx, b: row ? 30 : 0, row, left, near: col === 0 }
+  })
 }
+// 9D: cikcakkban állnak a pályán, a labda gyerekről gyerekre jár, a végén kosárra dobnak
+function ballPos(n) {
+  return Array.from({ length: n }, (_, k) => {
+    const row = k % 2
+    return { x: 7 + (n <= 1 ? 0 : (k / (n - 1)) * 74), b: row ? 64 : 4, row }
+  })
+}
+const BALL = <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#F6A05A" stroke={INK} strokeWidth="1.8" /><path d="M2 12h20M12 2v20M5 5c4 4 4 10 0 14M19 5c-4 4-4 10 0 14" fill="none" stroke={INK} strokeWidth="1.3" /></svg>
+
 function ClassCard({ c, students, onPick, i }) {
   const theme = themeOfClass(c)
   const Art = classArt(c.area)
   const still = useReducedMotion()
   const kids = (students || []).slice(0, 22)
-  const pos = kids.map((_, k) => arcPos(k, kids.length))
-  // a labda útja: gyerektől gyerekig, közben kis ívben
-  const ballX = [], ballY = []
-  pos.forEach((q, k) => { ballX.push(`${q.x}%`); ballY.push(`calc(${q.y}% + 22px)`); const r = pos[k + 1]; if (r) { ballX.push(`${(q.x + r.x) / 2}%`); ballY.push(`calc(${Math.min(Math.max(q.y, r.y), 80)}% + 44px)`) } })
+  const n = kids.length
+  const pos = theme === 'pisa' ? pisaPos(n) : theme === 'ball' ? ballPos(n) : pisaPos(n)
+  // labda: passz ívben a következő gyerekhez, a végén dobás a gyűrűbe
+  const seg = 0.42, T = (2 * n + 1) * seg
+  let frames = ''
+  if (theme === 'ball' && n > 1) {
+    const pts = []
+    pos.forEach((q, k) => {
+      pts.push([q.x, q.b + 44])
+      const r = pos[k + 1] || { x: 92, b: 150 }
+      pts.push([(q.x + r.x) / 2, Math.max(q.b, r.b) + (pos[k + 1] ? 70 : 180)])
+    })
+    pts.push([92, 150])
+    frames = pts.map(([x, y], k) => `${((k / pts.length) * 100).toFixed(2)}%{left:${x}%;bottom:${y}px;opacity:1}`).join('') + '99.5%{left:92%;bottom:60px;opacity:0}100%{opacity:0}'
+  }
   return (
     <motion.button type="button" className={`cr-cpick__card t-${theme}`} onClick={() => onPick(c.id)}
       initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 + i * 0.12, type: 'spring', stiffness: 150, damping: 16 }}
       whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }} aria-label={`Open ${c.label}`}>
-      <span className="cr-cpick__scene" style={{ '--n': kids.length }}>
-        <svg className="cr-cpick__hands" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d={pos.map((q, k) => `${k ? 'L' : 'M'} ${q.x} ${100 - q.y - 9}`).join(' ')} />
-        </svg>
+      <span className="cr-cpick__scene" style={{ '--n': n, '--T': `${T}s`, '--seg': `${seg}s` }}>
+        {theme === 'ball' && <span className="cr-cpick__court" aria-hidden><span className="cr-cpick__hoop"><i /></span></span>}
         {theme === 'pisa' && <span className="cr-cpick__towerwrap"><PisaTower /></span>}
         {kids.map((st, k) => (
-          <span key={st.id} className={`cr-cpick__kid${pos[k].x < 50 ? ' is-l' : ' is-r'}`} style={{ '--k': k, left: `${pos[k].x}%`, bottom: `${pos[k].y}%` }}>
-            <Avatar a={st.avatar} />
+          <span key={st.id} className={`cr-cpick__kid${pos[k].left ? ' is-l' : ' is-r'}${pos[k].row ? ' is-back' : ''}${pos[k].near ? ' is-near' : ''}`} style={{ '--k': k, left: `${pos[k].x}%`, bottom: pos[k].b }}>
+            <span className="cr-cpick__kidin"><Avatar a={st.avatar} /></span>
           </span>
         ))}
-        <span className={`cr-cpick__mascot pw-profile__circle--${c.area}`}>{Art && <Art />}</span>
-        {theme === 'ball' && kids.length > 1 && (
+        {theme !== 'pisa' && <span className={`cr-cpick__mascot pw-profile__circle--${c.area}`}>{Art && <Art />}</span>}
+        {frames && (
           <>
-            <style>{`@keyframes crPass-${c.id}{${ballX.map((x, k) => `${(k / (ballX.length - 1) * 100).toFixed(2)}%{left:${x};bottom:${ballY[k]}}`).join('')}}`}</style>
-            <span className="cr-cpick__ball" aria-hidden style={{ left: ballX[0], bottom: ballY[0], animation: still ? 'none' : `crPass-${c.id} ${kids.length * 0.6}s ease-in-out infinite alternate` }}>
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#F6A05A" stroke={INK} strokeWidth="1.8" /><path d="M2 12h20M12 2v20M5 5c4 4 4 10 0 14M19 5c-4 4-4 10 0 14" fill="none" stroke={INK} strokeWidth="1.3" /></svg>
-            </span>
+            <style>{`@keyframes crPass-${c.id}{${frames}}`}</style>
+            <span className="cr-cpick__ball" aria-hidden style={{ left: `${pos[0].x}%`, bottom: pos[0].b + 44, animation: still ? 'none' : `crPass-${c.id} ${T}s ease-in-out infinite` }}>{BALL}</span>
           </>
         )}
       </span>
