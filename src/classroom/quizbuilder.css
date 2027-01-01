@@ -218,3 +218,30 @@
 .cr-qpj .cr-qpj__bar button { white-space: nowrap; padding: 0.6rem 1rem; }
 .cr-pm.is-strip { bottom: 6.2rem; }
 @media (max-width: 600px) { .cr-qpj .cr-qpj__bar button { white-space: normal; } .cr-pm.is-strip { bottom: 8.5rem; } }
+/* oldalakra bontott kivetítés: lapozó a fejlécben, mérőpéldány láthatatlanul */
+.cr-qpj__measure { position: absolute; top: 0; left: 50%; transform: translateX(-50%); visibility: hidden; pointer-events: none; height: auto; overflow: visible; }
+.cr-qpj__ph { display: block; height: 4.2rem; width: 1px; }
+.cr-qpj__pager { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 0.3rem; font-size: 1.05rem; font-weight: 800; }
+.cr-qpj__pager span { padding: 0 0.3rem; white-space: nowrap; }
+.cr-qpj .cr-qpj__pager button { border: 0; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #FFD25A; color: #2B2F4A; font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 0.15rem; }
+.cr-qpj .cr-qpj__pager button:disabled { background: rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.4); cursor: default; }
+.cr-qpj__task h3 small { font-weight: 700; opacity: 0.7; font-size: 0.85em; }
+.cr-qpj__more-pg { margin: 0.2em 0 0; text-align: right; font-weight: 800; opacity: 0.75; font-size: 1.1em; }
+.cr-pm__pages { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 800; }
+.cr-pm__pages button:disabled { opacity: 0.35; }
+@media print { .cr-qpj__measure { display: none; } }
+.cr-pm__pages { color: #2B2F4A; padding: 0 0.2rem; }
+.cr-pm .cr-pm__pages .cr-pm__ghost { padding: 0; width: 2.4rem; height: 2.4rem; font-size: 1.4rem; line-height: 1; }
+/* javítás közben az alsó csíknak is hely kell */
+.cr-qpj:has(.cr-pm.is-strip) .cr-qpj__wrap { padding-bottom: 9.5rem; }
+/* a lap alja a gombsor fölött végződik (a gombsor magasságát a kód méri) */
+.cr-qpj__wrap { padding-bottom: calc(var(--barh, 4rem) + 1rem); }
+.cr-qpj:has(.cr-pm.is-strip) .cr-qpj__wrap { padding-bottom: calc(var(--barh, 4rem) + 5rem); }
+@media (max-width: 600px) { .cr-qpj:has(.cr-pm.is-strip) .cr-qpj__wrap { padding-bottom: calc(var(--barh, 4rem) + 7.5rem); } }
+/* telefonon a gombsor egy sorban, vízszintesen görgethető – több hely marad a feladatoknak */
+@media (max-width: 600px) {
+  .cr-qpj__bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; bottom: 0.6rem; }
+  .cr-qpj .cr-qpj__bar button { white-space: nowrap; flex: none; padding: 0.5rem 0.85rem; font-size: 0.9rem; }
+  .cr-pm.is-strip { bottom: 4.4rem; }
+  .cr-qpj__top { flex-wrap: wrap; row-gap: 0.5rem; }
+}
