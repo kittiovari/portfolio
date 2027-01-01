@@ -68,7 +68,7 @@ export function useFlowKeys(go, enabled) {
 const DOODLES = [
   { k: 'heart', x: 6, y: 22, s: 34, d: 0 }, { k: 'plane', x: -8, y: 30, s: 64, d: 1.5 }, { k: 'scribble', x: 86, y: 18, s: 70, d: 0.4 },
   { k: 'star', x: 74, y: 34, s: 30, d: 2.2 }, { k: 'heart', x: 92, y: 44, s: 26, d: 3.1 }, { k: 'swirl', x: 14, y: 46, s: 52, d: 1.1 },
-  { k: 'plane', x: -8, y: 12, s: 48, d: 6.5 }, { k: 'heart', x: 48, y: 14, s: 22, d: 4.2 }, { k: 'abc', x: 30, y: 30, s: 60, d: 2.8 },
+  { k: 'plane', x: -8, y: 12, s: 48, d: 6.5 }, { k: 'heart', x: 48, y: 14, s: 22, d: 4.2 },
 ]
 function Doodle({ k }) {
   const p = { fill: 'none', stroke: INK, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }
