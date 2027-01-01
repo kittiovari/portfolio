@@ -381,6 +381,8 @@ export function BoardLayer({ doc, update, lessonKey, edit, setEdit, scale, planI
   }
   const vis = items.map(view)
   const sections = vis.filter((x) => x.t === 'section')
+  // vetítéskor a még fel nem fedett szakasz alá lógó elemek is rejtve maradnak
+  const covered = sections.filter((x) => x.hide && !reveal[x.id])
   // a sorrend nyilai: a terv szerinti egymás utáni cetlik között
   const order = vis.filter((x) => x.t === 'sticky').sort((a, b) => a.idx - b.idx)
   const links = order.slice(1).map((b, k) => ({ id: `o${b.id}`, a: order[k].id, b: b.id }))
@@ -429,6 +431,7 @@ export function BoardLayer({ doc, update, lessonKey, edit, setEdit, scale, planI
             {links.map((l) => {
               const a = vis.find((x) => x.id === l.a), b = vis.find((x) => x.id === l.b)
               if (!a || !b) return null
+              if (!edit && covered.some((c) => hits(c, a) || hits(c, b))) return null
               // csak vízszintes és függőleges szakaszok, lekerekített törésekkel
               const right = b.x >= a.x + a.w, left = b.x + b.w <= a.x
               let pts
@@ -448,7 +451,7 @@ export function BoardLayer({ doc, update, lessonKey, edit, setEdit, scale, planI
             {vis.filter((x) => x.t === 'ink').map((x) => <path key={x.id} d={inkPath(x.pts)} className={x.hl ? 'is-hl' : ''} style={{ stroke: x.c }} />)}
             {draft?.t === 'ink' && <path d={inkPath(draft.pts)} className={draft.hl ? 'is-hl' : ''} style={{ stroke: draft.c }} />}
           </svg>
-          {rest.filter((x) => x.t !== 'ink').map((it) => <Item key={it.id} it={it} edit={edit} sel={sel === it.id} editing={editing === it.id} grab={grab} setEditing={setEditing} patch={patch} renderNote={renderNote} />)}
+          {rest.filter((x) => x.t !== 'ink').map((it) => <Item key={it.id} it={it} veiled={!edit && covered.some((c) => hits(c, it))} edit={edit} sel={sel === it.id} editing={editing === it.id} grab={grab} setEditing={setEditing} patch={patch} renderNote={renderNote} />)}
           {draft?.t === 'tape' && <Tape it={draft} />}
           {draft?.t === 'section' && <div className="cr-bd__sec is-draft" style={{ left: Math.min(draft.x0, draft.x1), top: Math.min(draft.y0, draft.y1), width: Math.abs(draft.x1 - draft.x0), height: Math.abs(draft.y1 - draft.y0) }} />}
           {edit && selIt && !drag && tool === 'select' && (
@@ -473,7 +476,14 @@ function Tape({ it, sel }) {
   return <span className={`cr-bd__tape p-${it.p}${sel ? ' is-sel' : ''}`} style={{ left: it.x1, top: it.y1, width: len, transform: `translateY(-50%) rotate(${ang}deg)` }} />
 }
 
-function Item({ it, edit, sel, editing, grab, setEditing, patch, renderNote }) {
+const hits = (c, it) => {
+  const x = it.x ?? Math.min(it.x1 ?? 0, it.x2 ?? 0), y = it.y ?? Math.min(it.y1 ?? 0, it.y2 ?? 0)
+  const w = it.w ?? 60, h = it.h ?? 60
+  return x < c.x + c.w && x + w > c.x && y < c.y + c.h && y + h > c.y
+}
+
+function Item({ it, edit, sel, editing, grab, setEditing, patch, renderNote, veiled = false }) {
+  if (veiled) return null
   const common = { onPointerDown: (e) => grab(e, it), onDoubleClick: edit ? () => setEditing(it.id) : undefined }
   if (it.t === 'sticky') {
     const px = (SIZES.find((s) => s.id === it.size) || SIZES[1]).px

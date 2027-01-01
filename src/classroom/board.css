@@ -327,3 +327,19 @@ body:has(.cr-vb) .cr-overlay { z-index: 1200; }
 .cr-vb { padding-top: 4.6rem !important; }
 .cr-vb__datebtn { white-space: nowrap; }
 @media (max-width: 760px) { .cr-vb__datebtn { font-size: .85rem; } .cr-vb__datebtn .cr-art { width: 24px; height: 24px; } }
+/* szerkesztéskor a bal oldalsáv ne takarja az idővonalat és a cetliket */
+@media (min-width: 761px) { .cr-vb.is-draft { padding-left: 92px !important; } }
+/* a szakasz neve (washi szalag) a fedőlap fölött is látszik */
+.cr-bd__secfront .cr-bd__curtain { z-index: 1; }
+.cr-bd__secfront .cr-bd__sectitle { z-index: 2; }
+.cr-bd__secfront.is-cover .cr-bd__curtain small { display: none; }
+/* telefon: a háttérválasztó a kapcsoló mellé kerül, ne takarja a cetliket; az oldalsáv vízszintesen görgethető */
+@media (max-width: 760px) {
+  .cr-vb__bgs { left: calc(10px + 92px) !important; bottom: max(14px, calc(env(safe-area-inset-bottom) + 4px)) !important; top: auto !important; }
+  .cr-vb.is-draft .cr-vb__bgs { display: none; }
+  .cr-vb__rail { max-width: calc(100vw - 112px); overflow-x: auto; scrollbar-width: none; }
+  .cr-vb__rail button { flex: none; }
+  .cr-vb { padding-bottom: 96px !important; }
+}
+/* az óra útjában a felső sáv ‹ gombja visz vissza – a külön ✕ nem kell */
+.cr-vb.in-flow > .cr-full__close { display: none; }

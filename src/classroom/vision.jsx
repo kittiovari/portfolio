@@ -170,7 +170,7 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
   const unitName = lessonKey ? unitOn(doc, lessonKey.slice(0, 10))?.name : null
   const lessonTitle = (plan.title || '').trim() || (sec ? `${sec.code} ${sec.skill} – ${sec.title}` : '') || unitName || 'Today’s lesson'
   return (
-    <FullScreen color="#2A2350" onClose={onClose} className={`cr-vb is-${bg} is-${season(day)} n-${nstyle}${LIGHT.has(bg) || edit ? ' is-light' : ''}${edit ? ' is-draft' : ''}${magic ? ' is-magic' : ''}`}>
+    <FullScreen color="#2A2350" onClose={onClose} className={`cr-vb is-${bg} is-${season(day)} n-${nstyle}${LIGHT.has(bg) || edit ? ' is-light' : ''}${edit ? ' is-draft' : ''}${magic ? ' is-magic' : ''}${onPickLesson ? ' in-flow' : ''}`}>
       <div className="cr-vb__deco" aria-hidden />
       <header className="cr-vb__head">
         <div className="cr-vb__titles">

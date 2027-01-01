@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Avatar from './Avatar.jsx'
 import { seasonOf } from './SeasonScene.jsx'
-import { lessonTimeline, pickName } from './model.js'
+import { pickName } from './model.js'
+import { yearLessons } from './syllabus.jsx'
 import './flow.css'
 
 /*
@@ -144,10 +145,10 @@ export function KidsRow({ students, absentOf, onToggle, season }) {
   )
 }
 
-// a tanév hányadik órája (a tanév órarendje szerint)
+// a tanév hányadik órája – ugyanúgy számolva, mint a tanmenet (Syllabus) sorszáma; tanévkezdet nélkül nem mutatjuk
 export function lessonNumber(doc, key) {
-  if (!key || !String(key).includes('@')) return null
-  const n = lessonTimeline(doc).filter((k) => String(k).includes('@') && k <= key).length
+  if (!key || !doc?.calendar?.start) return null
+  const n = yearLessons(doc).indexOf(key) + 1
   return n || null
 }
 
