@@ -6,8 +6,10 @@ import { getPlan, lessonLength, lessonStart, periodOfTime, splitKey } from './mo
 import { readyGame } from './methodbank.jsx'
 import { gameArt } from './games.jsx'
 import { DID_YOU_KNOW } from './didyouknow.js'
-import { useIdioms } from './idiom.jsx'
-import { langById } from './classlang.js'
+import { autoPick, setLesson, useIdioms } from './idiom.jsx'
+import { CLASS_LANG, LANG_CATS, langById } from './classlang.js'
+import { unitOn } from './quizlet.js'
+import { lessonCodes } from './prep.jsx'
 import './vision.css'
 
 // Vision board – a kivetítő nyitóképe az órára: váltható háttér, az óra feladatai post-itként egy kanyargó
@@ -141,7 +143,7 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
           ))}
         </ol>
       ) : <p className="cr-vb__empty">No plan for this lesson yet.</p>}
-      <Shelf doc={doc} lessonKey={lessonKey} day={day} still={still} />
+      <Shelf doc={doc} update={update} lessonKey={lessonKey} day={day} still={still} codes={lessonKey ? lessonCodes(doc, lessonKey) : []} />
       </div>
       <div className={`cr-vb__bgs${pick ? ' is-open' : ''}`}>
         <button type="button" className="cr-vb__bgbtn" onClick={() => setPick((o) => !o)} aria-expanded={pick} aria-label="Background and notes" title="Background and notes">{pick ? '✕' : <Art name="creative" className="cr-art" />}</button>
@@ -160,27 +162,43 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame }) {
 
 // fix helyek a board jobb oldalán: Idiom of the day · Phrases of the week · Did you know…?
 // (ugyanott maradnak minden órán; ha nincs tartalom, halvány „üres” kártya jelzi a helyét)
-function Shelf({ doc, lessonKey, day, still }) {
+// Ha a tanár nem választott: a nap idiómája a unit következő még nem használt kártyája (ugyanaz, amit az
+// Idiom of the day lap is javasol), a hét kifejezései pedig egy hetente váltakozó téma első 3 mondata.
+const isoWeek = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 86400000 + 1) / 7) }
+function Shelf({ doc, update, lessonKey, day, still, codes }) {
   const [idioms] = useIdioms()
   const [open, setOpen] = useState({})
   const flip = (k) => setOpen((o) => ({ ...o, [k]: !o[k] }))
   const sel = doc.idioms?.byLesson?.[lessonKey]
-  const idiom = sel && ['approved', 'shown'].includes(sel.st) ? (idioms || []).find((x) => x.id === sel.id) : null
-  const week = (doc.potw?.ids || []).map((id) => langById[id]).filter(Boolean)
+  const unit = codes[0] ? Number(String(codes[0]).split('.')[0]) : Number(String(unitOn(doc, String(lessonKey || '').slice(0, 10))?.name || '').match(/(\d{1,2})/)?.[1]) || null
+  const chosen = sel && sel.st !== 'skipped' ? (idioms || []).find((x) => x.id === sel.id) : null
+  const idiom = chosen || (idioms && lessonKey && !(sel?.st === 'skipped') ? autoPick(doc, idioms, unit, lessonKey) : null)
+  const idiomAuto = idiom && !(sel && ['approved', 'shown'].includes(sel.st))
+  const flipIdiom = () => {
+    flip('idiom')
+    // a jelentés felfedése = bemutattuk: a kártya „Shown” lesz, és a következő órán már új jön
+    if (!open.idiom && idiom && lessonKey && update && sel?.st !== 'shown') setLesson(update, lessonKey, { id: idiom.id, st: 'shown' })
+  }
+  const another = () => { const n = idioms && autoPick(doc, idioms, unit, lessonKey, idiom?.id); if (n && update) { setLesson(update, lessonKey, { id: n.id, st: 'planned' }); setOpen((o) => ({ ...o, idiom: false })) } }
+  const picked = (doc.potw?.ids || []).map((id) => langById[id]).filter(Boolean)
+  const theme = LANG_CATS[isoWeek(day) % LANG_CATS.length]
+  const week = picked.length ? picked : CLASS_LANG.filter((x) => x.cat === theme).slice(0, 3)
   const fact = DID_YOU_KNOW[`${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`]
   return (
     <aside className="cr-vb__shelf">
       <motion.section initial={still ? false : { x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.5, type: 'spring', stiffness: 160, damping: 18 }} className={`cr-vb__slot is-idiom${idiom ? '' : ' is-empty'}`}>
         <b><Art name="speaking" className="cr-art cr-art--xs" />Idiom of the day</b>
         {idiom ? (
-          <motion.button key={open.idiom ? 'b' : 'a'} initial={still ? false : { rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ duration: 0.35 }} type="button" onClick={() => flip('idiom')}>
+          <motion.button key={(open.idiom ? 'b' : 'a') + idiom.id} initial={still ? false : { rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ duration: 0.35 }} type="button" onClick={flipIdiom}>
             <strong>“{idiom.expression}”</strong>
             {open.idiom ? <small>{idiom.meaning}</small> : <small className="is-hint">What does it mean? Tap to check.</small>}
           </motion.button>
         ) : <small>Coming soon…</small>}
+        {idiomAuto && update && <button type="button" className="cr-vb__another" onClick={another} title="Suggested for this lesson – show a different one">↻ Another</button>}
       </motion.section>
       <motion.section initial={still ? false : { x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.62, type: 'spring', stiffness: 160, damping: 18 }} className={`cr-vb__slot is-phrase${week.length ? '' : ' is-empty'}`}>
         <b><Art name="energy" className="cr-art cr-art--xs" />Phrases of the week</b>
+        {!picked.length && week.length > 0 && <em className="cr-vb__theme">{theme}</em>}
         {week.length ? week.map((x) => (
           <motion.button key={x.id + (open[x.id] ? 'b' : 'a')} initial={still ? false : { rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ duration: 0.35 }} type="button" onClick={() => flip(x.id)}>
             <strong>{x.en}</strong>{open[x.id] && x.hu && <small>{x.hu}</small>}
