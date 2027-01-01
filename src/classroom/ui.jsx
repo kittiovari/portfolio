@@ -83,6 +83,28 @@ export function Sheet({ title, color, icon, onClose, onBack, wide, side = false,
     document.body.classList.add('has-side-sheet')
     return () => document.body.classList.remove('has-side-sheet')
   }, [asSide])
+  // kattintás a sávon kívül (a terv mellett) bezárja – ez az első kattintás csak bezár, a terven nem csinál semmit;
+  // a sávból nyíló másik ablakra (teljes képernyő, másik lap, lenyíló) kattintás nem számít kívülnek
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(() => {
+    if (!asSide) return undefined
+    const down = (e) => {
+      const t = e.target
+      if (!(t instanceof Element) || !t.isConnected) return
+      if (t.closest('.cr-sheet--side, .cr-full, .cr-overlay:not(.is-side), [role="dialog"], [role="listbox"], [role="menu"]')) return
+      // csak a legfelső sáv zár be (ha egymásra nyíltak)
+      const all = document.querySelectorAll('.cr-sheet--side')
+      if (ref.current && all[all.length - 1] !== ref.current) return
+      e.preventDefault(); e.stopPropagation()
+      const eat = (ev) => { ev.preventDefault(); ev.stopPropagation() }
+      window.addEventListener('click', eat, { capture: true, once: true })
+      setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 600)
+      closeRef.current?.()
+    }
+    window.addEventListener('pointerdown', down, true)
+    return () => window.removeEventListener('pointerdown', down, true)
+  }, [asSide])
   const ref = useRef(null)
   const phone = usePhone()
   const drag = useDragControls()
