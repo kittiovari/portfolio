@@ -228,9 +228,12 @@ export default function ClassBoard({ cls, onSignedIn }) {
         <MyJourney doc={myDoc} cls={cls} sid={me.id} avatar={myAvatar} own={me.track || null} noLine />
         <LessonLog st={st} />
         {(me.results || []).length > 0 && <TestResults results={me.results || []} extras={[...myExtras, ...openExtras].filter(notDone)} onOpen={(x) => setTask({ item: x.item, taskId: x.taskId })} />}
-        <nav className="cr-seg cr-seg--mine" aria-label="More">
-          {[['passport', metro ? 'Passport' : 'Medals'], ...(myExtras.length ? [['tasks', 'My extra tasks']] : [])].map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={meTab === id} className={meTab === id ? 'is-active' : ''} onClick={() => setMeTab((t) => (t === id ? null : id))}>{label}
+        <nav className="cr-shmore" aria-label="More">
+          {[['passport', metro ? 'My passport' : 'My medals', metro ? 'All your stamps so far' : 'All your medals so far', 'medal'], ...(myExtras.length ? [['tasks', 'My extra tasks', `${myExtras.length} task${myExtras.length === 1 ? '' : 's'}`, 'writing']] : [])].map(([id, label, hint, art]) => (
+            <button key={id} type="button" aria-expanded={meTab === id} className={`cr-shmore__b${meTab === id ? ' is-active' : ''}`} onClick={() => setMeTab((t) => (t === id ? null : id))}>
+              <span className="cr-shmore__tile"><Art name={art} className="cr-art" /></span>
+              <span className="cr-shmore__t"><b>{label}</b><small>{hint}</small></span>
+              <i aria-hidden>{meTab === id ? '▾' : '▸'}</i>
             </button>
           ))}
         </nav>
