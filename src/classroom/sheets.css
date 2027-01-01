@@ -223,3 +223,11 @@
   /* a „…’s turn” jelvény (válaszidővel) görgetéskor a felső sáv alatt marad */
   body:has(.cr-gsave) .cr-full .cr-ts__turn { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 59; }
 }
+
+/* jobb oldali sáv (Sheet side): nincs homályos háttér, az oldal balra húzódik és használható marad */
+:root { --side-w: min(540px, 40vw); }
+.cr-overlay.is-side { inset: 0 0 0 auto; width: var(--side-w); padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; display: block; }
+.cr-sheet.cr-sheet--side { width: 100%; height: 100vh; max-height: none; border-radius: 28px 0 0 28px; box-shadow: -24px 0 60px -30px rgba(36, 20, 34, 0.45); }
+.cr-sheet--side .cr-sheet__body { flex: 1; min-height: 0; padding: 1rem 1.2rem 1.4rem; }
+body.has-side-sheet .cr-main { margin-right: calc(var(--side-w) + 8px); margin-left: 0; width: auto; max-width: calc(100vw - var(--side-w) - 8px); transition: margin 0.3s; }
+body.has-side-sheet .cr-dock { left: calc((100vw - var(--side-w)) / 2); max-width: calc(100vw - var(--side-w) - 24px); }

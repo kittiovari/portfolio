@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Sheet } from './ui.jsx'
 import { Art } from './art.jsx'
 import { getPlan } from './model.js'
@@ -113,6 +114,9 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
   const [picked, setPicked] = useState(null)
   const codes = picked ? [picked] : planned
   const [q, setQ] = useState('')
+  // fülek: Practice (tanári gyakorló kártyák) · Lesson (szavak, hibák, jegyzetek) · Ideas (módszerbank) – az utolsó megmarad
+  const [tab, setTabS] = useState(() => { try { return localStorage.getItem('cr-prep-tab') || 'practice' } catch { return 'practice' } })
+  const setTab = (t) => { setTabS(t); try { localStorage.setItem('cr-prep-tab', t) } catch { /* */ } }
   const unitOf = (code) => units?.find((u) => u.n === Number(String(code).split('.')[0]))
   // a választható leckék: az óra unitja (a leckekódból, különben a naptár szerinti unit)
   const unitN = planned[0] ? Number(planned[0].split('.')[0]) : Number(String(unitOn(doc, String(lessonKey || '').slice(0, 10))?.name || '').match(/(\d{1,2})/)?.[1])
@@ -151,9 +155,21 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
   const none = hits && !hits.words.length && !hits.notes.length && !hits.grammar.length && !hits.lessons.length && !hits.jeopardy.length
 
   const title = first ? `Prep for ${codes.join(', ')}` : 'Prep & look-up'
+  const still = useReducedMotion()
+  // a unit anyagai (diák, dosszié, sztorik, diákoknak) – a Lesson fülön, lecke nélkül a választó alatt
+  const res = chipUnit && (
+    <div className="cr-prep__res">
+      <UnitSlidesButton unit={chipUnit.n} />
+      <DossierButton unit={chipUnit.n} />
+      <StoryButton unit={chipUnit.n} />
+      {update && <SharePanelButton doc={doc} update={update} unit={chipUnit.n} />}
+    </div>
+  )
+  const TABS = [['practice', 'Practice', 'prep', 'cards for you'], ['lesson', 'Lesson', 'reading', 'words · mistakes'], ['ideas', 'Ideas', 'creative', 'activities']]
   return (
-    <Sheet title={title} color="#2F6F73" icon={<span className="cr-herotile"><Art name="prep" className="cr-art" /></span>} onClose={onClose} wide className="cr-prep">
+    <Sheet title={title} color="#2F6F73" icon={<span className="cr-herotile"><Art name="prep" className="cr-art" /></span>} onClose={onClose} wide side className="cr-prep">
       <div className="cr-prep__search">
+        <svg className="cr-prep__sicon" viewBox="0 0 24 24" aria-hidden><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Look anything up – an English or Hungarian word, a grammar point…" aria-label="Search the whole book" />
         {q.trim().length >= 2 && <a className="cr-prep__dict" href={dict(q)} target="_blank" rel="noreferrer">Oxford Learner’s Dictionaries ↗</a>}
       </div>
@@ -185,14 +201,7 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
                 onClick={() => setPicked(planned.length === 1 && planned[0] === t.code ? null : t.code)}>{t.code}</button>
             ))}</div>}
           </div>
-          {chipUnit && (
-            <div className="cr-prep__res">
-              <UnitSlidesButton unit={chipUnit.n} />
-              <DossierButton unit={chipUnit.n} />
-              <StoryButton unit={chipUnit.n} />
-              {update && <SharePanelButton doc={doc} update={update} unit={chipUnit.n} />}
-            </div>
-          )}
+          {chipUnit && !first && res}
         </div>
       )}
       {!hits && units && !first && (
@@ -200,8 +209,24 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
       )}
 
       {!hits && first && (
+        <div className="cr-prep__tabs" role="tablist" aria-label="Prep">
+          {TABS.map(([id, label, art, sub]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className={`is-${id}${tab === id ? ' is-on' : ''}`} onClick={() => setTab(id)}>
+              {tab === id && <motion.span className="cr-prep__tabbg" layoutId={still ? undefined : 'prep-tab'} transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              <span className="cr-prep__tabart"><Art name={art} className="cr-art" /></span>
+              <span className="cr-prep__tablbl"><b>{label}</b><small>{sub}</small></span>
+            </button>
+          ))}
+        </div>
+      )}
+      <AnimatePresence mode="wait" initial={false}>
+      {!hits && first && (
+      <motion.div key={tab} className="cr-prep__pane" initial={still ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
+      {tab === 'practice' && <PracticeCards codes={codes} unit={lessons[0]?.u?.n ?? chipUnit?.n ?? null} />}
+      {tab === 'ideas' && (update ? <LessonMethods doc={doc} update={update} lessonKey={lessonKey} codes={codes} /> : <p className="cr-muted">No ideas for this lesson yet.</p>)}
+      {tab === 'lesson' && (
         <>
-          <PracticeCards codes={codes} unit={lessons[0]?.u?.n ?? chipUnit?.n ?? null} />
+          {res}
           {lessons.map((x) => x.t && (
             <div key={x.code} className="cr-prep__focus">
               <span className="cr-prep__code">{x.code}</span>
@@ -212,7 +237,6 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
           {lessons[0]?.u && <DossierSnips unit={lessons[0].u.n} codes={codes} />}
           <StorySnips codes={codes} />
           {update && <LessonLearn doc={doc} update={update} codes={codes} />}
-          {update && <LessonMethods doc={doc} update={update} lessonKey={lessonKey} codes={codes} />}
           {['pron', 'text', 'idiom', 'name', 'culture'].map((t) => {
             const list = notes.filter((x) => x.t === t)
             return list.length > 0 && (
@@ -258,6 +282,9 @@ export function PrepSheet({ doc, update, lessonKey, onClose }) {
           <p className="cr-prep__note">Hungarian meanings were written with AI help – check anything that looks odd.</p>
         </>
       )}
+      </motion.div>
+      )}
+      </AnimatePresence>
     </Sheet>
   )
 }
