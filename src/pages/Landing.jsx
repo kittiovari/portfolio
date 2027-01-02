@@ -3,7 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import { areaArt } from '../components/AreaIllustrations.jsx'
 import { YearWheel } from '../arttherapy/HoursIcons.jsx'
-import { HelloScene } from '../components/ClassScenes.jsx'
+// a IV. Béla-kártya jelenete (rókás tanár + diákavatarok) külön csomagban
+const SchoolCardArt = lazy(() => import('../components/SchoolCardArt.jsx'))
+const SchoolArt = () => <Suspense fallback={null}><SchoolCardArt /></Suspense>
 // a jelszómodal (és vele az animációs könyvtár) csak kattintásra töltődik: a nyitóoldal így kicsi és gyors
 const PasswordModal = lazy(() => import('../components/PasswordModal.jsx'))
 import {
@@ -113,7 +115,7 @@ function Landing({ gateArea = null, onUnlock }) {
   const [main1, main2, third] = l.areas
   const ThirdArt = areaArt[third.key]
   const card = (a, i) => {
-    const Art = a.key === 'arttherapy' ? HoursArt : a.key === 'language' ? HelloScene : areaArt[a.key]
+    const Art = a.key === 'arttherapy' ? HoursArt : a.key === 'language' ? SchoolArt : areaArt[a.key]
     const open = tileOpen(a.key)
     return (
       <Link

@@ -241,3 +241,16 @@
   .lp-card--language { background: linear-gradient(180deg, #CFE3F7 0%, #E6F0FB 60%, #F4F8FD 100%); }
 }
 @media (prefers-reduced-motion: reduce) { .cs--hello .cs-bean__in, .cs-bubble { animation: none !important; } }
+
+/* IV. Béla-kártya: rókás tanár + diákavatarok */
+.lp-card--language .lp-card__art svg.sca { width: 100%; max-height: none; }
+.sca-kid { transform-box: fill-box; transform-origin: 50% 100%; animation: sca-bob 2.6s ease-in-out calc(var(--k) * -0.55s) infinite; }
+@keyframes sca-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.sca-fox__tail { transform-box: view-box; transform-origin: 72px 90px; animation: sca-tail 2.2s ease-in-out infinite; }
+@keyframes sca-tail { 0%, 100% { rotate: 0deg; } 50% { rotate: 8deg; } }
+.sca-fox__wave { transform-box: view-box; transform-origin: 73px 72px; animation: sca-wave 1.4s ease-in-out infinite; }
+@keyframes sca-wave { 0%, 100% { rotate: 0deg; } 50% { rotate: -22deg; } }
+.lp-card--language:hover .sca-kid { animation: sca-hop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--k) * 0.08s) infinite alternate; }
+@keyframes sca-hop { to { transform: translateY(-8px); } }
+@media (max-width: 560px) { .lp-card--language .lp-card__art svg.sca { width: 100%; transform: translateY(4%); } }
+@media (prefers-reduced-motion: reduce) { .sca-kid, .sca-fox__tail, .sca-fox__wave { animation: none !important; } }
