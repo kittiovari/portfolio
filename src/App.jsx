@@ -3,7 +3,6 @@ import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-do
 import Landing from './pages/Landing.jsx'
 // a többi oldal külön csomagban: a nyitóoldal csak a saját kódját tölti le
 const UX = lazy(() => import('./pages/UX.jsx'))
-const Topic = lazy(() => import('./pages/Topic.jsx'))
 const CV = lazy(() => import('./pages/CV.jsx'))
 const ClassPage = lazy(() => import('./pages/ClassPage.jsx'))
 // Az Osztályterem külön csomagban töltődik (a nyilvános oldalt nem lassítja)
@@ -164,7 +163,8 @@ function App() {
         <Route path="/ux" element={<Gated area="ux" key="ux">{lazyEl(<UX />)}</Gated>} />
         <Route path="/ivbela" element={<LanguageHub />} />
         <Route path="/ivbela/:id" element={<ClassRoute />} />
-        <Route path="/muveszetterapia" element={<Gated area="arttherapy" key="arttherapy">{lazyEl(<Topic topic="arttherapy" />)}</Gated>} />
+        {/* az Antalfai alatt most csak a hóráskönyv van: belépés után rögtön az nyílik */}
+        <Route path="/muveszetterapia" element={<Navigate to="/muveszetterapia/horaskonyv" replace />} />
         <Route path="/muveszetterapia/horaskonyv/:month?" element={<Gated area="arttherapy" key="arttherapy">{lazyEl(<BookOfHours />)}</Gated>} />
         {/* Tanári Osztályterem (pontozás, jelenlét, órai eszközök) – külön tanári jelszóval */}
         <Route path="/classroom" element={<Gated area="teacher" key="teacher">{lazyEl(<ClassroomIndex />)}</Gated>} />
@@ -180,7 +180,7 @@ function App() {
         {/* régi címek: /nyelvoktatas → /ivbela (a diákoknál kint lévő linkek miatt) */}
         <Route path="/nyelvoktatas" element={<Navigate to="/ivbela" replace />} />
         <Route path="/nyelvoktatas/:id" element={<OldClassPage />} />
-        <Route path="/muveszet" element={<Navigate to="/muveszetterapia" replace />} />
+        <Route path="/muveszet" element={<Navigate to="/muveszetterapia/horaskonyv" replace />} />
         {/* Ismeretlen cím → nyitóoldal */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -176,3 +176,68 @@
 }
 .lp .hero-controls.lp__lang { background: var(--lp-surface); border: 0; padding: 0.25rem; gap: 0.15rem; }
 .lp--light .hero-controls.lp__lang { background: #fff; }
+
+/* ── Antalfai-kártya hóráskönyv-stílusban: meleg papír, elmosott zsálya/homok/égkék foltok ── */
+.lp-card--arttherapy {
+  --tile: #F3F1EB;
+  background:
+    radial-gradient(60% 45% at 12% 20%, rgba(160, 189, 142, 0.55), transparent 70%),
+    radial-gradient(55% 45% at 92% 8%, rgba(228, 199, 154, 0.55), transparent 70%),
+    radial-gradient(70% 50% at 80% 100%, rgba(170, 196, 208, 0.5), transparent 70%),
+    #F3F1EB;
+  color: #1F241C;
+}
+.lp-card--arttherapy .lp-card__title { font-family: var(--font-heading); font-weight: 400; letter-spacing: -0.01em; }
+.lp-card--arttherapy .lp-card__art { place-items: center; }
+.lp-hours { position: relative; width: min(78%, 200px); aspect-ratio: 1; display: grid; place-items: center; }
+.lp-hours__wheel { width: 74%; height: auto; animation: lp-spin 90s linear infinite; }
+.lp-hours__orbit { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(31, 36, 28, 0.13); animation: lp-spin 50s linear infinite; }
+.lp-hours__orbit--2 { inset: 7%; border-style: dashed; border-color: rgba(92, 122, 82, 0.28); animation-duration: 80s; animation-direction: reverse; }
+.lp-hours__orbit i { position: absolute; top: 50%; left: -3px; width: 6px; height: 6px; border-radius: 50%; background: #B06A45; opacity: 0.75; }
+.lp-hours__orbit--2 i { top: -3px; left: 50%; background: #5F8AA0; }
+@keyframes lp-spin { to { rotate: 360deg; } }
+.lp-hours__sym { position: absolute; width: 16px; fill: none; stroke: #2F3B2A; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.3; animation: lp-drift 9s ease-in-out infinite alternate; }
+.lp-hours__sym:nth-of-type(2) { top: -2%; left: -6%; }
+.lp-hours__sym:nth-of-type(3) { top: 8%; right: -10%; animation-delay: -3s; }
+.lp-hours__sym:nth-of-type(4) { bottom: 4%; left: -12%; width: 12px; animation-delay: -6s; }
+.lp-hours__sym:nth-of-type(5) { bottom: -4%; right: -6%; animation-delay: -4s; }
+@keyframes lp-drift { from { translate: 0 0; opacity: 0.15; } to { translate: 0 -8px; opacity: 0.38; } }
+/* rámutatáskor csendesen: a pályák gyorsulnak, nincs billegés */
+.lp-card--arttherapy:hover .lp-card__art svg { animation: none; }
+.lp-card--arttherapy:hover .lp-hours__wheel { animation: lp-spin 90s linear infinite; }
+.lp-card--arttherapy:hover .lp-hours__orbit { animation-duration: 12s; }
+.lp-card--arttherapy:hover .lp-hours__sym { animation: lp-drift 9s ease-in-out infinite alternate; }
+@media (max-width: 560px) {
+  .lp-card--arttherapy .lp-card__art { place-items: center; }
+  .lp-card--arttherapy .lp-card__art svg.lp-hours__wheel { width: 74%; transform: none; max-width: none; }
+  .lp-card--arttherapy .lp-card__art .lp-hours__sym { width: 13px; transform: none; }
+  .lp-hours { width: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-hours__wheel, .lp-hours__orbit, .lp-hours__sym { animation: none !important; } }
+
+/* jelképek/évkör méretei (a közös .lp-card__art svg szabály fölött) */
+.lp-card__art .lp-hours__sym { width: 16px; max-height: none; }
+.lp-card__art .lp-hours__sym:nth-of-type(4) { width: 12px; }
+.lp-card__art .lp-hours__wheel { width: 74%; max-height: none; }
+
+/* ── IV. Béla-kártya az osztályválasztó világában: égszínkék, fehér domb, színes babok ── */
+.lp-card--language {
+  --tile: #E3EEF9;
+  background:
+    radial-gradient(120% 40% at 50% 104%, #fff 48%, transparent 50%),
+    linear-gradient(180deg, #CFE3F7 0%, #E6F0FB 60%, #F4F8FD 100%);
+}
+.lp-card--language .lp-card__art svg.cs { width: 100%; }
+.cs--hello .cs-bean__in { transform-box: fill-box; transform-origin: 50% 100%; animation: cs-bob 2.4s ease-in-out calc(var(--k) * -0.5s) infinite; }
+.cs-bubble { transform-box: fill-box; transform-origin: 20% 100%; animation: cs-say 4.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+.cs-bubble--2 { animation-delay: 1.2s; }
+@keyframes cs-say { 0% { scale: 0; opacity: 0; } 8%, 70% { scale: 1; opacity: 1; } 78%, 100% { scale: 0.6; opacity: 0; } }
+.lp-card--language:hover .lp-card__art svg { animation: none; }
+.lp-card--language:hover .cs-bean__in { animation: cs-hop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--k) * 0.1s) infinite alternate; }
+@keyframes cs-bob { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-2px) scaleY(1.04); } }
+@keyframes cs-hop { to { transform: translateY(-7px) scaleY(1.05); } }
+@media (max-width: 560px) {
+  .lp-card--language .lp-card__art svg.cs { width: 104%; transform: translateY(4%); }
+  .lp-card--language { background: linear-gradient(180deg, #CFE3F7 0%, #E6F0FB 60%, #F4F8FD 100%); }
+}
+@media (prefers-reduced-motion: reduce) { .cs--hello .cs-bean__in, .cs-bubble { animation: none !important; } }

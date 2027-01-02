@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useReducer, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import { areaArt } from '../components/AreaIllustrations.jsx'
+import { YearWheel } from '../arttherapy/HoursIcons.jsx'
+import { HelloScene } from '../components/ClassScenes.jsx'
 // a jelszómodal (és vele az animációs könyvtár) csak kattintásra töltődik: a nyitóoldal így kicsi és gyors
 const PasswordModal = lazy(() => import('../components/PasswordModal.jsx'))
 import {
@@ -23,6 +25,19 @@ function LockIcon({ open }) {
     </svg>
   )
 }
+
+// Antalfai-kártya: a hóráskönyv világa – lassan forgó évkör, keringő pályák, halvány jelképek
+const HoursArt = () => (
+  <span className="lp-hours" aria-hidden="true">
+    <span className="lp-hours__orbit"><i /></span>
+    <span className="lp-hours__orbit lp-hours__orbit--2"><i /></span>
+    <YearWheel className="lp-hours__wheel" />
+    <svg className="lp-hours__sym" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15.5A7.5 7.5 0 0 1 15 3z" /></svg>
+    <svg className="lp-hours__sym" viewBox="0 0 24 24"><path d="M12 4 21 20H3zM7 14h10" /></svg>
+    <svg className="lp-hours__sym" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18" /></svg>
+    <svg className="lp-hours__sym" viewBox="0 0 24 24"><path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 1 1 10.5 10.5 4.5 4.5 0 1 1 15 15a6 6 0 1 1-6-6" /></svg>
+  </span>
+)
 
 const Arrow = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
@@ -98,7 +113,7 @@ function Landing({ gateArea = null, onUnlock }) {
   const [main1, main2, third] = l.areas
   const ThirdArt = areaArt[third.key]
   const card = (a, i) => {
-    const Art = areaArt[a.key]
+    const Art = a.key === 'arttherapy' ? HoursArt : a.key === 'language' ? HelloScene : areaArt[a.key]
     const open = tileOpen(a.key)
     return (
       <Link

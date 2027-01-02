@@ -5,7 +5,9 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion'
 import { useTranslation } from '../i18n/LanguageContext.jsx'
 import { checkPassword, isUnlocked } from '../lib/unlock.js'
-import { areaArt, classArt } from './AreaIllustrations.jsx'
+import { areaArt } from './AreaIllustrations.jsx'
+import { sceneOf } from './ClassScenes.jsx'
+import { YearWheel } from '../arttherapy/HoursIcons.jsx'
 import './PasswordModal.css'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -32,8 +34,12 @@ function PasswordModal({ area, title, profiles = null, initialProfile = null, on
   const inputRef = useRef(null)
   const dialogRef = useRef(null)
   const shake = useAnimationControls()
-  const Art = profiles ? null : areaArt[area]
+  // teljes képernyős belépő: IV. Béla (osztályválasztó) és Antalfai (hóráskönyv-stílus)
+  const full = profiles ? 'school' : area === 'arttherapy' ? 'hours' : null
+  const Art = profiles ? null : area === 'arttherapy' ? YearWheel : areaArt[area]
   const selectedProfile = profiles?.find((p) => p.area === selected)
+  const classProfiles = profiles ? profiles.filter((p) => p.area !== 'teacher') : []
+  const teacherProfile = profiles?.find((p) => p.area === 'teacher')
 
   // Görgetés tiltása a modal alatt, fókusz vissza a korábbi elemre bezáráskor
   useEffect(() => {
@@ -115,7 +121,7 @@ function PasswordModal({ area, title, profiles = null, initialProfile = null, on
 
   return createPortal(
     <motion.div
-      className="pw-overlay"
+      className={`pw-overlay${full ? ` pw-overlay--full pw-full--${full}` : ''}`}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: 0.3, ease }}
@@ -135,33 +141,61 @@ function PasswordModal({ area, title, profiles = null, initialProfile = null, on
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </button>
 
-        {Art && <div className="pw-art" aria-hidden="true"><Art /></div>}
+        {full === 'hours' && <span className="pw-blobs" aria-hidden="true"><i /><i /><i /><i /></span>}
+        {full === 'school' && <span className="pw-ground" aria-hidden="true" />}
+        {full === 'hours' && (
+          <span className="pw-symbols" aria-hidden="true">
+            {/* halvány, lebegő jelképek: hold, spirál, csillag, levél, alkímiai háromszög, szem */}
+            <svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15.5A7.5 7.5 0 0 1 15 3z" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 1 1 10.5 10.5 4.5 4.5 0 1 1 15 15a6 6 0 1 1-6-6" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15zM5 19l8-8" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 4 21 20H3zM7 14h10" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="2.5" /></svg>
+          </span>
+        )}
+        {Art && (
+          <div className="pw-art" aria-hidden="true">
+            {full === 'hours' && <span className="pw-orbits"><i /><i /><i /></span>}
+            <Art />
+          </div>
+        )}
         <h2 id="pw-title" className="pw-title">{title}</h2>
-        {/* a csoportválasztónál nincs alcím: a kijelölt kör mutatja, hova lépsz (a felolvasó a mező címkéjéből tudja) */}
-        {profiles ? <p className="pw-sr" aria-live="polite">{prompt}</p> : <p className="pw-prompt" aria-live="polite">{prompt}</p>}
+        <p className="pw-prompt" aria-live="polite">{prompt}</p>
 
-        {/* Profilválasztó: körök egy sorban */}
+        {/* Osztályválasztó: mini jelenetek (pisai torony, kosárpálya); alatta halk tanári belépés */}
         {profiles && (
-          <div className="pw-profiles" role="radiogroup" aria-label={t.gate.choose}>
-            {profiles.map((p) => {
-              const PArt = classArt(p.area)
-              const active = p.area === selected
-              return (
-                <button
-                  key={p.area}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  className={`pw-profile ${active ? 'pw-profile--active' : ''}`}
-                  onClick={() => chooseProfile(p.area)}
-                >
-                  <span className={`pw-profile__circle pw-profile__circle--${p.area}`}>
-                    {PArt && <PArt />}
-                  </span>
-                  <span className="pw-profile__label">{p.label}</span>
-                </button>
-              )
-            })}
+          <div className="pw-profiles-wrap">
+            <div className={`pw-scenes${selected === 'teacher' ? ' is-dim' : ''}`} role="radiogroup" aria-label={t.gate.choose}>
+              {classProfiles.map((p) => {
+                const Scene = sceneOf(p.area)
+                const active = p.area === selected
+                return (
+                  <button
+                    key={p.area}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`pw-scene pw-scene--${p.area} pw-profile ${active ? 'pw-scene--active' : ''}`}
+                    onClick={() => chooseProfile(p.area)}
+                  >
+                    <span className="pw-scene__art"><Scene /></span>
+                    <span className="pw-scene__name">{p.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+            {teacherProfile && (
+              <button
+                type="button"
+                className={`pw-teacher ${selected === 'teacher' ? 'pw-teacher--active' : ''}`}
+                aria-pressed={selected === 'teacher'}
+                onClick={() => chooseProfile('teacher')}
+              >
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="5" cy="8" r="3" /><path d="M8 8h6.5M12 8v2.5M14.5 8v2" /></svg>
+                {t.gate.teacher}
+              </button>
+            )}
           </div>
         )}
 
