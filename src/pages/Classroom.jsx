@@ -161,7 +161,6 @@ export default function Classroom({ clsId = null }) {
   const [stage, setStageRaw] = useState(() => { try { const x = JSON.parse(sessionStorage.getItem('cr-flow') || 'null'); return x && STAGES.includes(x.stage) ? (x.cls === cls || x.stage === 'pick' ? x.stage : 'welcome') : 'pick' } catch { return 'pick' } })
   const [flowDir, setFlowDir] = useState(1)
   const [fly, setFly] = useState(null) // papírrepülő: 'fwd' | 'back'
-  const [visionEdit, setVisionEdit] = useState(false)
   const [toolsOpen, setToolsOpen] = useState(false)
   const setStage = useCallback((next) => {
     setStageRaw((cur) => {
@@ -378,7 +377,7 @@ export default function Classroom({ clsId = null }) {
   const pairsSaved = groupsToday.length > 0 && groupsToday.every((g) => /^pair\b/i.test(g.name || '') || (g.ids || []).length <= 2)
 
   const header = (
-    <header className="cr-top">
+    <header className={`cr-top${modal ? ' is-under' : ''}`}>
       <div className="cr-top__left">
         <Link to="/" className="cr-back" aria-label="Back to Kittipedia"><Icon.back /></Link>
         <div className={`cr-classes ${classesOpen ? 'is-open' : ''}`} role="tablist" aria-label="Class" ref={classesRef}>
@@ -389,7 +388,7 @@ export default function Classroom({ clsId = null }) {
                 className={`cr-class ${c.id === cls ? 'is-active' : ''}`}
                 onClick={() => { if (c.id === cls && !classesOpen && window.matchMedia('(max-width: 720px)').matches) { setClassesOpen(true); return } setClassesOpen(false); if (c.id !== cls) navigate(`/classroom/${classSlugOf(c.id)}`) }}>
                 <span className={`cr-class__badge pw-profile__circle--${c.area}`}>{Art && <Art />}</span>
-                {c.label}
+                <span className="cr-class__label">{c.label}</span>
                 {c.id === cls && doc && <small className="cr-class__count" title={`${doc.students.length} students in ${c.label}`} aria-label={`${doc.students.length} students`}><Icon.people />{doc.students.length}</small>}
                 {c.id === cls && (
                   <span role="button" tabIndex={0} className="cr-class__rename" aria-label={`Rename ${c.label}`} title="Rename this class"
@@ -402,6 +401,10 @@ export default function Classroom({ clsId = null }) {
           <button className="cr-iconbtn cr-class__add" onClick={() => setModal({ kind: 'addclass' })} aria-label="Add a class" title="Add a class"><Icon.plus /></button>
         </div>
       </div>
+      {doc && !workPending && (
+        <FlowNav stage={stage} stages={STAGES} go={goFlow}
+          onTools={stage === 'lesson' ? () => setToolsOpen((o) => !o) : null} toolsOn={toolsOpen} />
+      )}
       <div className="cr-top__right">
         <div className={`cr-more ${moreOpen ? 'is-open' : ''}`} ref={moreRef}>
           <button type="button" className="cr-iconbtn cr-more__btn" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} aria-haspopup="menu" aria-label="More">
@@ -613,11 +616,6 @@ export default function Classroom({ clsId = null }) {
         )}
       </AnimatePresence>
       {fly && <PlaneFly key={fly + stage} back={fly === 'back'} onDone={() => setFly(null)} />}
-      {!modal && (
-        <FlowNav stage={stage} stages={STAGES} go={goFlow}
-          gear={!(stage === 'lesson' && !visionEdit)} onSettings={() => setModal({ kind: 'settings' })}
-          onTools={stage === 'lesson' ? () => setToolsOpen((o) => !o) : null} toolsOn={toolsOpen} />
-      )}
 
       {/* Modálok és eszközök */}
       <AnimatePresence>
@@ -654,7 +652,7 @@ export default function Classroom({ clsId = null }) {
         )}
         {modal?.kind === 'tool' && modal.id === 'board' && !modal.mode && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
         {stage === 'lesson' && <VisionBoard key="vision" doc={doc} update={update} cls={cls} lessonKey={markLesson} onClose={() => setStage('points')}
-          onPickLesson={setBoardLesson} pickedOther={Boolean(boardLesson)} onEditChange={setVisionEdit}
+          onPickLesson={setBoardLesson} pickedOther={Boolean(boardLesson)}
           onOpenPlanner={(k) => setModal({ kind: 'tool', id: 'today', key: k })}
           onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key), from: 'vision' })} />}
         {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
