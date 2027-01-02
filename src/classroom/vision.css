@@ -321,3 +321,4 @@
 .cr-vb__gamebar .cr-vb__play:hover { transform: scale(1.05); }
 .cr-vb__gamebar .cr-vb__ans { background: #fff; padding: .25rem .8rem; }
 .cr-vb.is-draft .cr-bd__noteinner .cr-vb__gamebar .cr-vb__play { filter: none; }
+.cr-vb__note:has(.cr-vb__gamebar) .cr-vb__body { padding-bottom: 3.3rem; }
