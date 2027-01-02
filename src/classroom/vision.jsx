@@ -14,6 +14,7 @@ import { useBook } from './syllabus.jsx'
 import { BankIcon, BankSheet } from './bank.jsx'
 import { PasteIcon, PlanPaste } from './planpasteui.jsx'
 import { gameArt } from './games.jsx'
+import { AnswersSheet, hasAnswers } from './answers.jsx'
 import { NoteMedia } from './plan.jsx'
 import { FocusSheet, focusLabel, focusSkills, insightFor } from './insight.jsx'
 import { DID_YOU_KNOW } from './didyouknow.js'
@@ -72,7 +73,7 @@ function useNow() {
   return now
 }
 
-export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = null, onPickLesson = null, pickedOther = false, onEditChange = null, onOpenPlanner = null }) {
+export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = null, onPickLesson = null, pickedOther = false, onEditChange = null }) {
   const [calOpen, setCalOpen] = useState(false)
   const now = useNow()
   const bg = doc.vision?.bg || 'cork'
@@ -123,11 +124,13 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
     if (!p) return d
     return { ...d, plans: { ...d.plans, [lessonKey]: { ...p, items: p.items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)) } } }
   })
-  const play = (it) => {
-    if (it.game && it.game.tool !== 'quiz') return onRunGame?.({ game: it.game, key: lessonKey, itemId: it.id })
+  // tryOut: tervezés közben kipróbálás – gyakorló kör, pont nélkül
+  const play = (it, tryOut = false) => {
+    if (it.game && it.game.tool !== 'quiz') return onRunGame?.({ game: it.game, key: lessonKey, itemId: it.id, tryOut })
     const g = readyGame({ id: it.mb })
-    if (g) onRunGame?.({ game: { tool: g.tool, mode: g.mode || null, label: g.label, state: null }, key: lessonKey, itemId: it.id })
+    if (g) onRunGame?.({ game: { tool: g.tool, mode: g.mode || null, label: g.label, state: null }, key: lessonKey, itemId: it.id, tryOut })
   }
+  const [answers, setAnswers] = useState(null)
   const canPlay = (it) => Boolean((it.game && it.game.tool !== 'quiz') || readyGame({ id: it.mb }))
   // egy cetli belseje – ugyanaz az ösvényen és a szabadon rendezhető board-on
   const noteInner = (it, i, { edit: ed = false, text = null }) => (<>
@@ -137,9 +140,15 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
     <button type="button" className="cr-vb__tick" onPointerDown={(e) => e.stopPropagation()} onClick={() => toggle(it)} aria-label={it.done ? 'Mark as not done' : 'Mark as done'}>{it.done ? '✓' : ''}</button>
     <button type="button" className="cr-vb__body" onClick={ed ? undefined : () => play(it)} disabled={!ed && !canPlay(it)} tabIndex={ed ? -1 : undefined}>
       {text || <b>{titleOf(it, i)}</b>}
-      {canPlay(it) && <span className="cr-vb__play"><Art name={it.game ? gameArt(it.game.tool, it.game.mode) : readyGame({ id: it.mb }).art} className="cr-art cr-art--xs" />▶ Play</span>}
+      {canPlay(it) && !ed && <span className="cr-vb__play"><Art name={it.game ? gameArt(it.game.tool, it.game.mode) : readyGame({ id: it.mb }).art} className="cr-art cr-art--xs" />▶ Play</span>}
       {fit[i] === 'out' && <em>won’t fit</em>}
     </button>
+    {ed && canPlay(it) && (
+      <span className="cr-vb__gamebar" onPointerDown={(e) => e.stopPropagation()}>
+        <button type="button" className="cr-vb__play" onClick={() => play(it, true)} title="Try the game – a practice run, no points"><Art name={it.game ? gameArt(it.game.tool, it.game.mode) : readyGame({ id: it.mb }).art} className="cr-art cr-art--xs" />▶ Try</button>
+        {it.game?.state && hasAnswers(it.game) && <button type="button" className="cr-vb__play cr-vb__ans" onClick={() => setAnswers(it)} title="The fixed content of this game with the answers">Answers</button>}
+      </span>
+    )}
     {!ed && it.resources?.length > 0 && <NoteMedia resources={it.resources} cls={cls} />}
   </>)
   const board = lessonKey ? doc.vision?.boards?.[lessonKey] : null
@@ -207,7 +216,7 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
           {items.map((it, i) => (
             <motion.li key={it.id} className={`cr-vb__note is-${fit[i]}${i === cur ? ' is-now' : ''}`} style={{ '--note': NOTE[i % NOTE.length] }}
               initial={still ? false : { y: -160, rotate: (i % 2 ? 18 : -18), scale: 1.25, opacity: 0 }} animate={{ y: 0, rotate: nstyle === 'bubble' ? 0 : TILT[i % 6], scale: i === cur ? 1.08 : 1, opacity: 1 }} transition={{ delay: 0.15 + i * 0.13, type: 'spring', stiffness: 170, damping: 14 }}>
-              {noteInner(it, i, {})}
+              {noteInner(it, i, { edit })}
             </motion.li>
           ))}
         </ol>
@@ -225,7 +234,6 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
           <button type="button" onClick={() => setTool('quiz')} aria-label="Quiz builder" title="Quiz builder – a vocabulary or grammar quiz in versions A and B"><Art name="quiz" className="cr-art" /></button>
           <button type="button" onClick={() => setTool('copy')} aria-label="Copy plan" title="Copy this plan to another lesson or class"><Art name="copy" className="cr-art" /></button>
           {cls && <button type="button" onClick={() => setTool('kreta')} aria-label="E-Kréta" title="E-Kréta – copy the lesson text, download files"><Art name="writing" className="cr-art" /></button>}
-          {onOpenPlanner && <button type="button" onClick={() => onOpenPlanner(lessonKey)} aria-label="Full planner" title="Full planner – every step in detail, the lesson timeline, attendance"><Art name="calendar" className="cr-art" /></button>}
           <button type="button" className="is-add" onClick={() => addToPlan(newItem())} aria-label="New step" title="New step at the end of the lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></button>
         </nav>
       )}
@@ -250,6 +258,7 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
       {tool === 'focus' && <FocusSheet doc={doc} lessonKey={lessonKey} onClose={() => setTool(null)} onIdeas={() => setTool('ideas')} />}
       {tool === 'ideas' && <MethodBank doc={doc} lessonKey={lessonKey} mode="add" onClose={() => setTool(null)} onPick={(m) => { addToPlan({ ...newItem(), ...itemFromMethod(m) }); setTool(null) }} />}
       {magic > 0 && <Magic key={magic} onDone={() => setMagic(0)} />}
+      {answers && <AnswersSheet item={answers} onClose={() => setAnswers(null)} />}
       {lessonKey && (
         <button type="button" role="switch" aria-checked={edit} aria-label="Edit mode" className={`cr-vb__mode${edit ? ' is-edit' : ''}`} onClick={() => (edit ? setEdit(false) : startEdit())}
           title={edit ? 'Switch to Present – the clean version for the projector' : 'Switch to Edit – move and style the notes, add sections, stamps, stickers, marker, washi tape'}>

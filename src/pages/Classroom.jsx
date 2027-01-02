@@ -653,8 +653,7 @@ export default function Classroom({ clsId = null }) {
         {modal?.kind === 'tool' && modal.id === 'board' && !modal.mode && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
         {stage === 'lesson' && <VisionBoard key="vision" doc={doc} update={update} cls={cls} lessonKey={markLesson} onClose={() => setStage('points')}
           onPickLesson={setBoardLesson} pickedOther={Boolean(boardLesson)}
-          onOpenPlanner={(k) => setModal({ kind: 'tool', id: 'today', key: k })}
-          onRunGame={({ game, key, itemId }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: beforeLesson(doc, key), from: 'vision' })} />}
+          onRunGame={({ game, key, itemId, tryOut }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: tryOut || beforeLesson(doc, key), from: 'vision' })} />}
         {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
           <RandomTool key="random" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal}
