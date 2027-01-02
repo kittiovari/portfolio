@@ -8,7 +8,10 @@ import { PlanCopy } from './plancopy.jsx'
 import { KretaSheet } from './kreta.jsx'
 import { GameSave } from './gamesave.jsx'
 import { Art } from './art.jsx'
-import { getPlan, lessonLength, lessonStart, newItem, periodOfTime, splitKey, withSkeleton } from './model.js'
+import { getPlan, isShortDay, previousHomework, ROLE_LABELS, lessonLength, lessonStart, newItem, periodOfTime, splitKey, withSkeleton } from './model.js'
+
+// a munkaforma röviden a cetli részletek-gombján
+const ORG_SHORT = { frontal: 'Frontal', individual: 'Individual', pairs: 'Pairs', groups: 'Groups' }
 import { itemFromMethod, lessonCode, MethodBank, readyGame } from './methodbank.jsx'
 import { useBook } from './syllabus.jsx'
 import { BankIcon, BankSheet } from './bank.jsx'
@@ -65,7 +68,6 @@ export const NOTE_STYLES = [
   { id: 'ticket', label: 'Tickets' },
 ]
 const TILT = [-3, 2, -1.5, 3, -2.5, 1]
-const titleOf = (it, i) => (it.aim || '').trim() || `Task ${i + 1}`
 
 function useNow() {
   const [now, setNow] = useState(() => new Date())
@@ -73,7 +75,7 @@ function useNow() {
   return now
 }
 
-export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = null, onPickLesson = null, pickedOther = false, onEditChange = null }) {
+export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = null, onPickLesson = null, pickedOther = false, onEditChange = null, onEditStep = null }) {
   const [calOpen, setCalOpen] = useState(false)
   const now = useNow()
   const bg = doc.vision?.bg || 'cork'
@@ -101,7 +103,12 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
   const day = date ? new Date(`${date}T12:00:00`) : now
   const dateText = day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   const plan = lessonKey ? getPlan(doc, lessonKey) : { items: [] }
-  const items = plan.items.filter((it) => !it.moved && !(it.tags || []).includes('homework'))
+  // a házi és az extra feladat nem a táblán van (a házi szerkesztéskor külön sávban), a házi ellenőrzése csak ha volt házi
+  const prevHw = lessonKey ? previousHomework(doc, lessonKey) : null
+  const items = plan.items.filter((it) => !it.moved && !(it.tags || []).includes('homework') && it.role !== 'homework' && it.role !== 'extra' && !(it.role === 'hwreview' && !prevHw && !it.forced))
+  const homework = plan.items.filter((it) => !it.moved && (it.role === 'homework' || (it.tags || []).includes('homework')))
+  const titleOf = (it, i) => (it.aim || '').trim() || (it.role === 'hwreview' ? (prevHw?.items.map((h) => h.aim).filter(Boolean).join(' · ') || 'Homework review') : ROLE_LABELS[it.role]) || `Task ${i + 1}`
+  const setAim = (id, aim) => update((d) => { const p = getPlan(d, lessonKey); return { ...d, plans: { ...(d.plans || {}), [lessonKey]: { ...p, items: withSkeleton(p).items.map((x) => (x.id === id ? { ...x, aim } : x)) } } } })
   // idő: az óra kezdete és vége (percben), és hol tartunk
   const start = time ? toMin(lessonStart(doc, lessonKey)) : null
   const len = time ? lessonLength(doc, lessonKey) : null
@@ -143,10 +150,17 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
       {canPlay(it) && !ed && <span className="cr-vb__play"><Art name={it.game ? gameArt(it.game.tool, it.game.mode) : readyGame({ id: it.mb }).art} className="cr-art cr-art--xs" />▶ Play</span>}
       {fit[i] === 'out' && <em>won’t fit</em>}
     </button>
-    {ed && canPlay(it) && (
+    {ed && (
       <span className="cr-vb__gamebar" onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" className="cr-vb__play" onClick={() => play(it, true)} title="Try the game – a practice run, no points"><Art name={it.game ? gameArt(it.game.tool, it.game.mode) : readyGame({ id: it.mb }).art} className="cr-art cr-art--xs" />▶ Try</button>
-        {it.game?.state && hasAnswers(it.game) && <button type="button" className="cr-vb__play cr-vb__ans" onClick={() => setAnswers(it)} title="The fixed content of this game with the answers">Answers</button>}
+        {onEditStep && (
+          <button type="button" className="cr-vb__play cr-vb__det" onClick={() => onEditStep(it.id)} title="Step details – minutes, work form, files and links, title">
+            {Number(it.minutes) > 0 ? `${it.minutes} min` : 'Details'}
+            {ORG_SHORT[it.org] && <small>· {ORG_SHORT[it.org]}</small>}
+            {it.resources?.length > 0 && <small>· <Art name="clip" className="cr-art cr-art--xs" />{it.resources.length}</small>}
+          </button>
+        )}
+        {canPlay(it) && <button type="button" className="cr-vb__play" onClick={() => play(it, true)} title="Try the game – a practice run, no points"><Art name={it.game ? gameArt(it.game.tool, it.game.mode) : readyGame({ id: it.mb }).art} className="cr-art cr-art--xs" />▶ Try</button>}
+        {canPlay(it) && it.game?.state && hasAnswers(it.game) && <button type="button" className="cr-vb__play cr-vb__ans" onClick={() => setAnswers(it)} title="The fixed content of this game with the answers">Answers</button>}
       </span>
     )}
     {!ed && it.resources?.length > 0 && <NoteMedia resources={it.resources} cls={cls} />}
@@ -197,6 +211,18 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
         </div>
         <p className="cr-vb__clock">{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>
       </header>
+      {edit && lessonKey && homework.length > 0 && (
+        <div className="cr-vb__hw" aria-label="Next homework">
+          {homework.map((h, k) => (
+            <label key={h.id} className="cr-vb__hwrow">
+              <span className="cr-vb__hwlbl"><Art name="homework" className="cr-art cr-art--xs" />Next homework{homework.length > 1 ? ` ${k + 1}` : ''}</span>
+              <input key={h.aim || ''} defaultValue={h.aim || ''} placeholder="Title, e.g. WB p. 42, ex. 3–4" aria-label={`Next homework${homework.length > 1 ? ` ${k + 1}` : ''} title`}
+                onBlur={(e) => { const v = e.target.value.trim(); if (v !== (h.aim || '')) setAim(h.id, v) }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+              {onEditStep && <button type="button" className="cr-vb__play cr-vb__det" onClick={() => onEditStep(h.id)} title="Homework details – minutes, files and links">{Number(h.minutes) > 0 ? `${h.minutes} min` : 'Details'}{h.resources?.length > 0 && <small>· <Art name="clip" className="cr-art cr-art--xs" />{h.resources.length}</small>}</button>}
+            </label>
+          ))}
+        </div>
+      )}
       {start != null && (
         <div className="cr-vb__time">
           <span>{hhmm(start)}</span>
@@ -205,7 +231,12 @@ export function VisionBoard({ doc, update, lessonKey, onClose, onRunGame, cls = 
             {live && <b style={{ left: `${((nowMin - start) / len) * 100}%` }}>now</b>}
           </div>
           <span>{hhmm(end)}</span>
-          <em className={live && left <= 5 ? 'is-hurry' : ''}>{live ? `${left} min left` : isToday && nowMin > end ? 'Finished' : `${len} min`}</em>
+          {edit && date
+            ? <button type="button" className={`cr-vb__short${isShortDay(doc, date) ? ' is-on' : ''}`} aria-pressed={isShortDay(doc, date)} title="Shortened day – 35-minute lessons for every class on this day"
+                onClick={() => update((d) => ({ ...d, shortDays: isShortDay(d, date) ? (d.shortDays || []).filter((x) => x !== date) : [...new Set([...(d.shortDays || []), date])] }))}>
+                <span className="cr-vb__switch" aria-hidden /><span className="cr-vb__shortlbl">Shortened day · </span>{len} min
+              </button>
+            : <em className={live && left <= 5 ? 'is-hurry' : ''}>{live ? `${left} min left` : isToday && nowMin > end ? 'Finished' : `${len} min`}</em>}
         </div>
       )}
       <div className={`cr-vb__main${edit ? ' is-editing' : ''}`} ref={mainRef}>

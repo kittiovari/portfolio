@@ -652,7 +652,7 @@ export default function Classroom({ clsId = null }) {
         )}
         {modal?.kind === 'tool' && modal.id === 'board' && !modal.mode && <BoardWriter key="board" onClose={closeModal} doc={doc} update={update} lessonKey={modal.key || (String(markLesson).includes('@') ? markLesson : null)} init={modal.init || null} itemId={modal.itemId || null} />}
         {stage === 'lesson' && <VisionBoard key="vision" doc={doc} update={update} cls={cls} lessonKey={markLesson} onClose={() => setStage('points')}
-          onPickLesson={setBoardLesson} pickedOther={Boolean(boardLesson)}
+          onPickLesson={setBoardLesson} pickedOther={Boolean(boardLesson)} onEditStep={(id) => setModal({ kind: 'tool', id: 'today', key: markLesson, stepId: id })}
           onRunGame={({ game, key, itemId, tryOut }) => setModal({ kind: 'tool', id: game.tool, mode: game.mode, saved: game.state || null, key, itemId, fix: !game.state, practice: tryOut || beforeLesson(doc, key), from: 'vision' })} />}
         {modal?.kind === 'tool' && modal.id === 'dice' && <DiceTool key="dice" doc={doc} day={String(markLesson).slice(0, 10)} onClose={closeModal} />}
         {modal?.kind === 'tool' && modal.id === 'random' && (
@@ -690,7 +690,7 @@ export default function Classroom({ clsId = null }) {
         )}
         {modal?.kind === 'tool' && modal.id === 'groups' && <GroupMakerTool key="groups" doc={doc} update={update} initialSize={modal.size || null} date={modal.date} lessonKey={modal.key || (String(markLesson).startsWith(modal.date || '~') ? markLesson : null)}
           onClose={closeModal} />}
-        {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} initialOpen={modal.open || null} onClose={closeModal} onOpenSettings={() => setModal({ kind: 'settings' })} />}
+        {modal?.kind === 'tool' && modal.id === 'today' && <PlanEditor key="today" doc={doc} update={update} cls={cls} initialKey={modal.key} initialOpen={modal.open || null} stepId={modal.stepId || null} onClose={closeModal} onOpenSettings={() => setModal({ kind: 'settings' })} />}
         {modal?.kind === 'settings' && <ClassSettings key="settings" doc={doc} update={update} onClose={closeModal} className={meta.label} cls={cls} onReload={reload} meta={meta} onClassesChanged={refreshClasses} initialTab={modal.tab || 'calendar'} />}
         {modal?.kind === 'addclass' && <AddClassSheet key="addclass" taken={classList.map((c) => c.id)} onClose={closeModal} onAdded={async (id) => { await refreshClasses(); closeModal(); navigate(`/classroom/${id}`) }} />}
       </AnimatePresence>
