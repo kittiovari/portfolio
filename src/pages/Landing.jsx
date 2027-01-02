@@ -1,21 +1,23 @@
-import { useEffect, useReducer, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { lazy, Suspense, useEffect, useReducer, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.jsx'
 import { areaArt } from '../components/AreaIllustrations.jsx'
-import PasswordModal from '../components/PasswordModal.jsx'
+import { YearWheel } from '../arttherapy/HoursIcons.jsx'
+// a IV. Béla-kártya jelenete (rókás tanár + diákavatarok) külön csomagban
+const SchoolCardArt = lazy(() => import('../components/SchoolCardArt.jsx'))
+const SchoolArt = () => <Suspense fallback={null}><SchoolCardArt /></Suspense>
+// a jelszómodal (és vele az animációs könyvtár) csak kattintásra töltődik: a nyitóoldal így kicsi és gyors
+const PasswordModal = lazy(() => import('../components/PasswordModal.jsx'))
 import {
   areaPath, LANGUAGE_PROFILES, isLanguageArea, isUnlocked, unlockedLanguageAreas,
   refreshSession, onSessionChange, loadClasses, classIdOf,
 } from '../lib/unlock.js'
 import '../components/Hero.css'
 import './Landing.css'
+import './LandingLp.css'
 
-const ease = [0.22, 1, 0.36, 1]
-const rise = (i) => ({
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.1 + i * 0.1, ease } },
-})
+// belépő animáció CSS-ből (Landing.css: .rise), elemenként késleltetve
+const rise = (i) => ({ className: 'rise', style: { '--d': `${0.1 + i * 0.1}s` } })
 
 function LockIcon({ open }) {
   return (
@@ -25,6 +27,23 @@ function LockIcon({ open }) {
     </svg>
   )
 }
+
+// Antalfai-kártya: a hóráskönyv világa – lassan forgó évkör, keringő pályák, halvány jelképek
+const HoursArt = () => (
+  <span className="lp-hours" aria-hidden="true">
+    <span className="lp-hours__orbit"><i /></span>
+    <span className="lp-hours__orbit lp-hours__orbit--2"><i /></span>
+    <YearWheel className="lp-hours__wheel" />
+    <svg className="lp-hours__sym" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15.5A7.5 7.5 0 0 1 15 3z" /></svg>
+    <svg className="lp-hours__sym" viewBox="0 0 24 24"><path d="M12 4 21 20H3zM7 14h10" /></svg>
+    <svg className="lp-hours__sym" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18" /></svg>
+    <svg className="lp-hours__sym" viewBox="0 0 24 24"><path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 1 1 10.5 10.5 4.5 4.5 0 1 1 15 15a6 6 0 1 1-6-6" /></svg>
+  </span>
+)
+
+const Arrow = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+)
 
 /*
   A nyitóoldal két módban fut:
@@ -85,81 +104,100 @@ function Landing({ gateArea = null, onUnlock }) {
     if (gateArea) navigate('/', { replace: true })
   }
 
-  return (
-    <div className="home">
-      {/* Fejléc: logó + nyelvváltó */}
-      <motion.header
-        className="home__bar container"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, ease }}
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('kp-theme') || 'dark' } catch { return 'dark' }
+  })
+  const flipTheme = () => setTheme((v) => {
+    const n = v === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem('kp-theme', n) } catch { /* privát mód */ }
+    return n
+  })
+  const [main1, main2, third] = l.areas
+  const ThirdArt = areaArt[third.key]
+  const card = (a, i) => {
+    const Art = a.key === 'arttherapy' ? HoursArt : a.key === 'language' ? SchoolArt : areaArt[a.key]
+    const open = tileOpen(a.key)
+    return (
+      <Link
+        key={a.key}
+        to={a.to}
+        className={`lp-card lp-card--${a.key} rise`}
+        style={rise(i + 1).style}
+        onClick={(e) => openArea(e, a.key)}
+        aria-haspopup={open ? undefined : 'dialog'}
       >
-        <h1 className="home__brand">
-          <Link to="/" aria-label={l.title}><img src="/images/logo-light.svg" alt={l.title} /></Link>
-        </h1>
-        <div className="hero-controls">
+        <span className="lp-card__lock"><LockIcon open={open} /></span>
+        <span className="lp-card__art"><Art /></span>
+        <span className="lp-card__title" lang={language}>{a.title}</span>
+        <span className="lp-card__go">{t.gate.submit}<Arrow /></span>
+      </Link>
+    )
+  }
+
+  return (
+    <div className={`home lp lp--${theme}`}>
+      <header className="lp__bar container fade">
+        <button type="button" className="lp__theme" onClick={flipTheme} aria-label={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor" /></svg>
+        </button>
+        <div className="hero-controls lp__lang">
           <button className={`hc-lang ${language === 'hu' ? 'hc-lang--active' : ''}`} onClick={() => setLanguage('hu')}>HU</button>
           <span className="hc-divider" />
           <button className={`hc-lang ${language === 'en' ? 'hc-lang--active' : ''}`} onClick={() => setLanguage('en')}>EN</button>
         </div>
-      </motion.header>
+      </header>
 
-      <main className="home__main container">
-        {/* Három terület – a fő hangsúly */}
-        <nav className="areas" aria-label={l.title}>
-          {l.areas.map((a, i) => {
-            const Art = areaArt[a.key]
-            const open = tileOpen(a.key)
-            return (
-              <motion.div key={a.key} className="areas__cell" variants={rise(i)} initial="hidden" animate="visible">
-                <Link
-                  to={a.to}
-                  className={`area area--${a.key}`}
-                  onClick={(e) => openArea(e, a.key)}
-                  aria-haspopup={open ? undefined : 'dialog'}
-                >
-                  <span className="area__lock"><LockIcon open={open} /></span>
-                  <span className="area__art"><Art /></span>
-                  <span className="area__foot">
-                    <span className="area__title" lang={language}>{a.title}</span>
-                    <span className="area__go" aria-hidden="true">
-                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
-                    </span>
-                  </span>
-                </Link>
-              </motion.div>
-            )
-          })}
+      <main className="lp__main container">
+        <h1 className="lp__brand rise" style={rise(0).style}>
+          <Link to="/" aria-label={l.title}>
+            <img src={theme === 'dark' ? '/images/logo-night.svg' : '/images/logo-light.svg'} alt={l.title} fetchPriority="high" />
+          </Link>
+        </h1>
+
+        {/* két fő terület: legyezőben, mint a Fülbevaló könyvei */}
+        <nav className="lp__fan" aria-label={l.title}>
+          <span className="lp__spark" aria-hidden="true" /><span className="lp__spark" aria-hidden="true" /><span className="lp__spark" aria-hidden="true" /><span className="lp__spark" aria-hidden="true" />
+          {card(main1, 0)}
+          {card(main2, 1)}
         </nav>
 
-        {/* Saját appok – vonallal leválasztva, középen, kompakt kártyákon */}
-        <motion.section
-          className="apps" aria-labelledby="apps-label"
-          variants={rise(3)} initial="hidden" animate="visible"
+        {/* harmadlagos: a UX/UI portfólió kis, halk linkként */}
+        <Link
+          to={third.to}
+          className="lp-third rise"
+          style={rise(3).style}
+          onClick={(e) => openArea(e, third.key)}
+          aria-haspopup={tileOpen(third.key) ? undefined : 'dialog'}
         >
-          <div className="apps__divider" role="presentation">
-            <span />
-            <h2 id="apps-label" className="apps__label">{l.appsLabel}</h2>
-            <span />
-          </div>
-          <div className="apps__row">
+          <span className="lp-third__art"><ThirdArt /></span>
+          <span>{third.title}</span>
+          <span className="lp-third__lock"><LockIcon open={tileOpen(third.key)} /></span>
+        </Link>
+
+        <section className="lp-apps rise" aria-labelledby="apps-label" style={rise(4).style}>
+          <h2 id="apps-label" className="lp-apps__label">{l.appsLabel}</h2>
+          <div className="lp-apps__row">
             {l.apps.map((app) => (
-              <a key={app.key} href={app.url} target="_blank" rel="noopener noreferrer" className={`app app--${app.key}`}>
-                {app.key === 'gombarat'
-                  ? <span className="app__badge"><img src={app.logo} alt="" /></span>
-                  : <img src={app.logo} alt="" className="app__logo" />}
-                <span className="app__text">
-                  <span className="app__name">{app.name}</span>
-                  <span className="app__tagline">{app.tagline}</span>
+              <a key={app.key} href={app.url} target="_blank" rel="noopener noreferrer" className={`lp-app lp-app--${app.key}`}>
+                <span className="lp-app__tile">
+                  {app.key === 'gombarat'
+                    ? <span className="app__badge"><img src={app.logo} alt="" loading="lazy" /></span>
+                    : <img src={app.logo} alt="" className="lp-app__logo" loading="lazy" />}
                 </span>
-                <span className="app__ext" aria-hidden="true">↗</span>
+                <span className="lp-app__text">
+                  <span className="lp-app__name">{app.name}</span>
+                  <span className="lp-app__tagline">{app.tagline}</span>
+                </span>
+                <span className="lp-app__ext" aria-hidden="true">↗</span>
               </a>
             ))}
           </div>
-        </motion.section>
+        </section>
       </main>
 
-      <footer className="home__foot container">© {new Date().getFullYear()} H. Óvári Kitti</footer>
+      <footer className="lp__foot container">© {new Date().getFullYear()} H. Óvári Kitti</footer>
 
-      <AnimatePresence>
+      <Suspense fallback={null}>
         {pending && (
           <PasswordModal
             key={isLanguageArea(pending) ? 'language' : pending}
@@ -173,7 +211,7 @@ function Landing({ gateArea = null, onUnlock }) {
             altArea={pending === 'teacher' ? altArea : null}
           />
         )}
-      </AnimatePresence>
+      </Suspense>
     </div>
   )
 }

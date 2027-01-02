@@ -18,15 +18,12 @@ const INK = '#241422'
 const Chevron = ({ back }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={back ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 )
-const Gear = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
-)
 const Tools = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" /></svg>
 )
 
 // ── Felső navigáció: ‹ pöttyök › (+ beállítások / eszközök) ──
-export function FlowNav({ stage, stages, go, gear, onSettings, onTools, toolsOn }) {
+export function FlowNav({ stage, stages, go, onTools, toolsOn }) {
   const i = stages.indexOf(stage)
   return (
     <nav className="cr-flownav" aria-label="Lesson steps">
@@ -40,9 +37,9 @@ export function FlowNav({ stage, stages, go, gear, onSettings, onTools, toolsOn 
       </span>
       <span className="cr-flownav__label" aria-live="polite">{STAGE_LABEL[stage]}</span>
       <button type="button" className="cr-flownav__arrow is-next" onClick={() => go(1)} disabled={i >= stages.length - 1} aria-label={i < stages.length - 1 ? `Next: ${STAGE_LABEL[stages[i + 1]]}` : 'Next'} title={i < stages.length - 1 ? STAGE_LABEL[stages[i + 1]] : undefined}><Chevron /></button>
-      {(onTools || gear) && <i className="cr-flownav__sep" aria-hidden />}
-      {onTools && <button type="button" className={`cr-flownav__icon${toolsOn ? ' is-on' : ''}`} onClick={onTools} aria-label="Class tools" aria-expanded={Boolean(toolsOn)} title="Class tools – random, games, dice, timer…"><Tools /></button>}
-      {gear && <button type="button" className="cr-flownav__icon" onClick={onSettings} aria-label="Class settings" title="Class settings"><Gear /></button>}
+      {/* az eszközgomb helye mindig megvan, hogy lépésváltáskor semmi ne mozduljon */}
+      <i className={`cr-flownav__sep${onTools ? '' : ' is-idle'}`} aria-hidden />
+      <button type="button" className={`cr-flownav__icon${toolsOn ? ' is-on' : ''}${onTools ? '' : ' is-idle'}`} onClick={onTools || undefined} disabled={!onTools} tabIndex={onTools ? 0 : -1} aria-hidden={onTools ? undefined : true} aria-label="Class tools" aria-expanded={onTools ? Boolean(toolsOn) : undefined} title="Class tools – random, games, dice, timer…"><Tools /></button>
     </nav>
   )
 }

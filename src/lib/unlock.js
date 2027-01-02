@@ -6,7 +6,7 @@
 export const AREAS = {
   'language-9b': { path: '/ivbela/9b' },
   'language-9d': { path: '/ivbela/9d' },
-  arttherapy: { path: '/muveszetterapia' },
+  arttherapy: { path: '/muveszetterapia/horaskonyv' },
   ux: { path: '/ux' },
   teacher: { path: '/classroom' },
 }

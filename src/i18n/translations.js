@@ -23,7 +23,7 @@ export const translations = {
       title: 'Kittipedia',
       areas: [
         { key: 'language', to: '/ivbela', title: 'IV. Béla Király Gimnázium' },
-        { key: 'arttherapy', to: '/muveszetterapia', title: 'Antalfai\nművészet­terápia' },
+        { key: 'arttherapy', to: '/muveszetterapia/horaskonyv', title: 'Antalfai\nművészet­terápia' },
         { key: 'ux', to: '/ux', title: 'UX/UI design' },
       ],
       appsLabel: 'Saját appok',
@@ -46,6 +46,7 @@ export const translations = {
       close: 'Bezárás',
       show: 'Jelszó megjelenítése',
       hide: 'Jelszó elrejtése',
+      teacher: 'Tanári belépés',
     },
     topics: {
       back: 'Kittipedia',
@@ -155,7 +156,7 @@ export const translations = {
       title: 'Kittipedia',
       areas: [
         { key: 'language', to: '/ivbela', title: 'IV. Béla Király Gimnázium' },
-        { key: 'arttherapy', to: '/muveszetterapia', title: 'Antalfai\nart therapy' },
+        { key: 'arttherapy', to: '/muveszetterapia/horaskonyv', title: 'Antalfai\nart therapy' },
         { key: 'ux', to: '/ux', title: 'UX/UI design' },
       ],
       appsLabel: 'My apps',
@@ -178,6 +179,7 @@ export const translations = {
       close: 'Close',
       show: 'Show password',
       hide: 'Hide password',
+      teacher: 'Teacher sign-in',
     },
     topics: {
       back: 'Kittipedia',

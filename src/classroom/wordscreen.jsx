@@ -34,12 +34,24 @@ const RULES = {
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
 const clean = (w) => String(w).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
 
+// a szóból számolt, mindig ugyanaz a keverés: újrarajzoláskor és a mentett játék újranyitásakor sem változik
+function seededShuffle(arr, seed) {
+  const a = [...arr]
+  let h = 2166136261
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  for (let i = a.length - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0
+    const j = h % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
 function scramble(w) {
   const word = clean(w).toUpperCase()
   return word.split(' ').map((p) => {
     if (p.length < 3) return p
     let s = p
-    for (let k = 0; k < 8 && s === p; k++) s = shuffle(p.split('')).join('')
+    for (let k = 0; k < 8 && s === p; k++) s = seededShuffle(p.split(''), p + k).join('')
     return s
   }).join('  ')
 }

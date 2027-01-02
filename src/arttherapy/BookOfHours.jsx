@@ -29,7 +29,7 @@ import './BookOfHours.css'
 
 const L = {
   hu: {
-    back: 'Antalfai művészetterápia',
+    back: 'Kittipedia',
     title: 'Hóráskönyv',
     months: 'Évkör',
     semester: 'Félév',
@@ -110,7 +110,7 @@ const L = {
     close: 'Bezárás', open: 'Megnyitás',
   },
   en: {
-    back: 'Antalfai art therapy',
+    back: 'Kittipedia',
     title: 'Book of Hours',
     months: 'The year',
     semester: 'Semester',
@@ -490,7 +490,7 @@ function BookOfHours() {
       <div className="container landing__inner">
         <header className="bento-header">
           <div className="bento-header__titles">
-            <Link to="/muveszetterapia" className="bento-back">← {t.back}</Link>
+            <Link to="/" className="bento-back">← {t.back}</Link>
             <h1 className="bento-portfolio-title">{t.title}</h1>
           </div>
           <div className="hero-controls">

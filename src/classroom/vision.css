@@ -313,3 +313,29 @@
 .cr-ins__cta:hover { background: #FFC93A; }
 .cr-ins__cta:focus-visible { outline: 3px solid #4C8FE0; outline-offset: 2px; }
 .cr-ins__cta .cr-art { width: 26px; height: 26px; padding: 2px; border-radius: 50%; background: #fff; }
+
+/* szerkesztés közben: a cetli játéka kipróbálható (gyakorló kör) és a megoldások átnézhetők */
+.cr-vb__note { position: relative; }
+.cr-vb__gamebar { position: absolute; left: 14px; bottom: 14px; z-index: 4; display: flex; flex-wrap: wrap; gap: .35rem; }
+.cr-vb__gamebar .cr-vb__play { margin: 0; border: 0; color: #241422; font: inherit; font-weight: 800; font-size: .88rem; cursor: pointer; box-shadow: 0 6px 14px -10px rgba(36,20,34,.6); }
+.cr-vb__gamebar .cr-vb__play:hover { transform: scale(1.05); }
+.cr-vb__gamebar .cr-vb__ans { background: #fff; padding: .25rem .8rem; }
+.cr-vb.is-draft .cr-bd__noteinner .cr-vb__gamebar .cr-vb__play { filter: none; }
+.cr-vb__note:has(.cr-vb__gamebar) .cr-vb__body { padding-bottom: 3.3rem; }
+.cr-vb__gamebar .cr-vb__det { background: #fff; padding: .25rem .75rem; gap: .25rem; }
+.cr-vb__det small { display: inline-flex; align-items: center; gap: .15rem; font-weight: 700; color: #6B5A69; }
+.cr-vb__det .cr-art { width: 16px; height: 16px; background: none; }
+/* rövidített nap (35 perc) – szerkesztéskor az idősáv végén */
+.cr-vb__short { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .8rem .3rem .35rem; border: 0; border-radius: 999px; background: #fff; color: #241422; font: 800 .88rem/1 var(--font-heading); cursor: pointer; white-space: nowrap; }
+.cr-vb__switch { position: relative; width: 30px; height: 18px; border-radius: 999px; background: #E3DCE1; transition: background .2s; }
+.cr-vb__switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.cr-vb__short.is-on .cr-vb__switch { background: #FFD25A; }
+.cr-vb__short.is-on .cr-vb__switch::after { transform: translateX(12px); }
+/* szerkesztéskor: a következő házi címe és részletei (a táblán nem cetli) */
+.cr-vb__hw { display: flex; flex-direction: column; gap: .4rem; }
+.cr-vb__hwrow { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; padding: .45rem .5rem .45rem .8rem; border-radius: 18px; background: rgba(255,255,255,.9); box-shadow: 0 10px 24px -18px rgba(36,20,34,.5); }
+.cr-vb__hwlbl { display: inline-flex; align-items: center; gap: .35rem; font: 800 .9rem/1 var(--font-heading); white-space: nowrap; }
+.cr-vb__hwrow input { flex: 1 1 14rem; min-width: 0; padding: .45rem .7rem; border: 0; border-radius: 12px; background: #F6F1EA; font: inherit; font-size: .95rem; color: #241422; }
+.cr-vb__hwrow .cr-vb__det { margin: 0; border: 0; cursor: pointer; font: inherit; font-weight: 800; font-size: .88rem; display: inline-flex; align-items: center; background: #FFD25A; }
+.cr-vb__hwrow, .cr-vb__hwlbl { color: #241422; text-shadow: none; }
+@media (max-width: 560px) { .cr-vb__shortlbl { display: none; } .cr-vb__short { padding-right: .6rem; } }
