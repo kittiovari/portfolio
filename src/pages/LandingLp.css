@@ -254,3 +254,11 @@
 @keyframes sca-hop { to { transform: translateY(-8px); } }
 @media (max-width: 560px) { .lp-card--language .lp-card__art svg.sca { width: 100%; transform: translateY(4%); } }
 @media (prefers-reduced-motion: reduce) { .sca-kid, .sca-fox__tail, .sca-fox__wave { animation: none !important; } }
+
+.sca-chat { transform-box: fill-box; transform-origin: 40% 100%; animation: cs-say 4.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+.sca-dot { animation: sca-dot 1.2s ease-in-out infinite; }
+.sca-dot:nth-of-type(2) { animation-delay: 0.2s; } .sca-dot:nth-of-type(3) { animation-delay: 0.4s; }
+@keyframes sca-dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+.sca-plane { offset-path: path('M140 84C120 40 80 30 40 72'); offset-rotate: auto reverse; animation: sca-fly 4.5s ease-in-out infinite; }
+@keyframes sca-fly { 0%, 8% { offset-distance: 0%; opacity: 0; } 12% { opacity: 1; } 80% { offset-distance: 100%; opacity: 1; } 92%, 100% { offset-distance: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sca-chat, .sca-dot, .sca-plane { animation: none !important; } .sca-plane { offset-distance: 40%; } }
